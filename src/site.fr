@@ -5,7 +5,7 @@
 use std::{collections::HashMap, fs, json, serde::Serialize};
 
 use crate::model::{
-    Category, CrateIndex, VersionEntry, join_path, latest_version, sorted_versions_desc,
+    Category, CrateIndex, VersionEntry, join_path, latest_version, shard_path, sorted_versions_desc,
 };
 
 #[derive(Serialize)]
@@ -55,6 +55,37 @@ pub fn render_site(
     .map_err(|e| format!("write docs/versions.js: {}", e))?;
     fs::write(join_path(site_dir, ".nojekyll").as_str(), b"")
         .map_err(|e| format!("write .nojekyll: {}", e))?;
+
+    // Mirror sharded index JSON files and categories.toml onto gh-pages so
+    // https://fero-lang.github.io/registry serves both the web catalog and the
+    // package index directly.
+    let mut cats_toml = String::new();
+    for cat in categories.iter() {
+        cats_toml.push_str(
+            format!(
+                "[[category]]\nslug = {:?}\nname = {:?}\ndescription = {:?}\n\n",
+                cat.slug, cat.name, cat.description
+            )
+            .as_str(),
+        );
+    }
+    fs::write(
+        join_path(site_dir, "categories.toml").as_str(),
+        cats_toml.as_bytes(),
+    )
+    .map_err(|e| format!("write categories.toml: {}", e))?;
+    for c in crates.iter() {
+        let rel = shard_path(c.name.as_str());
+        let full = join_path(site_dir, rel.as_str());
+        if let Some(p) = std::path::Path::new(full.as_str()).parent() {
+            if let Some(ps) = p.to_str() {
+                fs::create_dir_all(ps).map_err(|e| format!("{}: {}", ps, e))?;
+            }
+        }
+        let mut body = json::to_string_pretty(c).map_err(|e| format!("json {}: {}", c.name, e))?;
+        body.push('\n');
+        fs::write(full.as_str(), body.as_bytes()).map_err(|e| format!("{}: {}", full, e))?;
+    }
 
     // Count crates per category.
     let mut by_cat: HashMap<String, Vec<usize>> = HashMap::new();
