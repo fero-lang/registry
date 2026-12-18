@@ -4,19 +4,18 @@
 //! generates incremental `fero doc` for ONLY the new version(s), and updates
 //! the catalog.
 
-use std::{
-    chrono::{SecondsFormat, Utc},
-    crypto::sha2::{Digest, Sha256},
-    fs, hex, json,
-    path::Path,
-};
+use std::{fs, path::Path};
+use chrono::{SecondsFormat, Utc};
+use crypto::sha2::{Digest, Sha256};
+use hex;
+use json;
+use zip::pack_dir;
 
 use crate::{
     model::{CrateIndex, join_path, load_all_crates, shard_path},
     site::{inject_version_switcher, render_site},
     toml_util::load_categories,
     validate::{clone_commit, run_cmd},
-    zip::pack_dir,
 };
 
 /// Publishes all pending crate versions (empty `archive` or `sha256`), updates

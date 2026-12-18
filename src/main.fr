@@ -5,12 +5,9 @@ mod publish;
 mod site;
 mod toml_util;
 mod validate;
-mod zip;
 
-use std::{
-    cli::{Args, Parser, Subcommand},
-    process,
-};
+use std::process;
+use cli::{Args, Parser, Subcommand};
 
 #[derive(Parser)]
 #[command(name = "registry-tool", arg_required_else_help)]
@@ -145,8 +142,8 @@ fn main() {
         }
         Cmd::Pack { dir, out } => match zip::pack_dir(dir.as_str()) {
             Ok(bytes) => {
-                use std::crypto::sha2::{Digest, Sha256};
-                let sha = std::hex::encode(Sha256::digest(bytes.as_slice()));
+                use crypto::sha2::{Digest, Sha256};
+                let sha = hex::encode(Sha256::digest(bytes.as_slice()));
                 match std::fs::write(out.as_str(), bytes.as_slice()) {
                     Ok(_) => {
                         println!("packed {} ({} bytes, sha256={})", out, bytes.len(), sha);
