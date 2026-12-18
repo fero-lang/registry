@@ -1,0 +1,727 @@
+//! Static site generator for the Fero Registry (`gh-pages`).
+//! Matches the exact typography, color tokens, and dark-mode styling of `fero
+//! doc`.
+
+use std::{collections::HashMap, fs, json, serde::Serialize};
+
+use crate::model::{
+    Category, CrateIndex, VersionEntry, join_path, latest_version, sorted_versions_desc,
+};
+
+#[derive(Serialize)]
+struct SearchRecord {
+    name: String,
+    vers: String,
+    desc: String,
+    cats: Vec<String>,
+    kws: Vec<String>,
+}
+
+#[derive(Serialize)]
+struct VersionJsonItem {
+    vers: String,
+    yanked: bool,
+    published_at: String,
+}
+
+/// Renders all lightweight catalog pages (home, categories, crate detail pages,
+/// search index, assets) into `site_dir` WITHOUT touching existing
+/// `site_dir/docs/<crate>/<vers>/` directories.
+pub fn render_site(
+    site_dir: &str,
+    crates: &Vec<CrateIndex>,
+    categories: &Vec<Category>,
+) -> Result<(), String> {
+    fs::create_dir_all(site_dir).map_err(|e| format!("{}: {}", site_dir, e))?;
+    fs::create_dir_all(join_path(site_dir, "categories").as_str())
+        .map_err(|e| format!("mkdir categories: {}", e))?;
+    fs::create_dir_all(join_path(site_dir, "crates").as_str())
+        .map_err(|e| format!("mkdir crates: {}", e))?;
+    fs::create_dir_all(join_path(site_dir, "docs").as_str())
+        .map_err(|e| format!("mkdir docs: {}", e))?;
+
+    // Static assets (CSS, catalog JS, and docs.rs-style version switcher JS).
+    fs::write(
+        join_path(site_dir, "style.css").as_str(),
+        SITE_CSS.as_bytes(),
+    )
+    .map_err(|e| format!("write style.css: {}", e))?;
+    fs::write(join_path(site_dir, "app.js").as_str(), SITE_JS.as_bytes())
+        .map_err(|e| format!("write app.js: {}", e))?;
+    fs::write(
+        join_path(site_dir, "docs/versions.js").as_str(),
+        VERSIONS_JS.as_bytes(),
+    )
+    .map_err(|e| format!("write docs/versions.js: {}", e))?;
+    fs::write(join_path(site_dir, ".nojekyll").as_str(), b"")
+        .map_err(|e| format!("write .nojekyll: {}", e))?;
+
+    // Count crates per category.
+    let mut by_cat: HashMap<String, Vec<usize>> = HashMap::new();
+    for (idx, c) in crates.iter().enumerate() {
+        for slug in c.categories.iter() {
+            by_cat.entry(slug.clone()).or_default().push(idx);
+        }
+    }
+
+    // Build client-side search index (`search-index.json` + inlineable JS).
+    let mut records: Vec<SearchRecord> = Vec::new();
+    for c in crates.iter() {
+        let vers = match latest_version(c) {
+            Some(v) => v.vers.clone(),
+            None => String::new(),
+        };
+        records.push(SearchRecord {
+            name: c.name.clone(),
+            vers,
+            desc: c.description.clone(),
+            cats: c.categories.clone(),
+            kws: c.keywords.clone(),
+        });
+    }
+    let search_json = json::to_string(&records).map_err(|e| format!("json search: {}", e))?;
+    fs::write(
+        join_path(site_dir, "search-index.json").as_str(),
+        search_json.as_bytes(),
+    )
+    .map_err(|e| format!("write search-index.json: {}", e))?;
+    let search_js = format!("window.FERO_REGISTRY_INDEX = {};\n", search_json);
+    fs::write(
+        join_path(site_dir, "search-index.js").as_str(),
+        search_js.as_bytes(),
+    )
+    .map_err(|e| format!("write search-index.js: {}", e))?;
+
+    // 1. Home page (`index.html`)
+    let home = render_home(crates, categories, &by_cat);
+    fs::write(join_path(site_dir, "index.html").as_str(), home.as_bytes())
+        .map_err(|e| format!("write index.html: {}", e))?;
+
+    // 2. Category pages (`categories/<slug>/index.html`)
+    for cat in categories.iter() {
+        let dir = join_path(site_dir, format!("categories/{}", cat.slug).as_str());
+        fs::create_dir_all(dir.as_str()).map_err(|e| format!("{}: {}", dir.as_str(), e))?;
+        let list = by_cat.get(&cat.slug);
+        let html = render_category_page(cat, crates, list, categories, &by_cat);
+        fs::write(
+            join_path(dir.as_str(), "index.html").as_str(),
+            html.as_bytes(),
+        )
+        .map_err(|e| format!("write category {}: {}", cat.slug, e))?;
+    }
+
+    // 3. Crate detail pages (`crates/<name>/index.html`) & per-crate
+    //    `docs/<name>/versions.json`
+    for c in crates.iter() {
+        let dir = join_path(site_dir, format!("crates/{}", c.name).as_str());
+        fs::create_dir_all(dir.as_str()).map_err(|e| format!("{}: {}", dir.as_str(), e))?;
+        let html = render_crate_page(c, categories, &by_cat);
+        fs::write(
+            join_path(dir.as_str(), "index.html").as_str(),
+            html.as_bytes(),
+        )
+        .map_err(|e| format!("write crate {}: {}", c.name, e))?;
+
+        write_crate_versions_meta(site_dir, c)?;
+    }
+
+    Ok(())
+}
+
+/// Writes `docs/<name>/versions.json` and `docs/<name>/latest/index.html`
+/// redirect.
+pub fn write_crate_versions_meta(site_dir: &str, c: &CrateIndex) -> Result<(), String> {
+    let docs_crate = join_path(site_dir, format!("docs/{}", c.name).as_str());
+    fs::create_dir_all(docs_crate.as_str())
+        .map_err(|e| format!("{}: {}", docs_crate.as_str(), e))?;
+
+    let sorted = sorted_versions_desc(c);
+    let mut items: Vec<VersionJsonItem> = Vec::new();
+    for v in sorted.iter() {
+        items.push(VersionJsonItem {
+            vers: v.vers.clone(),
+            yanked: v.yanked,
+            published_at: v.published_at.clone(),
+        });
+    }
+    let vj = json::to_string(&items).map_err(|e| format!("versions.json: {}", e))?;
+    fs::write(
+        join_path(docs_crate.as_str(), "versions.json").as_str(),
+        vj.as_bytes(),
+    )
+    .map_err(|e| format!("write versions.json: {}", e))?;
+
+    if let Some(lv) = latest_version(c) {
+        let latest_dir = join_path(docs_crate.as_str(), "latest");
+        fs::create_dir_all(latest_dir.as_str())
+            .map_err(|e| format!("{}: {}", latest_dir.as_str(), e))?;
+        let target = format!("../{}/{}/index.html", lv.vers, c.name.replace("-", "_"));
+        let redir = format!(
+            "<!doctype html><html><head><meta charset=\"utf-8\"><meta http-equiv=\"refresh\" content=\"0; url={}\"><title>{} {}</title></head><body><p>Redirecting to <a href=\"{}\">{} {}</a>...</p></body></html>\n",
+            escape_html(target.as_str()),
+            escape_html(c.name.as_str()),
+            escape_html(lv.vers.as_str()),
+            escape_html(target.as_str()),
+            escape_html(c.name.as_str()),
+            escape_html(lv.vers.as_str())
+        );
+        fs::write(
+            join_path(latest_dir.as_str(), "index.html").as_str(),
+            redir.as_bytes(),
+        )
+        .map_err(|e| format!("write latest redirect: {}", e))?;
+    }
+    Ok(())
+}
+
+/// Injects the dynamic version-switcher script tag into every `.html` file
+/// generated by `fero doc` under `ver_dir` (which lives at
+/// `site/docs/<crate>/<vers>/`).
+pub fn inject_version_switcher(ver_dir: &str, crate_name: &str, vers: &str) -> Result<(), String> {
+    inject_walk(ver_dir, crate_name, vers, 0)
+}
+
+fn inject_walk(dir: &str, crate_name: &str, vers: &str, depth: usize) -> Result<(), String> {
+    let rd = fs::read_dir(dir).map_err(|e| format!("{}: {}", dir, e))?;
+    for entry in rd {
+        let e = entry.map_err(|e| format!("{}: {}", dir, e))?;
+        let name = e.file_name().to_string_lossy().into_owned();
+        let full = join_path(dir, name.as_str());
+        if std::path::Path::new(full.as_str()).is_dir() {
+            inject_walk(full.as_str(), crate_name, vers, depth + 1)?;
+        } else if name.ends_with(".html") {
+            let html = fs::read_to_string(full.as_str())
+                .map_err(|e| format!("{}: {}", full.as_str(), e))?;
+            if html.contains("data-fero-registry-crate") {
+                continue;
+            }
+            // Depth 0 is `docs/<crate>/<vers>/index.html` ->
+            // `../../versions.js` (2 ups).
+            let mut ups = String::new();
+            for _ in 0..(depth + 2) {
+                ups.push_str("../");
+            }
+            let snippet = format!(
+                "<script data-fero-registry-crate=\"{}\" data-fero-registry-vers=\"{}\" data-fero-registry-depth=\"{}\" src=\"{}versions.js\"></script>\n</body>",
+                escape_html(crate_name),
+                escape_html(vers),
+                depth,
+                ups
+            );
+            let patched = if html.contains("</body>") {
+                html.replace("</body>", snippet.as_str())
+            } else {
+                format!("{}\n{}", html, snippet)
+            };
+            fs::write(full.as_str(), patched.as_bytes())
+                .map_err(|e| format!("write {}: {}", full.as_str(), e))?;
+        }
+    }
+    Ok(())
+}
+
+fn sidebar(
+    root_rel: &str,
+    categories: &Vec<Category>,
+    by_cat: &HashMap<String, Vec<usize>>,
+    active_cat: &str,
+) -> String {
+    let mut s = String::new();
+    s.push_str("<nav class=\"sidebar\">\n");
+    s.push_str(
+        format!(
+            "<h2 class=\"crate\"><a href=\"{}index.html\">Fero Registry</a></h2>\n",
+            root_rel
+        )
+            .as_str(),
+    );
+    s.push_str("<ul class=\"block\">\n");
+    s.push_str(format!("<li><a href=\"{}index.html\">All Crates</a></li>\n", root_rel).as_str());
+    s.push_str(
+        "<li><a href=\"https://github.com/fero-lang/registry\">Submit a Crate (PR)</a></li>\n",
+    );
+    s.push_str("<li><a href=\"https://github.com/fero-lang/fero\">Fero Language</a></li>\n");
+    s.push_str("</ul>\n");
+    s.push_str("<h3>Categories</h3>\n<ul class=\"block cats\">\n");
+    for cat in categories.iter() {
+        let count = match by_cat.get(&cat.slug) {
+            Some(v) => v.len(),
+            None => 0,
+        };
+        let cls = if cat.slug == active_cat {
+            " class=\"active\""
+        } else {
+            ""
+        };
+        s.push_str(
+            format!(
+                "<li{}><a href=\"{}categories/{}/index.html\">{}</a> <span class=\"count\">({})</span></li>\n",
+                cls,
+                root_rel,
+                escape_html(cat.slug.as_str()),
+                escape_html(cat.name.as_str()),
+                count
+            )
+            .as_str(),
+        );
+    }
+    s.push_str("</ul>\n</nav>\n");
+    s
+}
+
+fn shell(
+    root_rel: &str,
+    title: &str,
+    categories: &Vec<Category>,
+    by_cat: &HashMap<String, Vec<usize>>,
+    active_cat: &str,
+    body: &str,
+) -> String {
+    format!(
+        "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>{}</title>\n<link rel=\"stylesheet\" href=\"{}style.css\">\n</head>\n<body>\n{}\n<main>\n<div class=\"search\"><input id=\"search\" type=\"search\" placeholder=\"Search crates by name, keyword, or description (press '/' or 's')...\" autocomplete=\"off\"></div>\n<div id=\"results\" hidden></div>\n<div id=\"content\">\n{}\n</div>\n</main>\n<script>window.FERO_ROOT = \"{}\";</script>\n<script src=\"{}search-index.js\"></script>\n<script src=\"{}app.js\"></script>\n</body>\n</html>\n",
+        escape_html(title),
+        root_rel,
+        sidebar(root_rel, categories, by_cat, active_cat),
+        body,
+        root_rel,
+        root_rel,
+        root_rel
+    )
+}
+
+fn render_home(
+    crates: &Vec<CrateIndex>,
+    categories: &Vec<Category>,
+    by_cat: &HashMap<String, Vec<usize>>,
+) -> String {
+    let mut body = String::new();
+    body.push_str("<h1 class=\"title\">Fero Package Registry</h1>\n");
+    body.push_str(
+        format!(
+            "<p class=\"docblock\">Official package index and multi-version documentation hub for Fero. <strong>{}</strong> crates across <strong>{}</strong> categories.</p>\n",
+            crates.len(),
+            categories.len()
+        )
+        .as_str(),
+    );
+
+    body.push_str("<h2 class=\"section\">Crates</h2>\n");
+    if crates.len() == 0 {
+        body.push_str("<p class=\"docblock\">No crates published yet. Publish the first one with <code>fero publish</code>!</p>\n");
+    } else {
+        body.push_str("<dl class=\"items\">\n");
+        for c in crates.iter() {
+            let v = match latest_version(c) {
+                Some(ve) => ve.vers.clone(),
+                None => String::new(),
+            };
+            body.push_str(
+                format!(
+                    "<dt><a class=\"mod\" href=\"crates/{}/index.html\">{}</a> <span class=\"ver\">{}</span></dt><dd>{}",
+                    escape_html(c.name.as_str()),
+                    escape_html(c.name.as_str()),
+                    escape_html(v.as_str()),
+                    escape_html(c.description.as_str())
+                )
+                .as_str(),
+            );
+            if v.len() > 0 {
+                body.push_str(
+                    format!(
+                        " <a class=\"doc-link\" href=\"docs/{}/{}/{}/index.html\">[docs]</a>",
+                        escape_html(c.name.as_str()),
+                        escape_html(v.as_str()),
+                        escape_html(c.name.replace("-", "_").as_str())
+                    )
+                        .as_str(),
+                );
+            }
+            body.push_str("</dd>\n");
+        }
+        body.push_str("</dl>\n");
+    }
+
+    body.push_str("<h2 class=\"section\">Categories</h2>\n<dl class=\"items\">\n");
+    for cat in categories.iter() {
+        let count = match by_cat.get(&cat.slug) {
+            Some(v) => v.len(),
+            None => 0,
+        };
+        body.push_str(
+            format!(
+                "<dt><a class=\"trait\" href=\"categories/{}/index.html\">{}</a> <span class=\"ver\">({})</span></dt><dd>{}</dd>\n",
+                escape_html(cat.slug.as_str()),
+                escape_html(cat.name.as_str()),
+                count,
+                escape_html(cat.description.as_str())
+            )
+            .as_str(),
+        );
+    }
+    body.push_str("</dl>\n");
+
+    shell(
+        "",
+        "Fero Package Registry",
+        categories,
+        by_cat,
+        "",
+        body.as_str(),
+    )
+}
+
+fn render_category_page(
+    cat: &Category,
+    crates: &Vec<CrateIndex>,
+    indices: Option<&Vec<usize>>,
+    categories: &Vec<Category>,
+    by_cat: &HashMap<String, Vec<usize>>,
+) -> String {
+    let mut body = String::new();
+    body.push_str(
+        format!(
+            "<h1 class=\"title\">Category <span class=\"trait\">{}</span></h1>\n",
+            escape_html(cat.name.as_str())
+        )
+            .as_str(),
+    );
+    body.push_str(
+        format!(
+            "<p class=\"docblock\">{} (<code>{}</code>)</p>\n",
+            escape_html(cat.description.as_str()),
+            escape_html(cat.slug.as_str())
+        )
+            .as_str(),
+    );
+    match indices {
+        Some(list) if list.len() > 0 => {
+            body.push_str("<dl class=\"items\">\n");
+            for i in list.iter() {
+                let c = &crates[*i];
+                let v = match latest_version(c) {
+                    Some(ve) => ve.vers.clone(),
+                    None => String::new(),
+                };
+                body.push_str(
+                    format!(
+                        "<dt><a class=\"mod\" href=\"../../crates/{}/index.html\">{}</a> <span class=\"ver\">{}</span></dt><dd>{}</dd>\n",
+                        escape_html(c.name.as_str()),
+                        escape_html(c.name.as_str()),
+                        escape_html(v.as_str()),
+                        escape_html(c.description.as_str())
+                    )
+                    .as_str(),
+                );
+            }
+            body.push_str("</dl>\n");
+        }
+        _ => {
+            body.push_str("<p class=\"docblock\">No crates in this category yet.</p>\n");
+        }
+    }
+    let title = format!("{} - Fero Registry", cat.name);
+    shell(
+        "../../",
+        title.as_str(),
+        categories,
+        by_cat,
+        cat.slug.as_str(),
+        body.as_str(),
+    )
+}
+
+fn render_crate_page(
+    c: &CrateIndex,
+    categories: &Vec<Category>,
+    by_cat: &HashMap<String, Vec<usize>>,
+) -> String {
+    let sorted: Vec<VersionEntry> = sorted_versions_desc(c);
+    let latest = match latest_version(c) {
+        Some(v) => v.vers.clone(),
+        None => "0.0.0".to_string(),
+    };
+    let crate_mod = c.name.replace("-", "_");
+
+    let mut body = String::new();
+    body.push_str(
+        format!(
+            "<h1 class=\"title\">Crate <span class=\"mod\">{}</span> <span class=\"ver\">{}</span></h1>\n",
+            escape_html(c.name.as_str()),
+            escape_html(latest.as_str())
+        )
+        .as_str(),
+    );
+    body.push_str(
+        format!(
+            "<p class=\"docblock\">{}</p>\n",
+            escape_html(c.description.as_str())
+        )
+            .as_str(),
+    );
+
+    body.push_str("<h2 class=\"section\">Install</h2>\n");
+    body.push_str(
+        format!(
+            "<pre><code>[dependencies]\n{} = \"{}\"</code></pre>\n",
+            escape_html(c.name.as_str()),
+            escape_html(latest.as_str())
+        )
+            .as_str(),
+    );
+
+    body.push_str("<h2 class=\"section\">Links &amp; Metadata</h2>\n<dl class=\"items\">\n");
+    body.push_str(
+        format!(
+            "<dt>Documentation</dt><dd><a href=\"../../docs/{}/{}/{}/index.html\">docs/{}/{}</a></dd>\n",
+            escape_html(c.name.as_str()),
+            escape_html(latest.as_str()),
+            escape_html(crate_mod.as_str()),
+            escape_html(c.name.as_str()),
+            escape_html(latest.as_str())
+        )
+        .as_str(),
+    );
+    body.push_str(
+        format!(
+            "<dt>Repository</dt><dd><a href=\"{}\">{}</a></dd>\n",
+            escape_html(c.repository.as_str()),
+            escape_html(c.repository.as_str())
+        )
+            .as_str(),
+    );
+    if c.homepage.len() > 0 {
+        body.push_str(
+            format!(
+                "<dt>Homepage</dt><dd><a href=\"{}\">{}</a></dd>\n",
+                escape_html(c.homepage.as_str()),
+                escape_html(c.homepage.as_str())
+            )
+                .as_str(),
+        );
+    }
+    body.push_str(
+        format!(
+            "<dt>License</dt><dd><code>{}</code></dd>\n",
+            escape_html(c.license.as_str())
+        )
+            .as_str(),
+    );
+    if c.categories.len() > 0 {
+        body.push_str("<dt>Categories</dt><dd>");
+        for (i, slug) in c.categories.iter().enumerate() {
+            if i > 0 {
+                body.push_str(" ");
+            }
+            body.push_str(
+                format!(
+                    "<a class=\"tag cat\" href=\"../../categories/{}/index.html\">{}</a>",
+                    escape_html(slug.as_str()),
+                    escape_html(slug.as_str())
+                )
+                    .as_str(),
+            );
+        }
+        body.push_str("</dd>\n");
+    }
+    if c.keywords.len() > 0 {
+        body.push_str("<dt>Keywords</dt><dd>");
+        for (i, kw) in c.keywords.iter().enumerate() {
+            if i > 0 {
+                body.push_str(" ");
+            }
+            body.push_str(
+                format!(
+                    "<a class=\"tag\" href=\"../../index.html?search={}\">#{}</a>",
+                    escape_html(kw.as_str()),
+                    escape_html(kw.as_str())
+                )
+                    .as_str(),
+            );
+        }
+        body.push_str("</dd>\n");
+    }
+    body.push_str("</dl>\n");
+
+    body.push_str("<h2 class=\"section\">Versions</h2>\n<table class=\"versions\">\n");
+    body.push_str("<tr><th>Version</th><th>Docs</th><th>Archive</th><th>Published</th></tr>\n");
+    for v in sorted.iter() {
+        let yanked = if v.yanked {
+            " <span class=\"yanked\">(yanked)</span>"
+        } else {
+            ""
+        };
+        let arch = if v.archive.len() > 0 {
+            format!(
+                "<a href=\"{}\">.zip</a>",
+                escape_html(v.archive.as_str())
+            )
+        } else {
+            "-".to_string()
+        };
+        body.push_str(
+            format!(
+                "<tr><td><code>{}</code>{}</td><td><a href=\"../../docs/{}/{}/{}/index.html\">Docs</a></td><td>{}</td><td>{}</td></tr>\n",
+                escape_html(v.vers.as_str()),
+                yanked,
+                escape_html(c.name.as_str()),
+                escape_html(v.vers.as_str()),
+                escape_html(crate_mod.as_str()),
+                arch,
+                escape_html(v.published_at.as_str())
+            )
+            .as_str(),
+        );
+    }
+    body.push_str("</table>\n");
+
+    let title = format!("{} - Fero Registry", c.name);
+    shell(
+        "../../",
+        title.as_str(),
+        categories,
+        by_cat,
+        "",
+        body.as_str(),
+    )
+}
+
+pub fn escape_html(s: &str) -> String {
+    s.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace("\"", "&quot;")
+}
+
+const SITE_CSS: &'static str = r#":root {
+  --bg: #fff; --fg: #000; --side: #f5f5f5; --border: #e0e0e0; --code-bg: #f5f5f5; --link: #3873ad;
+  --struct: #ad378a; --trait: #6e4fc9; --fn: #ad7c37; --mod: #3873ad; --macro: #068000;
+  --comment: #8e908c; --number: #c82829;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 "Source Serif 4", "Georgia", serif; color: var(--fg); background: var(--bg); display: flex; }
+h1, h2, h3, h4, .sidebar, .search, .ver, .tag, table.versions { font-family: "Fira Sans", "Helvetica Neue", Arial, sans-serif; }
+code, pre, .items dt { font-family: "Source Code Pro", "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.9em; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.sidebar { width: 250px; min-height: 100vh; background: var(--side); padding: 12px 16px; position: sticky; top: 0; height: 100vh; overflow-y: auto; flex: none; font-size: 0.9em; border-right: 1px solid var(--border); }
+.sidebar h2.crate { font-size: 1.35em; margin: 8px 0 14px; }
+.sidebar h3 { font-size: 0.95em; margin: 18px 0 6px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--comment); }
+.sidebar ul.block { list-style: none; padding: 0; margin: 0; }
+.sidebar ul.block li { padding: 2px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar ul.block li.active a { font-weight: 700; }
+.sidebar .count { color: var(--comment); font-size: 0.85em; }
+main { flex: 1; min-width: 0; padding: 16px 32px 64px; max-width: 1000px; }
+.search input { width: 100%; padding: 8px 12px; font-size: 1em; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--fg); }
+h1.title { font-size: 1.6em; margin: 24px 0 12px; font-weight: 500; }
+h1.title .mod { color: var(--mod); } h1.title .trait { color: var(--trait); }
+h2.section { font-size: 1.25em; border-bottom: 1px solid var(--border); padding-bottom: 4px; margin-top: 28px; }
+pre { background: var(--code-bg); padding: 12px 14px; border-radius: 6px; overflow-x: auto; }
+:not(pre) > code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+dl.items { display: grid; grid-template-columns: minmax(180px, max-content) 1fr; gap: 6px 18px; }
+dl.items dt, dl.items dd { margin: 0; }
+.ver { color: var(--comment); font-size: 0.85em; font-weight: 400; }
+.doc-link { font-size: 0.85em; margin-left: 6px; }
+.tag { display: inline-block; background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; padding: 1px 7px; font-size: 0.85em; margin-right: 4px; }
+.tag.cat { color: var(--trait); }
+.yanked { color: var(--number); font-size: 0.85em; }
+table.versions { border-collapse: collapse; width: 100%; font-size: 0.92em; }
+table.versions th, table.versions td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); }
+#results table { border-collapse: collapse; width: 100%; }
+#results td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+@media (max-width: 700px) { body { display: block; } .sidebar { position: static; width: auto; height: auto; min-height: 0; border-right: 0; border-bottom: 1px solid var(--border); } main { padding: 12px; } }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1e1e1e; --fg: #ddd; --side: #2a2a2a; --border: #444; --code-bg: #2a2a2a; --link: #79aee8;
+    --struct: #e57fc7; --trait: #b78cf2; --fn: #e5c07b; --mod: #79aee8; --comment: #8a8a8a; --number: #f78c6c; }
+}
+"#;
+
+const SITE_JS: &'static str = r#"(function () {
+  var input = document.getElementById("search");
+  var results = document.getElementById("results");
+  var content = document.getElementById("content");
+  if (!input) return;
+  var ROOT = window.FERO_ROOT || "";
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function run(q) {
+    q = q.trim().toLowerCase();
+    if (!q || !window.FERO_REGISTRY_INDEX) { results.hidden = true; content.hidden = false; return; }
+    var list = window.FERO_REGISTRY_INDEX;
+    var found = [];
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      var name = c.name.toLowerCase();
+      var desc = (c.desc || "").toLowerCase();
+      var kws = (c.kws || []).join(" ").toLowerCase();
+      var cats = (c.cats || []).join(" ").toLowerCase();
+      var score = -1;
+      if (name === q) score = 0;
+      else if (name.indexOf(q) === 0) score = 1;
+      else if (name.indexOf(q) > 0) score = 2;
+      else if (kws.indexOf(q) >= 0 || cats.indexOf(q) >= 0) score = 3;
+      else if (desc.indexOf(q) >= 0) score = 4;
+      if (score >= 0) found.push([score, name, c]);
+    }
+    found.sort(function (a, b) { return a[0] - b[0] || (a[1] < b[1] ? -1 : 1); });
+    var html = "<h1 class=\"title\">Search results for \"" + esc(q) + "\"</h1>";
+    if (!found.length) {
+      html += "<p>No matching crates.</p>";
+    } else {
+      html += "<table>";
+      for (var j = 0; j < found.length; j++) {
+        var c = found[j][2];
+        html += "<tr><td><a class=\"mod\" href=\"" + ROOT + "crates/" + esc(c.name) + "/index.html\">" + esc(c.name) + "</a> <span class=\"ver\">" + esc(c.vers) + "</span></td><td>" + esc(c.desc) + "</td></tr>";
+      }
+      html += "</table>";
+    }
+    results.innerHTML = html;
+    results.hidden = false;
+    content.hidden = true;
+  }
+  input.addEventListener("input", function () { run(input.value); });
+  document.addEventListener("keydown", function (ev) {
+    if (document.activeElement !== input && (ev.key === "s" || ev.key === "S" || ev.key === "/")) {
+      ev.preventDefault(); input.focus();
+    } else if (ev.key === "Escape" && document.activeElement === input) {
+      input.value = ""; run(""); input.blur();
+    }
+  });
+  var params = new URLSearchParams(location.search);
+  if (params.get("search")) { input.value = params.get("search"); run(input.value); }
+})();
+"#;
+
+const VERSIONS_JS: &'static str = r#"(function () {
+  var sc = document.currentScript;
+  if (!sc) return;
+  var crate = sc.getAttribute("data-fero-registry-crate");
+  var curVers = sc.getAttribute("data-fero-registry-vers");
+  var depth = parseInt(sc.getAttribute("data-fero-registry-depth") || "0", 10);
+  var upToCrate = "";
+  for (var i = 0; i < depth + 1; i++) upToCrate += "../";
+  var upToRoot = upToCrate + "../../";
+  var sidebar = document.querySelector(".sidebar");
+  if (!sidebar) return;
+  var box = document.createElement("div");
+  box.style.cssText = "margin:0 0 12px;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.88em;";
+  box.innerHTML = "<div style=\"margin-bottom:6px;\"><a href=\"" + upToRoot + "crates/" + crate + "/index.html\">&larr; Registry</a></div>" +
+    "<label style=\"display:block;\">Version: <select id=\"fero-ver-select\" style=\"max-width:140px;\"><option>" + curVers + "</option></select></label>";
+  sidebar.insertBefore(box, sidebar.firstChild);
+  fetch(upToCrate + "versions.json").then(function (r) { return r.json(); }).then(function (list) {
+    var sel = document.getElementById("fero-ver-select");
+    if (!sel || !Array.isArray(list)) return;
+    sel.innerHTML = "";
+    for (var j = 0; j < list.length; j++) {
+      var opt = document.createElement("option");
+      opt.value = list[j].vers;
+      opt.textContent = list[j].vers + (list[j].yanked ? " (yanked)" : "");
+      if (list[j].vers === curVers) opt.selected = true;
+      sel.appendChild(opt);
+    }
+    sel.addEventListener("change", function () {
+      var target = sel.value;
+      var modName = crate.replace(/-/g, "_");
+      location.href = upToCrate + target + "/" + modName + "/index.html";
+    });
+  }).catch(function () {});
+})();
+"#;

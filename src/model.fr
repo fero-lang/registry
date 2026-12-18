@@ -1,0 +1,321 @@
+//! Core data models, sharding, SemVer, and validation helpers for the Fero
+//! registry.
+
+use std::{
+    collections::HashSet,
+    fs, json,
+    path::Path,
+    serde::{Deserialize, Serialize},
+};
+
+/// A recognized category entry from `categories.toml`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Category {
+    pub slug: String,
+    pub name: String,
+    pub description: String,
+}
+
+/// A dependency entry recorded in a published version.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DepEntry {
+    pub name: String,
+    pub version: String,
+}
+
+/// One published (or pending-publish) version of a crate.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct VersionEntry {
+    pub vers: String,
+    pub git: String,
+    #[serde(default)]
+    pub tag: String,
+    pub rev: String,
+    #[serde(default)]
+    pub subdir: String,
+    #[serde(default)]
+    pub archive: String,
+    #[serde(default)]
+    pub sha256: String,
+    #[serde(default)]
+    pub published_at: String,
+    #[serde(default)]
+    pub yanked: bool,
+    #[serde(default)]
+    pub deps: Vec<DepEntry>,
+}
+
+/// One crate's index record (`index/<shard>/<name>.json`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CrateIndex {
+    pub name: String,
+    pub description: String,
+    pub repository: String,
+    #[serde(default)]
+    pub homepage: String,
+    pub license: String,
+    #[serde(default)]
+    pub authors: Vec<String>,
+    #[serde(default)]
+    pub categories: Vec<String>,
+    #[serde(default)]
+    pub keywords: Vec<String>,
+    #[serde(default)]
+    pub versions: Vec<VersionEntry>,
+}
+
+/// Parsed semantic version (`major.minor.patch`, optional `-pre`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SemVer {
+    pub major: u64,
+    pub minor: u64,
+    pub patch: u64,
+    pub pre: String,
+}
+
+impl SemVer {
+    pub fn parse(s: &str) -> Result<SemVer, String> {
+        let (core, pre) = match s.split_once('-') {
+            Some((c, p)) => {
+                if p.len() == 0 {
+                    return Err(format!("invalid semver '{}': empty prerelease", s));
+                }
+                (c, p.to_string())
+            }
+            None => (s, String::new()),
+        };
+        let parts: Vec<&str> = core.split('.').collect();
+        if parts.len() != 3 {
+            return Err(format!("invalid semver '{}': expected MAJOR.MINOR.PATCH", s));
+        }
+        let major: u64 = parts[0]
+            .parse()
+            .map_err(|_| format!("invalid semver '{}': bad major", s))?;
+        let minor: u64 = parts[1]
+            .parse()
+            .map_err(|_| format!("invalid semver '{}': bad minor", s))?;
+        let patch: u64 = parts[2]
+            .parse()
+            .map_err(|_| format!("invalid semver '{}': bad patch", s))?;
+        Ok(SemVer {
+            major,
+            minor,
+            patch,
+            pre,
+        })
+    }
+
+    pub fn cmp_key(&self) -> (u64, u64, u64, u8, String) {
+        // Stable releases sort after prereleases of the same MAJOR.MINOR.PATCH.
+        let stable: u8 = if self.pre.len() == 0 { 1 } else { 0 };
+        (self.major, self.minor, self.patch, stable, self.pre.clone())
+    }
+}
+
+/// Returns the sparse-index relative path for `name`, e.g.
+/// `index/fe/ro/fero-foo.json`.
+pub fn shard_path(name: &str) -> String {
+    let lower = name.to_lowercase();
+    let n = lower.len();
+    if n == 1 {
+        format!("index/1/{}.json", lower)
+    } else if n == 2 {
+        format!("index/2/{}.json", lower)
+    } else if n == 3 {
+        format!("index/3/{}/{}.json", &lower[0..1], lower)
+    } else {
+        format!("index/{}/{}/{}.json", &lower[0..2], &lower[2..4], lower)
+    }
+}
+
+/// Valid crate name: lowercase ASCII letters, digits, `_` and `-`, starting
+/// with a letter, 1..=64 chars.
+pub fn valid_crate_name(s: &str) -> bool {
+    let b = s.as_bytes();
+    if b.len() == 0 || b.len() > 64 {
+        return false;
+    }
+    if !b[0].is_ascii_lowercase() {
+        return false;
+    }
+    for c in b.iter() {
+        if !(*c >= b'a' && *c <= b'z' || *c >= b'0' && *c <= b'9' || *c == b'_' || *c == b'-') {
+            return false;
+        }
+    }
+    true
+}
+
+/// Valid keyword: 1..=20 chars, lowercase ASCII letters, digits, `_` and `-`,
+/// starting with ASCII alphanumeric.
+pub fn valid_keyword(s: &str) -> bool {
+    let b = s.as_bytes();
+    if b.len() == 0 || b.len() > 20 {
+        return false;
+    }
+    if !b[0].is_ascii_alphanumeric() {
+        return false;
+    }
+    for c in b.iter() {
+        if !(*c >= b'a' && *c <= b'z' || *c >= b'0' && *c <= b'9' || *c == b'_' || *c == b'-') {
+            return false;
+        }
+    }
+    true
+}
+
+/// Valid 40-char lowercase hexadecimal git commit SHA.
+pub fn valid_sha40(s: &str) -> bool {
+    if s.len() != 40 {
+        return false;
+    }
+    s.bytes()
+        .all(|c| (c >= b'0' && c <= b'9') || (c >= b'a' && c <= b'f'))
+}
+
+/// Validates a crate's categories against the recognized category slugs.
+pub fn validate_categories(cats: &Vec<String>, allowed: &HashSet<String>) -> Result<(), String> {
+    if cats.len() > 5 {
+        return Err(format!("at most 5 categories allowed, got {}", cats.len()));
+    }
+    let mut seen: HashSet<String> = HashSet::new();
+    for c in cats.iter() {
+        if !allowed.contains(c) {
+            return Err(format!(
+                "unknown category '{}': must be listed in categories.toml",
+                c
+            ));
+        }
+        if !seen.insert(c.clone()) {
+            return Err(format!("duplicate category '{}'", c));
+        }
+    }
+    Ok(())
+}
+
+/// Validates free-form keywords.
+pub fn validate_keywords(kws: &Vec<String>) -> Result<(), String> {
+    if kws.len() > 5 {
+        return Err(format!("at most 5 keywords allowed, got {}", kws.len()));
+    }
+    let mut seen: HashSet<String> = HashSet::new();
+    for k in kws.iter() {
+        if !valid_keyword(k.as_str()) {
+            return Err(format!(
+                "invalid keyword '{}': use 1..=20 lowercase ASCII letters, digits, '-' or '_'",
+                k
+            ));
+        }
+        if !seen.insert(k.clone()) {
+            return Err(format!("duplicate keyword '{}'", k));
+        }
+    }
+    Ok(())
+}
+
+/// Loads all crate index files under `<root>/index/`.
+pub fn load_all_crates(root: &str) -> Result<Vec<CrateIndex>, String> {
+    let idx_dir = join_path(root, "index");
+    let mut files: Vec<String> = Vec::new();
+    walk_json_files(idx_dir.as_str(), &mut files)?;
+    files.sort();
+    let mut out: Vec<CrateIndex> = Vec::new();
+    for f in files.iter() {
+        let text = fs::read_to_string(f.as_str()).map_err(|e| format!("{}: {}", f, e))?;
+        let c: CrateIndex =
+            json::from_str(text.as_str()).map_err(|e| format!("{}: invalid JSON: {}", f, e))?;
+        out.push(c);
+    }
+    out.sort_by(|a, b| a.name.cmp(&b.name));
+    Ok(out)
+}
+
+fn walk_json_files(dir: &str, out: &mut Vec<String>) -> Result<(), String> {
+    if !Path::new(dir).exists() {
+        return Ok(());
+    }
+    let rd = fs::read_dir(dir).map_err(|e| format!("{}: {}", dir, e))?;
+    for entry in rd {
+        let e = entry.map_err(|e| format!("{}: {}", dir, e))?;
+        let name = e.file_name().to_string_lossy().into_owned();
+        let full = join_path(dir, name.as_str());
+        if Path::new(full.as_str()).is_dir() {
+            walk_json_files(full.as_str(), out)?;
+        } else if name.ends_with(".json") {
+            out.push(full);
+        }
+    }
+    Ok(())
+}
+
+pub fn join_path(a: &str, b: &str) -> String {
+    if a.len() == 0 || a == "." {
+        return b.to_string();
+    }
+    if a.ends_with("/") || a.ends_with("\\") {
+        format!("{}{}", a, b)
+    } else {
+        format!("{}/{}", a, b)
+    }
+}
+
+/// Returns the latest non-yanked version (or latest yanked if all yanked).
+pub fn latest_version(c: &CrateIndex) -> Option<&VersionEntry> {
+    let mut best: Option<&VersionEntry> = None;
+    let mut best_key: Option<(u64, u64, u64, u8, String)> = None;
+    for v in c.versions.iter() {
+        if v.yanked {
+            continue;
+        }
+        if let Ok(sv) = SemVer::parse(v.vers.as_str()) {
+            let k = sv.cmp_key();
+            if best_key.is_none() || k > *best_key.as_ref().unwrap() {
+                best = Some(v);
+                best_key = Some(k);
+            }
+        }
+    }
+    if best.is_some() {
+        return best;
+    }
+    c.versions.last()
+}
+
+/// Returns crate versions sorted newest-first.
+pub fn sorted_versions_desc(c: &CrateIndex) -> Vec<VersionEntry> {
+    let mut vs = c.versions.clone();
+    vs.sort_by(|a, b| {
+        let ka = SemVer::parse(a.vers.as_str())
+            .map(|s| s.cmp_key())
+            .unwrap_or((0, 0, 0, 0, a.vers.clone()));
+        let kb = SemVer::parse(b.vers.as_str())
+            .map(|s| s.cmp_key())
+            .unwrap_or((0, 0, 0, 0, b.vers.clone()));
+        kb.cmp(&ka)
+    });
+    vs
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn shard_paths() {
+        assert_eq!(shard_path("a"), "index/1/a.json");
+        assert_eq!(shard_path("io"), "index/2/io.json");
+        assert_eq!(shard_path("url"), "index/3/u/url.json");
+        assert_eq!(shard_path("serde"), "index/se/rd/serde.json");
+        assert_eq!(shard_path("Fero-Http"), "index/fe/ro/fero-http.json");
+    }
+
+    #[test]
+    fn semver_ordering() {
+        let a = SemVer::parse("0.1.0-alpha.1").unwrap();
+        let b = SemVer::parse("0.1.0").unwrap();
+        let c = SemVer::parse("0.2.0").unwrap();
+        assert!(a.cmp_key() < b.cmp_key());
+        assert!(b.cmp_key() < c.cmp_key());
+        assert!(SemVer::parse("1.2").is_err());
+    }
+}

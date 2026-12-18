@@ -1,0 +1,65 @@
+name: publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: registry-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install fero
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/fero-lang/fero/main/install.sh | sh
+          echo "$HOME/.fero/bin" >> "$GITHUB_PATH"
+      - name: Build registry-tool
+        run: fero build
+      - name: Checkout existing gh-pages (incremental)
+        run: |
+          mkdir -p .work/site
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git clone --depth 1 --branch gh-pages "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" .work/site
+          else
+            git init -b gh-pages .work/site
+            git -C .work/site remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          fi
+      - name: Publish pending versions and update catalog
+        run: |
+          ./target/registry-tool publish \
+            --root . \
+            --site .work/site \
+            --repo "${{ github.repository }}" \
+            --fero fero
+      - name: Commit updated index metadata to main
+        run: |
+          if [ -n "$(git status --porcelain index/)" ]; then
+            git config user.name "fero-registry-bot"
+            git config user.email "bot@fero-lang.org"
+            git add index/
+            git commit -m "chore(index): record archive URLs and SHA-256 checksums [skip ci]"
+            git push origin main
+          fi
+      - name: Deploy gh-pages
+        run: |
+          cd .work/site
+          git config user.name "fero-registry-bot"
+          git config user.email "bot@fero-lang.org"
+          git add -A
+          if [ -n "$(git status --porcelain)" ]; then
+            git commit -m "chore(pages): update registry catalog and docs"
+            git push -u origin gh-pages
+          fi

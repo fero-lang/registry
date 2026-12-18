@@ -1,0 +1,42 @@
+name: site
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rebuild-site:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install fero
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/fero-lang/fero/main/install.sh | sh
+          echo "$HOME/.fero/bin" >> "$GITHUB_PATH"
+      - name: Build registry-tool
+        run: fero build
+      - name: Checkout existing gh-pages
+        run: |
+          mkdir -p .work/site
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git clone --depth 1 --branch gh-pages "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" .work/site
+          else
+            git init -b gh-pages .work/site
+            git -C .work/site remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          fi
+      - name: Render catalog pages
+        run: ./target/registry-tool site --root . --site .work/site
+      - name: Deploy gh-pages
+        run: |
+          cd .work/site
+          git config user.name "fero-registry-bot"
+          git config user.email "bot@fero-lang.org"
+          git add -A
+          if [ -n "$(git status --porcelain)" ]; then
+            git commit -m "chore(pages): rebuild registry catalog"
+            git push -u origin gh-pages
+          fi

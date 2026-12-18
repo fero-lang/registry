@@ -1,0 +1,348 @@
+//! PR validation: verifies index integrity, immutability, category allowlist,
+//! git commit contents, `fero.toml` metadata, and `fero build` + `fero doc`.
+
+use std::{
+    collections::{HashMap, HashSet},
+    fs, json,
+    path::Path,
+    process::Command,
+};
+
+use crate::{
+    model::{
+        CrateIndex, SemVer, VersionEntry, join_path, shard_path, valid_crate_name, valid_sha40,
+        validate_categories, validate_keywords,
+    },
+    toml_util::{load_categories, load_crate_manifest},
+};
+
+/// Runs a subprocess and returns stdout on success, or a detailed error.
+pub fn run_cmd(prog: &str, args: &[&str], cwd: Option<&str>) -> Result<String, String> {
+    let mut cmd = Command::new(prog);
+    for a in args.iter() {
+        cmd.arg(*a);
+    }
+    if let Some(d) = cwd {
+        cmd.current_dir(d);
+    }
+    let out = std::task::block_on(async { cmd.output().await })
+        .map_err(|e| format!("failed to run {}: {}", prog, e))?;
+    let stdout = String::from_utf8_lossy(out.stdout.as_slice()).into_owned();
+    let stderr = String::from_utf8_lossy(out.stderr.as_slice()).into_owned();
+    if !out.status.success() {
+        return Err(format!(
+            "{} {:?} failed:\n{}{}",
+            prog, args, stdout, stderr
+        ));
+    }
+    Ok(stdout)
+}
+
+/// Validates changed index files in a PR against `base_ref` (e.g.
+/// `origin/main`).
+pub fn validate_pr(
+    root: &str,
+    base_ref: &str,
+    fero_bin: &str,
+    skip_build: bool,
+) -> Result<(), String> {
+    let cats_path = join_path(root, "categories.toml");
+    let cats = load_categories(cats_path.as_str())?;
+    let mut allowed: HashSet<String> = HashSet::new();
+    for c in cats.iter() {
+        allowed.insert(c.slug.clone());
+    }
+
+    let diff_out = run_cmd(
+        "git",
+        &[
+            "diff",
+            "--name-status",
+            format!("{}...HEAD", base_ref).as_str(),
+        ],
+        Some(root),
+    )?;
+    let mut index_files: Vec<(String, String)> = Vec::new();
+    for raw in diff_out.lines() {
+        let line = raw.trim();
+        if line.len() == 0 {
+            continue;
+        }
+        let parts: Vec<&str> = line.split('\t').collect();
+        if parts.len() < 2 {
+            continue;
+        }
+        let status = parts[0].to_string();
+        let file = parts[parts.len() - 1].to_string();
+        if file.starts_with("index/") && file.ends_with(".json") {
+            if status.starts_with("D") {
+                return Err(format!(
+                    "deleting existing crate index '{}' is not allowed",
+                    file
+                ));
+            }
+            index_files.push((status, file));
+        }
+    }
+
+    if index_files.len() == 0 {
+        println!("registry validate: no index/*.json changes detected (categories.toml OK: {} categories)", cats.len());
+        return Ok(());
+    }
+
+    for (_, rel) in index_files.iter() {
+        validate_one_index(root, base_ref, rel.as_str(), &allowed, fero_bin, skip_build)?;
+    }
+    println!(
+        "registry validate: {} crate index file(s) verified successfully",
+        index_files.len()
+    );
+    Ok(())
+}
+
+/// Validates a single changed index JSON file against `base_ref`.
+fn validate_one_index(
+    root: &str,
+    base_ref: &str,
+    rel: &str,
+    allowed: &HashSet<String>,
+    fero_bin: &str,
+    skip_build: bool,
+) -> Result<(), String> {
+    let full = join_path(root, rel);
+    let text = fs::read_to_string(full.as_str()).map_err(|e| format!("{}: {}", rel, e))?;
+    let cur: CrateIndex =
+        json::from_str(text.as_str()).map_err(|e| format!("{}: invalid JSON: {}", rel, e))?;
+
+    if !valid_crate_name(cur.name.as_str()) {
+        return Err(format!("{}: invalid crate name '{}'", rel, cur.name));
+    }
+    let expected_rel = shard_path(cur.name.as_str());
+    if rel != expected_rel {
+        return Err(format!(
+            "{}: crate '{}' must live at '{}'",
+            rel, cur.name, expected_rel
+        ));
+    }
+    if cur.description.trim().len() == 0 {
+        return Err(format!("{}: description must not be empty", rel));
+    }
+    if cur.license.trim().len() == 0 {
+        return Err(format!("{}: license must not be empty", rel));
+    }
+    if !cur.repository.starts_with("https://") {
+        return Err(format!(
+            "{}: repository '{}' must be an https:// URL",
+            rel, cur.repository
+        ));
+    }
+    validate_categories(&cur.categories, allowed).map_err(|e| format!("{}: {}", rel, e))?;
+    validate_keywords(&cur.keywords).map_err(|e| format!("{}: {}", rel, e))?;
+    if cur.versions.len() == 0 {
+        return Err(format!("{}: must contain at least one version", rel));
+    }
+
+    // Load previous version of this index file from base_ref (if any) to
+    // enforce immutability.
+    let mut old_by_vers: HashMap<String, VersionEntry> = HashMap::new();
+    let show_arg = format!("{}:{}", base_ref, rel);
+    if let Ok(old_text) = run_cmd("git", &["show", show_arg.as_str()], Some(root)) {
+        let old: CrateIndex = json::from_str(old_text.as_str())
+            .map_err(|e| format!("{}: base JSON invalid: {}", rel, e))?;
+        if old.name != cur.name {
+            return Err(format!("{}: crate name cannot change", rel));
+        }
+        for v in old.versions.iter() {
+            old_by_vers.insert(v.vers.clone(), v.clone());
+        }
+    }
+
+    // Ensure no existing version was deleted or mutated (except flipping
+    // `yanked`).
+    let mut seen_vers: HashSet<String> = HashSet::new();
+    let mut new_versions: Vec<VersionEntry> = Vec::new();
+    for v in cur.versions.iter() {
+        SemVer::parse(v.vers.as_str()).map_err(|e| format!("{}: {}", rel, e))?;
+        if !seen_vers.insert(v.vers.clone()) {
+            return Err(format!("{}: duplicate version '{}'", rel, v.vers));
+        }
+        if let Some(old_v) = old_by_vers.get(&v.vers) {
+            let mut old_cmp = old_v.clone();
+            let mut cur_cmp = v.clone();
+            old_cmp.yanked = false;
+            cur_cmp.yanked = false;
+            if old_cmp != cur_cmp {
+                return Err(format!(
+                    "{}: version {} is already published and immutable (only 'yanked' may change)",
+                    rel, v.vers
+                ));
+            }
+        } else {
+            new_versions.push(v.clone());
+        }
+    }
+    for (ov, _) in old_by_vers.iter() {
+        if !seen_vers.contains(ov) {
+            return Err(format!(
+                "{}: previously published version {} cannot be removed",
+                rel, ov
+            ));
+        }
+    }
+
+    for nv in new_versions.iter() {
+        validate_new_version(rel, &cur, nv, allowed, fero_bin, skip_build)?;
+    }
+    Ok(())
+}
+
+fn validate_new_version(
+    rel: &str,
+    crate_idx: &CrateIndex,
+    v: &VersionEntry,
+    allowed: &HashSet<String>,
+    fero_bin: &str,
+    skip_build: bool,
+) -> Result<(), String> {
+    if !v.git.starts_with("https://") {
+        return Err(format!(
+            "{} ({}): git URL '{}' must use https://",
+            rel, v.vers, v.git
+        ));
+    }
+    if !valid_sha40(v.rev.as_str()) {
+        return Err(format!(
+            "{} ({}): rev '{}' must be a 40-character lowercase hex commit SHA",
+            rel, v.vers, v.rev
+        ));
+    }
+    if v.archive.len() > 0 || v.sha256.len() > 0 {
+        return Err(format!(
+            "{} ({}): leave 'archive' and 'sha256' empty in PRs (populated automatically on merge)",
+            rel, v.vers
+        ));
+    }
+    if v.subdir.contains("..") || v.subdir.starts_with("/") || v.subdir.contains('\\') {
+        return Err(format!("{} ({}): invalid subdir '{}'", rel, v.vers, v.subdir));
+    }
+    if skip_build {
+        return Ok(());
+    }
+
+    // Clone commit into a temporary directory, verify fero.toml, and run fero
+    // build + fero doc.
+    let work = format!(
+        "{}/fero-reg-validate-{}-{}-{}",
+        std::env::temp_dir().to_str().unwrap_or("/tmp"),
+        crate_idx.name,
+        v.vers,
+        std::process::id()
+    );
+    let _ = fs::remove_dir_all(work.as_str());
+    let clone_res = clone_commit(v.git.as_str(), v.rev.as_str(), work.as_str());
+    if let Err(e) = clone_res {
+        let _ = fs::remove_dir_all(work.as_str());
+        return Err(format!("{} ({}): {}", rel, v.vers, e));
+    }
+
+    let pkg_dir = if v.subdir.len() > 0 {
+        join_path(work.as_str(), v.subdir.as_str())
+    } else {
+        work.clone()
+    };
+    let check_res =
+        verify_checked_out_crate(rel, crate_idx, v, pkg_dir.as_str(), allowed, fero_bin);
+    let _ = fs::remove_dir_all(work.as_str());
+    check_res
+}
+
+pub fn clone_commit(git_url: &str, rev: &str, dest: &str) -> Result<(), String> {
+    fs::create_dir_all(dest).map_err(|e| format!("{}: {}", dest, e))?;
+    run_cmd("git", &["init", "-q", dest], None)?;
+    if run_cmd(
+        "git",
+        &["-C", dest, "fetch", "-q", "--depth", "1", git_url, rev],
+        None,
+    )
+    .is_err()
+    {
+        run_cmd("git", &["-C", dest, "fetch", "-q", git_url], None)?;
+    }
+    run_cmd(
+        "git",
+        &[
+            "-C",
+            dest,
+            "-c",
+            "advice.detachedHead=false",
+            "checkout",
+            "-q",
+            rev,
+        ],
+        None,
+    )?;
+    Ok(())
+}
+
+fn verify_checked_out_crate(
+    rel: &str,
+    crate_idx: &CrateIndex,
+    v: &VersionEntry,
+    pkg_dir: &str,
+    allowed: &HashSet<String>,
+    fero_bin: &str,
+) -> Result<(), String> {
+    let manifest_path = join_path(pkg_dir, "fero.toml");
+    if !Path::new(manifest_path.as_str()).exists() {
+        return Err(format!(
+            "{} ({}): missing fero.toml in repository",
+            rel, v.vers
+        ));
+    }
+    let lib_path = join_path(pkg_dir, "src/lib.fr");
+    if !Path::new(lib_path.as_str()).exists() {
+        return Err(format!(
+            "{} ({}): registry packages must be libraries with src/lib.fr",
+            rel, v.vers
+        ));
+    }
+    let m = load_crate_manifest(manifest_path.as_str())?;
+    if m.name != crate_idx.name {
+        return Err(format!(
+            "{} ({}): fero.toml name '{}' != index name '{}'",
+            rel, v.vers, m.name, crate_idx.name
+        ));
+    }
+    if m.version != v.vers {
+        return Err(format!(
+            "{} ({}): fero.toml version '{}' != index version '{}'",
+            rel, v.vers, m.version, v.vers
+        ));
+    }
+    if m.has_path_dep {
+        return Err(format!(
+            "{} ({}): published crates cannot have local path dependencies",
+            rel, v.vers
+        ));
+    }
+    if m.has_git_dep {
+        return Err(format!(
+            "{} ({}): published crates cannot have git dependencies; publish dependencies to the registry first",
+            rel, v.vers
+        ));
+    }
+    validate_categories(&m.categories, allowed)
+        .map_err(|e| format!("{} ({}): fero.toml: {}", rel, v.vers, e))?;
+    validate_keywords(&m.keywords)
+        .map_err(|e| format!("{} ({}): fero.toml: {}", rel, v.vers, e))?;
+
+    println!("validating {} {} with fero build & doc...", crate_idx.name, v.vers);
+    run_cmd(fero_bin, &["build", pkg_dir], None)?;
+    let doc_out = join_path(pkg_dir, "target/doc-check");
+    run_cmd(
+        fero_bin,
+        &["doc", "--no-deps", "-o", doc_out.as_str(), pkg_dir],
+        None,
+    )?;
+    Ok(())
+}

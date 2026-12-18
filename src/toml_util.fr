@@ -1,0 +1,389 @@
+//! Lightweight TOML parsers for `categories.toml` and crate `fero.toml`.
+
+use std::{collections::HashSet, fs};
+
+use crate::model::{Category, DepEntry};
+
+/// Parsed `[package]` metadata and `[dependencies]` from a crate's `fero.toml`.
+#[derive(Debug, Clone)]
+pub struct CrateManifest {
+    pub name: String,
+    pub version: String,
+    pub description: String,
+    pub license: String,
+    pub repository: String,
+    pub homepage: String,
+    pub authors: Vec<String>,
+    pub categories: Vec<String>,
+    pub keywords: Vec<String>,
+    pub deps: Vec<DepEntry>,
+    pub has_path_dep: bool,
+    pub has_git_dep: bool,
+}
+
+/// Parses `categories.toml` containing `[[category]]` sections.
+pub fn load_categories(path: &str) -> Result<Vec<Category>, String> {
+    let text = fs::read_to_string(path).map_err(|e| format!("{}: {}", path, e))?;
+    parse_categories(text.as_str(), path)
+}
+
+pub fn parse_categories(text: &str, path: &str) -> Result<Vec<Category>, String> {
+    let mut out: Vec<Category> = Vec::new();
+    let mut cur: Option<Category> = None;
+    let mut seen: HashSet<String> = HashSet::new();
+    for (idx, raw) in text.lines().enumerate() {
+        let line = strip_comment(raw).trim();
+        if line.len() == 0 {
+            continue;
+        }
+        if line == "[[category]]" {
+            if let Some(c) = cur.take() {
+                finish_cat(c, &mut seen, &mut out, path, idx + 1)?;
+            }
+            cur = Some(Category {
+                slug: String::new(),
+                name: String::new(),
+                description: String::new(),
+            });
+            continue;
+        }
+        if line.starts_with("[") {
+            return Err(format!("{}:{}: unexpected section {}", path, idx + 1, line));
+        }
+        let (k, v) = line
+            .split_once('=')
+            .ok_or_else(|| format!("{}:{}: expected key = value", path, idx + 1))?;
+        let key = k.trim();
+        let val = parse_str(v.trim())
+            .ok_or_else(|| format!("{}:{}: expected string value for {}", path, idx + 1, key))?;
+        let c = cur
+            .as_mut()
+            .ok_or_else(|| format!("{}:{}: key outside [[category]]", path, idx + 1))?;
+        match key {
+            "slug" => c.slug = val,
+            "name" => c.name = val,
+            "description" => c.description = val,
+            _ => {
+                return Err(format!(
+                    "{}:{}: unknown category key '{}'",
+                    path,
+                    idx + 1,
+                    key
+                ));
+            }
+        }
+    }
+    if let Some(c) = cur {
+        finish_cat(c, &mut seen, &mut out, path, 0)?;
+    }
+    Ok(out)
+}
+
+fn finish_cat(
+    c: Category,
+    seen: &mut HashSet<String>,
+    out: &mut Vec<Category>,
+    path: &str,
+    line: usize,
+) -> Result<(), String> {
+    if c.slug.len() == 0 || c.name.len() == 0 || c.description.len() == 0 {
+        return Err(format!(
+            "{}:{}: category entry requires slug, name, and description",
+            path, line
+        ));
+    }
+    if !seen.insert(c.slug.clone()) {
+        return Err(format!("{}: duplicate category slug '{}'", path, c.slug));
+    }
+    out.push(c);
+    Ok(())
+}
+
+/// Parses a crate's `fero.toml` for validation and packaging.
+pub fn load_crate_manifest(path: &str) -> Result<CrateManifest, String> {
+    let text = fs::read_to_string(path).map_err(|e| format!("{}: {}", path, e))?;
+    parse_crate_manifest(text.as_str(), path)
+}
+
+pub fn parse_crate_manifest(text: &str, path: &str) -> Result<CrateManifest, String> {
+    let mut m = CrateManifest {
+        name: String::new(),
+        version: String::new(),
+        description: String::new(),
+        license: String::new(),
+        repository: String::new(),
+        homepage: String::new(),
+        authors: Vec::new(),
+        categories: Vec::new(),
+        keywords: Vec::new(),
+        deps: Vec::new(),
+        has_path_dep: false,
+        has_git_dep: false,
+    };
+    let mut section = String::new();
+    let lines: Vec<&str> = text.lines().collect();
+    let mut i = 0;
+    while i < lines.len() {
+        let line = strip_comment(lines[i]).trim();
+        i += 1;
+        if line.len() == 0 {
+            continue;
+        }
+        if line.starts_with("[") && line.ends_with("]") {
+            section = line[1..line.len() - 1].trim().to_string();
+            continue;
+        }
+        let Some((k, v0)) = line.split_once('=') else {
+            continue;
+        };
+        let key = k.trim();
+        // Support multi-line arrays `[ ... ]` and inline tables `{ ... }`.
+        let mut val_buf = v0.trim().to_string();
+        while !balanced(val_buf.as_str()) && i < lines.len() {
+            val_buf.push(' ');
+            val_buf.push_str(strip_comment(lines[i]).trim());
+            i += 1;
+        }
+        let val = val_buf.trim();
+        if section == "package" {
+            match key {
+                "name" => {
+                    if let Some(s) = parse_str(val) {
+                        m.name = s;
+                    }
+                }
+                "version" => {
+                    if let Some(s) = parse_str(val) {
+                        m.version = s;
+                    }
+                }
+                "description" => {
+                    if let Some(s) = parse_str(val) {
+                        m.description = s;
+                    }
+                }
+                "license" => {
+                    if let Some(s) = parse_str(val) {
+                        m.license = s;
+                    }
+                }
+                "repository" => {
+                    if let Some(s) = parse_str(val) {
+                        m.repository = s;
+                    }
+                }
+                "homepage" => {
+                    if let Some(s) = parse_str(val) {
+                        m.homepage = s;
+                    }
+                }
+                "authors" => m.authors = parse_str_array(val, path, i)?,
+                "categories" => m.categories = parse_str_array(val, path, i)?,
+                "keywords" => m.keywords = parse_str_array(val, path, i)?,
+                _ => {}
+            }
+        } else if section == "dependencies" {
+            if let Some(ver) = parse_str(val) {
+                m.deps.push(DepEntry {
+                    name: key.to_string(),
+                    version: ver,
+                });
+            } else if val.starts_with("{") && val.ends_with("}") {
+                let inner = val[1..val.len() - 1].trim();
+                let mut pkg = key.to_string();
+                let mut ver = String::new();
+                for part in split_top_level(inner, ',') {
+                    let p = part.trim();
+                    if p.len() == 0 {
+                        continue;
+                    }
+                    if let Some((dk, dv)) = p.split_once('=') {
+                        let dk = dk.trim();
+                        let dv = dv.trim();
+                        if dk == "path" {
+                            m.has_path_dep = true;
+                        } else if dk == "git" {
+                            m.has_git_dep = true;
+                        } else if dk == "package" {
+                            if let Some(s) = parse_str(dv) {
+                                pkg = s;
+                            }
+                        } else if dk == "version" {
+                            if let Some(s) = parse_str(dv) {
+                                ver = s;
+                            }
+                        }
+                    }
+                }
+                if ver.len() > 0 {
+                    m.deps.push(DepEntry {
+                        name: pkg,
+                        version: ver,
+                    });
+                }
+            }
+        }
+    }
+    Ok(m)
+}
+
+fn strip_comment(line: &str) -> &str {
+    let b = line.as_bytes();
+    let mut in_str = false;
+    let mut esc = false;
+    for i in 0..b.len() {
+        let c = b[i];
+        if in_str {
+            if esc {
+                esc = false;
+            } else if c == b'\\' {
+                esc = true;
+            } else if c == b'"' {
+                in_str = false;
+            }
+        } else if c == b'"' {
+            in_str = true;
+        } else if c == b'#' {
+            return &line[0..i];
+        }
+    }
+    line
+}
+
+fn balanced(s: &str) -> bool {
+    let b = s.as_bytes();
+    let mut in_str = false;
+    let mut esc = false;
+    let mut depth: i32 = 0;
+    for c in b.iter() {
+        if in_str {
+            if esc {
+                esc = false;
+            } else if *c == b'\\' {
+                esc = true;
+            } else if *c == b'"' {
+                in_str = false;
+            }
+        } else if *c == b'"' {
+            in_str = true;
+        } else if *c == b'[' || *c == b'{' {
+            depth += 1;
+        } else if *c == b']' || *c == b'}' {
+            depth -= 1;
+        }
+    }
+    !in_str && depth <= 0
+}
+
+fn parse_str(s: &str) -> Option<String> {
+    if s.len() < 2 || !s.starts_with("\"") || !s.ends_with("\"") {
+        return None;
+    }
+    let inner = &s[1..s.len() - 1];
+    let mut out = String::new();
+    let b = inner.as_bytes();
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'\\' && i + 1 < b.len() {
+            i += 1;
+            match b[i] {
+                b'n' => out.push('\n'),
+                b'r' => out.push('\r'),
+                b't' => out.push('\t'),
+                b'"' => out.push('"'),
+                b'\\' => out.push('\\'),
+                other => out.push(other as char),
+            }
+        } else {
+            out.push(b[i] as char);
+        }
+        i += 1;
+    }
+    Some(out)
+}
+
+fn parse_str_array(s: &str, path: &str, line: usize) -> Result<Vec<String>, String> {
+    if !s.starts_with("[") || !s.ends_with("]") {
+        return Err(format!("{}:{}: expected array [...]", path, line));
+    }
+    let inner = s[1..s.len() - 1].trim();
+    let mut out: Vec<String> = Vec::new();
+    if inner.len() == 0 {
+        return Ok(out);
+    }
+    for part in split_top_level(inner, ',') {
+        let p = part.trim();
+        if p.len() == 0 {
+            continue;
+        }
+        let v = parse_str(p)
+            .ok_or_else(|| format!("{}:{}: expected string in array, got {}", path, line, p))?;
+        out.push(v);
+    }
+    Ok(out)
+}
+
+fn split_top_level(s: &str, sep: char) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let mut cur = String::new();
+    let mut in_str = false;
+    let mut esc = false;
+    let mut depth: i32 = 0;
+    for ch in s.chars() {
+        if in_str {
+            cur.push(ch);
+            if esc {
+                esc = false;
+            } else if ch == '\\' {
+                esc = true;
+            } else if ch == '"' {
+                in_str = false;
+            }
+        } else if ch == '"' {
+            in_str = true;
+            cur.push(ch);
+        } else if ch == '[' || ch == '{' {
+            depth += 1;
+            cur.push(ch);
+        } else if ch == ']' || ch == '}' {
+            depth -= 1;
+            cur.push(ch);
+        } else if ch == sep && depth == 0 {
+            out.push(cur);
+            cur = String::new();
+        } else {
+            cur.push(ch);
+        }
+    }
+    if cur.len() > 0 {
+        out.push(cur);
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_cats_and_manifest() {
+        let cats = parse_categories(
+            "[[category]]\nslug = \"web\"\nname = \"Web\"\ndescription = \"HTTP\"\n",
+            "categories.toml",
+        )
+        .unwrap();
+        assert_eq!(cats.len(), 1);
+        assert_eq!(cats[0].slug, "web");
+
+        let m = parse_crate_manifest(
+            "[package]\nname = \"demo\"\nversion = \"0.1.0\"\ndescription = \"hi\"\nlicense = \"MIT\"\nrepository = \"https://github.com/a/b\"\ncategories = [\"web\"]\nkeywords = [\"http\", \"fast\"]\n[dependencies]\nfoo = \"0.2.0\"\nbar = { package = \"real-bar\", version = \"1.0.0\" }\n",
+            "fero.toml",
+        )
+        .unwrap();
+        assert_eq!(m.name, "demo");
+        assert_eq!(m.categories, vec!["web".to_string()]);
+        assert_eq!(m.deps.len(), 2);
+        assert_eq!(m.deps[1].name, "real-bar");
+        assert!(!m.has_path_dep);
+    }
+}

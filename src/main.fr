@@ -1,0 +1,165 @@
+//! CLI tool for `fero-lang/registry` written in Fero.
+
+mod model;
+mod publish;
+mod site;
+mod toml_util;
+mod validate;
+mod zip;
+
+use std::{
+    cli::{Args, Parser, Subcommand},
+    process,
+};
+
+#[derive(Parser)]
+#[command(name = "registry-tool", arg_required_else_help)]
+struct Cli {
+    #[command(subcommand)]
+    cmd: Cmd,
+}
+
+#[derive(Subcommand)]
+enum Cmd {
+    /// Validate PR changes against categories.toml, immutability rules, and fero build/doc
+    Validate(ValidateArgs),
+    /// Publish pending crate versions (zip + SHA-256 + GitHub Release + incremental docs + site)
+    Publish(PublishArgs),
+    /// Render top-level catalog pages (home, categories, crates, search index) without rebuilding
+    /// docs
+    Site(SiteArgs),
+    /// Verify categories.toml syntax and uniqueness
+    CheckCategories {
+        /// Registry repository root (default ".")
+        #[arg(long)]
+        root: Option<String>,
+    },
+    /// Pack a directory into a deterministic .zip and print its SHA-256
+    Pack {
+        /// Source directory
+        dir: String,
+        /// Output .zip path
+        out: String,
+    },
+}
+
+#[derive(Args)]
+struct ValidateArgs {
+    /// Registry repository root (default ".")
+    #[arg(long)]
+    root: Option<String>,
+    /// Base git ref to diff against (default "origin/main")
+    #[arg(long)]
+    base: Option<String>,
+    /// Path to fero binary (default "fero")
+    #[arg(long)]
+    fero: Option<String>,
+    /// Skip cloning and running fero build/doc (metadata checks only)
+    #[arg(long)]
+    skip_build: bool,
+}
+
+#[derive(Args)]
+struct PublishArgs {
+    /// Registry repository root (default ".")
+    #[arg(long)]
+    root: Option<String>,
+    /// Output directory for gh-pages site (default ".work/site")
+    #[arg(long)]
+    site: Option<String>,
+    /// GitHub repo slug for Releases (default "fero-lang/registry")
+    #[arg(long)]
+    repo: Option<String>,
+    /// Path to fero binary (default "fero")
+    #[arg(long)]
+    fero: Option<String>,
+    /// Pack and build docs locally without creating GitHub Releases or rewriting index files
+    #[arg(long)]
+    dry_run: bool,
+}
+
+#[derive(Args)]
+struct SiteArgs {
+    /// Registry repository root (default ".")
+    #[arg(long)]
+    root: Option<String>,
+    /// Output directory for gh-pages site (default ".work/site")
+    #[arg(long)]
+    site: Option<String>,
+}
+
+fn main() {
+    let cli = Cli::parse();
+    let res = match &cli.cmd {
+        Cmd::Validate(a) => {
+            let root = a.root.clone().unwrap_or(".".to_string());
+            let base = a.base.clone().unwrap_or("origin/main".to_string());
+            let fero = a.fero.clone().unwrap_or("fero".to_string());
+            validate::validate_pr(root.as_str(), base.as_str(), fero.as_str(), a.skip_build)
+        }
+        Cmd::Publish(a) => {
+            let root = a.root.clone().unwrap_or(".".to_string());
+            let site_dir = a.site.clone().unwrap_or(".work/site".to_string());
+            let repo = a.repo.clone().unwrap_or("fero-lang/registry".to_string());
+            let fero = a.fero.clone().unwrap_or("fero".to_string());
+            publish::publish_pending(
+                root.as_str(),
+                site_dir.as_str(),
+                repo.as_str(),
+                fero.as_str(),
+                a.dry_run,
+            )
+            .map(|_| ())
+        }
+        Cmd::Site(a) => {
+            let root = a.root.clone().unwrap_or(".".to_string());
+            let site_dir = a.site.clone().unwrap_or(".work/site".to_string());
+            let cats = match toml_util::load_categories(
+                model::join_path(root.as_str(), "categories.toml").as_str(),
+            ) {
+                Ok(c) => c,
+                Err(e) => {
+                    eprintln!("error: {}", e);
+                    process::exit(1);
+                }
+            };
+            let crates = match model::load_all_crates(root.as_str()) {
+                Ok(c) => c,
+                Err(e) => {
+                    eprintln!("error: {}", e);
+                    process::exit(1);
+                }
+            };
+            site::render_site(site_dir.as_str(), &crates, &cats)
+        }
+        Cmd::CheckCategories { root } => {
+            let r = root.clone().unwrap_or(".".to_string());
+            let p = model::join_path(r.as_str(), "categories.toml");
+            match toml_util::load_categories(p.as_str()) {
+                Ok(cats) => {
+                    println!("categories.toml OK ({} categories)", cats.len());
+                    Ok(())
+                }
+                Err(e) => Err(e),
+            }
+        }
+        Cmd::Pack { dir, out } => match zip::pack_dir(dir.as_str()) {
+            Ok(bytes) => {
+                use std::crypto::sha2::{Digest, Sha256};
+                let sha = std::hex::encode(Sha256::digest(bytes.as_slice()));
+                match std::fs::write(out.as_str(), bytes.as_slice()) {
+                    Ok(_) => {
+                        println!("packed {} ({} bytes, sha256={})", out, bytes.len(), sha);
+                        Ok(())
+                    }
+                    Err(e) => Err(format!("{}: {}", out, e)),
+                }
+            }
+            Err(e) => Err(e),
+        },
+    };
+    if let Err(e) = res {
+        eprintln!("error: {}", e);
+        process::exit(1);
+    }
+}
