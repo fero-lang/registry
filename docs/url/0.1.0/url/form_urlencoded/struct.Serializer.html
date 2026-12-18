@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Serializer in url::form_urlencoded - fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../url/index.html">url</a></h2>
+<h3><a href="#implementations">Methods</a></h3>
+<ul class="block"><li><a href="#method.append_key_only">append_key_only</a></li><li><a href="#method.append_pair">append_pair</a></li><li><a href="#method.clear">clear</a></li><li><a href="#method.extend_pairs">extend_pairs</a></li><li><a href="#method.finish">finish</a></li><li><a href="#method.for_suffix">for_suffix</a></li><li><a href="#method.new">new</a></li></ul>
+<h3><a href="../../url/form_urlencoded/index.html">In url::form_urlencoded</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<h1 class="title">Struct <a href="../../url/index.html">url</a>::<a href="../../url/form_urlencoded/index.html">form_urlencoded</a>::<span class="struct">Serializer</span></h1>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">struct</span> <span class="struct">Serializer</span>&lt;'a&gt; {
+    <span class="comment">/* private fields */</span>
+}</code></pre>
+<div class="docblock"><p>A builder of an <code>application/x-www-form-urlencoded</code> string.</p>
+<p>A <code>Serializer</code> appends encoded name/value pairs, separated by <code>&amp;</code>, to a
+<code>String</code> (<a href="../../url/form_urlencoded/struct.Serializer.html#method.new"><code>Serializer::new</code></a>, <a href="../../url/form_urlencoded/struct.Serializer.html#method.for_suffix"><code>Serializer::for_suffix</code></a>) or to the
+query of a URL (<a href="../../url/struct.Url.html#method.query_pairs_mut"><code>Url::query_pairs_mut</code></a>, which updates the URL with
+each call). Its methods return <code>&amp;mut Serializer&lt;'a&gt;</code>, so calls can be
+chained; <a href="../../url/form_urlencoded/struct.Serializer.html#method.finish"><code>finish</code></a> returns the result.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> url::form_urlencoded::Serializer;
+
+<span class="kw">let</span> body = Serializer::new(String::new())
+    .append_pair(<span class="string">&quot;name&quot;</span>, <span class="string">&quot;Ann Lee&quot;</span>)
+    .append_pair(<span class="string">&quot;note&quot;</span>, <span class="string">&quot;1+1=2&quot;</span>)
+    .append_key_only(<span class="string">&quot;subscribe&quot;</span>)
+    .finish();
+<span class="macro">assert_eq</span>!(body, <span class="string">&quot;name=Ann+Lee&amp;note=1%2B1%3D2&amp;subscribe&quot;</span>);</code></pre>
+</div>
+<h2 id="implementations" class="section">Implementations</h2>
+<details class="impl" open><summary><h3 class="code-header"><span class="kw">impl</span>&lt;'a&gt; <a class="struct" href="../../url/form_urlencoded/struct.Serializer.html" title="struct url::url::form_urlencoded::Serializer">Serializer</a>&lt;'a&gt;</h3></summary>
+<div class="impl-items"><section id="method.new" class="method"><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.new">new</a>(target: String) -&gt; <a class="struct" href="../../url/form_urlencoded/struct.Serializer.html" title="struct url::url::form_urlencoded::Serializer">Serializer</a>&lt;'a&gt;</h4></section>
+<div class="docblock"><p>Creates a serializer that appends pairs to <code>target</code>.</p>
+<p>What <code>target</code> holds is taken as pairs already serialized (as the
+form_urlencoded crate's <code>Serializer::new</code>, which is <code>for_suffix(target, 0)</code>): a <code>&amp;</code> is written before the next pair if it is not empty, and
+<a href="../../url/form_urlencoded/struct.Serializer.html#method.clear"><code>clear</code></a> removes it too. To keep a prefix that is
+not pairs, use <a href="../../url/form_urlencoded/struct.Serializer.html#method.for_suffix"><code>for_suffix</code></a>.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> url::form_urlencoded::Serializer;
+
+<span class="kw">let</span> s = Serializer::new(String::new())
+    .append_pair(<span class="string">&quot;a&quot;</span>, <span class="string">&quot;1&quot;</span>)
+    .append_pair(<span class="string">&quot;b&quot;</span>, <span class="string">&quot;2&quot;</span>)
+    .finish();
+<span class="macro">assert_eq</span>!(s, <span class="string">&quot;a=1&amp;b=2&quot;</span>);</code></pre>
+</div>
+<section id="method.for_suffix" class="method"><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.for_suffix">for_suffix</a>(target: String, start: <span class="primitive">usize</span>) -&gt; <a class="struct" href="../../url/form_urlencoded/struct.Serializer.html" title="struct url::url::form_urlencoded::Serializer">Serializer</a>&lt;'a&gt;</h4></section>
+<div class="docblock"><p>Creates a serializer for the part of <code>target</code> from byte <code>start</code>.</p>
+<p>What is before <code>start</code> is kept as it is; what is from <code>start</code> on is
+taken as pairs already serialized, so a <code>&amp;</code> is written before the
+next pair if there are any.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> url::form_urlencoded::Serializer;
+
+<span class="kw">let</span> s = Serializer::for_suffix(<span class="string">&quot;/search?q=x&quot;</span>.to_string(), <span class="number">8</span>)
+    .append_pair(<span class="string">&quot;page&quot;</span>, <span class="string">&quot;2&quot;</span>)
+    .finish();
+<span class="macro">assert_eq</span>!(s, <span class="string">&quot;/search?q=x&amp;page=2&quot;</span>);</code></pre>
+</div>
+<section id="method.clear" class="method"><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.clear">clear</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; &amp;mut <a class="struct" href="../../url/form_urlencoded/struct.Serializer.html" title="struct url::url::form_urlencoded::Serializer">Serializer</a>&lt;'a&gt;</h4></section>
+<div class="docblock"><p>Removes the pairs (everything from the start position).</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> url::Url;
+
+<span class="kw">let</span> <span class="kw">mut</span> u = Url::parse(<span class="string">&quot;https://example.com/?a=1&amp;b=2&quot;</span>).unwrap();
+u.query_pairs_mut().clear().append_pair(<span class="string">&quot;c&quot;</span>, <span class="string">&quot;3&quot;</span>);
+<span class="macro">assert_eq</span>!(u.query(), Some(<span class="string">&quot;c=3&quot;</span>));</code></pre>
+</div>
+<section id="method.append_pair" class="method"><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.append_pair">append_pair</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, name: &amp;<span class="primitive">str</span>, value: &amp;<span class="primitive">str</span>) -&gt; &amp;mut <a class="struct" href="../../url/form_urlencoded/struct.Serializer.html" title="struct url::url::form_urlencoded::Serializer">Serializer</a>&lt;'a&gt;</h4></section>
+<div class="docblock"><p>Appends a name/value pair, both encoded.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> url::form_urlencoded::Serializer;
+
+<span class="kw">let</span> s = Serializer::new(String::new())
+    .append_pair(<span class="string">&quot;q&quot;</span>, <span class="string">&quot;rust &amp; fero&quot;</span>)
+    .finish();
+<span class="macro">assert_eq</span>!(s, <span class="string">&quot;q=rust+%26+fero&quot;</span>);</code></pre>
+</div>
+<section id="method.append_key_only" class="method"><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.append_key_only">append_key_only</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, name: &amp;<span class="primitive">str</span>) -&gt; &amp;mut <a class="struct" href="../../url/form_urlencoded/struct.Serializer.html" title="struct url::url::form_urlencoded::Serializer">Serializer</a>&lt;'a&gt;</h4></section>
+<div class="docblock"><p>Appends a name without a value (and without <code>=</code>).</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> url::form_urlencoded::Serializer;
+
+<span class="kw">let</span> s = Serializer::new(String::new())
+    .append_pair(<span class="string">&quot;a&quot;</span>, <span class="string">&quot;1&quot;</span>)
+    .append_key_only(<span class="string">&quot;flag&quot;</span>)
+    .finish();
+<span class="macro">assert_eq</span>!(s, <span class="string">&quot;a=1&amp;flag&quot;</span>);</code></pre>
+</div>
+<section id="method.extend_pairs" class="method"><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.extend_pairs">extend_pairs</a>&lt;I, K, V&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, iter: I) -&gt; &amp;mut <a class="struct" href="../../url/form_urlencoded/struct.Serializer.html" title="struct url::url::form_urlencoded::Serializer">Serializer</a>&lt;'a&gt;
+<span class="where">where
+    I: IntoIterator&lt;Item = (K, V)&gt;,
+    K: AsRef&lt;<span class="primitive">str</span>&gt;,
+    V: AsRef&lt;<span class="primitive">str</span>&gt;</span></h4></section>
+<div class="docblock"><p>Appends the name/value pairs of an iterator.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> url::form_urlencoded::Serializer;
+
+<span class="kw">let</span> s = Serializer::new(String::new())
+    .extend_pairs([(<span class="string">&quot;x&quot;</span>, <span class="string">&quot;1&quot;</span>), (<span class="string">&quot;y&quot;</span>, <span class="string">&quot;a b&quot;</span>)])
+    .finish();
+<span class="macro">assert_eq</span>!(s, <span class="string">&quot;x=1&amp;y=a+b&quot;</span>);</code></pre>
+</div>
+<section id="method.finish" class="method"><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.finish">finish</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; String</h4></section>
+<div class="docblock"><p>Returns the serialized string (for a serializer of a URL's query,
+the query).</p>
+<p>The serializer can still be used afterwards (the crate's <code>finish</code>
+may only be called once).</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> url::Url;
+
+<span class="kw">let</span> <span class="kw">mut</span> u = Url::parse(<span class="string">&quot;https://example.com/?a=1&quot;</span>).unwrap();
+<span class="kw">let</span> q = u.query_pairs_mut().append_pair(<span class="string">&quot;b&quot;</span>, <span class="string">&quot;2&quot;</span>).finish();
+<span class="macro">assert_eq</span>!(q, <span class="string">&quot;a=1&amp;b=2&quot;</span>);</code></pre>
+</div>
+</div></details>
+</section>
+</main>
+<script data-fero-registry-crate="url" data-fero-registry-vers="0.1.0" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

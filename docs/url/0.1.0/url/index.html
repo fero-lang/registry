@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>url - fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../url/index.html">url</a></h2>
+<ul class="block">
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<h1 class="title">Crate <span class="mod">url</span></h1>
+<div class="docblock"><p>URL parsing and manipulation, as the url crate.</p>
+<p><a href="../url/struct.Url.html"><code>Url</code></a> parses and serializes URLs following the
+<a href="https://url.spec.whatwg.org/">WHATWG URL Standard</a>, the way web
+browsers do (the implementation follows Go's net/url where the two
+agree). Its accessors return the parts of a URL (scheme, user name,
+host, port, path, query, fragment), its setters change them, and
+<a href="../url/struct.Url.html#method.join"><code>Url::join</code></a> resolves a relative URL against it.</p>
+<p>The submodules <a href="../url/form_urlencoded/index.html"><code>form_urlencoded</code></a> (<code>application/x-www-form-urlencoded</code>
+query strings) and <a href="../url/percent_encoding/index.html"><code>percent_encoding</code></a> are the crates of the same names.</p>
+<p>Unlike the url crate, non-ASCII host names are rejected with
+<a href="../url/enum.ParseError.html#variant.IdnaError"><code>ParseError::IdnaError</code></a> (there are no IDNA tables), and a URL is sliced
+with <a href="../url/struct.Url.html#method.slice"><code>Url::slice</code></a> instead of indexing with a range of <a href="../url/enum.Position.html"><code>Position</code></a>s.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> url::{Host, Url};
+
+<span class="kw">let</span> u = Url::parse(<span class="string">&quot;https://user@example.com:8443/a/b?x=1#top&quot;</span>).unwrap();
+<span class="macro">assert_eq</span>!(u.scheme(), <span class="string">&quot;https&quot;</span>);
+<span class="macro">assert_eq</span>!(u.username(), <span class="string">&quot;user&quot;</span>);
+<span class="macro">assert_eq</span>!(u.host_str(), Some(<span class="string">&quot;example.com&quot;</span>));
+<span class="macro">assert_eq</span>!(u.host(), Some(Host::Domain(<span class="string">&quot;example.com&quot;</span>)));
+<span class="macro">assert_eq</span>!(u.port(), Some(<span class="number">8443</span>));
+<span class="macro">assert_eq</span>!(u.path(), <span class="string">&quot;/a/b&quot;</span>);
+<span class="macro">assert_eq</span>!(u.query(), Some(<span class="string">&quot;x=1&quot;</span>));
+<span class="macro">assert_eq</span>!(u.fragment(), Some(<span class="string">&quot;top&quot;</span>));
+
+<span class="comment">// Resolving a relative URL.</span>
+<span class="kw">let</span> v = u.join(<span class="string">&quot;../c?y=2&quot;</span>).unwrap();
+<span class="macro">assert_eq</span>!(v.as_str(), <span class="string">&quot;https://user@example.com:8443/c?y=2&quot;</span>);</code></pre>
+<p>Reading and building a query string:</p>
+<pre class="fero"><code><span class="kw">use</span> std::borrow::Cow;
+<span class="kw">use</span> url::Url;
+
+<span class="kw">let</span> <span class="kw">mut</span> u = Url::parse(<span class="string">&quot;https://example.com/search?q=fero+lang&amp;page=2&quot;</span>).unwrap();
+<span class="kw">let</span> pairs: Vec&lt;(Cow&lt;str&gt;, Cow&lt;str&gt;)&gt; = u.query_pairs().collect();
+<span class="macro">assert_eq</span>!(pairs[<span class="number">0</span>].<span class="number">0</span>.as_ref(), <span class="string">&quot;q&quot;</span>);
+<span class="macro">assert_eq</span>!(pairs[<span class="number">0</span>].<span class="number">1</span>.as_ref(), <span class="string">&quot;fero lang&quot;</span>);
+<span class="macro">assert_eq</span>!(pairs[<span class="number">1</span>].<span class="number">0</span>.as_ref(), <span class="string">&quot;page&quot;</span>);
+<span class="macro">assert_eq</span>!(pairs[<span class="number">1</span>].<span class="number">1</span>.as_ref(), <span class="string">&quot;2&quot;</span>);
+
+u.query_pairs_mut().append_pair(<span class="string">&quot;lang&quot;</span>, <span class="string">&quot;en &amp; fr&quot;</span>);
+<span class="macro">assert_eq</span>!(u.as_str(), <span class="string">&quot;https://example.com/search?q=fero+lang&amp;page=2&amp;lang=en+%26+fr&quot;</span>);</code></pre>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<dl class="items">
+<dt><a class="mod" href="form_urlencoded/index.html">form_urlencoded</a></dt><dd>Parser and serializer for the <code>application/x-www-form-urlencoded</code>
+syntax, as the form_urlencoded crate.</dd>
+<dt><a class="mod" href="percent_encoding/index.html">percent_encoding</a></dt><dd>Percent-encoding and decoding of byte strings, as the percent-encoding
+crate.</dd>
+</dl>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Origin.html">Origin</a></dt><dd>The origin of a URL, as <a href="../url/struct.Url.html#method.origin"><code>Url::origin</code></a> returns it.</dd>
+<dt><a class="struct" href="struct.ParseOptions.html">ParseOptions</a></dt><dd>Options for parsing a URL, made by <a href="../url/struct.Url.html#method.options"><code>Url::options</code></a>.</dd>
+<dt><a class="struct" href="struct.Url.html">Url</a></dt><dd>A parsed URL record.</dd>
+</dl>
+<h2 id="enums" class="section">Enums</h2>
+<dl class="items">
+<dt><a class="enum" href="enum.Host.html">Host</a></dt><dd>The host name of a URL.</dd>
+<dt><a class="enum" href="enum.ParseError.html">ParseError</a></dt><dd>Errors that can occur during parsing.</dd>
+<dt><a class="enum" href="enum.Position.html">Position</a></dt><dd>A position in a URL's serialization, for <a href="../url/struct.Url.html#method.slice"><code>Url::slice</code></a>.</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.default_port.html">default_port</a></dt><dd>Returns the default port of a special scheme.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="url" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

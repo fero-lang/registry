@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeflateEncoder in compress::write - fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../compress/index.html">compress</a></h2>
+<h3><a href="#implementations">Methods</a></h3>
+<ul class="block"><li><a href="#method.finish">finish</a></li><li><a href="#method.get_mut">get_mut</a></li><li><a href="#method.get_ref">get_ref</a></li><li><a href="#method.new">new</a></li><li><a href="#method.total_in">total_in</a></li><li><a href="#method.total_out">total_out</a></li><li><a href="#method.try_finish">try_finish</a></li></ul>
+<h3><a href="#trait-implementations">Trait Implementations</a></h3>
+<ul class="block"><li>Drop</li><li>Write</li></ul>
+<h3><a href="../../compress/write/index.html">In compress::write</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<h1 class="title">Struct <a href="../../compress/index.html">compress</a>::<a href="../../compress/write/index.html">write</a>::<span class="struct">DeflateEncoder</span></h1>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">struct</span> <span class="struct">DeflateEncoder</span>&lt;W: Write&gt; {
+    <span class="comment">/* private fields */</span>
+}</code></pre>
+<div class="docblock"><p>A DEFLATE encoder, or compressor: it compresses the bytes written
+to it into raw DEFLATE data (RFC 1951), which it writes to the
+underlying writer.</p>
+<p>Dropping the encoder finishes the stream (ignoring I/O errors); call
+<a href="../../compress/write/struct.DeflateEncoder.html#method.finish"><code>DeflateEncoder::finish</code></a> or <a href="../../compress/write/struct.DeflateEncoder.html#method.try_finish"><code>DeflateEncoder::try_finish</code></a> to check
+for errors.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> std::io::{Read, Write};
+<span class="kw">use</span> compress::{Compression, read::DeflateDecoder, write::DeflateEncoder};
+
+<span class="kw">let</span> <span class="kw">mut</span> e = DeflateEncoder::new(Vec::new(), Compression::<span class="kw">default</span>());
+e.write_all(<span class="string">b&quot;foo bar baz foo bar baz&quot;</span>).unwrap();
+<span class="macro">assert_eq</span>!(e.total_in(), <span class="number">23</span>);
+<span class="kw">let</span> raw = e.finish().unwrap();
+
+<span class="kw">let</span> <span class="kw">mut</span> s = String::new();
+DeflateDecoder::new(raw.as_slice())
+    .read_to_string(&amp;<span class="kw">mut</span> s)
+    .unwrap();
+<span class="macro">assert_eq</span>!(s, <span class="string">&quot;foo bar baz foo bar baz&quot;</span>);</code></pre>
+</div>
+<h2 id="implementations" class="section">Implementations</h2>
+<details class="impl" open><summary><h3 class="code-header"><span class="kw">impl</span>&lt;W: Write&gt; <a class="struct" href="../../compress/write/struct.DeflateEncoder.html" title="struct compress::compress::write::DeflateEncoder">DeflateEncoder</a>&lt;W&gt;</h3></summary>
+<div class="impl-items"><section id="method.new" class="method"><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.new">new</a>(w: W, level: <a class="struct" href="../../compress/struct.Compression.html" title="struct compress::compress::Compression">Compression</a>) -&gt; <a class="struct" href="../../compress/write/struct.DeflateEncoder.html" title="struct compress::compress::write::DeflateEncoder">DeflateEncoder</a>&lt;W&gt;</h4></section>
+<div class="docblock"><p>Creates an encoder that writes raw DEFLATE data compressed at
+<code>level</code> to <code>w</code>.</p>
+</div>
+<section id="method.try_finish" class="method"><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.try_finish">try_finish</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; Result&lt;()&gt;</h4></section>
+<div class="docblock"><p>Writes the rest of the compressed data and the end of the
+stream to the underlying writer, keeping the encoder.</p>
+<p>Nothing may be written after it.</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p>The underlying writer's errors.</p>
+</div>
+<section id="method.finish" class="method"><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.finish">finish</a>(<span class="kw">mut</span> <span class="kw">self</span>) -&gt; Result&lt;W&gt;</h4></section>
+<div class="docblock"><p>Writes the rest of the compressed data and the end of the
+stream, and returns the underlying writer.</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p>The underlying writer's errors.</p>
+</div>
+<section id="method.get_ref" class="method"><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_ref">get_ref</a>(&amp;<span class="kw">self</span>) -&gt; &amp;W</h4></section>
+<div class="docblock"><p>Returns a reference to the underlying writer.</p>
+</div>
+<section id="method.get_mut" class="method"><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_mut">get_mut</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; &amp;mut W</h4></section>
+<div class="docblock"><p>Returns a mutable reference to the underlying writer.</p>
+<p>Writing to it directly may corrupt the compressed stream.</p>
+</div>
+<section id="method.total_in" class="method"><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.total_in">total_in</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u64</span></h4></section>
+<div class="docblock"><p>Returns the number of uncompressed bytes written to the encoder so
+far.</p>
+</div>
+<section id="method.total_out" class="method"><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.total_out">total_out</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u64</span></h4></section>
+<div class="docblock"><p>Returns the number of compressed bytes written to the underlying
+writer so far.</p>
+</div>
+</div></details>
+<h2 id="trait-implementations" class="section">Trait Implementations</h2>
+<details class="impl"><summary><h3 class="code-header"><span class="kw">impl</span>&lt;W: Write&gt; Drop <span class="kw">for</span> <a class="struct" href="../../compress/write/struct.DeflateEncoder.html" title="struct compress::compress::write::DeflateEncoder">DeflateEncoder</a>&lt;W&gt;</h3></summary>
+<div class="impl-items"><section class="method"><h4 class="code-header"><span class="kw">fn</span> <span class="fn">drop</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>)</h4></section>
+<div class="docblock">Runs the destructor (called by the compiler only; use
+<code>std::mem::drop</code> to drop early).</div>
+</div></details>
+<details class="impl"><summary><h3 class="code-header"><span class="kw">impl</span>&lt;W: Write&gt; Write <span class="kw">for</span> <a class="struct" href="../../compress/write/struct.DeflateEncoder.html" title="struct compress::compress::write::DeflateEncoder">DeflateEncoder</a>&lt;W&gt;</h3></summary>
+<div class="impl-items"><section class="method"><h4 class="code-header"><span class="kw">fn</span> <span class="fn">write</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, buf: &amp;[<span class="primitive">u8</span>]) -&gt; Result&lt;<span class="primitive">usize</span>&gt;</h4></section>
+<div class="docblock">Writes from buf: how many bytes it took.</div>
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <span class="fn">flush</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; Result&lt;()&gt;</h4></section>
+<div class="docblock">A sync flush: everything written so far can be decoded.</div>
+</div></details>
+</section>
+</main>
+<script data-fero-registry-crate="compress" data-fero-registry-vers="0.1.0" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

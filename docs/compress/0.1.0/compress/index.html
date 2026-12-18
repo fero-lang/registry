@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>compress - fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../compress/index.html">compress</a></h2>
+<ul class="block">
+<li><a href="#reexports">Re-exports</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<h1 class="title">Crate <span class="mod">compress</span></h1>
+<div class="docblock"><p>DEFLATE, zlib and gzip compression and decompression.</p>
+<p>This module covers what Go's <code>compress/flate</code>, <code>compress/zlib</code> and
+<code>compress/gzip</code> packages do, with the API of Rust's <a href="https://docs.rs/flate2">flate2</a> crate. Three
+formats are supported, all built on the DEFLATE algorithm:</p>
+<ul>
+<li>raw DEFLATE (<a href="https://www.rfc-editor.org/rfc/rfc1951">RFC 1951</a>): <a href="../compress/read/struct.DeflateEncoder.html"><code>crate::read::DeflateEncoder</code></a>,
+<a href="../compress/read/struct.DeflateDecoder.html"><code>crate::read::DeflateDecoder</code></a> and the <code>write::</code> ones;</li>
+<li>zlib (<a href="https://www.rfc-editor.org/rfc/rfc1950">RFC 1950</a>): DEFLATE with a 2-byte header and an Adler-32 checksum:
+<a href="../compress/read/struct.ZlibEncoder.html"><code>crate::read::ZlibEncoder</code></a>,
+<a href="../compress/read/struct.ZlibDecoder.html"><code>crate::read::ZlibDecoder</code></a>, ...;</li>
+<li>gzip (<a href="https://www.rfc-editor.org/rfc/rfc1952">RFC 1952</a>): DEFLATE with a header (file name, comment, modification
+time, ...) and a CRC-32 trailer: <a href="../compress/read/struct.GzEncoder.html"><code>crate::read::GzEncoder</code></a>,
+<a href="../compress/read/struct.GzDecoder.html"><code>crate::read::GzDecoder</code></a>,
+<a href="../compress/read/struct.MultiGzDecoder.html"><code>crate::read::MultiGzDecoder</code></a>, <a href="../compress/struct.GzBuilder.html"><code>crate::GzBuilder</code></a>.</li>
+</ul>
+<p>Each encoder and decoder comes in two flavors:</p>
+<ul>
+<li><a href="../compress/read/index.html"><code>crate::read</code></a>: wraps a [<code>std::io::Read</code>] and is itself a
+reader; reading from it gives the compressed (encoders) or decompressed
+(decoders) form of what the inner reader gives;</li>
+<li><a href="../compress/write/index.html"><code>crate::write</code></a>: wraps a [<code>std::io::Write</code>] and is itself a
+writer; what is written to it is compressed (encoders) or decompressed
+(decoders) into the inner writer.</li>
+</ul>
+<p>As in flate2, the types are also reachable per format
+(<code>compress::gzip::read::GzDecoder</code>, <code>compress::zlib::write::ZlibEncoder</code>,
+...), and the decoders that read and the encoders that write are
+re-exported at the top of this module.</p>
+<p>The implementation is fero's own (no zlib or miniz): the encoder is a
+hash-chain LZ77 (with lazy matching from level 4 up) followed by dynamic
+Huffman coding, giving compression ratios close to zlib's; the decoder
+handles every block type. The output is compatible with zlib, Python's
+<code>zlib</code>/<code>gzip</code> modules and the <code>gzip</code> command.</p>
+<h2 id="differences-from-flate2"><a class="anchor" href="#differences-from-flate2">§</a>Differences from flate2</h2>
+<ul>
+<li>The <code>write::</code> decoders keep everything written to them and decompress it
+all at <code>finish</code>/<code>try_finish</code> (or <code>Drop</code>).</li>
+<li>There are no <code>bufread::</code> types, no low-level <code>Compress</code>/<code>Decompress</code>, no
+<code>GzHeader::mtime_as_datetime</code> and no zlib preset dictionaries.</li>
+</ul>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<p>A gzip round trip:</p>
+<pre class="fero"><code><span class="kw">use</span> std::io::{Read, Write};
+<span class="kw">use</span> compress::{Compression, read::GzDecoder, write::GzEncoder};
+
+<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
+    <span class="kw">let</span> <span class="kw">mut</span> e = GzEncoder::new(Vec::new(), Compression::<span class="kw">default</span>());
+    e.write_all(<span class="string">b&quot;hello, hello, hello&quot;</span>)?;
+    <span class="kw">let</span> gz: Vec&lt;u8&gt; = e.finish()?;
+    <span class="macro">assert_eq</span>!(&amp;gz[<span class="number">0</span>..<span class="number">2</span>], <span class="string">b&quot;\x1f\x8b&quot;</span>);
+
+    <span class="kw">let</span> <span class="kw">mut</span> d = GzDecoder::new(gz.as_slice());
+    <span class="kw">let</span> <span class="kw">mut</span> s = String::new();
+    d.read_to_string(&amp;<span class="kw">mut</span> s)?;
+    <span class="macro">assert_eq</span>!(s, <span class="string">&quot;hello, hello, hello&quot;</span>);
+    Ok(())
+}</code></pre>
+<p>Decoding a zlib stream made by Python's <code>zlib.compress(b&quot;Hello, world!&quot;)</code>:</p>
+<pre class="fero"><code><span class="kw">use</span> std::{hex, io::Read};
+<span class="kw">use</span> compress::read::ZlibDecoder;
+
+<span class="kw">let</span> z = hex::decode(<span class="string">&quot;789cf348cdc9c9d75128cf2fca49510400205e048a&quot;</span>).unwrap();
+<span class="kw">let</span> <span class="kw">mut</span> s = String::new();
+ZlibDecoder::new(z.as_slice())
+    .read_to_string(&amp;<span class="kw">mut</span> s)
+    .unwrap();
+<span class="macro">assert_eq</span>!(s, <span class="string">&quot;Hello, world!&quot;</span>);</code></pre>
+</div>
+<h2 id="reexports" class="section">Re-exports</h2>
+<ul class="reexports">
+<li><code><span class="kw">pub use</span> read::<a class="struct" href="../compress/read/struct.DeflateDecoder.html" title="struct compress::compress::read::DeflateDecoder">DeflateDecoder</a>;</code></li>
+<li><code><span class="kw">pub use</span> write::<a class="struct" href="../compress/write/struct.DeflateEncoder.html" title="struct compress::compress::write::DeflateEncoder">DeflateEncoder</a>;</code></li>
+<li><code><span class="kw">pub use</span> read::<a class="struct" href="../compress/read/struct.GzDecoder.html" title="struct compress::compress::read::GzDecoder">GzDecoder</a>;</code></li>
+<li><code><span class="kw">pub use</span> write::<a class="struct" href="../compress/write/struct.GzEncoder.html" title="struct compress::compress::write::GzEncoder">GzEncoder</a>;</code></li>
+<li><code><span class="kw">pub use</span> read::<a class="struct" href="../compress/read/struct.MultiGzDecoder.html" title="struct compress::compress::read::MultiGzDecoder">MultiGzDecoder</a>;</code></li>
+<li><code><span class="kw">pub use</span> read::<a class="struct" href="../compress/read/struct.ZlibDecoder.html" title="struct compress::compress::read::ZlibDecoder">ZlibDecoder</a>;</code></li>
+<li><code><span class="kw">pub use</span> write::<a class="struct" href="../compress/write/struct.ZlibEncoder.html" title="struct compress::compress::write::ZlibEncoder">ZlibEncoder</a>;</code></li>
+</ul>
+<h2 id="modules" class="section">Modules</h2>
+<dl class="items">
+<dt><a class="mod" href="deflate/index.html">deflate</a></dt><dd>flate2's per-format paths: compress::gzip::read::GzDecoder and so on.</dd>
+<dt><a class="mod" href="gzip/index.html">gzip</a></dt><dd></dd>
+<dt><a class="mod" href="read/index.html">read</a></dt><dd>Types which operate over <code>Read</code> streams, both encoders
+and decoders for the various formats.</dd>
+<dt><a class="mod" href="write/index.html">write</a></dt><dd>Encoders and decoders that write their output to a writer.</dd>
+<dt><a class="mod" href="zlib/index.html">zlib</a></dt><dd></dd>
+</dl>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Compression.html">Compression</a></dt><dd>When compressing data, the compression level can be specified by a value
+in this struct.</dd>
+<dt><a class="struct" href="struct.GzBuilder.html">GzBuilder</a></dt><dd>A builder structure to create a new gzip encoder with a custom header.</dd>
+<dt><a class="struct" href="struct.GzHeader.html">GzHeader</a></dt><dd>The header of a gzip member, as read by a gzip decoder.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="compress" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

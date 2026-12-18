@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chrono::format - fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../chrono/index.html">chrono</a></h2>
+<h3 class="location">Module format</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#functions">Functions</a></li>
+<li><a href="#types">Type Aliases</a></li>
+</ul>
+<h3><a href="../../chrono/index.html">In chrono</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<h1 class="title">Module <a href="../../chrono/index.html">chrono</a>::<span class="mod">format</span></h1>
+<div class="docblock"><p>Formatting and parsing with strftime-like specifiers (as chrono's
+<code>format</code> module), and RFC 3339 / RFC 2822 parsing.</p>
+<p>The <code>format</code> methods of <a href="../../chrono/struct.DateTime.html"><code>DateTime</code></a>,
+<a href="../../chrono/naive/struct.NaiveDate.html"><code>NaiveDate</code></a>,
+<a href="../../chrono/naive/struct.NaiveTime.html"><code>NaiveTime</code></a> and
+<a href="../../chrono/naive/struct.NaiveDateTime.html"><code>NaiveDateTime</code></a> return a
+<a href="../../chrono/format/struct.DelayedFormat.html"><code>DelayedFormat</code></a>; their
+<code>parse_from_str</code> functions and <a href="../../chrono/format/fn.parse.html"><code>parse</code></a>
+read the same specifiers.</p>
+<h2 id="specifiers"><a class="anchor" href="#specifiers">§</a>Specifiers</h2>
+<p>The examples are for 2001-07-08 00:34:59.026490708 at +09:30.</p>
+<table>
+<thead><tr><th>Spec.</th><th>Example</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>%Y</code></td><td><code>2001</code></td><td>The full year, at least 4 digits (with a sign beyond 0000 to 9999).</td></tr>
+<tr><td><code>%C</code></td><td><code>20</code></td><td>The year divided by 100, zero-padded to 2 digits.</td></tr>
+<tr><td><code>%y</code></td><td><code>01</code></td><td>The year modulo 100, zero-padded to 2 digits.</td></tr>
+<tr><td><code>%m</code></td><td><code>07</code></td><td>The month number (01 to 12).</td></tr>
+<tr><td><code>%b</code>, <code>%h</code></td><td><code>Jul</code></td><td>The abbreviated month name.</td></tr>
+<tr><td><code>%B</code></td><td><code>July</code></td><td>The full month name.</td></tr>
+<tr><td><code>%d</code></td><td><code>08</code></td><td>The day of the month (01 to 31).</td></tr>
+<tr><td><code>%e</code></td><td><code> 8</code></td><td>The day of the month, space-padded (<code> 1</code> to <code>31</code>).</td></tr>
+<tr><td><code>%a</code></td><td><code>Sun</code></td><td>The abbreviated weekday name.</td></tr>
+<tr><td><code>%A</code></td><td><code>Sunday</code></td><td>The full weekday name.</td></tr>
+<tr><td><code>%w</code></td><td><code>0</code></td><td>The day of the week, Sunday = 0 to Saturday = 6.</td></tr>
+<tr><td><code>%u</code></td><td><code>7</code></td><td>The day of the week, Monday = 1 to Sunday = 7 (ISO 8601).</td></tr>
+<tr><td><code>%U</code></td><td><code>27</code></td><td>The week number starting with Sunday (00 to 53).</td></tr>
+<tr><td><code>%W</code></td><td><code>27</code></td><td>The week number starting with Monday (00 to 53).</td></tr>
+<tr><td><code>%G</code></td><td><code>2001</code></td><td>The ISO 8601 week-based year.</td></tr>
+<tr><td><code>%g</code></td><td><code>01</code></td><td>The ISO 8601 week-based year modulo 100.</td></tr>
+<tr><td><code>%V</code></td><td><code>27</code></td><td>The ISO 8601 week number (01 to 53).</td></tr>
+<tr><td><code>%j</code></td><td><code>189</code></td><td>The day of the year (001 to 366).</td></tr>
+<tr><td><code>%D</code></td><td><code>07/08/01</code></td><td>Month/day/year, as <code>%m/%d/%y</code>.</td></tr>
+<tr><td><code>%x</code></td><td><code>07/08/01</code></td><td>The date, as <code>%m/%d/%y</code>.</td></tr>
+<tr><td><code>%F</code></td><td><code>2001-07-08</code></td><td>The ISO 8601 date, as <code>%Y-%m-%d</code>.</td></tr>
+<tr><td><code>%v</code></td><td><code> 8-Jul-2001</code></td><td>Day-month-year, as <code>%e-%b-%Y</code>.</td></tr>
+<tr><td><code>%H</code></td><td><code>00</code></td><td>The hour (00 to 23).</td></tr>
+<tr><td><code>%k</code></td><td><code> 0</code></td><td>The hour, space-padded (<code> 0</code> to <code>23</code>).</td></tr>
+<tr><td><code>%I</code></td><td><code>12</code></td><td>The hour on a 12-hour clock (01 to 12).</td></tr>
+<tr><td><code>%l</code></td><td><code>12</code></td><td>The hour on a 12-hour clock, space-padded (<code> 1</code> to <code>12</code>).</td></tr>
+<tr><td><code>%P</code></td><td><code>am</code></td><td><code>am</code> or <code>pm</code>.</td></tr>
+<tr><td><code>%p</code></td><td><code>AM</code></td><td><code>AM</code> or <code>PM</code>.</td></tr>
+<tr><td><code>%M</code></td><td><code>34</code></td><td>The minute (00 to 59).</td></tr>
+<tr><td><code>%S</code></td><td><code>59</code></td><td>The second (00 to 60, for a leap second).</td></tr>
+<tr><td><code>%f</code></td><td><code>026490708</code></td><td>The nanoseconds since the last whole second.</td></tr>
+<tr><td><code>%.f</code></td><td><code>.026490708</code></td><td>The fraction of a second, as many digits as needed (0, 3, 6 or 9).</td></tr>
+<tr><td><code>%.3f</code>, <code>%.6f</code>, <code>%.9f</code></td><td><code>.026</code>, <code>.026490</code>, <code>.026490708</code></td><td>The fraction of a second in 3, 6 or 9 digits.</td></tr>
+<tr><td><code>%3f</code>, <code>%6f</code>, <code>%9f</code></td><td><code>026</code>, <code>026490</code>, <code>026490708</code></td><td>The same without the dot.</td></tr>
+<tr><td><code>%R</code></td><td><code>00:34</code></td><td>Hour and minute, as <code>%H:%M</code>.</td></tr>
+<tr><td><code>%T</code>, <code>%X</code></td><td><code>00:34:59</code></td><td>Hour, minute and second, as <code>%H:%M:%S</code>.</td></tr>
+<tr><td><code>%r</code></td><td><code>12:34:59 AM</code></td><td>The 12-hour time, as <code>%I:%M:%S %p</code>.</td></tr>
+<tr><td><code>%Z</code></td><td><code>+09:30</code></td><td>The zone's name or offset (only formatted, not parsed).</td></tr>
+<tr><td><code>%z</code></td><td><code>+0930</code></td><td>The offset from UTC.</td></tr>
+<tr><td><code>%:z</code></td><td><code>+09:30</code></td><td>The offset with a colon.</td></tr>
+<tr><td><code>%::z</code></td><td><code>+09:30:00</code></td><td>The offset with seconds.</td></tr>
+<tr><td><code>%:::z</code></td><td><code>+09</code></td><td>The offset's hours only.</td></tr>
+<tr><td><code>%#z</code></td><td><code>+09</code></td><td>Parsing only: <code>%z</code> with the minutes optional.</td></tr>
+<tr><td><code>%c</code></td><td><code>Sun Jul  8 00:34:59 2001</code></td><td>The date and time, as <code>%a %b %e %T %Y</code>.</td></tr>
+<tr><td><code>%+</code></td><td><code>2001-07-08T00:34:59.026490708+09:30</code></td><td>The ISO 8601 / RFC 3339 date and time.</td></tr>
+<tr><td><code>%s</code></td><td><code>994518299</code></td><td>The Unix timestamp, seconds since 1970-01-01 00:00 UTC.</td></tr>
+<tr><td><code>%t</code></td><td></td><td>A tab.</td></tr>
+<tr><td><code>%n</code></td><td></td><td>A newline.</td></tr>
+<tr><td><code>%%</code></td><td></td><td>A literal <code>%</code>.</td></tr>
+</tbody></table>
+<p>The padding of numbers can be changed with a modifier after the <code>%</code>:
+<code>%-d</code> (no padding: <code>8</code>), <code>%_d</code> (spaces: <code> 8</code>) and <code>%0e</code> (zeros: <code>08</code>).</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> chrono::{FixedOffset, TimeZone};
+
+<span class="kw">let</span> tz = FixedOffset::east_opt(<span class="number">9</span> * <span class="number">3600</span> + <span class="number">1800</span>).unwrap();
+<span class="kw">let</span> t = tz.with_ymd_and_hms(<span class="number">2001</span>, <span class="number">7</span>, <span class="number">8</span>, <span class="number">0</span>, <span class="number">34</span>, <span class="number">59</span>).unwrap();
+<span class="macro">assert_eq</span>!(t.format(<span class="string">&quot;%Y-%m-%d %H:%M:%S %z&quot;</span>).to_string(), <span class="string">&quot;2001-07-08 00:34:59 +0930&quot;</span>);
+<span class="macro">assert_eq</span>!(t.format(<span class="string">&quot;%a %-d %B %Y, %I:%M %p&quot;</span>).to_string(), <span class="string">&quot;Sun 8 July 2001, 12:34 AM&quot;</span>);
+<span class="macro">assert_eq</span>!(t.format(<span class="string">&quot;%j %U %W %G-W%V-%u&quot;</span>).to_string(), <span class="string">&quot;189 27 27 2001-W27-7&quot;</span>);
+<span class="macro">assert_eq</span>!(t.format(<span class="string">&quot;%s&quot;</span>).to_string(), <span class="string">&quot;994518299&quot;</span>);</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.DelayedFormat.html">DelayedFormat</a></dt><dd>A date and/or time with a format string, formatted when displayed.</dd>
+<dt><a class="struct" href="struct.ParseError.html">ParseError</a></dt><dd>The error of parsing a date or time.</dd>
+<dt><a class="struct" href="struct.Parsed.html">Parsed</a></dt><dd>The fields of a parsed date and time (as chrono's <code>Parsed</code>, without
+its setters): <a href="../../chrono/format/fn.parse.html"><code>parse</code></a> fills them, and the <code>to_*</code> methods make values
+of them.</dd>
+</dl>
+<h2 id="enums" class="section">Enums</h2>
+<dl class="items">
+<dt><a class="enum" href="enum.ParseErrorKind.html">ParseErrorKind</a></dt><dd>What went wrong parsing, as <a href="../../chrono/format/struct.ParseError.html#method.kind"><code>ParseError::kind</code></a> tells.</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.parse.html">parse</a></dt><dd>Parses <code>s</code> with the format string <code>fmt</code> into its fields; all of <code>s</code>
+must be read.</dd>
+<dt><a class="fn" href="fn.parse_and_remainder.html">parse_and_remainder</a></dt><dd>Parses the start of <code>s</code> with the format string <code>fmt</code>, returning the
+fields and the rest of <code>s</code>.</dd>
+</dl>
+<h2 id="types" class="section">Type Aliases</h2>
+<dl class="items">
+<dt><a class="type" href="type.ParseResult.html">ParseResult</a></dt><dd>The result of parsing: a value or a <a href="../../chrono/format/struct.ParseError.html"><code>ParseError</code></a>.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="chrono" data-fero-registry-vers="0.1.0" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>to_value in json - fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../json/index.html">json</a></h2>
+<h3><a href="../json/index.html">In json</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<h1 class="title">Function <a href="../json/index.html">json</a>::<span class="fn">to_value</span></h1>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">to_value</span>&lt;T: Serialize + ?Sized&gt;(x: &amp;T) -&gt; <a class="type" href="../json/type.Result.html" title="type json::json::Result">Result</a>&lt;<a class="enum" href="../json/enum.Value.html" title="enum json::json::Value">Value</a>&gt;</code></pre>
+<div class="docblock"><p>Converts a value into a <a href="../json/enum.Value.html"><code>Value</code></a> (serde_json's <code>to_value</code>), with a
+<a href="../json/struct.ValueSerializer.html"><code>ValueSerializer</code></a>.</p>
+<p>The value is as <a href="../json/fn.from_str.html"><code>from_str</code></a> would read from the JSON text <a href="../json/fn.to_string.html"><code>to_string</code></a>
+writes, without the text: map keys become strings, struct fields an
+object's members, an enum variant with fields <code>{&quot;Variant&quot;: payload}</code>.</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p>Fails if <code>x</code>'s <code>Serialize</code> implementation fails, or if <code>x</code> contains a map
+whose keys are not strings, chars, bools or integers, or an integer out
+of the range of <code>i64</code> and <code>u64</code>.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw-2">self</span>, Value};
+<span class="kw">use</span> serde::Serialize;
+
+<span class="attr">#[derive(Serialize)]</span>
+<span class="kw">struct</span> User {
+    name: String,
+    tags: Vec&lt;String&gt;,
+}
+
+<span class="kw">let</span> v = json::to_value(&amp;User {
+    name: <span class="string">&quot;Ann&quot;</span>.to_string(),
+    tags: <span class="macro">vec</span>![<span class="string">&quot;x&quot;</span>.to_string()],
+})
+.unwrap();
+<span class="macro">assert_eq</span>!(&amp;v[<span class="string">&quot;name&quot;</span>], &amp;Value::from(<span class="string">&quot;Ann&quot;</span>));
+<span class="macro">assert_eq</span>!(v[<span class="string">&quot;tags&quot;</span>][<span class="number">0</span>].as_str(), Some(<span class="string">&quot;x&quot;</span>));
+
+<span class="kw">let</span> v = json::to_value(&amp;(<span class="number">1</span>, <span class="string">&quot;a&quot;</span>)).unwrap();
+<span class="macro">assert_eq</span>!(v[<span class="number">0</span>].as_i64(), Some(<span class="number">1</span>));
+<span class="macro">assert_eq</span>!(&amp;v[<span class="number">1</span>], &amp;Value::from(<span class="string">&quot;a&quot;</span>));</code></pre>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="json" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

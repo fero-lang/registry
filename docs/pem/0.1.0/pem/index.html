@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pem - fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../pem/index.html">pem</a></h2>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<h1 class="title">Crate <span class="mod">pem</span></h1>
+<div class="docblock"><p>Reading and writing PEM (RFC 7468), with the API of Rust's <code>pem</code> crate.</p>
+<p>A PEM block is binary data (a certificate, a key) as base64 between
+<code>-----BEGIN &lt;tag&gt;-----</code> and <code>-----END &lt;tag&gt;-----</code> lines. <a href="../pem/fn.parse.html"><code>parse</code></a> and
+<a href="../pem/fn.parse_many.html"><code>parse_many</code></a> read blocks into <a href="../pem/struct.Pem.html"><code>Pem</code></a> values; <a href="../pem/fn.encode.html"><code>encode</code></a> and
+<a href="../pem/fn.encode_many.html"><code>encode_many</code></a> write them.</p>
+<p>Text outside the blocks is ignored (as in the crate and Go's
+<code>encoding/pem</code>); RFC 1421 headers (<code>Proc-Type: ...</code>) are skipped, not
+kept.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> pem;
+
+<span class="kw">let</span> <span class="kw">mut</span> bundle = String::from(<span class="string">&quot;Two blocks:\n&quot;</span>);
+bundle.push_str(<span class="string">&quot;-----BEGIN CERTIFICATE-----\nAQID\n-----END CERTIFICATE-----\n&quot;</span>);
+bundle.push_str(<span class="string">&quot;-----BEGIN PRIVATE KEY-----\nBAUG\n-----END PRIVATE KEY-----\n&quot;</span>);
+<span class="kw">let</span> blocks = pem::parse_many(bundle).unwrap();
+<span class="macro">assert_eq</span>!(blocks.len(), <span class="number">2</span>);
+<span class="macro">assert_eq</span>!(blocks[<span class="number">0</span>].tag(), <span class="string">&quot;CERTIFICATE&quot;</span>);
+<span class="macro">assert_eq</span>!(blocks[<span class="number">0</span>].contents(), <span class="string">b&quot;\x01\x02\x03&quot;</span>);
+<span class="macro">assert_eq</span>!(blocks[<span class="number">1</span>].tag(), <span class="string">&quot;PRIVATE KEY&quot;</span>);</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Pem.html">Pem</a></dt><dd>A PEM block: its tag (such as <code>&quot;CERTIFICATE&quot;</code>) and its decoded
+contents.</dd>
+</dl>
+<h2 id="enums" class="section">Enums</h2>
+<dl class="items">
+<dt><a class="enum" href="enum.PemError.html">PemError</a></dt><dd>The error returned when PEM input cannot be read.</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.encode.html">encode</a></dt><dd>Encodes a block as PEM text: 64 base64 characters a line, with <code>&quot;\r\n&quot;</code>
+line ends (as the crate's default).</dd>
+<dt><a class="fn" href="fn.encode_many.html">encode_many</a></dt><dd>Encodes every block as PEM text, one after the other (see <a href="../pem/fn.encode.html"><code>encode</code></a>).</dd>
+<dt><a class="fn" href="fn.parse.html">parse</a></dt><dd>Parses the first PEM block in <code>input</code>.</dd>
+<dt><a class="fn" href="fn.parse_many.html">parse_many</a></dt><dd>Parses every PEM block in <code>input</code>, in order.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="pem" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>
