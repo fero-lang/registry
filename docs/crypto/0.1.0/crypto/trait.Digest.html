@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digest in crypto - fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../crypto/index.html">crypto</a></h2>
+<h3><a href="#associated-consts">Associated Constants</a></h3>
+<ul class="block"><li><a href="#associatedconstant.OUTPUT_SIZE">OUTPUT_SIZE</a></li><li><a href="#associatedconstant.BLOCK_SIZE">BLOCK_SIZE</a></li></ul>
+<h3><a href="#required-methods">Required Methods</a></h3>
+<ul class="block"><li><a href="#tymethod.new">new</a></li><li><a href="#tymethod.update_bytes">update_bytes</a></li><li><a href="#tymethod.finalize_bytes">finalize_bytes</a></li><li><a href="#tymethod.reset">reset</a></li></ul>
+<h3><a href="#provided-methods">Provided Methods</a></h3>
+<ul class="block"><li><a href="#method.new_with_prefix">new_with_prefix</a></li><li><a href="#method.update">update</a></li><li><a href="#method.chain_update">chain_update</a></li><li><a href="#method.finalize">finalize</a></li><li><a href="#method.finalize_into">finalize_into</a></li><li><a href="#method.finalize_reset">finalize_reset</a></li><li><a href="#method.output_size">output_size</a></li><li><a href="#method.digest">digest</a></li></ul>
+<h3><a href="#implementors">Implementors</a></h3>
+<h3><a href="../crypto/index.html">In crypto</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<h1 class="title">Trait <a href="../crypto/index.html">crypto</a>::<span class="trait">Digest</span></h1>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">trait</span> <span class="trait">Digest</span>: Clone + Sized {
+    <span class="kw">const</span> <a class="constant" href="#associatedconstant.OUTPUT_SIZE">OUTPUT_SIZE</a>: <span class="primitive">usize</span>;
+    <span class="kw">const</span> <a class="constant" href="#associatedconstant.BLOCK_SIZE">BLOCK_SIZE</a>: <span class="primitive">usize</span>;
+
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.new">new</a>() -&gt; <span class="kw">Self</span>;
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.update_bytes">update_bytes</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, data: &amp;[<span class="primitive">u8</span>]);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.finalize_bytes">finalize_bytes</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; Vec&lt;<span class="primitive">u8</span>&gt;;
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.reset">reset</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>);
+    <span class="kw">fn</span> <a class="fn" href="#method.new_with_prefix">new_with_prefix</a>&lt;T: AsRef&lt;[<span class="primitive">u8</span>]&gt;&gt;(data: T) -&gt; <span class="kw">Self</span> { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.update">update</a>&lt;T: AsRef&lt;[<span class="primitive">u8</span>]&gt;&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, data: T) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.chain_update">chain_update</a>&lt;T: AsRef&lt;[<span class="primitive">u8</span>]&gt;&gt;(<span class="kw">mut</span> <span class="kw">self</span>, data: T) -&gt; <span class="kw">Self</span> { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.finalize">finalize</a>(<span class="kw">mut</span> <span class="kw">self</span>) -&gt; Vec&lt;<span class="primitive">u8</span>&gt; { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.finalize_into">finalize_into</a>(<span class="kw">mut</span> <span class="kw">self</span>, out: &amp;mut [<span class="primitive">u8</span>]) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.finalize_reset">finalize_reset</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; Vec&lt;<span class="primitive">u8</span>&gt; { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.output_size">output_size</a>() -&gt; <span class="primitive">usize</span> { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.digest">digest</a>&lt;T: AsRef&lt;[<span class="primitive">u8</span>]&gt;&gt;(data: T) -&gt; Vec&lt;<span class="primitive">u8</span>&gt; { ... }
+}</code></pre>
+<div class="docblock"><p>A cryptographic hash function.</p>
+<p>Implementations provide <code>new</code>, <code>update_bytes</code>, <code>finalize_bytes</code> and
+<code>reset</code>; the rest is the API of RustCrypto's <code>Digest</code>. Hashers are
+values: cloning one forks the state.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> crypto::sha2::{Digest, Sha256};
+<span class="kw">use</span> hex;
+
+<span class="kw">let</span> <span class="kw">mut</span> h = Sha256::new();
+h.update(<span class="string">b&quot;ab&quot;</span>);
+<span class="kw">let</span> fork = h.clone();
+h.update(<span class="string">b&quot;c&quot;</span>);
+<span class="macro">assert_eq</span>!(hex::encode(h.finalize()), <span class="string">&quot;ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad&quot;</span>);
+<span class="macro">assert_eq</span>!(fork.finalize(), Sha256::digest(<span class="string">b&quot;ab&quot;</span>));</code></pre>
+</div>
+<h2 id="associated-consts" class="section">Associated Constants</h2>
+<div class="methods"><section id="associatedconstant.OUTPUT_SIZE" class="method"><a href="#associatedconstant.OUTPUT_SIZE" class="anchor">§</a><h4 class="code-header"><span class="kw">const</span> <a class="constant" href="#associatedconstant.OUTPUT_SIZE">OUTPUT_SIZE</a>: <span class="primitive">usize</span></h4></section>
+<div class="docblock"><p>The length of the hash in bytes.</p>
+</div>
+<section id="associatedconstant.BLOCK_SIZE" class="method"><a href="#associatedconstant.BLOCK_SIZE" class="anchor">§</a><h4 class="code-header"><span class="kw">const</span> <a class="constant" href="#associatedconstant.BLOCK_SIZE">BLOCK_SIZE</a>: <span class="primitive">usize</span></h4></section>
+<div class="docblock"><p>The length of the blocks the function works on (HMAC needs it).</p>
+</div>
+</div>
+<h2 id="required-methods" class="section">Required Methods</h2>
+<div class="methods"><section id="tymethod.new" class="method"><a href="#tymethod.new" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.new">new</a>() -&gt; <span class="kw">Self</span></h4></section>
+<div class="docblock"><p>Creates a hasher with no input.</p>
+</div>
+<section id="tymethod.update_bytes" class="method"><a href="#tymethod.update_bytes" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.update_bytes">update_bytes</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, data: &amp;[<span class="primitive">u8</span>])</h4></section>
+<div class="docblock"><p>Feeds bytes (the non-generic form of <a href="../crypto/trait.Digest.html#method.update"><code>Digest::update</code></a>).</p>
+</div>
+<section id="tymethod.finalize_bytes" class="method"><a href="#tymethod.finalize_bytes" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.finalize_bytes">finalize_bytes</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; Vec&lt;<span class="primitive">u8</span>&gt;</h4></section>
+<div class="docblock"><p>Returns the hash of the input so far; the state is spent afterwards
+(call <a href="../crypto/trait.Digest.html#tymethod.reset"><code>Digest::reset</code></a> before reusing it). Prefer
+<a href="../crypto/trait.Digest.html#method.finalize"><code>Digest::finalize</code></a> or <a href="../crypto/trait.Digest.html#method.finalize_reset"><code>Digest::finalize_reset</code></a>.</p>
+</div>
+<section id="tymethod.reset" class="method"><a href="#tymethod.reset" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.reset">reset</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>)</h4></section>
+<div class="docblock"><p>Resets the hasher to its state with no input.</p>
+</div>
+</div>
+<h2 id="provided-methods" class="section">Provided Methods</h2>
+<div class="methods"><section id="method.new_with_prefix" class="method"><a href="#method.new_with_prefix" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.new_with_prefix">new_with_prefix</a>&lt;T: AsRef&lt;[<span class="primitive">u8</span>]&gt;&gt;(data: T) -&gt; <span class="kw">Self</span></h4></section>
+<div class="docblock"><p>Creates a hasher that has been fed <code>data</code>.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> crypto::sha2::{Digest, Sha256};
+
+<span class="kw">let</span> h = Sha256::new_with_prefix(<span class="string">b&quot;ab&quot;</span>).chain_update(<span class="string">b&quot;c&quot;</span>);
+<span class="macro">assert_eq</span>!(h.finalize(), Sha256::digest(<span class="string">b&quot;abc&quot;</span>));</code></pre>
+</div>
+<section id="method.update" class="method"><a href="#method.update" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.update">update</a>&lt;T: AsRef&lt;[<span class="primitive">u8</span>]&gt;&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, data: T)</h4></section>
+<div class="docblock"><p>Feeds <code>data</code> (anything that is <code>AsRef&lt;[u8]&gt;</code>) to the hasher.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> crypto::sha1::{Digest, Sha1};
+<span class="kw">use</span> hex;
+
+<span class="kw">let</span> <span class="kw">mut</span> h = Sha1::new();
+h.update(<span class="string">&quot;a&quot;</span>);
+h.update(<span class="string">b&quot;bc&quot;</span>);
+<span class="macro">assert_eq</span>!(hex::encode(h.finalize()), <span class="string">&quot;a9993e364706816aba3e25717850c26c9cd0d89d&quot;</span>);</code></pre>
+</div>
+<section id="method.chain_update" class="method"><a href="#method.chain_update" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.chain_update">chain_update</a>&lt;T: AsRef&lt;[<span class="primitive">u8</span>]&gt;&gt;(<span class="kw">mut</span> <span class="kw">self</span>, data: T) -&gt; <span class="kw">Self</span></h4></section>
+<div class="docblock"><p>Feeds <code>data</code> and returns the hasher, for chains of calls.</p>
+</div>
+<section id="method.finalize" class="method"><a href="#method.finalize" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.finalize">finalize</a>(<span class="kw">mut</span> <span class="kw">self</span>) -&gt; Vec&lt;<span class="primitive">u8</span>&gt;</h4></section>
+<div class="docblock"><p>Returns the hash of everything fed, consuming the hasher.</p>
+</div>
+<section id="method.finalize_into" class="method"><a href="#method.finalize_into" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.finalize_into">finalize_into</a>(<span class="kw">mut</span> <span class="kw">self</span>, out: &amp;mut [<span class="primitive">u8</span>])</h4></section>
+<div class="docblock"><p>Writes the hash to <code>out</code>, consuming the hasher.</p>
+<h2 id="panics"><a class="anchor" href="#panics">§</a>Panics</h2>
+<p>If <code>out</code> is not <a href="../crypto/trait.Digest.html#method.output_size"><code>Digest::output_size</code></a> bytes long.</p>
+</div>
+<section id="method.finalize_reset" class="method"><a href="#method.finalize_reset" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.finalize_reset">finalize_reset</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; Vec&lt;<span class="primitive">u8</span>&gt;</h4></section>
+<div class="docblock"><p>Returns the hash of everything fed and resets the hasher, which can
+then hash something else.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> crypto::sha2::{Digest, Sha256};
+
+<span class="kw">let</span> <span class="kw">mut</span> h = Sha256::new();
+h.update(<span class="string">b&quot;abc&quot;</span>);
+<span class="kw">let</span> first = h.finalize_reset();
+h.update(<span class="string">b&quot;abc&quot;</span>);
+<span class="macro">assert_eq</span>!(h.finalize(), first);</code></pre>
+</div>
+<section id="method.output_size" class="method"><a href="#method.output_size" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.output_size">output_size</a>() -&gt; <span class="primitive">usize</span></h4></section>
+<div class="docblock"><p>Returns the length of the hash in bytes.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> crypto::sha2::{Digest, Sha256, Sha512};
+
+<span class="macro">assert_eq</span>!(Sha256::output_size(), <span class="number">32</span>);
+<span class="macro">assert_eq</span>!(Sha512::output_size(), <span class="number">64</span>);</code></pre>
+</div>
+<section id="method.digest" class="method"><a href="#method.digest" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.digest">digest</a>&lt;T: AsRef&lt;[<span class="primitive">u8</span>]&gt;&gt;(data: T) -&gt; Vec&lt;<span class="primitive">u8</span>&gt;</h4></section>
+<div class="docblock"><p>Returns the hash of <code>data</code>, in one call.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> crypto::md5::{Digest, Md5};
+<span class="kw">use</span> hex;
+
+<span class="macro">assert_eq</span>!(hex::encode(Md5::digest(<span class="string">b&quot;abc&quot;</span>)), <span class="string">&quot;900150983cd24fb0d6963f7d28e17f72&quot;</span>);</code></pre>
+</div>
+</div>
+<h2 id="implementors" class="section">Implementors</h2>
+<div class="implementors">
+<h3 class="code-header impl"><span class="kw">impl</span> <a class="trait" href="../crypto/trait.Digest.html" title="trait crypto::crypto::Digest">Digest</a> <span class="kw">for</span> <a class="struct" href="../crypto/md5/struct.Md5.html" title="struct crypto::crypto::md5::Md5">Md5</a></h3>
+<h3 class="code-header impl"><span class="kw">impl</span> <a class="trait" href="../crypto/trait.Digest.html" title="trait crypto::crypto::Digest">Digest</a> <span class="kw">for</span> <a class="struct" href="../crypto/sha1/struct.Sha1.html" title="struct crypto::crypto::sha1::Sha1">Sha1</a></h3>
+<h3 class="code-header impl"><span class="kw">impl</span> <a class="trait" href="../crypto/trait.Digest.html" title="trait crypto::crypto::Digest">Digest</a> <span class="kw">for</span> <a class="struct" href="../crypto/sha2/struct.Sha224.html" title="struct crypto::crypto::sha2::Sha224">Sha224</a></h3>
+<h3 class="code-header impl"><span class="kw">impl</span> <a class="trait" href="../crypto/trait.Digest.html" title="trait crypto::crypto::Digest">Digest</a> <span class="kw">for</span> <a class="struct" href="../crypto/sha2/struct.Sha256.html" title="struct crypto::crypto::sha2::Sha256">Sha256</a></h3>
+<h3 class="code-header impl"><span class="kw">impl</span> <a class="trait" href="../crypto/trait.Digest.html" title="trait crypto::crypto::Digest">Digest</a> <span class="kw">for</span> <a class="struct" href="../crypto/sha2/struct.Sha384.html" title="struct crypto::crypto::sha2::Sha384">Sha384</a></h3>
+<h3 class="code-header impl"><span class="kw">impl</span> <a class="trait" href="../crypto/trait.Digest.html" title="trait crypto::crypto::Digest">Digest</a> <span class="kw">for</span> <a class="struct" href="../crypto/sha2/struct.Sha512.html" title="struct crypto::crypto::sha2::Sha512">Sha512</a></h3>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="crypto" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

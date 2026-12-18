@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crypto - fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../crypto/index.html">crypto</a></h2>
+<ul class="block">
+<li><a href="#modules">Modules</a></li>
+<li><a href="#traits">Traits</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<h1 class="title">Crate <span class="mod">crypto</span></h1>
+<div class="docblock"><p>Cryptography: hashes, MACs, ciphers, signatures, key exchange and
+X.509 certificates, with the APIs of the RustCrypto crates (and
+ed25519-dalek, x25519-dalek, p256, p384, rsa).</p>
+<ul>
+<li><a href="../crypto/md5/struct.Md5.html"><code>md5::Md5</code></a>,
+<a href="../crypto/sha1/struct.Sha1.html"><code>sha1::Sha1</code></a>, <a href="../crypto/sha2/index.html"><code>sha2</code></a>'s
+<code>Sha224</code>, <code>Sha256</code>, <code>Sha384</code> and <code>Sha512</code>: hashes, used through the
+<a href="../crypto/trait.Digest.html"><code>Digest</code></a> trait.</li>
+<li><a href="../crypto/hmac/struct.Hmac.html"><code>hmac::Hmac&lt;D&gt;</code></a>: HMAC (RFC 2104) over any of
+them, used through the <a href="../crypto/hmac/trait.Mac.html"><code>Mac</code></a> trait.</li>
+<li><a href="../crypto/hkdf/struct.Hkdf.html"><code>hkdf::Hkdf&lt;D&gt;</code></a>: HKDF (RFC 5869).</li>
+<li><a href="../crypto/subtle/index.html"><code>subtle</code></a>: constant-time comparison.</li>
+<li><a href="../crypto/aes/index.html"><code>aes</code></a>: the AES block cipher;
+<a href="../crypto/aes_gcm/index.html"><code>aes_gcm</code></a> and
+<a href="../crypto/chacha20poly1305/index.html"><code>chacha20poly1305</code></a>: authenticated
+encryption, used through <a href="../crypto/aead/index.html"><code>aead</code></a>'s traits.</li>
+<li><a href="../crypto/ed25519/index.html"><code>ed25519</code></a>: Ed25519 signatures;
+<a href="../crypto/x25519/index.html"><code>x25519</code></a>: X25519 key exchange;
+<a href="../crypto/p256/index.html"><code>p256</code></a>, <a href="../crypto/p384/index.html"><code>p384</code></a>: ECDSA and
+ECDH on the NIST curves; <a href="../crypto/rsa/index.html"><code>rsa</code></a>: RSA signatures
+(PKCS#1 v1.5, PSS).</li>
+<li><a href="../crypto/x509/index.html"><code>x509</code></a>: X.509 certificates and chain verification;
+<a href="../crypto/der/index.html"><code>der</code></a> reads DER; <a href="../crypto/nat/index.html"><code>nat</code></a> is
+constant-time modular arithmetic.</li>
+</ul>
+<p>Outputs are <code>Vec&lt;u8&gt;</code> (the crates return fixed-size <code>GenericArray</code>s),
+and keys and nonces are <code>&amp;[u8]</code> whose length is checked. Hashers
+implement <code>io::Write</code>, so <code>io::copy(&amp;mut file, &amp;mut hasher)</code> hashes a
+whole stream.</p>
+<h2 id="security"><a class="anchor" href="#security">§</a>Security</h2>
+<p>MD5 and SHA-1 are broken for collision resistance: use them only for
+compatibility with existing formats. Compare MACs and other secrets in
+constant time
+(<a href="../crypto/hmac/trait.Mac.html#method.verify_slice"><code>Mac::verify_slice</code></a>,
+<a href="../crypto/subtle/fn.constant_time_eq.html"><code>subtle::constant_time_eq</code></a>),
+never with <code>==</code>.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> crypto::{
+        hmac::{Hmac, Mac},
+        sha2::{Digest, Sha256},
+    };
+<span class="kw">use</span> hex;
+
+<span class="kw">let</span> <span class="kw">mut</span> h = Sha256::new();
+h.update(<span class="string">b&quot;hello &quot;</span>);
+h.update(<span class="string">&quot;world&quot;</span>);
+<span class="kw">let</span> sum: Vec&lt;u8&gt; = h.finalize();
+<span class="macro">assert_eq</span>!(hex::encode(&amp;sum), <span class="string">&quot;b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9&quot;</span>);
+<span class="macro">assert_eq</span>!(Sha256::digest(<span class="string">b&quot;hello world&quot;</span>), sum);
+
+<span class="kw">let</span> <span class="kw">mut</span> mac = Hmac::&lt;Sha256&gt;::new_from_slice(<span class="string">b&quot;key&quot;</span>).unwrap();
+mac.update(<span class="string">b&quot;The quick brown fox jumps over the lazy dog&quot;</span>);
+<span class="kw">let</span> tag = mac.finalize();
+<span class="macro">assert_eq</span>!(hex::encode(&amp;tag), <span class="string">&quot;f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8&quot;</span>);</code></pre>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<dl class="items">
+<dt><a class="mod" href="aead/index.html">aead</a></dt><dd>Authenticated encryption with associated data (AEAD), with the API of
+RustCrypto's <code>aead</code> crate.</dd>
+<dt><a class="mod" href="aes/index.html">aes</a></dt><dd>The AES block cipher (FIPS 197), with the API of RustCrypto's <code>aes</code>
+crate: <a href="../crypto/aes/struct.Aes128.html"><code>Aes128</code></a>,
+<a href="../crypto/aes/struct.Aes192.html"><code>Aes192</code></a> and
+<a href="../crypto/aes/struct.Aes256.html"><code>Aes256</code></a>, made with <code>new_from_slice(key)</code>,
+encrypting and decrypting 16-byte blocks in place.</dd>
+<dt><a class="mod" href="aes_gcm/index.html">aes_gcm</a></dt><dd>AES-GCM (NIST SP 800-38D), authenticated encryption, with the API of
+RustCrypto's <code>aes-gcm</code> crate:
+<a href="../crypto/aes_gcm/struct.Aes128Gcm.html"><code>Aes128Gcm</code></a> and
+<a href="../crypto/aes_gcm/struct.Aes256Gcm.html"><code>Aes256Gcm</code></a>, 12-byte nonces and 16-byte
+tags, used through <a href="../crypto/aead/index.html"><code>crate::aead</code></a>'s traits.</dd>
+<dt><a class="mod" href="chacha20poly1305/index.html">chacha20poly1305</a></dt><dd>ChaCha20-Poly1305 (RFC 8439), authenticated encryption, with the API of
+RustCrypto's <code>chacha20poly1305</code> crate:
+<a href="../crypto/chacha20poly1305/struct.ChaCha20Poly1305.html"><code>ChaCha20Poly1305</code></a>,
+a 32-byte key, 12-byte nonces and 16-byte tags, used through
+<a href="../crypto/aead/index.html"><code>crate::aead</code></a>'s traits; also the ChaCha20 and Poly1305
+primitives.</dd>
+<dt><a class="mod" href="der/index.html">der</a></dt><dd>Reading DER (X.690), for <a href="../crypto/x509/index.html"><code>crate::x509</code></a> and TLS, as Go's
+<code>cryptobyte</code>.</dd>
+<dt><a class="mod" href="ec/index.html">ec</a></dt><dd>The NIST prime curves y^2 = x^3 - 3x + b (P-256, P-384), for
+crypto::p256 and crypto::p384: the point arithmetic is each curve's
+generated module (crypto::nistec_p256, nistec_p384: fixed-size field
+elements, complete addition formulas, constant-time windows and a table
+of the generator's multiples, as Go's nistec); here are the scalars
+(through crypto::nat, modulo the group's order) and ECDSA.</dd>
+<dt><a class="mod" href="ed25519/index.html">ed25519</a></dt><dd>Ed25519 signatures (RFC 8032), with the API of the <code>ed25519-dalek</code>
+crate: <a href="../crypto/ed25519/struct.SigningKey.html"><code>SigningKey</code></a> (from a
+32-byte seed), <a href="../crypto/ed25519/struct.VerifyingKey.html"><code>VerifyingKey</code></a>
+(32 bytes) and <a href="../crypto/ed25519/struct.Signature.html"><code>Signature</code></a> (64
+bytes); <code>sign</code> and <code>verify</code> are inherent methods (there are no
+<code>Signer</code>/<code>Verifier</code> traits).</dd>
+<dt><a class="mod" href="hkdf/index.html">hkdf</a></dt><dd>HKDF (RFC 5869), the HMAC-based key derivation function, with the API
+of RustCrypto's <code>hkdf</code> crate.</dd>
+<dt><a class="mod" href="hmac/index.html">hmac</a></dt><dd>HMAC (RFC 2104), a message authentication code over any hash, as the
+<code>hmac</code> crate.</dd>
+<dt><a class="mod" href="md5/index.html">md5</a></dt><dd>The MD5 hash function (RFC 1321), as the <code>md-5</code> crate.</dd>
+<dt><a class="mod" href="nat/index.html">nat</a></dt><dd>Arithmetic modulo an odd number (RSA's n, the NIST curves' p and n):
+numbers as little-endian 64-bit limbs, as many as the modulus has,
+multiplied in Montgomery form (as Go's bigmod: two passes of
+z += x * y per limb, the whole multiplication and the table lookups in
+assembly on arm64 and amd64; elsewhere CIOS with u64::widening_mul,
+carries by comparison). Constant-time but
+for <code>pow</code>, whose exponent's bits decide the steps (exponents are public
+here: RSA's e, p - 2, n - 2).</dd>
+<dt><a class="mod" href="p256/index.html">p256</a></dt><dd>The NIST P-256 curve (secp256r1), with the API of RustCrypto's p256
+crate: <code>ecdsa::{SigningKey, VerifyingKey, Signature}</code> (<code>sign</code>/<code>verify</code> hash
+with SHA-256) and <code>ecdh::{EphemeralSecret, PublicKey, SharedSecret}</code>.
+The arithmetic is <a href="../crypto/ec/index.html"><code>crate::ec</code></a>'s.</dd>
+<dt><a class="mod" href="p384/index.html">p384</a></dt><dd>The NIST P-384 curve (secp384r1), with the API of RustCrypto's p384
+crate: <code>ecdsa::{SigningKey, VerifyingKey, Signature}</code> (<code>sign</code>/<code>verify</code> hash
+with SHA-384) and <code>ecdh::{EphemeralSecret, PublicKey, SharedSecret}</code>.
+The arithmetic is <a href="../crypto/ec/index.html"><code>crate::ec</code></a>'s.</dd>
+<dt><a class="mod" href="rsa/index.html">rsa</a></dt><dd>RSA signatures (RFC 8017), with the API of RustCrypto's <code>rsa</code> crate.</dd>
+<dt><a class="mod" href="sha1/index.html">sha1</a></dt><dd>The SHA-1 hash function (FIPS 180-4), as the <code>sha1</code> crate.</dd>
+<dt><a class="mod" href="sha2/index.html">sha2</a></dt><dd>The SHA-2 hash functions (FIPS 180-4): SHA-224, SHA-256, SHA-384 and
+SHA-512, as the <code>sha2</code> crate.</dd>
+<dt><a class="mod" href="subtle/index.html">subtle</a></dt><dd>Comparisons that take the same time whatever the data, for secrets
+such as MAC tags (as the <code>subtle</code> and <code>constant_time_eq</code> crates).</dd>
+<dt><a class="mod" href="x25519/index.html">x25519</a></dt><dd>X25519 Diffie-Hellman key agreement (RFC 7748), with the API of the
+<code>x25519-dalek</code> crate: <a href="../crypto/x25519/struct.StaticSecret.html"><code>StaticSecret</code></a>
+(random or from bytes), the <a href="../crypto/x25519/struct.PublicKey.html"><code>PublicKey</code></a>
+of a secret, and <code>diffie_hellman</code> with another's public key;
+<a href="../crypto/x25519/fn.x25519.html"><code>x25519(k, u)</code></a> is the function itself.</dd>
+<dt><a class="mod" href="x509/index.html">x509</a></dt><dd>X.509 certificates (RFC 5280), as Go's <code>crypto/x509</code>.</dd>
+</dl>
+<h2 id="traits" class="section">Traits</h2>
+<dl class="items">
+<dt><a class="trait" href="trait.Digest.html">Digest</a></dt><dd>A cryptographic hash function.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="crypto" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>
