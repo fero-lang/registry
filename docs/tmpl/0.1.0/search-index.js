@@ -1,0 +1,17 @@
+var SEARCH_INDEX = [
+["tmpl","mod","","Type-safe compile-time template engine for Fero.","tmpl/index.html"],
+["derive","mod","tmpl","Compile-time derive macro #derive(Template).","tmpl/derive/index.html"],
+["Template","derive","tmpl::derive","Derives Template(crate::Template) for a struct annotated with #template(source = \"...\") or #template(path = \"...\").","tmpl/derive/derive.Template.html"],
+["parse","mod","tmpl","Template lexer and AST parser.","tmpl/parse/index.html"],
+["Node","enum","tmpl::parse","A parsed template AST node.","tmpl/parse/enum.Node.html"],
+["split_filters","fn","tmpl::parse","Splits expr | filter1 | filter2 at top-level single | characters (ignoring ||, string literals, and parenthesized/bracketed/braced groups).","tmpl/parse/fn.split_filters.html"],
+["parse","fn","tmpl::parse","Parses a template source string into a list of AST Nodes.","tmpl/parse/fn.parse.html"],
+["Template","trait","tmpl","A compiled template that renders into a String.","tmpl/trait.Template.html"],
+["render_into","method","tmpl::Template","Appends the rendered template output to out.","tmpl/trait.Template.html#tymethod.render_into"],
+["render","method","tmpl::Template","Renders the template into a newly allocated String.","tmpl/trait.Template.html#method.render"],
+["write_escaped","fn","tmpl","Appends s to out with HTML special characters (&, \u003c, >, \", ') escaped as character entities.","tmpl/fn.write_escaped.html"],
+["write_json_escaped","fn","tmpl","Appends s to out escaped for embedding inside a JSON string literal (without surrounding quotes).","tmpl/fn.write_json_escaped.html"],
+["write_display","fn","tmpl","Formats v with std::fmt::Display and appends it to out with HTML escaping.","tmpl/fn.write_display.html"],
+["write_display_raw","fn","tmpl","Formats v with std::fmt::Display and appends it directly to out without escaping.","tmpl/fn.write_display_raw.html"],
+["to_display","fn","tmpl","Formats v with std::fmt::Display into a String.","tmpl/fn.to_display.html"],
+];
