@@ -2,7 +2,7 @@
 
 Official package index, immutable source archive host, and multi-version documentation hub for [Fero](https://github.com/fero-lang/fero).
 
-- **Browse crates & docs**: `https://fero-lang.github.io/registry/`
+- **Browse crates & docs**: [https://fero-lang.github.io/registry/](https://fero-lang.github.io/registry/)
 - **Allowed categories**: see [`categories.toml`](categories.toml)
 
 ## Using a Registry Crate
