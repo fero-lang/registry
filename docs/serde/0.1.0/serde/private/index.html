@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>serde::private - fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../serde/index.html">serde</a></h2>
+<h3 class="location">Module private</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+<h3><a href="../../serde/index.html">In serde</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<h1 class="title">Module <a href="../../serde/index.html">serde</a>::<span class="mod">private</span></h1>
+<div class="docblock"><p>Support for the code <code>#[derive(Serialize, Deserialize)]</code> makes, as
+serde's <code>__private</code>.</p>
+<p>This module is public only because the derived code calls it; it is
+not meant to be used otherwise, and may change.</p>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.BorrowCowBytes.html">BorrowCowBytes</a></dt><dd>A <a href="../../serde/de/trait.DeserializeSeed.html"><code>DeserializeSeed</code></a> that borrows <code>Cow&lt;'de, [u8]&gt;</code> when possible,
+falling back to <code>Cow::Owned</code> when the deserializer allocates.</dd>
+<dt><a class="struct" href="struct.BorrowCowStr.html">BorrowCowStr</a></dt><dd>A <a href="../../serde/de/trait.DeserializeSeed.html"><code>DeserializeSeed</code></a> that borrows <code>Cow&lt;'de, str&gt;</code> when possible,
+falling back to <code>Cow::Owned</code> when the deserializer allocates.</dd>
+<dt><a class="struct" href="struct.ContentDeserializer.html">ContentDeserializer</a></dt><dd>A <a href="../../serde/de/trait.Deserializer.html"><code>Deserializer</code></a> that consumes an owned [<code>Content&lt;'de&gt;</code>], with the error
+type <code>E</code> of the format it was read from.</dd>
+<dt><a class="struct" href="struct.ContentRefDeserializer.html">ContentRefDeserializer</a></dt><dd>A <a href="../../serde/de/trait.Deserializer.html"><code>Deserializer</code></a> that reads a borrowed <code>&amp;'a Content&lt;'de&gt;</code> without moving
+or cloning it (used by untagged enums trying variants in order, while
+still allowing zero-copy <code>&amp;'de str</code> and <code>&amp;'de [u8]</code> deserialization).</dd>
+<dt><a class="struct" href="struct.ContentVisitor.html">ContentVisitor</a></dt><dd>Visitor that deserializes any value into a <a href="../../serde/private/enum.Content.html"><code>Content</code></a>.</dd>
+<dt><a class="struct" href="struct.FlatMapAccess.html">FlatMapAccess</a></dt><dd>A <a href="../../serde/de/trait.MapAccess.html"><code>MapAccess</code></a> over a mutable buffer of optional <code>(Content, Content)</code>
+entries, allowing flattened structs to consume matching entries in place.</dd>
+<dt><a class="struct" href="struct.FlatMapDeserializer.html">FlatMapDeserializer</a></dt><dd>A <a href="../../serde/de/trait.Deserializer.html"><code>Deserializer</code></a> backed by a <a href="../../serde/private/struct.FlatMapAccess.html"><code>FlatMapAccess</code></a> over buffered map entries
+(for flattened structs).</dd>
+<dt><a class="struct" href="struct.TaggedContent.html">TaggedContent</a></dt><dd>A tag value paired with the remaining buffered content (as serde's
+<code>TaggedContent</code>).</dd>
+<dt><a class="struct" href="struct.TaggedContentVisitor.html">TaggedContentVisitor</a></dt><dd>Visitor for an internally tagged map, extracting <code>tag_name</code> while buffering
+the remaining entries into a <a href="../../serde/private/enum.Content.html#variant.Map"><code>Content::Map</code></a>.</dd>
+<dt><a class="struct" href="struct.TaggedSerializer.html">TaggedSerializer</a></dt><dd>The Serializer an internally tagged enum's newtype variant serializes its
+value with: a struct or map gets the tag as its first entry (as serde's
+<code>TaggedSerializer</code>); other values cannot carry it.</dd>
+</dl>
+<h2 id="enums" class="section">Enums</h2>
+<dl class="items">
+<dt><a class="enum" href="enum.Content.html">Content</a></dt><dd>Any deserialized value, kept to be deserialized again (as serde's
+<code>Content&lt;'de&gt;</code>): internally tagged, adjacently tagged and untagged enums
+read their input as this first, then dispatch to their variants while
+preserving borrowed <code>&amp;'de str</code> and <code>&amp;'de [u8]</code> slices.</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.missing_field.html">missing_field</a></dt><dd>Returns the value of a field missing from the input: <code>None</code> for an
+<code>Option</code>, else a missing field error (as serde's <code>missing_field</code>).</dd>
+<dt><a class="fn" href="fn.take_adjacent.html">take_adjacent</a></dt><dd>An adjacently tagged enum's input (<code>{tag: &quot;Variant&quot;, content: ...}</code>, in
+either order): the variant's name and its content, if any.</dd>
+<dt><a class="fn" href="fn.take_tag.html">take_tag</a></dt><dd>An internally tagged enum's input (<code>{tag: &quot;Variant&quot;, fields...}</code>): the
+variant's name and the rest of the map.</dd>
+<dt><a class="fn" href="fn.untagged_error.html">untagged_error</a></dt><dd>An untagged enum's input that no variant took.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="serde" data-fero-registry-vers="0.1.0" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

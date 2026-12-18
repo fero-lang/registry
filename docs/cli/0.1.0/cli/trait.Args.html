@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Args in cli - fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../cli/index.html">cli</a></h2>
+<h3><a href="#required-methods">Required Methods</a></h3>
+<ul class="block"><li><a href="#tymethod.augment_args">augment_args</a></li></ul>
+<h3><a href="../cli/index.html">In cli</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<h1 class="title">Trait <a href="../cli/index.html">cli</a>::<span class="trait">Args</span></h1>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">trait</span> <span class="trait">Args</span>: <a class="trait" href="../cli/trait.FromArgMatches.html" title="trait cli::cli::FromArgMatches">FromArgMatches</a> {
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.augment_args">augment_args</a>(cmd: <a class="struct" href="../cli/struct.Command.html" title="struct cli::cli::Command">Command</a>) -&gt; <a class="struct" href="../cli/struct.Command.html" title="struct cli::cli::Command">Command</a>;
+}</code></pre>
+<div class="docblock"><p>A group of arguments that can be added to a command (clap's <code>Args</code>).</p>
+<p><code>#[derive(Args)]</code> implements it on a struct. Such a struct is used by a
+<code>#[command(flatten)]</code> field, which adds its arguments to the
+command's, and as the one field of a subcommand variant.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> cli::{Args, Parser};
+
+<span class="attr">#[derive(Args, Debug)]</span>
+<span class="kw">struct</span> Net {
+    <span class="attr">#[arg(long, default_value = &quot;127.0.0.1&quot;)]</span>
+    host: String,
+    <span class="attr">#[arg(long, default_value = &quot;80&quot;)]</span>
+    port: u16,
+}
+
+<span class="attr">#[derive(Parser, Debug)]</span>
+<span class="attr">#[command(name = &quot;serve&quot;)]</span>
+<span class="kw">struct</span> Cli {
+    <span class="attr">#[command(flatten)]</span>
+    net: Net,
+    <span class="attr">#[arg(short, long)]</span>
+    verbose: bool,
+}
+
+<span class="kw">let</span> cli = Cli::parse_from([<span class="string">&quot;serve&quot;</span>, <span class="string">&quot;--port&quot;</span>, <span class="string">&quot;8080&quot;</span>, <span class="string">&quot;-v&quot;</span>]);
+<span class="macro">assert_eq</span>!(cli.net.host, <span class="string">&quot;127.0.0.1&quot;</span>);
+<span class="macro">assert_eq</span>!(cli.net.port, <span class="number">8080</span>);
+<span class="macro">assert</span>!(cli.verbose);</code></pre>
+</div>
+<h2 id="required-methods" class="section">Required Methods</h2>
+<div class="methods"><section id="tymethod.augment_args" class="method"><a href="#tymethod.augment_args" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.augment_args">augment_args</a>(cmd: <a class="struct" href="../cli/struct.Command.html" title="struct cli::cli::Command">Command</a>) -&gt; <a class="struct" href="../cli/struct.Command.html" title="struct cli::cli::Command">Command</a></h4></section>
+<div class="docblock"><p>Adds the group's arguments to <code>cmd</code> and returns it.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> cli::{Args, Command};
+
+<span class="attr">#[derive(Args)]</span>
+<span class="kw">struct</span> Opts {
+    <span class="attr">#[arg(short, long)]</span>
+    force: bool,
+}
+
+<span class="kw">let</span> cmd = Opts::augment_args(Command::new(<span class="string">&quot;rm&quot;</span>));
+<span class="macro">assert</span>!(cmd.render_help().contains(<span class="string">&quot;-f, --force&quot;</span>));</code></pre>
+</div>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="cli" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

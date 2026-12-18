@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>set_logger in log - fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../log/index.html">log</a></h2>
+<h3><a href="../log/index.html">In log</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<h1 class="title">Function <a href="../log/index.html">log</a>::<span class="fn">set_logger</span></h1>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">set_logger</span>(logger: &amp;'static <span class="kw">dyn</span> <a class="trait" href="../log/trait.Log.html" title="trait log::log::Log">Log</a>) -&gt; Result&lt;(), <a class="struct" href="../log/struct.SetLoggerError.html" title="struct log::log::SetLoggerError">SetLoggerError</a>&gt;</code></pre>
+<div class="docblock"><p>Installs the global logger from a <code>'static</code> reference.</p>
+<p>A logger can be installed once per process. The maximum level stays
+<a href="../log/enum.LevelFilter.html#variant.Off"><code>LevelFilter::Off</code></a> (nothing is logged) until <a href="../log/fn.set_max_level.html"><code>set_max_level</code></a> raises
+it.</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p>Fails if a logger is already installed (by this function,
+<a href="../log/fn.set_boxed_logger.html"><code>set_boxed_logger</code></a>, <a href="../log/fn.init.html"><code>init</code></a> or <a href="../log/struct.Builder.html#method.init"><code>Builder::init</code></a>).</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> log::{<span class="kw-2">self</span>, LevelFilter, Log, Metadata, Record};
+
+<span class="kw">struct</span> Stderr;
+
+<span class="kw">impl</span> Log <span class="kw">for</span> Stderr {
+    <span class="kw">fn</span> enabled(&amp;<span class="kw-2">self</span>, _m: &amp;Metadata&lt;<span class="lifetime">'_</span>&gt;) -&gt; bool {
+        <span class="kw-2">true</span>
+    }
+    <span class="kw">fn</span> log(&amp;<span class="kw-2">self</span>, r: &amp;Record&lt;<span class="lifetime">'_</span>&gt;) {
+        <span class="macro">eprintln</span>!(<span class="string">&quot;{} {}: {}&quot;</span>, r.level(), r.target(), r.args());
+    }
+    <span class="kw">fn</span> flush(&amp;<span class="kw-2">self</span>) {}
+}
+
+<span class="kw">static</span> STDERR: Stderr = Stderr;
+
+<span class="kw">fn</span> main() {
+    log::set_logger(&amp;STDERR).unwrap();
+    log::set_max_level(LevelFilter::Info);
+    log::info(<span class="string">&quot;hello&quot;</span>); <span class="comment">// INFO &lt;module&gt;: hello</span>
+}</code></pre>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="log" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

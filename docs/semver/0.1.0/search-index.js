@@ -1,0 +1,16 @@
+var SEARCH_INDEX = [
+["semver","mod","","Semantic Versioning 2.0.0 parsing, ordering, and Cargo-compatible version requirement matching (^, ~, =, \u003c, \u003c=, >, >=, *, comma-separated ranges).","semver/index.html"],
+["Error","struct","semver","Error returned when parsing a Version or VersionReq.","semver/struct.Error.html"],
+["Version","struct","semver","A Semantic Version 2.0.0 (MAJOR.MINOR.PATCH-PRE+BUILD).","semver/struct.Version.html"],
+["new","method","semver::Version","Creates a stable MAJOR.MINOR.PATCH version.","semver/struct.Version.html#method.new"],
+["parse","method","semver::Version","Parses a SemVer 2.0.0 string.","semver/struct.Version.html#method.parse"],
+["is_prerelease","method","semver::Version","Returns true if this version has a pre-release tag.","semver/struct.Version.html#method.is_prerelease"],
+["Op","enum","semver","Comparison operator for a single Comparator.","semver/enum.Op.html"],
+["Comparator","struct","semver","A single version requirement comparator (e.g. ^1.2.3, >=0.4, =1.0.0).","semver/struct.Comparator.html"],
+["parse","method","semver::Comparator","Parses a single comparator string.","semver/struct.Comparator.html#method.parse"],
+["matches","method","semver::Comparator","Tests whether ver satisfies this comparator (ignoring global pre-release opt-in rules, which VersionReq::matches enforces).","semver/struct.Comparator.html#method.matches"],
+["VersionReq","struct","semver","A comma-separated set of version Comparators (all must match).","semver/struct.VersionReq.html"],
+["star","method","semver::VersionReq","Matches any non-prerelease version (\"*\").","semver/struct.VersionReq.html#method.star"],
+["parse","method","semver::VersionReq","Parses a Cargo-style version requirement string (e.g. \"^1.2.3\", \">=1.0, \u003c2.0\", \"=0.3.0\", \"*\").","semver/struct.VersionReq.html#method.parse"],
+["matches","method","semver::VersionReq","Returns true if ver satisfies every comparator in this requirement. Pre-release versions only match if at least one comparator explicitly targets the same MA...","semver/struct.VersionReq.html#method.matches"],
+];
