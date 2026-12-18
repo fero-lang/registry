@@ -1,10 +1,13 @@
 //! Incremental post-merge publisher:
 //! Finds only pending versions (empty `archive`/`sha256`), packs deterministic
 //! `.zip`, uploads to GitHub Releases, updates `index/<shard>/<name>.json`,
-//! generates incremental `fero doc` for ONLY the new version(s), and updates
-//! the catalog.
+//! ensures shared `std` API docs are up to date, generates incremental `fero
+//! doc --no-deps --std-url ../../std` for new versions (or rebuilds existing
+//! docs once when the installed `fero` doc generator version upgrades), and
+//! updates the catalog.
 
 use std::{fs, path::Path};
+
 use chrono::{SecondsFormat, Utc};
 use crypto::sha2::{Digest, Sha256};
 use hex;
@@ -13,40 +16,71 @@ use zip::pack_dir;
 
 use crate::{
     model::{CrateIndex, join_path, load_all_crates, shard_path},
-    site::{inject_version_switcher, render_site},
+    site::{inject_std_nav, inject_version_switcher, render_site},
     toml_util::load_categories,
     validate::{clone_commit, run_cmd},
 };
 
 /// Publishes all pending crate versions (empty `archive` or `sha256`), updates
-/// index JSON files, generates incremental docs in
-/// `site_dir/docs/<name>/<vers>/`, and refreshes catalog pages. Returns the
-/// number of newly published versions.
+/// index JSON files, maintains shared `std` API docs in `site_dir/docs/std/`,
+/// generates incremental docs in `site_dir/docs/<name>/<vers>/`, and refreshes
+/// catalog pages. Returns the number of newly published versions.
 pub fn publish_pending(
     root: &str,
     site_dir: &str,
     repo_slug: &str,
     fero_bin: &str,
     dry_run: bool,
+    rebuild_docs: bool,
 ) -> Result<usize, String> {
     let cats = load_categories(join_path(root, "categories.toml").as_str())?;
     let mut crates = load_all_crates(root)?;
     let mut published_count: usize = 0;
 
+    let fero_ver = detect_fero_version(fero_bin)?;
+    ensure_std_docs(site_dir, fero_bin, fero_ver.as_str())?;
+
+    let doc_ver_marker = join_path(site_dir, "docs/.fero-doc-version");
+    let prev_doc_ver = fs::read_to_string(doc_ver_marker.as_str())
+        .unwrap_or_default()
+        .trim()
+        .to_string();
+    let refresh_all_docs = rebuild_docs || prev_doc_ver != fero_ver;
+
     for ci in 0..crates.len() {
         let mut changed = false;
         let cname = crates[ci].name.clone();
         for vi in 0..crates[ci].versions.len() {
-            if crates[ci].versions[vi].archive.len() > 0 && crates[ci].versions[vi].sha256.len() > 0
-            {
+            let is_pending = crates[ci].versions[vi].archive.len() == 0
+                || crates[ci].versions[vi].sha256.len() == 0;
+            let vers = crates[ci].versions[vi].vers.clone();
+            let doc_dest = join_path(site_dir, format!("docs/{}/{}", cname, vers).as_str());
+            let docs_missing = !Path::new(
+                join_path(
+                    doc_dest.as_str(),
+                    format!("{}/index.html", cname.replace("-", "_")).as_str(),
+                )
+                .as_str(),
+            )
+            .exists();
+
+            if !is_pending && !refresh_all_docs && !docs_missing {
                 continue;
             }
-            let vers = crates[ci].versions[vi].vers.clone();
+
             let git_url = crates[ci].versions[vi].git.clone();
             let rev = crates[ci].versions[vi].rev.clone();
             let subdir = crates[ci].versions[vi].subdir.clone();
 
-            println!("publishing {} {} (rev {})...", cname, vers, rev);
+            if is_pending {
+                println!("publishing {} {} (rev {})...", cname, vers, rev);
+            } else {
+                println!(
+                    "rebuilding docs for {} {} with {}...",
+                    cname, vers, fero_ver
+                );
+            }
+
             let work = format!(
                 "{}/fero-reg-pub-{}-{}-{}",
                 std::env::temp_dir().to_str().unwrap_or("/tmp"),
@@ -63,79 +97,89 @@ pub fn publish_pending(
                 work.clone()
             };
 
-            // 1. Deterministic source zip + SHA-256
-            let zip_bytes = pack_dir(pkg_dir.as_str())?;
-            let sha = hex::encode(Sha256::digest(zip_bytes.as_slice()));
-            let tag = format!("{}-{}", cname, vers);
-            let zip_name = format!("{}-{}.zip", cname, vers);
-            let zip_path = join_path(work.as_str(), zip_name.as_str());
-            fs::write(zip_path.as_str(), zip_bytes.as_slice())
-                .map_err(|e| format!("{}: {}", zip_path.as_str(), e))?;
+            if is_pending {
+                // 1. Deterministic source zip + SHA-256
+                let zip_bytes = pack_dir(pkg_dir.as_str())?;
+                let sha = hex::encode(Sha256::digest(zip_bytes.as_slice()));
+                let tag = format!("{}-{}", cname, vers);
+                let zip_name = format!("{}-{}.zip", cname, vers);
+                let zip_path = join_path(work.as_str(), zip_name.as_str());
+                fs::write(zip_path.as_str(), zip_bytes.as_slice())
+                    .map_err(|e| format!("{}: {}", zip_path.as_str(), e))?;
 
-            let archive_url = format!(
-                "https://github.com/{}/releases/download/{}/{}",
-                repo_slug, tag, zip_name
-            );
-
-            // 2. Upload immutable zip to GitHub Release (unless --dry-run)
-            if !dry_run {
-                let title = format!("{} {}", cname, vers);
-                let notes = format!(
-                    "Immutable source archive for `{}` `{}`.\n\n- Commit: `{}`\n- SHA-256: `{}`",
-                    cname, vers, rev, sha
+                let archive_url = format!(
+                    "https://github.com/{}/releases/download/{}/{}",
+                    repo_slug, tag, zip_name
                 );
-                // If tag already exists (e.g. rerun), upload --clobber;
-                // otherwise create release.
-                if run_cmd(
-                    "gh",
-                    &["release", "view", tag.as_str(), "-R", repo_slug],
-                    None,
-                )
-                .is_ok()
-                {
-                    run_cmd(
+
+                // 2. Upload immutable zip to GitHub Release (unless --dry-run)
+                if !dry_run {
+                    let title = format!("{} {}", cname, vers);
+                    let notes = format!(
+                        "Immutable source archive for `{}` `{}`.\n\n- Commit: `{}`\n- SHA-256: `{}`",
+                        cname, vers, rev, sha
+                    );
+                    if run_cmd(
                         "gh",
-                        &[
-                            "release",
-                            "upload",
-                            tag.as_str(),
-                            zip_path.as_str(),
-                            "--clobber",
-                            "-R",
-                            repo_slug,
-                        ],
+                        &["release", "view", tag.as_str(), "-R", repo_slug],
                         None,
-                    )?;
+                    )
+                    .is_ok()
+                    {
+                        run_cmd(
+                            "gh",
+                            &[
+                                "release",
+                                "upload",
+                                tag.as_str(),
+                                zip_path.as_str(),
+                                "--clobber",
+                                "-R",
+                                repo_slug,
+                            ],
+                            None,
+                        )?;
+                    } else {
+                        run_cmd(
+                            "gh",
+                            &[
+                                "release",
+                                "create",
+                                tag.as_str(),
+                                zip_path.as_str(),
+                                "--title",
+                                title.as_str(),
+                                "--notes",
+                                notes.as_str(),
+                                "-R",
+                                repo_slug,
+                            ],
+                            None,
+                        )?;
+                    }
                 } else {
-                    run_cmd(
-                        "gh",
-                        &[
-                            "release",
-                            "create",
-                            tag.as_str(),
-                            zip_path.as_str(),
-                            "--title",
-                            title.as_str(),
-                            "--notes",
-                            notes.as_str(),
-                            "-R",
-                            repo_slug,
-                        ],
-                        None,
-                    )?;
+                    println!(
+                        "[dry-run] would upload {} ({} bytes, sha256={}) to {}",
+                        zip_name,
+                        zip_bytes.len(),
+                        sha,
+                        archive_url
+                    );
                 }
-            } else {
-                println!(
-                    "[dry-run] would upload {} ({} bytes, sha256={}) to {}",
-                    zip_name,
-                    zip_bytes.len(),
-                    sha,
-                    archive_url
-                );
+
+                // 4. Update index metadata
+                crates[ci].versions[vi].archive = archive_url;
+                crates[ci].versions[vi].sha256 = sha;
+                if crates[ci].versions[vi].published_at.len() == 0 {
+                    crates[ci].versions[vi].published_at =
+                        Utc::now().to_rfc3339_opts(SecondsFormat::Secs, true);
+                }
+                changed = true;
+                published_count += 1;
             }
 
-            // 3. Incremental docs generation for ONLY this (crate, version)
-            let doc_dest = join_path(site_dir, format!("docs/{}/{}", cname, vers).as_str());
+            // 3. Generate docs for this (crate, version) linking to shared std
+            //    docs
             let _ = fs::remove_dir_all(doc_dest.as_str());
             fs::create_dir_all(doc_dest.as_str())
                 .map_err(|e| format!("{}: {}", doc_dest.as_str(), e))?;
@@ -144,6 +188,8 @@ pub fn publish_pending(
                 &[
                     "doc",
                     "--no-deps",
+                    "--std-url",
+                    "../../std",
                     "-o",
                     doc_dest.as_str(),
                     pkg_dir.as_str(),
@@ -152,16 +198,6 @@ pub fn publish_pending(
             )?;
             inject_version_switcher(doc_dest.as_str(), cname.as_str(), vers.as_str())?;
 
-            // 4. Update index metadata
-            crates[ci].versions[vi].archive = archive_url;
-            crates[ci].versions[vi].sha256 = sha;
-            if crates[ci].versions[vi].published_at.len() == 0 {
-                crates[ci].versions[vi].published_at =
-                    Utc::now().to_rfc3339_opts(SecondsFormat::Secs, true);
-            }
-            changed = true;
-            published_count += 1;
-
             let _ = fs::remove_dir_all(work.as_str());
         }
         if changed && !dry_run {
@@ -169,15 +205,101 @@ pub fn publish_pending(
         }
     }
 
+    if let Some(p) = Path::new(doc_ver_marker.as_str()).parent() {
+        if let Some(ps) = p.to_str() {
+            fs::create_dir_all(ps).map_err(|e| format!("{}: {}", ps, e))?;
+        }
+    }
+    fs::write(
+        doc_ver_marker.as_str(),
+        format!("{}\n", fero_ver).as_bytes(),
+    )
+    .map_err(|e| format!("{}: {}", doc_ver_marker.as_str(), e))?;
+
     // 5. Refresh lightweight catalog pages (`index.html`, `categories/`,
-    //    `crates/`, `search-index.json`)
-    // without touching any previously generated `docs/<other-crate>/` folders.
+    //    `crates/`, `search-index.json`) without touching unchanged docs.
     render_site(site_dir, &crates, &cats)?;
     println!(
         "registry publish: {} new version(s) published, catalog rendered to {}",
         published_count, site_dir
     );
     Ok(published_count)
+}
+
+fn detect_fero_version(fero_bin: &str) -> Result<String, String> {
+    let out = run_cmd(fero_bin, &["--version"], None)?;
+    Ok(out.trim().to_string())
+}
+
+fn find_std_dir(fero_bin: &str) -> Option<String> {
+    if let Ok(env_std) = std::env::var("FERO_STD") {
+        if env_std.len() > 0 && Path::new(env_std.as_str()).exists() {
+            return Some(env_std);
+        }
+    }
+    if let Some(parent) = Path::new(fero_bin).parent() {
+        if let Some(gp) = parent.parent() {
+            let cand = gp.join("lib").join("std");
+            if cand.exists() {
+                if let Some(s) = cand.to_str() {
+                    return Some(s.to_string());
+                }
+            }
+        }
+    }
+    if let Ok(home) = std::env::var("HOME") {
+        let cand = join_path(home.as_str(), ".fero/lib/std");
+        if Path::new(cand.as_str()).exists() {
+            return Some(cand);
+        }
+    }
+    if let Ok(profile) = std::env::var("USERPROFILE") {
+        let cand = join_path(profile.as_str(), ".fero/lib/std");
+        if Path::new(cand.as_str()).exists() {
+            return Some(cand);
+        }
+    }
+    None
+}
+
+fn ensure_std_docs(site_dir: &str, fero_bin: &str, fero_ver: &str) -> Result<(), String> {
+    let std_dest = join_path(site_dir, "docs/std");
+    let marker = join_path(std_dest.as_str(), ".fero-version");
+    let index_file = join_path(std_dest.as_str(), "std/index.html");
+    let prev = fs::read_to_string(marker.as_str())
+        .unwrap_or_default()
+        .trim()
+        .to_string();
+    if prev == fero_ver && Path::new(index_file.as_str()).exists() {
+        return Ok(());
+    }
+    let std_src = match find_std_dir(fero_bin) {
+        Some(s) => s,
+        None => {
+            return Err(
+                "cannot locate Fero standard library directory (set FERO_STD or install via install.sh)"
+                    .to_string(),
+            );
+        }
+    };
+    println!("generating shared std docs ({}) from {}...", fero_ver, std_src);
+    let _ = fs::remove_dir_all(std_dest.as_str());
+    fs::create_dir_all(std_dest.as_str()).map_err(|e| format!("{}: {}", std_dest.as_str(), e))?;
+    run_cmd(
+        fero_bin,
+        &[
+            "doc",
+            "--no-deps",
+            "-o",
+            std_dest.as_str(),
+            std_src.as_str(),
+        ],
+        None,
+    )?;
+    inject_std_nav(std_dest.as_str(), fero_ver)?;
+    fs::write(marker.as_str(), format!("{}\n", fero_ver).as_bytes())
+        .map_err(|e| format!("{}: {}", marker.as_str(), e))?;
+    Ok(())
 }
 
 fn write_crate_index(root: &str, c: &CrateIndex) -> Result<(), String> {

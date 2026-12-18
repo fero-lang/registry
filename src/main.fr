@@ -7,6 +7,7 @@ mod toml_util;
 mod validate;
 
 use std::process;
+
 use cli::{Args, Parser, Subcommand};
 
 #[derive(Parser)]
@@ -73,6 +74,9 @@ struct PublishArgs {
     /// Pack and build docs locally without creating GitHub Releases or rewriting index files
     #[arg(long)]
     dry_run: bool,
+    /// Rebuild docs for all already-published versions (not only pending ones)
+    #[arg(long)]
+    rebuild_docs: bool,
 }
 
 #[derive(Args)]
@@ -105,6 +109,7 @@ fn main() {
                 repo.as_str(),
                 fero.as_str(),
                 a.dry_run,
+                a.rebuild_docs,
             )
             .map(|_| ())
         }
