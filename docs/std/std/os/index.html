@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>std::os - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../std/index.html">std</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3 class="location">Module os</h3>
+<ul class="block">
+<li><a href="#modules">Modules</a></li>
+</ul>
+<h3><a href="../../std/index.html">In std</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Module <a href="../../std/index.html">std</a>::<span class="mod">os</span></h1><a class="src" href="../../src/std/os/mod.fr.html#1">source</a></div>
+<div class="docblock"><p>OS-specific functionality.</p>
+<p>This module contains extensions to the cross-platform modules for the
+platform the program is built for: <a href="../../std/os/unix/index.html"><code>unix</code></a> on Unix-like systems (Linux,
+macOS, Android, ...) and <code>windows</code> on Windows. Only the module of the target
+platform exists, so code using it must be guarded with <code>#[cfg(...)]</code> to stay
+portable.</p>
+<p>Each platform module provides <code>fs</code> (symbolic links, permission modes, raw
+metadata) and <code>process</code> (wait statuses or exit codes). Raw descriptor
+wrapper traits (such as <code>AsRawFd</code>) are not provided.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="attr">#[cfg(not(target_os = &quot;windows&quot;))]</span>
+<span class="kw">use</span> std::os::unix::fs::PermissionsExt;
+
+<span class="comment">// Whether only the owner may access a file.</span>
+<span class="attr">#[cfg(not(target_os = &quot;windows&quot;))]</span>
+<span class="kw">fn</span> is_private(m: &amp;std::fs::Metadata) -&gt; bool {
+    m.permissions().mode() &amp; <span class="number">0o077</span> == <span class="number">0</span>
+}
+<span class="attr">#[cfg(target_os = &quot;windows&quot;)]</span>
+<span class="kw">fn</span> is_private(_m: &amp;std::fs::Metadata) -&gt; bool {
+    <span class="kw-2">false</span>
+}
+
+<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
+    <span class="macro">assert</span>!(!is_private(&amp;std::fs::metadata(<span class="string">&quot;/&quot;</span>)?));
+    Ok(())
+}</code></pre>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<dl class="items">
+<dt><a class="mod" href="unix/index.html">unix</a></dt><dd>Platform-specific extensions to <code>std</code> for Unix platforms.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.5.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
+</body></html>

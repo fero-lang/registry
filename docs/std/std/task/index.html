@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>std::task - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../std/index.html">std</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3 class="location">Module task</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#traits">Traits</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+<h3><a href="../../std/index.html">In std</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Module <a href="../../std/index.html">std</a>::<span class="mod">task</span></h1><a class="src" href="../../src/std/task.fr.html#1">source</a></div>
+<div class="docblock"><p>Asynchronous tasks and the built-in async runtime: <code>Poll</code>, <code>Context</code>,
+<code>Waker</code> (<code>RawWaker</code> and its vtable), and <code>Wake</code> for <code>Arc</code>-backed wakers,
+plus <code>spawn</code>, <code>spawn_blocking</code>, <code>JoinHandle</code>, <code>yield_now</code>, and
+<code>block_on</code>.</p>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.AbortHandle.html">AbortHandle</a></dt><dd>A handle that aborts a task (JoinHandle::abort_handle).</dd>
+<dt><a class="struct" href="struct.Context.html">Context</a></dt><dd>What a future's poll is given: the waker of its task.</dd>
+<dt><a class="struct" href="struct.Id.html">Id</a></dt><dd>A task's id (unique while the process runs).</dd>
+<dt><a class="struct" href="struct.JoinError.html">JoinError</a></dt><dd>A task's failure: it panicked or was cancelled (aborted).</dd>
+<dt><a class="struct" href="struct.JoinHandle.html">JoinHandle</a></dt><dd>A spawned task's handle: a future of its result (Err if it panicked or
+was aborted). Dropping it detaches the task (it runs on).</dd>
+<dt><a class="struct" href="struct.RawWaker.html">RawWaker</a></dt><dd>A waker's data and functions.</dd>
+<dt><a class="struct" href="struct.RawWakerVTable.html">RawWakerVTable</a></dt><dd>A waker's functions: clone, wake (consuming), wake_by_ref, drop; each
+takes the RawWaker's data.</dd>
+<dt><a class="struct" href="struct.Waker.html">Waker</a></dt><dd>What wakes a task: wake() tells its executor to poll it again.</dd>
+</dl>
+<h2 id="enums" class="section">Enums</h2>
+<dl class="items">
+<dt><a class="enum" href="enum.Poll.html">Poll</a></dt><dd>Whether a future is done: its value, or not yet (it will wake its waker
+when it can go on).</dd>
+</dl>
+<h2 id="traits" class="section">Traits</h2>
+<dl class="items">
+<dt><a class="trait" href="trait.Wake.html">Wake</a></dt><dd>A task's wake as a method of an Arc'd value: Waker::from(arc).</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.block_on.html">block_on</a></dt><dd>Runs <code>fut</code> to completion on the current thread, parking the thread while
+pending until woken (spawned tasks, timers, and I/O continue running on
+the runtime's workers). Panics if called from an async worker thread
+(<code>.await</code> the future instead).</dd>
+<dt><a class="fn" href="fn.ready.html">ready</a></dt><dd>Extracts <code>Some(v)</code> from <code>Poll::Ready(v)</code> or <code>None</code> from <code>Poll::Pending</code>
+(for example: <code>let v = match ready(p) { Some(v) =&gt; v, None =&gt; return Poll::Pending };</code>).</dd>
+<dt><a class="fn" href="fn.spawn.html">spawn</a></dt><dd>Spawns <code>future</code> onto the async runtime's worker threads to run
+concurrently, returning a <code>JoinHandle</code> for its output (dropping the
+handle detaches the task).</dd>
+<dt><a class="fn" href="fn.spawn_blocking.html">spawn_blocking</a></dt><dd>Runs blocking closure <code>f</code> (such as file I/O or CPU-heavy work) on a
+dedicated blocking thread pool, returning a <code>JoinHandle</code> for its result.</dd>
+<dt><a class="fn" href="fn.yield_now.html">yield_now</a></dt><dd>Lets the other tasks run: pending once (waking itself), then ready.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.5.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
+</body></html>

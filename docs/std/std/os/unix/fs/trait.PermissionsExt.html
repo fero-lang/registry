@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermissionsExt in std::os::unix::fs - Fero</title>
+<link rel="stylesheet" href="../../../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../../../..";</script>
+<script defer src="../../../../search-index.js"></script>
+<script defer src="../../../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../../../std/index.html">std</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3><a href="#required-methods">Required Methods</a></h3>
+<ul class="block"><li><a href="#tymethod.mode">mode</a></li><li><a href="#tymethod.set_mode">set_mode</a></li><li><a href="#tymethod.from_mode">from_mode</a></li></ul>
+<h3><a href="#implementors">Implementors</a></h3>
+<h3><a href="../../../../std/os/unix/fs/index.html">In std::os::unix::fs</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Trait <a href="../../../../std/index.html">std</a>::<a href="../../../../std/os/index.html">os</a>::<a href="../../../../std/os/unix/index.html">unix</a>::<a href="../../../../std/os/unix/fs/index.html">fs</a>::<span class="trait">PermissionsExt</span></h1><a class="src" href="../../../../src/std/os/unix/fs.fr.html#73">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">trait</span> <span class="trait">PermissionsExt</span> {
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.mode">mode</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u32</span>;
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.set_mode">set_mode</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, mode: <span class="primitive">u32</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.from_mode">from_mode</a>(mode: <span class="primitive">u32</span>) -&gt; <span class="kw">Self</span>;
+}</code></pre>
+<div class="docblock"><p>Unix-specific extensions to <a href="../../../../std/fs/struct.Permissions.html"><code>Permissions</code></a>.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> std::{
+    fs::{<span class="kw-2">self</span>, Permissions},
+    os::unix::fs::PermissionsExt,
+};
+
+<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
+    <span class="kw">let</span> path = std::env::temp_dir().join(<span class="string">&quot;fero-doc-unix-permissions-ext.txt&quot;</span>);
+    fs::write(&amp;path, <span class="string">&quot;x&quot;</span>)?;
+    fs::set_permissions(&amp;path, Permissions::from_mode(<span class="number">0o640</span>))?;
+    <span class="kw">let</span> permissions = fs::metadata(&amp;path)?.permissions();
+    <span class="macro">assert_eq</span>!(permissions.mode(), <span class="number">0o640</span>);
+    fs::remove_file(&amp;path)?;
+    Ok(())
+}</code></pre>
+</div>
+<h2 id="required-methods" class="section">Required Methods</h2>
+<div class="methods"><section id="tymethod.mode" class="method"><a href="#tymethod.mode" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.mode">mode</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u32</span></h4><a class="src" href="../../../../src/std/os/unix/fs.fr.html#101">source</a></section>
+<div class="docblock"><p>Returns the underlying raw <code>st_mode</code> bits that contain the standard Unix
+permissions for this file.</p>
+<p>These are the permission bits only (<code>mode &amp; 0o7777</code>: the read, write and
+execute bits for owner, group and others, plus setuid, setgid and
+sticky); <a href="../../../../std/os/unix/fs/trait.MetadataExt.html#tymethod.mode"><code>MetadataExt::mode</code></a> has the file type bits as well.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> std::{
+    fs::{<span class="kw-2">self</span>, File},
+    os::unix::fs::PermissionsExt,
+};
+
+<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
+    <span class="kw">let</span> path = std::env::temp_dir().join(<span class="string">&quot;fero-doc-unix-permissions-mode.txt&quot;</span>);
+    <span class="kw">let</span> f = File::create(&amp;path)?;
+    <span class="kw">let</span> metadata = f.metadata()?;
+    drop(f);
+    <span class="kw">let</span> permissions = metadata.permissions();
+    <span class="comment">// The owner may read and write the file it created.</span>
+    <span class="macro">assert_eq</span>!(permissions.mode() &amp; <span class="number">0o600</span>, <span class="number">0o600</span>);
+    fs::remove_file(&amp;path)?;
+    Ok(())
+}</code></pre>
+</div>
+<section id="tymethod.set_mode" class="method"><a href="#tymethod.set_mode" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.set_mode">set_mode</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, mode: <span class="primitive">u32</span>)</h4><a class="src" href="../../../../src/std/os/unix/fs.fr.html#124">source</a></section>
+<div class="docblock"><p>Sets the underlying raw bits for this set of permissions.</p>
+<p>This only changes the value: use <a href="../../../../std/fs/fn.set_permissions.html"><code>crate::fs::set_permissions</code></a> or
+<a href="../../../../std/fs/struct.File.html#method.set_permissions"><code>crate::fs::File::set_permissions</code></a> to apply it to a file.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::PermissionsExt};
+
+<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
+    <span class="kw">let</span> path = std::env::temp_dir().join(<span class="string">&quot;fero-doc-unix-permissions-set-mode.txt&quot;</span>);
+    fs::write(&amp;path, <span class="string">&quot;x&quot;</span>)?;
+    <span class="kw">let</span> <span class="kw">mut</span> permissions = fs::metadata(&amp;path)?.permissions();
+    permissions.set_mode(<span class="number">0o644</span>);
+    <span class="macro">assert_eq</span>!(permissions.mode(), <span class="number">0o644</span>);
+    fs::set_permissions(&amp;path, permissions)?;
+    <span class="macro">assert_eq</span>!(fs::metadata(&amp;path)?.permissions().mode(), <span class="number">0o644</span>);
+    fs::remove_file(&amp;path)?;
+    Ok(())
+}</code></pre>
+</div>
+<section id="tymethod.from_mode" class="method"><a href="#tymethod.from_mode" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.from_mode">from_mode</a>(mode: <span class="primitive">u32</span>) -&gt; <span class="kw">Self</span></h4><a class="src" href="../../../../src/std/os/unix/fs.fr.html#139">source</a></section>
+<div class="docblock"><p>Creates a new instance of <code>Permissions</code> from the given set of Unix
+permission bits.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> std::{fs::Permissions, os::unix::fs::PermissionsExt};
+
+<span class="comment">// Read/write for owner and read for others.</span>
+<span class="kw">let</span> permissions = Permissions::from_mode(<span class="number">0o644</span>);
+<span class="macro">assert_eq</span>!(permissions.mode(), <span class="number">0o644</span>);
+<span class="macro">assert</span>!(!permissions.readonly());
+<span class="macro">assert</span>!(Permissions::from_mode(<span class="number">0o444</span>).readonly());</code></pre>
+</div>
+</div>
+<h2 id="implementors" class="section">Implementors</h2>
+<div class="implementors">
+<h3 class="code-header impl"><span class="kw">impl</span> <a class="trait" href="../../../../std/os/unix/fs/trait.PermissionsExt.html" title="trait std::std::os::unix::fs::PermissionsExt">PermissionsExt</a> <span class="kw">for</span> <a class="struct" href="../../../../std/fs/struct.Permissions.html" title="struct std::std::fs::Permissions">Permissions</a></h3>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.5.0" data-fero-registry-depth="4" src="../../../../../versions.js"></script>
+</body></html>

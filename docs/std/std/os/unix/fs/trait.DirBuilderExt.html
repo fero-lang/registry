@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DirBuilderExt in std::os::unix::fs - Fero</title>
+<link rel="stylesheet" href="../../../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../../../..";</script>
+<script defer src="../../../../search-index.js"></script>
+<script defer src="../../../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../../../std/index.html">std</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3><a href="#required-methods">Required Methods</a></h3>
+<ul class="block"><li><a href="#tymethod.mode">mode</a></li></ul>
+<h3><a href="#implementors">Implementors</a></h3>
+<h3><a href="../../../../std/os/unix/fs/index.html">In std::os::unix::fs</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Trait <a href="../../../../std/index.html">std</a>::<a href="../../../../std/os/index.html">os</a>::<a href="../../../../std/os/unix/index.html">unix</a>::<a href="../../../../std/os/unix/fs/index.html">fs</a>::<span class="trait">DirBuilderExt</span></h1><a class="src" href="../../../../src/std/os/unix/fs.fr.html#238">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">trait</span> <span class="trait">DirBuilderExt</span> {
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.mode">mode</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, mode: <span class="primitive">u32</span>) -&gt; &amp;mut <span class="kw">Self</span>;
+}</code></pre>
+<div class="docblock"><p>Unix-specific extensions to <a href="../../../../std/fs/struct.DirBuilder.html"><code>DirBuilder</code></a>.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> std::{
+    fs::{<span class="kw-2">self</span>, DirBuilder},
+    os::unix::fs::{DirBuilderExt, PermissionsExt},
+};
+
+<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
+    <span class="kw">let</span> dir = std::env::temp_dir().join(<span class="string">&quot;fero-doc-unix-dir-builder-ext&quot;</span>);
+    <span class="kw">let</span> _ = fs::remove_dir_all(&amp;dir);
+    DirBuilder::new().mode(<span class="number">0o700</span>).create(&amp;dir)?;
+    <span class="macro">assert_eq</span>!(fs::metadata(&amp;dir)?.permissions().mode() &amp; <span class="number">0o777</span>, <span class="number">0o700</span>);
+    fs::remove_dir(&amp;dir)?;
+    Ok(())
+}</code></pre>
+</div>
+<h2 id="required-methods" class="section">Required Methods</h2>
+<div class="methods"><section id="tymethod.mode" class="method"><a href="#tymethod.mode" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.mode">mode</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, mode: <span class="primitive">u32</span>) -&gt; &amp;mut <span class="kw">Self</span></h4><a class="src" href="../../../../src/std/os/unix/fs.fr.html#264">source</a></section>
+<div class="docblock"><p>Sets the mode to create new directories with.</p>
+<p>This option defaults to <code>0o777</code>; the operating system masks out bits
+with the system's <code>umask</code>. With <a href="../../../../std/fs/struct.DirBuilder.html#structfield.recursive"><code>DirBuilder::recursive</code></a>, the missing
+parents get the same mode.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> std::{
+    fs::{<span class="kw-2">self</span>, DirBuilder},
+    os::unix::fs::{DirBuilderExt, PermissionsExt},
+};
+
+<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
+    <span class="kw">let</span> dir = std::env::temp_dir().join(<span class="string">&quot;fero-doc-unix-dir-builder-mode&quot;</span>);
+    <span class="kw">let</span> _ = fs::remove_dir_all(&amp;dir);
+    <span class="kw">let</span> <span class="kw">mut</span> builder = DirBuilder::new();
+    builder.mode(<span class="number">0o755</span>).recursive(<span class="kw-2">true</span>);
+    builder.create(dir.join(<span class="string">&quot;a/b&quot;</span>))?;
+    <span class="macro">assert_eq</span>!(fs::metadata(dir.join(<span class="string">&quot;a&quot;</span>))?.permissions().mode() &amp; <span class="number">0o700</span>, <span class="number">0o700</span>);
+    fs::remove_dir_all(&amp;dir)?;
+    Ok(())
+}</code></pre>
+</div>
+</div>
+<h2 id="implementors" class="section">Implementors</h2>
+<div class="implementors">
+<h3 class="code-header impl"><span class="kw">impl</span> <a class="trait" href="../../../../std/os/unix/fs/trait.DirBuilderExt.html" title="trait std::std::os::unix::fs::DirBuilderExt">DirBuilderExt</a> <span class="kw">for</span> <a class="struct" href="../../../../std/fs/struct.DirBuilder.html" title="struct std::std::fs::DirBuilder">DirBuilder</a></h3>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.5.0" data-fero-registry-depth="4" src="../../../../../versions.js"></script>
+</body></html>

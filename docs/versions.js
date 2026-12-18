@@ -31,9 +31,6 @@
   var crate = sc.getAttribute("data-fero-registry-crate");
   var curVers = sc.getAttribute("data-fero-registry-vers");
   var depth = parseInt(sc.getAttribute("data-fero-registry-depth") || "0", 10);
-  var upToCrate = "";
-  for (var i = 0; i < depth + 1; i++) upToCrate += "../";
-  var upToRoot = upToCrate + "../../";
   var sidebar = document.querySelector(".sidebar");
   if (!sidebar) return;
   var existingTheme = document.getElementById("theme-select");
@@ -42,10 +39,39 @@
     "<option value=\"auto\">Auto</option><option value=\"light\">Light</option><option value=\"dark\">Dark</option></select></label>";
   var box = document.createElement("div");
   box.style.cssText = "margin:0 0 12px;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.88em;";
-  box.innerHTML = "<div style=\"margin-bottom:6px;\"><a href=\"" + upToRoot + "crates/" + crate + "/index.html\">&larr; Registry</a></div>" +
-    "<label style=\"display:block;\">Version: <select id=\"fero-ver-select\" style=\"max-width:140px;padding:2px 6px;font:inherit;\"><option>" + curVers + "</option></select></label>" +
-    themeHtml;
-  sidebar.insertBefore(box, sidebar.firstChild);
+  if (crate === "__std__") {
+    var upToReg = "";
+    for (var k = 0; k < depth + 2; k++) upToReg += "../";
+    box.innerHTML = "<div style=\"margin-bottom:4px;\"><a href=\"" + upToReg + "index.html\">&larr; Registry</a></div>" +
+      "<div style=\"color:var(--comment);font-size:0.9em;\">Fero Standard Library (" + curVers + ")</div>" +
+      themeHtml;
+    sidebar.insertBefore(box, sidebar.firstChild);
+  } else {
+    var upToCrate = "";
+    for (var i = 0; i < depth + 1; i++) upToCrate += "../";
+    var upToRoot = upToCrate + "../../";
+    box.innerHTML = "<div style=\"margin-bottom:6px;\"><a href=\"" + upToRoot + "crates/" + crate + "/index.html\">&larr; Registry</a></div>" +
+      "<label style=\"display:block;\">Version: <select id=\"fero-ver-select\" style=\"max-width:140px;padding:2px 6px;font:inherit;\"><option>" + curVers + "</option></select></label>" +
+      themeHtml;
+    sidebar.insertBefore(box, sidebar.firstChild);
+    fetch(upToCrate + "versions.json").then(function (r) { return r.json(); }).then(function (list) {
+      var sel = document.getElementById("fero-ver-select");
+      if (!sel || !Array.isArray(list)) return;
+      sel.innerHTML = "";
+      for (var j = 0; j < list.length; j++) {
+        var opt = document.createElement("option");
+        opt.value = list[j].vers;
+        opt.textContent = list[j].vers + (list[j].yanked ? " (yanked)" : "");
+        if (list[j].vers === curVers) opt.selected = true;
+        sel.appendChild(opt);
+      }
+      sel.addEventListener("change", function () {
+        var target = sel.value;
+        var modName = crate.replace(/-/g, "_");
+        location.href = upToCrate + target + "/" + modName + "/index.html";
+      });
+    }).catch(function () {});
+  }
   var tsel = document.getElementById("fero-theme-select");
   if (tsel) {
     applyTheme(localStorage.getItem("fero-theme") || "auto");
@@ -56,21 +82,4 @@
       applyTheme(v);
     });
   }
-  fetch(upToCrate + "versions.json").then(function (r) { return r.json(); }).then(function (list) {
-    var sel = document.getElementById("fero-ver-select");
-    if (!sel || !Array.isArray(list)) return;
-    sel.innerHTML = "";
-    for (var j = 0; j < list.length; j++) {
-      var opt = document.createElement("option");
-      opt.value = list[j].vers;
-      opt.textContent = list[j].vers + (list[j].yanked ? " (yanked)" : "");
-      if (list[j].vers === curVers) opt.selected = true;
-      sel.appendChild(opt);
-    }
-    sel.addEventListener("change", function () {
-      var target = sel.value;
-      var modName = crate.replace(/-/g, "_");
-      location.href = upToCrate + target + "/" + modName + "/index.html";
-    });
-  }).catch(function () {});
 })();

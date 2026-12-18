@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>symlink in std::os::unix::fs - Fero</title>
+<link rel="stylesheet" href="../../../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../../../..";</script>
+<script defer src="../../../../search-index.js"></script>
+<script defer src="../../../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../../../std/index.html">std</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3><a href="../../../../std/os/unix/fs/index.html">In std::os::unix::fs</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Function <a href="../../../../std/index.html">std</a>::<a href="../../../../std/os/index.html">os</a>::<a href="../../../../std/os/unix/index.html">unix</a>::<a href="../../../../std/os/unix/fs/index.html">fs</a>::<span class="fn">symlink</span></h1><a class="src" href="../../../../src/std/os/unix/fs.fr.html#45">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">symlink</span>&lt;P: <a class="trait" href="../../../../std/convert/trait.AsRef.html" title="trait std::std::convert::AsRef">AsRef</a>&lt;<a class="struct" href="../../../../std/path/struct.Path.html" title="struct std::std::path::Path">Path</a>&gt;, Q: <a class="trait" href="../../../../std/convert/trait.AsRef.html" title="trait std::std::convert::AsRef">AsRef</a>&lt;<a class="struct" href="../../../../std/path/struct.Path.html" title="struct std::std::path::Path">Path</a>&gt;&gt;(original: P, link: Q) -&gt; <a class="type" href="../../../../std/io/type.Result.html" title="type std::std::io::error::Result">Result</a>&lt;()&gt;</code></pre>
+<div class="docblock"><p>Creates a new symbolic link on the filesystem.</p>
+<p>The <code>link</code> path will be a symbolic link pointing to the <code>original</code> path.
+<code>original</code> is stored as given: a relative one is resolved from the link's
+directory when the link is followed, and it need not exist.</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p>Returns an error if <code>link</code> already exists
+(<a href="../../../../std/io/enum.ErrorKind.html#variant.AlreadyExists"><code>crate::io::ErrorKind::AlreadyExists</code></a>), its directory does not exist, or
+the user lacks permission to create it.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::symlink};
+
+<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
+    <span class="kw">let</span> dir = std::env::temp_dir().join(<span class="string">&quot;fero-doc-unix-symlink&quot;</span>);
+    <span class="kw">let</span> _ = fs::remove_dir_all(&amp;dir);
+    fs::create_dir(&amp;dir)?;
+    fs::write(dir.join(<span class="string">&quot;a.txt&quot;</span>), <span class="string">&quot;hello&quot;</span>)?;
+    symlink(<span class="string">&quot;a.txt&quot;</span>, dir.join(<span class="string">&quot;b.txt&quot;</span>))?;
+    <span class="macro">assert_eq</span>!(fs::read_to_string(dir.join(<span class="string">&quot;b.txt&quot;</span>))?, <span class="string">&quot;hello&quot;</span>);
+    <span class="macro">assert_eq</span>!(fs::read_link(dir.join(<span class="string">&quot;b.txt&quot;</span>))?.to_str(), Some(<span class="string">&quot;a.txt&quot;</span>));
+    fs::remove_dir_all(&amp;dir)?;
+    Ok(())
+}</code></pre>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.5.0" data-fero-registry-depth="4" src="../../../../../versions.js"></script>
+</body></html>

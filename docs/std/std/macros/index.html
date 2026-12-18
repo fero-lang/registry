@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>std::macros - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../std/index.html">std</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3 class="location">Module macros</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#traits">Traits</a></li>
+<li><a href="#functions">Functions</a></li>
+<li><a href="#constants">Constants</a></li>
+<li><a href="#derives">Derive Macros</a></li>
+</ul>
+<h3><a href="../../std/index.html">In std</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Module <a href="../../std/index.html">std</a>::<span class="mod">macros</span></h1><a class="src" href="../../src/std/macros.fr.html#1">source</a></div>
+<div class="docblock"><p>The API of derive and attribute macros: what a <code>#[derive_macro]</code> or
+<code>#[attr_macro]</code> function sees of the item it expands on, and the code it
+returns.</p>
+<p>A derive macro is a function of a library crate, marked
+<code>#[derive_macro(Name)]</code> (or <code>#[derive_macro(Name, attrs = [ns])]</code> to
+take <code>#[ns(...)]</code> helper attributes). It gets the <a href="../../std/macros/struct.TypeInfo.html"><code>TypeInfo</code></a> of the
+struct or enum that derives it, as written (its name, generics, fields,
+variants and attributes), and returns the <a href="../../std/macros/struct.Code.html"><code>Code</code></a> of the items to add,
+usually written with [<code>quote</code>] templates (<code>quote`...` </code> or <code>quote!</code>)
+and wrapped with <a href="../../std/macros/struct.TypeInfo.html#method.impl_for"><code>TypeInfo::impl_for</code></a>:</p>
+<pre class="fero"><code><span class="kw">use</span> std::macros::{Code, Error, TypeInfo, <span class="kw">quote</span>};
+
+<span class="attr">#[derive_macro(Describe)]</span>
+<span class="kw">pub</span> <span class="kw">fn</span> describe(t: &amp;TypeInfo) -&gt; Result&lt;Code, Error&gt; {
+    <span class="kw">let</span> name = t.name().to_string();
+    <span class="kw">let</span> body = <span class="kw">quote</span>! { <span class="kw">fn</span> describe(&amp;<span class="kw-2">self</span>) -&gt; &amp;str { #name } };
+    Ok(t.impl_for(<span class="string">&quot;::mylib::Describe&quot;</span>, body))
+}</code></pre>
+<p>The compiler builds the macro's crate into a small program for the host
+(<a href="../../std/macros/fn.serve_all.html"><code>serve_all</code></a> is its main), sends it the <code>TypeInfo</code> or <code>Item</code> of every
+item that invokes one of its macros, and parses the <code>Code</code> it returns as
+items in the item's module. Positions in a <code>TypeInfo</code> are byte offsets in
+the type's file: code made from its parts (identifiers, types, fields)
+keeps them, so errors in it point at the user's code; the rest of the
+code is at the <code>#[derive(...)]</code> attribute. See <code>docs/derive.md</code> for the
+whole design.</p>
+<h2 id="testing-a-macro"><a class="anchor" href="#testing-a-macro">§</a>Testing a macro</h2>
+<p><a href="../../std/macros/struct.TypeInfo.html#method.of"><code>TypeInfo::of</code></a> gives the <code>TypeInfo</code> of a type in an ordinary test, so
+a macro's function can be called and its code checked:</p>
+<pre class="fero"><code><span class="kw">use</span> std::macros::{Binding, Code, Error, TypeInfo, <span class="kw">quote</span>};
+
+<span class="kw">struct</span> Point {
+    x: i32,
+    y: i32,
+}
+
+<span class="comment">// Sums the fields.</span>
+<span class="kw">fn</span> total(t: &amp;TypeInfo) -&gt; Result&lt;Code, Error&gt; {
+    <span class="kw">let</span> sum = t.each(|b: &amp;Binding| <span class="kw">quote</span>! { n = n + #b <span class="kw">as</span> i64; });
+    Ok(t.impl_for(<span class="string">&quot;Total&quot;</span>, <span class="kw">quote</span>! { <span class="kw">fn</span> total(&amp;<span class="kw-2">self</span>) -&gt; i64 { <span class="kw">let</span> <span class="kw">mut</span> n = <span class="number">0i64</span>; #sum n } }))
+}
+
+<span class="kw">let</span> code = total(&amp;TypeInfo::of::&lt;Point&gt;()).unwrap();
+<span class="macro">assert_eq</span>!(code.text(), <span class="string">&quot;impl Total for Point { fn total(&amp;self) -&gt; i64 { let mut n = 0i64; { n = n + self.x as i64; n = n + self.y as i64; } n } }&quot;</span>);</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Attr.html">Attr</a></dt><dd>An attribute: <code>#[name(key = value, flag, ...)]</code>.</dd>
+<dt><a class="struct" href="struct.AttrArg.html">AttrArg</a></dt><dd>An argument of an attribute: <code>key = value</code> or a <code>key</code> alone.</dd>
+<dt><a class="struct" href="struct.AttrArgs.html">AttrArgs</a></dt><dd>The arguments of all of an item's <code>#[ns(...)]</code> attributes, taken key by
+key.</dd>
+<dt><a class="struct" href="struct.Binding.html">Binding</a></dt><dd>A field bound by a pattern; put in code, it is the bound variable (at
+the field's position).</dd>
+<dt><a class="struct" href="struct.Code.html">Code</a></dt><dd>Generated code: its text, and the positions in the user's file that
+parts of it come from.</dd>
+<dt><a class="struct" href="struct.Error.html">Error</a></dt><dd>An error of a derive or attribute macro, at a position in the user's code.</dd>
+<dt><a class="struct" href="struct.ExternInfo.html">ExternInfo</a></dt><dd>An <code>extern</code> block an attribute macro is on, as written.</dd>
+<dt><a class="struct" href="struct.ExternType.html">ExternType</a></dt><dd>A type an <code>extern &quot;js&quot;</code> block declares (<code>type Name;</code>).</dd>
+<dt><a class="struct" href="struct.Field.html">Field</a></dt><dd>A field of a struct or of an enum's variant.</dd>
+<dt><a class="struct" href="struct.FnInfo.html">FnInfo</a></dt><dd>A function an attribute macro is on (or one in the <code>impl</code> or <code>extern</code>
+block it is on), as written.</dd>
+<dt><a class="struct" href="struct.GenericParam.html">GenericParam</a></dt><dd>A lifetime, type, or const parameter.</dd>
+<dt><a class="struct" href="struct.Generics.html">Generics</a></dt><dd>An item's generic parameters and where clause.</dd>
+<dt><a class="struct" href="struct.Ident.html">Ident</a></dt><dd>An identifier; put in code, it keeps its position.</dd>
+<dt><a class="struct" href="struct.ImplInfo.html">ImplInfo</a></dt><dd>An <code>impl</code> block an attribute macro is on, as written.</dd>
+<dt><a class="struct" href="struct.Param.html">Param</a></dt><dd>A parameter of a function.</dd>
+<dt><a class="struct" href="struct.Raw.html">Raw</a></dt><dd>A path or other literal, as written (<code>#[x(with = path::to::f)]</code>).</dd>
+<dt><a class="struct" href="struct.Segment.html">Segment</a></dt><dd>A segment of a path type: <code>C&lt;X, Y&gt;</code> in <code>a::b::C&lt;X, Y&gt;</code>.</dd>
+<dt><a class="struct" href="struct.Span.html">Span</a></dt><dd>A part of a <a href="../../std/macros/struct.Code.html"><code>Code</code></a>'s text that comes from a position in the user's
+file: bytes <code>start..end</code> of the text come from position <code>pos</code>.</dd>
+<dt><a class="struct" href="struct.TypeInfo.html">TypeInfo</a></dt><dd>The struct or enum a derive macro derives for, as written.</dd>
+<dt><a class="struct" href="struct.TypeRef.html">TypeRef</a></dt><dd>A type as written in the user's code: its text, and its parts.</dd>
+<dt><a class="struct" href="struct.Variant.html">Variant</a></dt><dd>A variant of an enum, or a struct itself (taken as one variant, so that
+<a href="../../std/macros/struct.TypeInfo.html#method.each_variant"><code>TypeInfo::each_variant</code></a> handles both).</dd>
+</dl>
+<h2 id="enums" class="section">Enums</h2>
+<dl class="items">
+<dt><a class="enum" href="enum.AttrValue.html">AttrValue</a></dt><dd>An attribute argument's value, with its position.</dd>
+<dt><a class="enum" href="enum.Item.html">Item</a></dt><dd>The item an attribute macro is on, as written.</dd>
+<dt><a class="enum" href="enum.Kind.html">Kind</a></dt><dd>The kind of a struct or variant.</dd>
+<dt><a class="enum" href="enum.Receiver.html">Receiver</a></dt><dd>How a method takes <code>self</code>.</dd>
+<dt><a class="enum" href="enum.TypeKind.html">TypeKind</a></dt><dd>The parts of a <a href="../../std/macros/struct.TypeRef.html"><code>TypeRef</code></a>.</dd>
+</dl>
+<h2 id="traits" class="section">Traits</h2>
+<dl class="items">
+<dt><a class="trait" href="trait.FromAttrValue.html">FromAttrValue</a></dt><dd>An attribute value a <a href="../../std/macros/trait.FromAttrs.html"><code>FromAttrs</code></a> field can have (as darling's <code>FromMeta</code>):
+from <code>key = value</code>, from the key alone, or when the key is not given.</dd>
+<dt><a class="trait" href="trait.FromAttrs.html">FromAttrs</a></dt><dd>A type made from the arguments of a macro's helper attributes, as
+darling's <code>FromMeta</code>.</dd>
+<dt><a class="trait" href="trait.Spanned.html">Spanned</a></dt><dd>Something with a position in the user's code: what <a href="../../std/macros/struct.Error.html#method.at"><code>Error::at</code></a> and
+<a href="../../std/macros/struct.Code.html#method.at"><code>Code::at</code></a> take.</dd>
+<dt><a class="trait" href="trait.ToCode.html">ToCode</a></dt><dd>A value that can be put in a hole of a [<code>quote</code>] template.</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.parse_attrs.html">parse_attrs</a></dt><dd>The <code>#[ns(...)]</code> attributes in <code>attrs</code> parsed as <code>T</code> (<code>pos</code>: where a missing
+key is reported).</dd>
+<dt><a class="fn" href="fn.read_file.html">read_file</a></dt><dd>Reads a UTF-8 external file relative to <code>FERO_MANIFEST_DIR</code> (or an absolute
+path) and automatically registers it with <a href="../../std/macros/fn.track_file.html"><code>track_file</code></a> for incremental
+cache invalidation.</dd>
+<dt><a class="fn" href="fn.serve.html">serve</a></dt><dd>The main of a derive macro program (the compiler makes it): reads the
+requests (a macro's name and a <code>TypeInfo</code> each) from the file its argument
+names (or from standard input if none is given) and writes each one's code
+or error to standard output.</dd>
+<dt><a class="fn" href="fn.serve_all.html">serve_all</a></dt><dd>The main of a macro program of derive and attribute macros (the
+compiler makes it): as <a href="../../std/macros/fn.serve.html"><code>serve</code></a>, with each request a derive's (<code>d</code>, a
+name and a <code>TypeInfo</code>) or an attribute macro's (<code>a</code>, a name, the attribute
+and the item).</dd>
+<dt><a class="fn" href="fn.string_literal.html">string_literal</a></dt><dd>Returns <code>s</code> as a fero string literal, quoted and escaped.</dd>
+<dt><a class="fn" href="fn.track_file.html">track_file</a></dt><dd>Records an external file read by a macro so Fero's build and macro caches
+automatically invalidate when the file changes (relative paths resolve
+against <code>FERO_MANIFEST_DIR</code>).</dd>
+</dl>
+<h2 id="constants" class="section">Constants</h2>
+<dl class="items">
+<dt><a class="constant" href="constant.NO_POS.html">NO_POS</a></dt><dd>The position of code that has none of its own: it is reported at the
+<code>#[derive(...)]</code> attribute.</dd>
+</dl>
+<h2 id="derives" class="section">Derive Macros</h2>
+<dl class="items">
+<dt><a class="derive" href="derive.FromAttrs.html">FromAttrs</a></dt><dd><code>#[derive(FromAttrs)]</code> (as darling's <code>FromMeta</code> derive): a struct with
+named fields made from an attribute's arguments, each field from the key
+of its name by its type's <a href="../../std/macros/trait.FromAttrValue.html"><code>FromAttrValue</code></a>.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.5.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
+</body></html>

@@ -43,6 +43,21 @@
     if (document.activeElement !== input && (ev.key === "s" || ev.key === "S" || ev.key === "/")) { ev.preventDefault(); input.focus(); }
     else if (ev.key === "Escape" && document.activeElement === input) { input.value = ""; run(""); input.blur(); }
   });
+  var tsel = document.getElementById("theme-select");
+  if (tsel) {
+    var cur = localStorage.getItem("fero-theme") || "auto";
+    tsel.value = (cur === "light" || cur === "dark") ? cur : "auto";
+    tsel.addEventListener("change", function () {
+      var v = tsel.value;
+      if (v === "light" || v === "dark") {
+        localStorage.setItem("fero-theme", v);
+        document.documentElement.setAttribute("data-theme", v);
+      } else {
+        localStorage.removeItem("fero-theme");
+        document.documentElement.removeAttribute("data-theme");
+      }
+    });
+  }
   var q = new URL(location.href).searchParams.get("search");
   if (q) { input.value = q; window.addEventListener("load", function () { run(q); }); }
 })();
