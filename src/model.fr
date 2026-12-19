@@ -2,6 +2,7 @@
 //! registry.
 
 use std::{collections::HashSet, fs, path::Path};
+
 use json;
 use serde::{Deserialize, Serialize};
 
@@ -74,7 +75,7 @@ impl SemVer {
     pub fn parse(s: &str) -> Result<SemVer, String> {
         let (core, pre) = match s.split_once('-') {
             Some((c, p)) => {
-                if p.len() == 0 {
+                if p.is_empty() {
                     return Err(format!("invalid semver '{}': empty prerelease", s));
                 }
                 (c, p.to_string())
@@ -104,7 +105,7 @@ impl SemVer {
 
     pub fn cmp_key(&self) -> (u64, u64, u64, u8, String) {
         // Stable releases sort after prereleases of the same MAJOR.MINOR.PATCH.
-        let stable: u8 = if self.pre.len() == 0 { 1 } else { 0 };
+        let stable: u8 = if self.pre.is_empty() { 1 } else { 0 };
         (self.major, self.minor, self.patch, stable, self.pre.clone())
     }
 }
@@ -129,7 +130,7 @@ pub fn shard_path(name: &str) -> String {
 /// with a letter, 1..=64 chars.
 pub fn valid_crate_name(s: &str) -> bool {
     let b = s.as_bytes();
-    if b.len() == 0 || b.len() > 64 {
+    if b.is_empty() || b.len() > 64 {
         return false;
     }
     if !b[0].is_ascii_lowercase() {
@@ -147,7 +148,7 @@ pub fn valid_crate_name(s: &str) -> bool {
 /// starting with ASCII alphanumeric.
 pub fn valid_keyword(s: &str) -> bool {
     let b = s.as_bytes();
-    if b.len() == 0 || b.len() > 20 {
+    if b.is_empty() || b.len() > 20 {
         return false;
     }
     if !b[0].is_ascii_alphanumeric() {
@@ -171,7 +172,7 @@ pub fn valid_sha40(s: &str) -> bool {
 }
 
 /// Validates a crate's categories against the recognized category slugs.
-pub fn validate_categories(cats: &Vec<String>, allowed: &HashSet<String>) -> Result<(), String> {
+pub fn validate_categories(cats: &[String], allowed: &HashSet<String>) -> Result<(), String> {
     if cats.len() > 5 {
         return Err(format!("at most 5 categories allowed, got {}", cats.len()));
     }
@@ -191,7 +192,7 @@ pub fn validate_categories(cats: &Vec<String>, allowed: &HashSet<String>) -> Res
 }
 
 /// Validates free-form keywords.
-pub fn validate_keywords(kws: &Vec<String>) -> Result<(), String> {
+pub fn validate_keywords(kws: &[String]) -> Result<(), String> {
     if kws.len() > 5 {
         return Err(format!("at most 5 keywords allowed, got {}", kws.len()));
     }
@@ -246,10 +247,10 @@ fn walk_json_files(dir: &str, out: &mut Vec<String>) -> Result<(), String> {
 }
 
 pub fn join_path(a: &str, b: &str) -> String {
-    if a.len() == 0 || a == "." {
+    if a.is_empty() || a == "." {
         return b.to_string();
     }
-    if a.ends_with("/") || a.ends_with("\\") {
+    if a.ends_with('/') || a.ends_with('\\') {
         format!("{}{}", a, b)
     } else {
         format!("{}/{}", a, b)

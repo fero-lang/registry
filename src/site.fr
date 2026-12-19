@@ -106,8 +106,8 @@ struct RedirectTmpl<'a> {
 /// `site_dir/docs/<crate>/<vers>/` or `site_dir/docs/std/` directories.
 pub fn render_site(
     site_dir: &str,
-    crates: &Vec<CrateIndex>,
-    categories: &Vec<Category>,
+    crates: &[CrateIndex],
+    categories: &[Category],
 ) -> Result<(), String> {
     fs::create_dir_all(site_dir).map_err(|e| format!("{}: {}", site_dir, e))?;
     fs::create_dir_all(join_path(site_dir, "categories").as_str())
@@ -138,12 +138,12 @@ pub fn render_site(
     // package index directly.
     let mut cats_toml = String::new();
     for cat in categories.iter() {
-        cats_toml.push_str(
-            format!(
+        let _ = std::fmt::write(
+            &mut cats_toml,
+            format_args!(
                 "[[category]]\nslug = {:?}\nname = {:?}\ndescription = {:?}\n\n",
                 cat.slug, cat.name, cat.description
-            )
-                .as_str(),
+            ),
         );
     }
     fs::write(
@@ -336,7 +336,7 @@ fn inject_walk(
 }
 
 fn build_sidebar_cats(
-    categories: &Vec<Category>,
+    categories: &[Category],
     by_cat: &HashMap<String, Vec<usize>>,
     active_cat: &str,
 ) -> Vec<SidebarCat> {
@@ -371,8 +371,8 @@ fn crate_card(c: &CrateIndex) -> CrateCard {
 }
 
 fn render_home(
-    crates: &Vec<CrateIndex>,
-    categories: &Vec<Category>,
+    crates: &[CrateIndex],
+    categories: &[Category],
     by_cat: &HashMap<String, Vec<usize>>,
 ) -> String {
     let cats = build_sidebar_cats(categories, by_cat, "");
@@ -398,9 +398,9 @@ fn render_home(
 
 fn render_category_page(
     cat: &Category,
-    crates: &Vec<CrateIndex>,
+    crates: &[CrateIndex],
     indices: Option<&Vec<usize>>,
-    categories: &Vec<Category>,
+    categories: &[Category],
     by_cat: &HashMap<String, Vec<usize>>,
 ) -> String {
     let cats = build_sidebar_cats(categories, by_cat, cat.slug.as_str());
@@ -438,7 +438,7 @@ fn format_published_utc(iso: &str) -> String {
 
 fn render_crate_page(
     c: &CrateIndex,
-    categories: &Vec<Category>,
+    categories: &[Category],
     by_cat: &HashMap<String, Vec<usize>>,
 ) -> String {
     let cats = build_sidebar_cats(categories, by_cat, "");

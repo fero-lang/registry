@@ -7,6 +7,7 @@ use std::{
     path::Path,
     process::Command,
 };
+
 use json;
 
 use crate::{
@@ -66,7 +67,7 @@ pub fn validate_pr(
     let mut index_files: Vec<(String, String)> = Vec::new();
     for raw in diff_out.lines() {
         let line = raw.trim();
-        if line.len() == 0 {
+        if line.is_empty() {
             continue;
         }
         let parts: Vec<&str> = line.split('\t').collect();
@@ -76,7 +77,7 @@ pub fn validate_pr(
         let status = parts[0].to_string();
         let file = parts[parts.len() - 1].to_string();
         if file.starts_with("index/") && file.ends_with(".json") {
-            if status.starts_with("D") {
+            if status.starts_with('D') {
                 return Err(format!(
                     "deleting existing crate index '{}' is not allowed",
                     file
@@ -86,7 +87,7 @@ pub fn validate_pr(
         }
     }
 
-    if index_files.len() == 0 {
+    if index_files.is_empty() {
         println!("registry validate: no index/*.json changes detected (categories.toml OK: {} categories)", cats.len());
         return Ok(());
     }
@@ -125,10 +126,10 @@ fn validate_one_index(
             rel, cur.name, expected_rel
         ));
     }
-    if cur.description.trim().len() == 0 {
+    if cur.description.trim().is_empty() {
         return Err(format!("{}: description must not be empty", rel));
     }
-    if cur.license.trim().len() == 0 {
+    if cur.license.trim().is_empty() {
         return Err(format!("{}: license must not be empty", rel));
     }
     if !cur.repository.starts_with("https://") {
@@ -139,7 +140,7 @@ fn validate_one_index(
     }
     validate_categories(&cur.categories, allowed).map_err(|e| format!("{}: {}", rel, e))?;
     validate_keywords(&cur.keywords).map_err(|e| format!("{}: {}", rel, e))?;
-    if cur.versions.len() == 0 {
+    if cur.versions.is_empty() {
         return Err(format!("{}: must contain at least one version", rel));
     }
 
@@ -217,13 +218,13 @@ fn validate_new_version(
             rel, v.vers, v.rev
         ));
     }
-    if v.archive.len() > 0 || v.sha256.len() > 0 {
+    if !v.archive.is_empty() || !v.sha256.is_empty() {
         return Err(format!(
             "{} ({}): leave 'archive' and 'sha256' empty in PRs (populated automatically on merge)",
             rel, v.vers
         ));
     }
-    if v.subdir.contains("..") || v.subdir.starts_with("/") || v.subdir.contains('\\') {
+    if v.subdir.contains("..") || v.subdir.starts_with('/') || v.subdir.contains('\\') {
         return Err(format!("{} ({}): invalid subdir '{}'", rel, v.vers, v.subdir));
     }
     if skip_build {
@@ -246,7 +247,7 @@ fn validate_new_version(
         return Err(format!("{} ({}): {}", rel, v.vers, e));
     }
 
-    let pkg_dir = if v.subdir.len() > 0 {
+    let pkg_dir = if !v.subdir.is_empty() {
         join_path(work.as_str(), v.subdir.as_str())
     } else {
         work.clone()

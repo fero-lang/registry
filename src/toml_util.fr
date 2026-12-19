@@ -2,6 +2,7 @@
 //! `toml` crate (`fero-crates/toml`).
 
 use std::{collections::HashSet, fs};
+
 use serde::Deserialize;
 
 use crate::model::{Category, DepEntry};
@@ -36,11 +37,10 @@ pub fn load_categories(path: &str) -> Result<Vec<Category>, String> {
 }
 
 pub fn parse_categories(text: &str, path: &str) -> Result<Vec<Category>, String> {
-    let doc: CategoriesDoc =
-        toml::from_str(text).map_err(|e| format!("{}: {}", path, e))?;
+    let doc: CategoriesDoc = toml::from_str(text).map_err(|e| format!("{}: {}", path, e))?;
     let mut seen: HashSet<String> = HashSet::new();
     for c in doc.category.iter() {
-        if c.slug.len() == 0 || c.name.len() == 0 || c.description.len() == 0 {
+        if c.slug.is_empty() || c.name.is_empty() || c.description.is_empty() {
             return Err(format!(
                 "{}: category entry requires slug, name, and description",
                 path
@@ -106,7 +106,7 @@ pub fn parse_crate_manifest(text: &str, path: &str) -> Result<CrateManifest, Str
                     }
                     let dep_name = tbl.str("package").unwrap_or(key.as_str()).to_string();
                     let dep_ver = tbl.str("version").unwrap_or("").to_string();
-                    if dep_ver.len() > 0 {
+                    if !dep_ver.is_empty() {
                         m.deps.push(DepEntry {
                             name: dep_name,
                             version: dep_ver,

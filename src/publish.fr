@@ -51,8 +51,8 @@ pub fn publish_pending(
         let mut changed = false;
         let cname = crates[ci].name.clone();
         for vi in 0..crates[ci].versions.len() {
-            let is_pending = crates[ci].versions[vi].archive.len() == 0
-                || crates[ci].versions[vi].sha256.len() == 0;
+            let is_pending = crates[ci].versions[vi].archive.is_empty()
+                || crates[ci].versions[vi].sha256.is_empty();
             let vers = crates[ci].versions[vi].vers.clone();
             let doc_dest = join_path(site_dir, format!("docs/{}/{}", cname, vers).as_str());
             let docs_missing = !Path::new(
@@ -91,7 +91,7 @@ pub fn publish_pending(
             let _ = fs::remove_dir_all(work.as_str());
             clone_commit(git_url.as_str(), rev.as_str(), work.as_str())?;
 
-            let pkg_dir = if subdir.len() > 0 {
+            let pkg_dir = if !subdir.is_empty() {
                 join_path(work.as_str(), subdir.as_str())
             } else {
                 work.clone()
@@ -170,7 +170,7 @@ pub fn publish_pending(
                 // 4. Update index metadata
                 crates[ci].versions[vi].archive = archive_url;
                 crates[ci].versions[vi].sha256 = sha;
-                if crates[ci].versions[vi].published_at.len() == 0 {
+                if crates[ci].versions[vi].published_at.is_empty() {
                     crates[ci].versions[vi].published_at =
                         Utc::now().to_rfc3339_opts(SecondsFormat::Secs, true);
                 }
@@ -233,7 +233,7 @@ fn detect_fero_version(fero_bin: &str) -> Result<String, String> {
 
 fn find_std_dir(fero_bin: &str) -> Option<String> {
     if let Ok(env_std) = std::env::var("FERO_STD") {
-        if env_std.len() > 0 && Path::new(env_std.as_str()).exists() {
+        if !env_std.is_empty() && Path::new(env_std.as_str()).exists() {
             return Some(env_std);
         }
     }
