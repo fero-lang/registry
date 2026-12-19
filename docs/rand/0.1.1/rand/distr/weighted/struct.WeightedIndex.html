@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WeightedIndex in rand::distr::weighted - Fero</title>
+<link rel="stylesheet" href="../../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../../..";</script>
+<script defer src="../../../search-index.js"></script>
+<script defer src="../../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../../rand/index.html">rand</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3><a href="#implementations">Methods</a></h3>
+<ul class="block"><li><a href="#method.new">new</a></li><li><a href="#method.total_weight">total_weight</a></li></ul>
+<h3><a href="#trait-implementations">Trait Implementations</a></h3>
+<ul class="block"><li>Clone</li><li>Debug</li><li>Distribution</li></ul>
+<h3><a href="../../../rand/distr/weighted/index.html">In rand::distr::weighted</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Struct <a href="../../../rand/index.html">rand</a>::<a href="../../../rand/distr/index.html">distr</a>::<a href="../../../rand/distr/weighted/index.html">weighted</a>::<span class="struct">WeightedIndex</span></h1><a class="src" href="../../../src/rand/distr/weighted.fr.html#89">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">struct</span> <span class="struct">WeightedIndex</span>&lt;X&gt; {
+    <span class="comment">/* private fields */</span>
+}</code></pre>
+<div class="docblock"><p>The distribution of indices <code>0..n</code> where index <code>i</code> has probability
+<code>weights[i] / sum</code>.</p>
+<p>As rand's: a uniform value below the sum is looked up among the
+cumulative weights. The weights can be integers or floats.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> rand::{
+    <span class="kw-2">self</span>,
+    distr::{Distribution, WeightedIndex},
+};
+
+<span class="kw">let</span> choices = [<span class="string">'a'</span>, <span class="string">'b'</span>, <span class="string">'c'</span>];
+<span class="kw">let</span> weights = [<span class="number">2</span>, <span class="number">0</span>, <span class="number">1</span>];
+<span class="kw">let</span> dist = WeightedIndex::&lt;i32&gt;::new(&amp;weights).unwrap();
+<span class="kw">let</span> <span class="kw">mut</span> rng = rand::rng();
+<span class="kw">let</span> i: usize = dist.sample(&amp;<span class="kw">mut</span> rng);
+<span class="kw">let</span> c = choices[i];
+<span class="macro">assert</span>!(c == <span class="string">'a'</span> || c == <span class="string">'c'</span>); <span class="comment">// 'b' has weight 0</span>
+<span class="macro">assert_eq</span>!(dist.total_weight(), <span class="number">3</span>);</code></pre>
+</div>
+<h2 id="implementations" class="section">Implementations</h2>
+<details class="impl" open><summary><a class="src" href="../../../src/rand/distr/weighted.fr.html#95">source</a><h3 class="code-header"><span class="kw">impl</span>&lt;X&gt; <a class="struct" href="../../../rand/distr/weighted/struct.WeightedIndex.html" title="struct rand::rand::distr::weighted::WeightedIndex">WeightedIndex</a>&lt;X&gt;
+<span class="where">where
+    X: <a class="trait" href="../../../rand/distr/uniform/trait.SampleUniform.html" title="trait rand::rand::distr::uniform::SampleUniform">SampleUniform</a> + <a class="trait" href="../../../../../std/std/cmp/trait.PartialOrd.html" title="trait std::std::cmp::PartialOrd">PartialOrd</a> + <a class="trait" href="../../../../../std/std/clone/trait.Clone.html" title="trait std::std::clone::Clone">Clone</a> + <a class="trait" href="../../../../../std/std/default/trait.Default.html" title="trait std::std::default::Default">Default</a> + <a class="trait" href="../../../../../std/std/ops/trait.Add.html" title="trait std::std::ops::Add">Add</a>&lt;Output = X&gt;</span></h3></summary>
+<div class="impl-items"><section id="method.new" class="method"><a href="#method.new" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.new">new</a>&lt;I&gt;(weights: I) -&gt; <a class="enum" href="../../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<a class="struct" href="../../../rand/distr/weighted/struct.WeightedIndex.html" title="struct rand::rand::distr::weighted::WeightedIndex">WeightedIndex</a>&lt;X&gt;, <a class="enum" href="../../../rand/distr/weighted/enum.Error.html" title="enum rand::rand::distr::weighted::Error">Error</a>&gt;
+<span class="where">where
+    I: <a class="trait" href="../../../../../std/std/iter/trait.IntoIterator.html" title="trait std::std::iter::IntoIterator">IntoIterator</a>,
+    I::Item: <a class="trait" href="../../../../../std/std/borrow/trait.Borrow.html" title="trait std::std::borrow::Borrow">Borrow</a>&lt;X&gt;</span></h4><a class="src" href="../../../src/rand/distr/weighted.fr.html#106">source</a></section>
+<div class="docblock"><p>Creates the distribution of the given weights.</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p><a href="../../../rand/distr/weighted/enum.Error.html#variant.InvalidInput"><code>Error::InvalidInput</code></a> if there are no weights,
+<a href="../../../rand/distr/weighted/enum.Error.html#variant.InvalidWeight"><code>Error::InvalidWeight</code></a> if one is negative or NaN, and
+<a href="../../../rand/distr/weighted/enum.Error.html#variant.InsufficientNonZero"><code>Error::InsufficientNonZero</code></a> if all are zero.</p>
+</div>
+<section id="method.total_weight" class="method"><a href="#method.total_weight" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.total_weight">total_weight</a>(&amp;<span class="kw">self</span>) -&gt; X</h4><a class="src" href="../../../src/rand/distr/weighted.fr.html#147">source</a></section>
+<div class="docblock"><p>Returns the sum of the weights.</p>
+</div>
+</div></details>
+<h2 id="trait-implementations" class="section">Trait Implementations</h2>
+<details class="impl"><summary><a class="src" href="../../../src/rand/distr/weighted.fr.html#89">source</a><h3 class="code-header"><span class="kw">impl</span>&lt;X: <a class="trait" href="../../../../../std/std/clone/trait.Clone.html" title="trait std::std::clone::Clone">Clone</a>&gt; <a class="trait" href="../../../../../std/std/clone/trait.Clone.html" title="trait std::std::clone::Clone">Clone</a> <span class="kw">for</span> <a class="struct" href="../../../rand/distr/weighted/struct.WeightedIndex.html" title="struct rand::rand::distr::weighted::WeightedIndex">WeightedIndex</a>&lt;X&gt;</h3></summary>
+<div class="impl-items"><section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../../../std/std/clone/trait.Clone.html#tymethod.clone">clone</a>(&amp;<span class="kw">self</span>) -&gt; <span class="kw">Self</span></h4><a class="src" href="../../../src/rand/distr/weighted.fr.html#89">source</a></section>
+<div class="docblock">Returns a copy of the value.</div>
+</div></details>
+<details class="impl"><summary><a class="src" href="../../../src/rand/distr/weighted.fr.html#89">source</a><h3 class="code-header"><span class="kw">impl</span>&lt;X: <a class="trait" href="../../../../../std/std/fmt/trait.Debug.html" title="trait std::std::fmt::Debug">Debug</a>&gt; <a class="trait" href="../../../../../std/std/fmt/trait.Debug.html" title="trait std::std::fmt::Debug">Debug</a> <span class="kw">for</span> <a class="struct" href="../../../rand/distr/weighted/struct.WeightedIndex.html" title="struct rand::rand::distr::weighted::WeightedIndex">WeightedIndex</a>&lt;X&gt;</h3></summary>
+<div class="impl-items"><section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../../../std/std/fmt/trait.Debug.html#tymethod.fmt">fmt</a>(&amp;<span class="kw">self</span>, f: &amp;mut <a class="struct" href="../../../../../std/std/fmt/struct.Formatter.html" title="struct std::std::fmt::Formatter">Formatter</a>) -&gt; <a class="type" href="../../../../../std/std/fmt/type.Result.html" title="type std::std::fmt::Result">Result</a></h4><a class="src" href="../../../src/rand/distr/weighted.fr.html#89">source</a></section>
+</div></details>
+<details class="impl"><summary><a class="src" href="../../../src/rand/distr/weighted.fr.html#152">source</a><h3 class="code-header"><span class="kw">impl</span>&lt;X&gt; <a class="trait" href="../../../rand/distr/trait.Distribution.html" title="trait rand::rand::distr::Distribution">Distribution</a>&lt;<span class="primitive">usize</span>&gt; <span class="kw">for</span> <a class="struct" href="../../../rand/distr/weighted/struct.WeightedIndex.html" title="struct rand::rand::distr::weighted::WeightedIndex">WeightedIndex</a>&lt;X&gt;
+<span class="where">where
+    X: <a class="trait" href="../../../rand/distr/uniform/trait.SampleUniform.html" title="trait rand::rand::distr::uniform::SampleUniform">SampleUniform</a> + <a class="trait" href="../../../../../std/std/cmp/trait.PartialOrd.html" title="trait std::std::cmp::PartialOrd">PartialOrd</a> + <a class="trait" href="../../../../../std/std/clone/trait.Clone.html" title="trait std::std::clone::Clone">Clone</a></span></h3></summary>
+<div class="impl-items"><section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../rand/distr/trait.Distribution.html#tymethod.sample">sample</a>&lt;R: <a class="trait" href="../../../rand/trait.Rng.html" title="trait rand::rand::Rng">Rng</a> + ?<a class="trait" href="../../../../../std/std/marker/trait.Sized.html" title="trait std::std::marker::Sized">Sized</a>&gt;(&amp;<span class="kw">self</span>, rng: &amp;mut R) -&gt; <span class="primitive">usize</span></h4><a class="src" href="../../../src/rand/distr/weighted.fr.html#156">source</a></section>
+<div class="docblock">Draws a value with <code>rng</code>.</div>
+</div></details>
+</section>
+</main>
+<script data-fero-registry-crate="rand" data-fero-registry-vers="0.1.1" data-fero-registry-depth="3" src="../../../../../versions.js"></script>
+</body></html>

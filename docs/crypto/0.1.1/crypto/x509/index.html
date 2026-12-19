@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crypto::x509 - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../crypto/index.html">crypto</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3 class="location">Module x509</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#functions">Functions</a></li>
+<li><a href="#constants">Constants</a></li>
+</ul>
+<h3><a href="../../crypto/index.html">In crypto</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Module <a href="../../crypto/index.html">crypto</a>::<span class="mod">x509</span></h1><a class="src" href="../../src/crypto/x509.fr.html#1">source</a></div>
+<div class="docblock"><p>X.509 certificates (RFC 5280).</p>
+<p>This module parses certificates
+(<a href="../../crypto/x509/struct.Certificate.html#method.from_der"><code>crate::x509::Certificate::from_der</code></a>,
+<a href="../../crypto/x509/struct.Certificate.html#method.from_pem"><code>crate::x509::Certificate::from_pem</code></a>) and their private keys
+(<a href="../../crypto/x509/fn.parse_private_key_pem.html"><code>crate::x509::parse_private_key_pem</code></a>), and verifies a chain from
+a leaf certificate through intermediates to a trusted root, for a host name
+and a key usage (<a href="../../crypto/x509/struct.Certificate.html#method.verify"><code>crate::x509::Certificate::verify</code></a>). It is what
+[<code>std::tls</code>] checks servers' (and clients') certificates with.</p>
+<p>Certificate fields are exposed as methods, and timestamps are
+represented as seconds since the Unix epoch.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<p>Verifying a chain against a root of one's own, at a fixed time:</p>
+<pre class="fero"><code><span class="kw">use</span> crypto::x509::{CertPool, Certificate, Error, VerifyOptions};
+
+<span class="kw">fn</span> pem(lines: &amp;[&amp;str]) -&gt; String {
+    <span class="kw">let</span> <span class="kw">mut</span> s = String::from(<span class="string">&quot;-----BEGIN CERTIFICATE-----\n&quot;</span>);
+    <span class="kw">for</span> l <span class="kw">in</span> lines.iter() {
+        s.push_str(*l);
+        s.push_str(<span class="string">&quot;\n&quot;</span>);
+    }
+    s.push_str(<span class="string">&quot;-----END CERTIFICATE-----\n&quot;</span>);
+    s
+}
+<span class="kw">fn</span> main() -&gt; Result&lt;(), Error&gt; {
+<span class="kw">let</span> leaf_pem = pem(&amp;[
+    <span class="string">&quot;MIIBvzCCAWWgAwIBAgIBBTAKBggqhkjOPQQDAjAkMRIwEAYDVQQKEwlOYXZpIFRl&quot;</span>,
+    <span class="string">&quot;c3QxDjAMBgNVBAMTBWludGVyMB4XDTI1MDEwMTAwMDAwMFoXDTI2MDEwMTAwMDAw&quot;</span>,
+    <span class="string">&quot;MFowIzESMBAGA1UEChMJTmF2aSBUZXN0MQ0wCwYDVQQDEwRsZWFmMFkwEwYHKoZI&quot;</span>,
+    <span class="string">&quot;zj0CAQYIKoZIzj0DAQcDQgAERb/+5XVMgcsoNV6MwrgCLKhGfski7p4c7+T0d7ev&quot;</span>,
+    <span class="string">&quot;GidfXKUGRZs5GrmYRgfnUqLKoPfox+w/1y+oAjX5BC71xaOBiDCBhTAOBgNVHQ8B&quot;</span>,
+    <span class="string">&quot;Af8EBAMCB4AwEwYDVR0lBAwwCgYIKwYBBQUHAwEwHwYDVR0jBBgwFoAUBfrn9wAD&quot;</span>,
+    <span class="string">&quot;DpGwd3LIlYyWKwPgJEQwPQYDVR0RBDYwNIILZXhhbXBsZS5jb22CDSouZXhhbXBs&quot;</span>,
+    <span class="string">&quot;ZS5vcmeHBH8AAAGHEAAAAAAAAAAAAAAAAAAAAAEwCgYIKoZIzj0EAwIDSAAwRQIh&quot;</span>,
+    <span class="string">&quot;AIzdk4P82x/qZ3Qnb5pR2AJibMDM81I1hKNhZnJ+D4V8AiBHjFIpQN4bZ3yS3KGY&quot;</span>,
+    <span class="string">&quot;vXSsU8TKhVBuwBt6p9zN8PkS3A==&quot;</span>,
+]);
+<span class="kw">let</span> inter_pem = pem(&amp;[
+    <span class="string">&quot;MIIBuDCCAUCgAwIBAgIBITAKBggqhkjOPQQDAzAkMRIwEAYDVQQKEwlOYXZpIFRl&quot;</span>,
+    <span class="string">&quot;c3QxDjAMBgNVBAMTBXJvb3QyMB4XDTIxMDEwMTAwMDAwMFoXDTM1MDEwMTAwMDAw&quot;</span>,
+    <span class="string">&quot;MFowJDESMBAGA1UEChMJTmF2aSBUZXN0MQ4wDAYDVQQDEwVpbnRlcjBZMBMGByqG&quot;</span>,
+    <span class="string">&quot;SM49AgEGCCqGSM49AwEHA0IABK3pil1spNQELziVldimY5TVB9p220zUJd0AqZRd&quot;</span>,
+    <span class="string">&quot;6rdNpnXLg7x5bx6vhMrdaf0Xmo4AHuJ9BGnR+Qx8jjTti0ejYzBhMA4GA1UdDwEB&quot;</span>,
+    <span class="string">&quot;/wQEAwIBBjAPBgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBQF+uf3AAMOkbB3csiV&quot;</span>,
+    <span class="string">&quot;jJYrA+AkRDAfBgNVHSMEGDAWgBQdebtctboYW3gHW5Yb32RFLLgFJzAKBggqhkjO&quot;</span>,
+    <span class="string">&quot;PQQDAwNmADBjAjA1teid45gdozzr/YBTMUZiLvz4pwUthbxHeZ01gg/MM0gqMA2E&quot;</span>,
+    <span class="string">&quot;E7BAC8mouW+CjPcCL2P5Tl9DlvddzMShyAGl7cXkS3vOW83j0YoErgE/yeAXlABF&quot;</span>,
+    <span class="string">&quot;HwIpMf3Yi1ekT1XK&quot;</span>,
+]);
+<span class="kw">let</span> root_pem = pem(&amp;[
+    <span class="string">&quot;MIIBtjCCATygAwIBAgIBAzAKBggqhkjOPQQDAzAkMRIwEAYDVQQKEwlOYXZpIFRl&quot;</span>,
+    <span class="string">&quot;c3QxDjAMBgNVBAMTBXJvb3QyMB4XDTIwMDEwMTAwMDAwMFoXDTQwMDEwMTAwMDAw&quot;</span>,
+    <span class="string">&quot;MFowJDESMBAGA1UEChMJTmF2aSBUZXN0MQ4wDAYDVQQDEwVyb290MjB2MBAGByqG&quot;</span>,
+    <span class="string">&quot;SM49AgEGBSuBBAAiA2IABDO02OESPQ8hFPCRxv7+J6eiQFKSnLsbngSyKG6yoGTv&quot;</span>,
+    <span class="string">&quot;c1QkkxpRFQ+nCMxVCw9P7Sql0GC6P4yYdhXG97x3BmXoriH0nCD1I4CTQ3ocedvb&quot;</span>,
+    <span class="string">&quot;hDGU3+m7BVhWhs1Qloc/pqNCMEAwDgYDVR0PAQH/BAQDAgEGMA8GA1UdEwEB/wQF&quot;</span>,
+    <span class="string">&quot;MAMBAf8wHQYDVR0OBBYEFB15u1y1uhhbeAdblhvfZEUsuAUnMAoGCCqGSM49BAMD&quot;</span>,
+    <span class="string">&quot;A2gAMGUCMFT27ql4QgavWBshQATPSd8qq0XlViG9xPii61eGgF6E6E3bY2Gfzr91&quot;</span>,
+    <span class="string">&quot;nwENiyEs7QIxALiyk3otAsuHlixhF9R+HcCvkKas7a43Tl8TP47uF2JQNlzM4PoA&quot;</span>,
+    <span class="string">&quot;6KwLTZD97UjYWg==&quot;</span>,
+]);
+<span class="comment">// A server's certificate, the intermediate it sent along, and our root.</span>
+<span class="kw">let</span> leaf = Certificate::from_pem(leaf_pem.as_bytes())?;
+<span class="kw">let</span> <span class="kw">mut</span> roots = CertPool::new();
+<span class="macro">assert</span>!(roots.append_certs_from_pem(root_pem.as_bytes()));
+
+<span class="kw">let</span> <span class="kw">mut</span> opts = VerifyOptions::<span class="kw">default</span>();
+opts.roots = Some(roots);
+opts.intermediates
+    .append_certs_from_pem(inter_pem.as_bytes());
+opts.dns_name = Some(<span class="string">&quot;example.com&quot;</span>.to_string());
+opts.current_time = Some(<span class="number">1748736000</span>); <span class="comment">// 2025-06-01T00:00:00Z</span>
+
+<span class="kw">let</span> chains = leaf.verify(&amp;opts)?;
+<span class="macro">assert_eq</span>!(chains.len(), <span class="number">1</span>);
+<span class="macro">assert_eq</span>!(chains[<span class="number">0</span>].len(), <span class="number">3</span>);
+<span class="macro">assert_eq</span>!(chains[<span class="number">0</span>][<span class="number">1</span>].subject().common_name(), <span class="string">&quot;inter&quot;</span>);
+<span class="macro">assert_eq</span>!(chains[<span class="number">0</span>][<span class="number">2</span>].subject().common_name(), <span class="string">&quot;root2&quot;</span>);
+
+<span class="comment">// The leaf is not for another host.</span>
+opts.dns_name = Some(<span class="string">&quot;example.net&quot;</span>.to_string());
+<span class="kw">let</span> err = leaf.verify(&amp;opts).unwrap_err();
+<span class="macro">assert_eq</span>!(err.to_string(), <span class="string">&quot;x509: certificate is valid for example.com, *.example.org, not example.net&quot;</span>);
+Ok(())
+}</code></pre>
+<h2 id="what-is-checked"><a class="anchor" href="#what-is-checked">§</a>What is checked</h2>
+<p>Host names are checked against the subject alternative names only
+(not the common name), wildcards only as a whole leftmost label; a
+CA's name constraints apply to DNS names and IP addresses (a chain
+with constrained email or URI names fails); SHA-1 signatures fail;
+the leaf and intermediates must not have critical extensions this
+does not know. Signatures: RSA (PKCS#1 v1.5 and PSS with SHA-2), ECDSA
+on P-256 and P-384, and Ed25519. Certificate policies are not checked,
+and there is no revocation checking (CRL, OCSP) of its own.</p>
+<h2 id="the-system-s-roots"><a class="anchor" href="#the-system-s-roots">§</a>The system's roots</h2>
+<p>On macOS the platform's verifier is used (Security.framework's
+<code>SecTrustEvaluateWithError</code>, which also checks revocation and Apple's
+policies), on Windows CryptoAPI's (<code>CertGetCertificateChain</code>) is used;
+elsewhere the CA bundle files and directories are loaded: the first of
+<code>/etc/ssl/certs/ca-certificates.crt</code>, <code>/etc/pki/tls/certs/ca-bundle.crt</code>,
+... <code>/etc/ssl/cert.pem</code> (<code>SSL_CERT_FILE</code> instead), and the files in
+<code>/etc/ssl/certs</code>, <code>/etc/pki/tls/certs</code> and Android's
+<code>/system/etc/security/cacerts</code> (<code>SSL_CERT_DIR</code>, colon-separated, instead).
+See <a href="../../crypto/x509/fn.system_cert_pool.html"><code>crate::x509::system_cert_pool</code></a>.</p>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.CertPool.html">CertPool</a></dt><dd>A set of certificates: trusted roots, or intermediates to build chains
+with.</dd>
+<dt><a class="struct" href="struct.Certificate.html">Certificate</a></dt><dd>A parsed X.509 certificate, with its fields exposed as methods.</dd>
+<dt><a class="struct" href="struct.Name.html">Name</a></dt><dd>A distinguished name (a certificate's subject or issuer): its
+attributes in order (OID in dotted form and value).</dd>
+<dt><a class="struct" href="struct.VerifyOptions.html">VerifyOptions</a></dt><dd>Parameters that <code>Certificate::verify</code> checks against.</dd>
+</dl>
+<h2 id="enums" class="section">Enums</h2>
+<dl class="items">
+<dt><a class="enum" href="enum.Error.html">Error</a></dt><dd>Why a certificate could not be parsed or verified.</dd>
+<dt><a class="enum" href="enum.ExtKeyUsage.html">ExtKeyUsage</a></dt><dd>An extended key usage: what a certificate's key may be used for, beyond
+the <a href="../../crypto/x509/constant.KEY_USAGE_DIGITAL_SIGNATURE.html"><code>KEY_USAGE_DIGITAL_SIGNATURE</code></a>-style bits.</dd>
+<dt><a class="enum" href="enum.PrivateKey.html">PrivateKey</a></dt><dd>A private key of a certificate.</dd>
+<dt><a class="enum" href="enum.PublicKey.html">PublicKey</a></dt><dd>A certificate subject's public key.</dd>
+<dt><a class="enum" href="enum.SignatureAlgorithm.html">SignatureAlgorithm</a></dt><dd>How a certificate is signed.</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.parse_ec_private_key.html">parse_ec_private_key</a></dt><dd>A SEC 1 ECPrivateKey (with its curve).</dd>
+<dt><a class="fn" href="fn.parse_pkcs1_private_key.html">parse_pkcs1_private_key</a></dt><dd>A PKCS#1 RSAPrivateKey.</dd>
+<dt><a class="fn" href="fn.parse_pkcs8_private_key.html">parse_pkcs8_private_key</a></dt><dd>A PKCS#8 PrivateKeyInfo's key (RSA, ECDSA on P-256 or P-384, Ed25519).</dd>
+<dt><a class="fn" href="fn.parse_private_key_pem.html">parse_private_key_pem</a></dt><dd>The key of the first &quot;PRIVATE KEY&quot; (PKCS#8), &quot;RSA PRIVATE KEY&quot;
+(PKCS#1) or &quot;EC PRIVATE KEY&quot; (SEC 1) block of PEM text.</dd>
+<dt><a class="fn" href="fn.system_cert_pool.html">system_cert_pool</a></dt><dd>A copy of the system's trusted roots. On macOS and Windows, returns a
+pool backed by the platform's verifier: it has no certificates of its
+own, and any added certificates are tried when the platform rejects a
+chain.</dd>
+</dl>
+<h2 id="constants" class="section">Constants</h2>
+<dl class="items">
+<dt><a class="constant" href="constant.KEY_USAGE_CERT_SIGN.html">KEY_USAGE_CERT_SIGN</a></dt><dd>The key usage bit for signing certificates (CAs).</dd>
+<dt><a class="constant" href="constant.KEY_USAGE_CONTENT_COMMITMENT.html">KEY_USAGE_CONTENT_COMMITMENT</a></dt><dd>The key usage bit for content commitment (non-repudiation).</dd>
+<dt><a class="constant" href="constant.KEY_USAGE_CRL_SIGN.html">KEY_USAGE_CRL_SIGN</a></dt><dd>The key usage bit for signing certificate revocation lists.</dd>
+<dt><a class="constant" href="constant.KEY_USAGE_DATA_ENCIPHERMENT.html">KEY_USAGE_DATA_ENCIPHERMENT</a></dt><dd>The key usage bit for data encipherment.</dd>
+<dt><a class="constant" href="constant.KEY_USAGE_DECIPHER_ONLY.html">KEY_USAGE_DECIPHER_ONLY</a></dt><dd>The key usage bit for decipher only (with key agreement).</dd>
+<dt><a class="constant" href="constant.KEY_USAGE_DIGITAL_SIGNATURE.html">KEY_USAGE_DIGITAL_SIGNATURE</a></dt><dd>Key usage bits: <code>key_usage()</code> returns their union, or <code>0</code> when the
+certificate does not restrict them.</dd>
+<dt><a class="constant" href="constant.KEY_USAGE_ENCIPHER_ONLY.html">KEY_USAGE_ENCIPHER_ONLY</a></dt><dd>The key usage bit for encipher only (with key agreement).</dd>
+<dt><a class="constant" href="constant.KEY_USAGE_KEY_AGREEMENT.html">KEY_USAGE_KEY_AGREEMENT</a></dt><dd>The key usage bit for key agreement.</dd>
+<dt><a class="constant" href="constant.KEY_USAGE_KEY_ENCIPHERMENT.html">KEY_USAGE_KEY_ENCIPHERMENT</a></dt><dd>The key usage bit for key encipherment.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="crypto" data-fero-registry-vers="0.1.1" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

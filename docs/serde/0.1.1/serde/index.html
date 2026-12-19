@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>serde - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../serde/index.html">serde</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<ul class="block">
+<li><a href="#reexports">Re-exports</a></li>
+<li><a href="#modules">Modules</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Crate <span class="mod">serde</span></h1><a class="src" href="../src/serde/lib.fr.html#1">source</a></div>
+<div class="docblock"><p>A framework for serializing and deserializing values, with <code>'de</code>
+lifetimes and zero-copy deserialization.</p>
+<p>Types implement <a href="../serde/ser/trait.Serialize.html"><code>Serialize</code></a> and [<code>Deserialize&lt;'de&gt;</code>], usually with
+<code>#[derive(Serialize, Deserialize)]</code>; data formats ([<code>std::json</code>],
+[<code>std::csv</code>]) implement <a href="../serde/ser/trait.Serializer.html"><code>Serializer</code></a> and [<code>Deserializer&lt;'de&gt;</code>]. The
+two meet in serde's data model (booleans, integers, floats, strings,
+bytes, options, sequences, maps, structs and enum variants), so any type
+with the derives can be written in any format.</p>
+<p>Types that can be deserialized without borrowing from the input (anything
+implementing <code>for&lt;'de&gt; Deserialize&lt;'de&gt;</code>) automatically implement
+<a href="../serde/de/trait.DeserializeOwned.html"><code>DeserializeOwned</code></a>. Types containing borrowed data such as <code>&amp;'a str</code> or
+<code>&amp;'a [u8]</code> implement <code>Deserialize&lt;'de&gt;</code> where <code>'de: 'a</code> and can borrow
+directly from the deserializer's input buffer.</p>
+<p><code>use serde::{Deserialize, Serialize};</code> brings in both the traits
+and the derive macros of the same names. Hand-written implementations
+use the traits of <a href="../serde/ser/index.html"><code>ser</code></a> and <a href="../serde/de/index.html"><code>de</code></a> (see <a href="../serde/ser/trait.Serialize.html"><code>Serialize</code></a> and
+<a href="../serde/de/trait.Visitor.html"><code>de::Visitor</code></a> for examples).</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero ignore"><code><span class="kw">use</span> json;
+<span class="kw">use</span> serde::{Deserialize, Serialize};
+
+<span class="attr">#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]</span>
+<span class="kw">enum</span> Shape {
+    Circle { r: f64 },
+    Square(f64),
+    Empty,
+}
+
+<span class="attr">#[derive(Serialize, Deserialize, Debug, PartialEq)]</span>
+<span class="kw">struct</span> Drawing {
+    name: String,
+    shapes: Vec&lt;Shape&gt;,
+    scale: Option&lt;f64&gt;,
+}
+
+<span class="kw">let</span> d = Drawing {
+    name: <span class="string">&quot;logo&quot;</span>.to_string(),
+    shapes: <span class="macro">vec</span>![Shape::Circle { r: <span class="number">1.5</span> }, Shape::Square(<span class="number">2.0</span>), Shape::Empty],
+    scale: None,
+};
+<span class="kw">let</span> s = json::to_string(&amp;d).unwrap();
+<span class="macro">assert_eq</span>!(s.as_str(), <span class="string">r#&quot;{&quot;name&quot;:&quot;logo&quot;,&quot;shapes&quot;:[{&quot;Circle&quot;:{&quot;r&quot;:1.5}},{&quot;Square&quot;:2},&quot;Empty&quot;],&quot;scale&quot;:null}&quot;#</span>);
+<span class="macro">assert_eq</span>!(json::from_str::&lt;Drawing&gt;(s.as_str()).unwrap(), d);</code></pre>
+<h2 id="attributes"><a class="anchor" href="#attributes">§</a>Attributes</h2>
+<p>The derives support <code>#[serde(...)]</code> attributes:</p>
+<ul>
+<li>on a struct or enum: <code>rename_all = &quot;...&quot;</code> (<code>lowercase</code>, <code>UPPERCASE</code>,
+<code>PascalCase</code>, <code>camelCase</code>, <code>snake_case</code>, <code>SCREAMING_SNAKE_CASE</code>,
+<code>kebab-case</code>, <code>SCREAMING-KEBAB-CASE</code>), <code>deny_unknown_fields</code>, <code>default</code>
+(missing fields from the type's <code>Default</code>), and the enum representations
+below;</li>
+<li>on a field: <code>rename = &quot;name&quot;</code>, <code>skip</code>, <code>skip_serializing</code>,
+<code>skip_deserializing</code>, <code>default</code> or <code>default = &quot;path&quot;</code>,
+<code>skip_serializing_if = &quot;path&quot;</code>, <code>borrow</code>;</li>
+<li>on a variant: <code>rename = &quot;name&quot;</code>.</li>
+</ul>
+<p>Enums are externally tagged by default (<code>&quot;Variant&quot;</code> or
+<code>{&quot;Variant&quot;: content}</code>); <code>#[serde(tag = &quot;t&quot;)]</code> makes them internally
+tagged (<code>{&quot;t&quot;: &quot;Variant&quot;, ...fields}</code>), <code>#[serde(tag = &quot;t&quot;, content = &quot;c&quot;)]</code> adjacently tagged (<code>{&quot;t&quot;: &quot;Variant&quot;, &quot;c&quot;: content}</code>), and
+<code>#[serde(untagged)]</code> untagged (the content alone; reading tries the
+variants in order).</p>
+</div>
+<h2 id="reexports" class="section">Re-exports</h2>
+<ul class="reexports">
+<li><code><span class="kw">pub use</span> self::de::<a class="trait" href="../serde/de/trait.Deserialize.html" title="trait serde::serde::de::Deserialize">Deserialize</a>;</code></li>
+<li><code><span class="kw">pub use</span> self::de::<a class="trait" href="../serde/de/trait.DeserializeOwned.html" title="trait serde::serde::de::DeserializeOwned">DeserializeOwned</a>;</code></li>
+<li><code><span class="kw">pub use</span> self::de::<a class="trait" href="../serde/de/trait.Deserializer.html" title="trait serde::serde::de::Deserializer">Deserializer</a>;</code></li>
+<li><code><span class="kw">pub use</span> self::ser::<a class="trait" href="../serde/ser/trait.Serialize.html" title="trait serde::serde::ser::Serialize">Serialize</a>;</code></li>
+<li><code><span class="kw">pub use</span> self::ser::<a class="trait" href="../serde/ser/trait.Serializer.html" title="trait serde::serde::ser::Serializer">Serializer</a>;</code></li>
+</ul>
+<h2 id="modules" class="section">Modules</h2>
+<dl class="items">
+<dt><a class="mod" href="de/index.html">de</a></dt><dd>Generic deserialization: the <a href="../serde/de/trait.Deserialize.html"><code>Deserialize</code></a>, <a href="../serde/de/trait.DeserializeOwned.html"><code>DeserializeOwned</code></a>,
+<a href="../serde/de/trait.DeserializeSeed.html"><code>DeserializeSeed</code></a> and <a href="../serde/de/trait.Deserializer.html"><code>Deserializer</code></a> traits, and the <a href="../serde/de/trait.Visitor.html"><code>Visitor</code></a> a
+type gives a deserializer.</dd>
+<dt><a class="mod" href="derive/index.html">derive</a></dt><dd>The derive macros <code>Serialize</code> and <code>Deserialize</code>, re-exported by
+<a href="../serde/index.html"><code>crate</code></a> with the traits of the same names.</dd>
+<dt><a class="mod" href="private/index.html">private</a></dt><dd>Support for the code generated by <code>#[derive(Serialize, Deserialize)]</code>.</dd>
+<dt><a class="mod" href="ser/index.html">ser</a></dt><dd>Generic serialization: the <a href="../serde/ser/trait.Serialize.html"><code>Serialize</code></a> and <a href="../serde/ser/trait.Serializer.html"><code>Serializer</code></a> traits.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="serde" data-fero-registry-vers="0.1.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

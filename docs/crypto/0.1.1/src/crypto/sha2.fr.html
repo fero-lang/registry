@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sha2.fr - source - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../crypto/index.html">crypto</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3>Source Files</h3>
+<ul class="block">
+<li><a href="../../src/crypto/aead.fr.html">aead.fr</a></li>
+<li><a href="../../src/crypto/aes.fr.html">aes.fr</a></li>
+<li><a href="../../src/crypto/aes_gcm.fr.html">aes_gcm.fr</a></li>
+<li><a href="../../src/crypto/chacha20poly1305.fr.html">chacha20poly1305.fr</a></li>
+<li><a href="../../src/crypto/der.fr.html">der.fr</a></li>
+<li><a href="../../src/crypto/ec.fr.html">ec.fr</a></li>
+<li><a href="../../src/crypto/ed25519.fr.html">ed25519.fr</a></li>
+<li><a href="../../src/crypto/hkdf.fr.html">hkdf.fr</a></li>
+<li><a href="../../src/crypto/hmac.fr.html">hmac.fr</a></li>
+<li><a href="../../src/crypto/lib.fr.html">lib.fr</a></li>
+<li><a href="../../src/crypto/md5.fr.html">md5.fr</a></li>
+<li><a href="../../src/crypto/nat.fr.html">nat.fr</a></li>
+<li><a href="../../src/crypto/nistec_p256.fr.html">nistec_p256.fr</a></li>
+<li><a href="../../src/crypto/nistec_p384.fr.html">nistec_p384.fr</a></li>
+<li><a href="../../src/crypto/p256.fr.html">p256.fr</a></li>
+<li><a href="../../src/crypto/p384.fr.html">p384.fr</a></li>
+<li><a href="../../src/crypto/rsa.fr.html">rsa.fr</a></li>
+<li><a href="../../src/crypto/sha1.fr.html">sha1.fr</a></li>
+<li><a class="current" href="../../src/crypto/sha2.fr.html">sha2.fr</a></li>
+<li><a href="../../src/crypto/subtle.fr.html">subtle.fr</a></li>
+<li><a href="../../src/crypto/x25519.fr.html">x25519.fr</a></li>
+<li><a href="../../src/crypto/x509.fr.html">x509.fr</a></li>
+</ul>
+</nav>
+<main class="src-main">
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Source crypto / sha2.fr</h1></div>
+<div class="src-view">
+<div class="src-line" id="1"><a class="line-no" href="#1">1</a><span class="line-code"><span class="doccomment">//! The SHA-2 hash functions (FIPS 180-4): SHA-224, SHA-256, SHA-384 and</span></span></div>
+<div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"><span class="doccomment">//! SHA-512.</span></span></div>
+<div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code"><span class="doccomment">//! They are used through the [`Digest`](crate::Digest) trait,</span></span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code"><span class="doccomment">//! re-exported here. On arm64 and amd64, SHA-256 uses the CPU's SHA</span></span></div>
+<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code"><span class="doccomment">//! instructions when it has them.</span></span></div>
+<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code"><span class="doccomment">//! # Examples</span></span></div>
+<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code"><span class="doccomment">//! ```</span></span></div>
+<div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code"><span class="doccomment">//! use crypto::sha2::{Digest, Sha256};</span></span></div>
+<div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code"><span class="doccomment">//! use hex;</span></span></div>
+<div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code"><span class="doccomment">//! let h = Sha256::digest(b&quot;abc&quot;);</span></span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code"><span class="doccomment">//! assert_eq!(hex::encode(h), &quot;ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad&quot;);</span></span></div>
+<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code"><span class="doccomment">//! ```</span></span></div>
+<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code"></span></div>
+<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code"><span class="kw">use</span> std::{<span class="kw">default</span>::Default, io, result::Result::Ok, sync::LazyLock, vec::Vec};</span></div>
+<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code"></span></div>
+<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code"><span class="kw">pub</span> <span class="kw">use</span> <span class="kw">super</span>::Digest;</span></div>
+<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code"><span class="kw">use</span> <span class="kw">super</span>::{BlockCore, Buffer, be32, be64, debug_on, push_be32, push_be64};</span></div>
+<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code"></span></div>
+<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code"><span class="kw">static</span> K256: [u32; <span class="number">64</span>] = [</span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code">    <span class="number">0x428a2f98</span>, <span class="number">0x71374491</span>, <span class="number">0xb5c0fbcf</span>, <span class="number">0xe9b5dba5</span>, <span class="number">0x3956c25b</span>, <span class="number">0x59f111f1</span>, <span class="number">0x923f82a4</span>, <span class="number">0xab1c5ed5</span>,</span></div>
+<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code">    <span class="number">0xd807aa98</span>, <span class="number">0x12835b01</span>, <span class="number">0x243185be</span>, <span class="number">0x550c7dc3</span>, <span class="number">0x72be5d74</span>, <span class="number">0x80deb1fe</span>, <span class="number">0x9bdc06a7</span>, <span class="number">0xc19bf174</span>,</span></div>
+<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code">    <span class="number">0xe49b69c1</span>, <span class="number">0xefbe4786</span>, <span class="number">0x0fc19dc6</span>, <span class="number">0x240ca1cc</span>, <span class="number">0x2de92c6f</span>, <span class="number">0x4a7484aa</span>, <span class="number">0x5cb0a9dc</span>, <span class="number">0x76f988da</span>,</span></div>
+<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code">    <span class="number">0x983e5152</span>, <span class="number">0xa831c66d</span>, <span class="number">0xb00327c8</span>, <span class="number">0xbf597fc7</span>, <span class="number">0xc6e00bf3</span>, <span class="number">0xd5a79147</span>, <span class="number">0x06ca6351</span>, <span class="number">0x14292967</span>,</span></div>
+<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code">    <span class="number">0x27b70a85</span>, <span class="number">0x2e1b2138</span>, <span class="number">0x4d2c6dfc</span>, <span class="number">0x53380d13</span>, <span class="number">0x650a7354</span>, <span class="number">0x766a0abb</span>, <span class="number">0x81c2c92e</span>, <span class="number">0x92722c85</span>,</span></div>
+<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code">    <span class="number">0xa2bfe8a1</span>, <span class="number">0xa81a664b</span>, <span class="number">0xc24b8b70</span>, <span class="number">0xc76c51a3</span>, <span class="number">0xd192e819</span>, <span class="number">0xd6990624</span>, <span class="number">0xf40e3585</span>, <span class="number">0x106aa070</span>,</span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code">    <span class="number">0x19a4c116</span>, <span class="number">0x1e376c08</span>, <span class="number">0x2748774c</span>, <span class="number">0x34b0bcb5</span>, <span class="number">0x391c0cb3</span>, <span class="number">0x4ed8aa4a</span>, <span class="number">0x5b9cca4f</span>, <span class="number">0x682e6ff3</span>,</span></div>
+<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code">    <span class="number">0x748f82ee</span>, <span class="number">0x78a5636f</span>, <span class="number">0x84c87814</span>, <span class="number">0x8cc70208</span>, <span class="number">0x90befffa</span>, <span class="number">0xa4506ceb</span>, <span class="number">0xbef9a3f7</span>, <span class="number">0xc67178f2</span>,</span></div>
+<div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code">];</span></div>
+<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code"></span></div>
+<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code"><span class="kw">static</span> K512: [u64; <span class="number">80</span>] = [</span></div>
+<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code">    <span class="number">0x428a2f98d728ae22</span>,</span></div>
+<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code">    <span class="number">0x7137449123ef65cd</span>,</span></div>
+<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code">    <span class="number">0xb5c0fbcfec4d3b2f</span>,</span></div>
+<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code">    <span class="number">0xe9b5dba58189dbbc</span>,</span></div>
+<div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code">    <span class="number">0x3956c25bf348b538</span>,</span></div>
+<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code">    <span class="number">0x59f111f1b605d019</span>,</span></div>
+<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code">    <span class="number">0x923f82a4af194f9b</span>,</span></div>
+<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code">    <span class="number">0xab1c5ed5da6d8118</span>,</span></div>
+<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code">    <span class="number">0xd807aa98a3030242</span>,</span></div>
+<div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code">    <span class="number">0x12835b0145706fbe</span>,</span></div>
+<div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code">    <span class="number">0x243185be4ee4b28c</span>,</span></div>
+<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code">    <span class="number">0x550c7dc3d5ffb4e2</span>,</span></div>
+<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code">    <span class="number">0x72be5d74f27b896f</span>,</span></div>
+<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code">    <span class="number">0x80deb1fe3b1696b1</span>,</span></div>
+<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code">    <span class="number">0x9bdc06a725c71235</span>,</span></div>
+<div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code">    <span class="number">0xc19bf174cf692694</span>,</span></div>
+<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code">    <span class="number">0xe49b69c19ef14ad2</span>,</span></div>
+<div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code">    <span class="number">0xefbe4786384f25e3</span>,</span></div>
+<div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code">    <span class="number">0x0fc19dc68b8cd5b5</span>,</span></div>
+<div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code">    <span class="number">0x240ca1cc77ac9c65</span>,</span></div>
+<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code">    <span class="number">0x2de92c6f592b0275</span>,</span></div>
+<div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code">    <span class="number">0x4a7484aa6ea6e483</span>,</span></div>
+<div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code">    <span class="number">0x5cb0a9dcbd41fbd4</span>,</span></div>
+<div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code">    <span class="number">0x76f988da831153b5</span>,</span></div>
+<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code">    <span class="number">0x983e5152ee66dfab</span>,</span></div>
+<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code">    <span class="number">0xa831c66d2db43210</span>,</span></div>
+<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code">    <span class="number">0xb00327c898fb213f</span>,</span></div>
+<div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code">    <span class="number">0xbf597fc7beef0ee4</span>,</span></div>
+<div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code">    <span class="number">0xc6e00bf33da88fc2</span>,</span></div>
+<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code">    <span class="number">0xd5a79147930aa725</span>,</span></div>
+<div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code">    <span class="number">0x06ca6351e003826f</span>,</span></div>
+<div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code">    <span class="number">0x142929670a0e6e70</span>,</span></div>
+<div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code">    <span class="number">0x27b70a8546d22ffc</span>,</span></div>
+<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code">    <span class="number">0x2e1b21385c26c926</span>,</span></div>
+<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code">    <span class="number">0x4d2c6dfc5ac42aed</span>,</span></div>
+<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code">    <span class="number">0x53380d139d95b3df</span>,</span></div>
+<div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code">    <span class="number">0x650a73548baf63de</span>,</span></div>
+<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code">    <span class="number">0x766a0abb3c77b2a8</span>,</span></div>
+<div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code">    <span class="number">0x81c2c92e47edaee6</span>,</span></div>
+<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code">    <span class="number">0x92722c851482353b</span>,</span></div>
+<div class="src-line" id="75"><a class="line-no" href="#75">75</a><span class="line-code">    <span class="number">0xa2bfe8a14cf10364</span>,</span></div>
+<div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code">    <span class="number">0xa81a664bbc423001</span>,</span></div>
+<div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code">    <span class="number">0xc24b8b70d0f89791</span>,</span></div>
+<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code">    <span class="number">0xc76c51a30654be30</span>,</span></div>
+<div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code">    <span class="number">0xd192e819d6ef5218</span>,</span></div>
+<div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code">    <span class="number">0xd69906245565a910</span>,</span></div>
+<div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code">    <span class="number">0xf40e35855771202a</span>,</span></div>
+<div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code">    <span class="number">0x106aa07032bbd1b8</span>,</span></div>
+<div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code">    <span class="number">0x19a4c116b8d2d0c8</span>,</span></div>
+<div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code">    <span class="number">0x1e376c085141ab53</span>,</span></div>
+<div class="src-line" id="85"><a class="line-no" href="#85">85</a><span class="line-code">    <span class="number">0x2748774cdf8eeb99</span>,</span></div>
+<div class="src-line" id="86"><a class="line-no" href="#86">86</a><span class="line-code">    <span class="number">0x34b0bcb5e19b48a8</span>,</span></div>
+<div class="src-line" id="87"><a class="line-no" href="#87">87</a><span class="line-code">    <span class="number">0x391c0cb3c5c95a63</span>,</span></div>
+<div class="src-line" id="88"><a class="line-no" href="#88">88</a><span class="line-code">    <span class="number">0x4ed8aa4ae3418acb</span>,</span></div>
+<div class="src-line" id="89"><a class="line-no" href="#89">89</a><span class="line-code">    <span class="number">0x5b9cca4f7763e373</span>,</span></div>
+<div class="src-line" id="90"><a class="line-no" href="#90">90</a><span class="line-code">    <span class="number">0x682e6ff3d6b2b8a3</span>,</span></div>
+<div class="src-line" id="91"><a class="line-no" href="#91">91</a><span class="line-code">    <span class="number">0x748f82ee5defb2fc</span>,</span></div>
+<div class="src-line" id="92"><a class="line-no" href="#92">92</a><span class="line-code">    <span class="number">0x78a5636f43172f60</span>,</span></div>
+<div class="src-line" id="93"><a class="line-no" href="#93">93</a><span class="line-code">    <span class="number">0x84c87814a1f0ab72</span>,</span></div>
+<div class="src-line" id="94"><a class="line-no" href="#94">94</a><span class="line-code">    <span class="number">0x8cc702081a6439ec</span>,</span></div>
+<div class="src-line" id="95"><a class="line-no" href="#95">95</a><span class="line-code">    <span class="number">0x90befffa23631e28</span>,</span></div>
+<div class="src-line" id="96"><a class="line-no" href="#96">96</a><span class="line-code">    <span class="number">0xa4506cebde82bde9</span>,</span></div>
+<div class="src-line" id="97"><a class="line-no" href="#97">97</a><span class="line-code">    <span class="number">0xbef9a3f7b2c67915</span>,</span></div>
+<div class="src-line" id="98"><a class="line-no" href="#98">98</a><span class="line-code">    <span class="number">0xc67178f2e372532b</span>,</span></div>
+<div class="src-line" id="99"><a class="line-no" href="#99">99</a><span class="line-code">    <span class="number">0xca273eceea26619c</span>,</span></div>
+<div class="src-line" id="100"><a class="line-no" href="#100">100</a><span class="line-code">    <span class="number">0xd186b8c721c0c207</span>,</span></div>
+<div class="src-line" id="101"><a class="line-no" href="#101">101</a><span class="line-code">    <span class="number">0xeada7dd6cde0eb1e</span>,</span></div>
+<div class="src-line" id="102"><a class="line-no" href="#102">102</a><span class="line-code">    <span class="number">0xf57d4f7fee6ed178</span>,</span></div>
+<div class="src-line" id="103"><a class="line-no" href="#103">103</a><span class="line-code">    <span class="number">0x06f067aa72176fba</span>,</span></div>
+<div class="src-line" id="104"><a class="line-no" href="#104">104</a><span class="line-code">    <span class="number">0x0a637dc5a2c898a6</span>,</span></div>
+<div class="src-line" id="105"><a class="line-no" href="#105">105</a><span class="line-code">    <span class="number">0x113f9804bef90dae</span>,</span></div>
+<div class="src-line" id="106"><a class="line-no" href="#106">106</a><span class="line-code">    <span class="number">0x1b710b35131c471b</span>,</span></div>
+<div class="src-line" id="107"><a class="line-no" href="#107">107</a><span class="line-code">    <span class="number">0x28db77f523047d84</span>,</span></div>
+<div class="src-line" id="108"><a class="line-no" href="#108">108</a><span class="line-code">    <span class="number">0x32caab7b40c72493</span>,</span></div>
+<div class="src-line" id="109"><a class="line-no" href="#109">109</a><span class="line-code">    <span class="number">0x3c9ebe0a15c9bebc</span>,</span></div>
+<div class="src-line" id="110"><a class="line-no" href="#110">110</a><span class="line-code">    <span class="number">0x431d67c49c100d4c</span>,</span></div>
+<div class="src-line" id="111"><a class="line-no" href="#111">111</a><span class="line-code">    <span class="number">0x4cc5d4becb3e42b6</span>,</span></div>
+<div class="src-line" id="112"><a class="line-no" href="#112">112</a><span class="line-code">    <span class="number">0x597f299cfc657e2a</span>,</span></div>
+<div class="src-line" id="113"><a class="line-no" href="#113">113</a><span class="line-code">    <span class="number">0x5fcb6fab3ad6faec</span>,</span></div>
+<div class="src-line" id="114"><a class="line-no" href="#114">114</a><span class="line-code">    <span class="number">0x6c44198c4a475817</span>,</span></div>
+<div class="src-line" id="115"><a class="line-no" href="#115">115</a><span class="line-code">];</span></div>
+<div class="src-line" id="116"><a class="line-no" href="#116">116</a><span class="line-code"></span></div>
+<div class="src-line" id="117"><a class="line-no" href="#117">117</a><span class="line-code"><span class="kw">fn</span> add32(a: u32, b: u32) -&gt; u32 {</span></div>
+<div class="src-line" id="118"><a class="line-no" href="#118">118</a><span class="line-code">    std::intrinsics::wrapping_add(a, b)</span></div>
+<div class="src-line" id="119"><a class="line-no" href="#119">119</a><span class="line-code">}</span></div>
+<div class="src-line" id="120"><a class="line-no" href="#120">120</a><span class="line-code"></span></div>
+<div class="src-line" id="121"><a class="line-no" href="#121">121</a><span class="line-code"><span class="kw">fn</span> add64(a: u64, b: u64) -&gt; u64 {</span></div>
+<div class="src-line" id="122"><a class="line-no" href="#122">122</a><span class="line-code">    std::intrinsics::wrapping_add(a, b)</span></div>
+<div class="src-line" id="123"><a class="line-no" href="#123">123</a><span class="line-code">}</span></div>
+<div class="src-line" id="124"><a class="line-no" href="#124">124</a><span class="line-code"></span></div>
+<div class="src-line" id="125"><a class="line-no" href="#125">125</a><span class="line-code"><span class="kw">fn</span> rotr32(x: u32, n: u32) -&gt; u32 {</span></div>
+<div class="src-line" id="126"><a class="line-no" href="#126">126</a><span class="line-code">    x &gt;&gt; n | x &lt;&lt; (<span class="number">32</span> - n)</span></div>
+<div class="src-line" id="127"><a class="line-no" href="#127">127</a><span class="line-code">}</span></div>
+<div class="src-line" id="128"><a class="line-no" href="#128">128</a><span class="line-code"></span></div>
+<div class="src-line" id="129"><a class="line-no" href="#129">129</a><span class="line-code"><span class="kw">fn</span> rotr64(x: u64, n: u64) -&gt; u64 {</span></div>
+<div class="src-line" id="130"><a class="line-no" href="#130">130</a><span class="line-code">    x &gt;&gt; n | x &lt;&lt; (<span class="number">64</span> - n)</span></div>
+<div class="src-line" id="131"><a class="line-no" href="#131">131</a><span class="line-code">}</span></div>
+<div class="src-line" id="132"><a class="line-no" href="#132">132</a><span class="line-code"></span></div>
+<div class="src-line" id="133"><a class="line-no" href="#133">133</a><span class="line-code"><span class="comment">// SHA-256 on the CPU's instructions (arm64's SHA2, x86's SHA extensions).</span></span></div>
+<div class="src-line" id="134"><a class="line-no" href="#134">134</a><span class="line-code"><span class="attr">#[cfg(any(target_arch = &quot;aarch64&quot;, target_arch = &quot;x86_64&quot;))]</span></span></div>
+<div class="src-line" id="135"><a class="line-no" href="#135">135</a><span class="line-code"><span class="attr">#[asm]</span></span></div>
+<div class="src-line" id="136"><a class="line-no" href="#136">136</a><span class="line-code"><span class="kw">fn</span> sha256_blocks(h: *<span class="kw">mut</span> u32, data: *<span class="kw">const</span> u8, n: usize, k: *<span class="kw">const</span> u32);</span></div>
+<div class="src-line" id="137"><a class="line-no" href="#137">137</a><span class="line-code"></span></div>
+<div class="src-line" id="138"><a class="line-no" href="#138">138</a><span class="line-code"><span class="attr">#[cfg(target_arch = &quot;x86_64&quot;)]</span></span></div>
+<div class="src-line" id="139"><a class="line-no" href="#139">139</a><span class="line-code"><span class="attr">#[asm]</span></span></div>
+<div class="src-line" id="140"><a class="line-no" href="#140">140</a><span class="line-code"><span class="kw">fn</span> cpuid7_ebx() -&gt; u64;</span></div>
+<div class="src-line" id="141"><a class="line-no" href="#141">141</a><span class="line-code"></span></div>
+<div class="src-line" id="142"><a class="line-no" href="#142">142</a><span class="line-code"><span class="attr">#[cfg(target_arch = &quot;x86_64&quot;)]</span></span></div>
+<div class="src-line" id="143"><a class="line-no" href="#143">143</a><span class="line-code"><span class="attr">#[asm]</span></span></div>
+<div class="src-line" id="144"><a class="line-no" href="#144">144</a><span class="line-code"><span class="kw">fn</span> cpuid1_ecx() -&gt; u64;</span></div>
+<div class="src-line" id="145"><a class="line-no" href="#145">145</a><span class="line-code"></span></div>
+<div class="src-line" id="146"><a class="line-no" href="#146">146</a><span class="line-code"><span class="comment">// SHA (leaf 7), SSSE3 and SSE4.1 (leaf 1), as Go.</span></span></div>
+<div class="src-line" id="147"><a class="line-no" href="#147">147</a><span class="line-code"><span class="attr">#[cfg(target_arch = &quot;x86_64&quot;)]</span></span></div>
+<div class="src-line" id="148"><a class="line-no" href="#148">148</a><span class="line-code"><span class="kw">fn</span> detect() -&gt; bool {</span></div>
+<div class="src-line" id="149"><a class="line-no" href="#149">149</a><span class="line-code">    (cpuid7_ebx() &amp; (<span class="number">1</span> &lt;&lt; <span class="number">29</span>)) != <span class="number">0</span></span></div>
+<div class="src-line" id="150"><a class="line-no" href="#150">150</a><span class="line-code">        &amp;&amp; (cpuid1_ecx() &amp; (<span class="number">1</span> &lt;&lt; <span class="number">9</span>)) != <span class="number">0</span></span></div>
+<div class="src-line" id="151"><a class="line-no" href="#151">151</a><span class="line-code">        &amp;&amp; (cpuid1_ecx() &amp; (<span class="number">1</span> &lt;&lt; <span class="number">19</span>)) != <span class="number">0</span></span></div>
+<div class="src-line" id="152"><a class="line-no" href="#152">152</a><span class="line-code">}</span></div>
+<div class="src-line" id="153"><a class="line-no" href="#153">153</a><span class="line-code"></span></div>
+<div class="src-line" id="154"><a class="line-no" href="#154">154</a><span class="line-code"><span class="attr">#[cfg(all(target_arch = &quot;aarch64&quot;, target_os = &quot;macos&quot;))]</span></span></div>
+<div class="src-line" id="155"><a class="line-no" href="#155">155</a><span class="line-code"><span class="kw">fn</span> detect() -&gt; bool {</span></div>
+<div class="src-line" id="156"><a class="line-no" href="#156">156</a><span class="line-code">    <span class="kw-2">true</span></span></div>
+<div class="src-line" id="157"><a class="line-no" href="#157">157</a><span class="line-code">}</span></div>
+<div class="src-line" id="158"><a class="line-no" href="#158">158</a><span class="line-code"></span></div>
+<div class="src-line" id="159"><a class="line-no" href="#159">159</a><span class="line-code"><span class="attr">#[cfg(all(target_arch = &quot;aarch64&quot;, target_os = &quot;linux&quot;))]</span></span></div>
+<div class="src-line" id="160"><a class="line-no" href="#160">160</a><span class="line-code"><span class="kw">extern</span> <span class="string">&quot;C&quot;</span> {</span></div>
+<div class="src-line" id="161"><a class="line-no" href="#161">161</a><span class="line-code">    <span class="attr">#[nonblocking]</span></span></div>
+<div class="src-line" id="162"><a class="line-no" href="#162">162</a><span class="line-code">    <span class="kw">fn</span> getauxval(t: u64) -&gt; u64;</span></div>
+<div class="src-line" id="163"><a class="line-no" href="#163">163</a><span class="line-code">}</span></div>
+<div class="src-line" id="164"><a class="line-no" href="#164">164</a><span class="line-code"></span></div>
+<div class="src-line" id="165"><a class="line-no" href="#165">165</a><span class="line-code"><span class="comment">// AT_HWCAP: HWCAP_SHA2 (bit 6).</span></span></div>
+<div class="src-line" id="166"><a class="line-no" href="#166">166</a><span class="line-code"><span class="attr">#[cfg(all(target_arch = &quot;aarch64&quot;, target_os = &quot;linux&quot;))]</span></span></div>
+<div class="src-line" id="167"><a class="line-no" href="#167">167</a><span class="line-code"><span class="kw">fn</span> detect() -&gt; bool {</span></div>
+<div class="src-line" id="168"><a class="line-no" href="#168">168</a><span class="line-code">    (<span class="kw">unsafe</span> { getauxval(<span class="number">16</span>) } &amp; (<span class="number">1</span> &lt;&lt; <span class="number">6</span>)) != <span class="number">0</span></span></div>
+<div class="src-line" id="169"><a class="line-no" href="#169">169</a><span class="line-code">}</span></div>
+<div class="src-line" id="170"><a class="line-no" href="#170">170</a><span class="line-code"></span></div>
+<div class="src-line" id="171"><a class="line-no" href="#171">171</a><span class="line-code"><span class="attr">#[cfg(not(any(</span></span></div>
+<div class="src-line" id="172"><a class="line-no" href="#172">172</a><span class="line-code"><span class="attr">    target_arch = &quot;x86_64&quot;,</span></span></div>
+<div class="src-line" id="173"><a class="line-no" href="#173">173</a><span class="line-code"><span class="attr">    all(target_arch = &quot;aarch64&quot;, any(target_os = &quot;macos&quot;, target_os = &quot;linux&quot;))</span></span></div>
+<div class="src-line" id="174"><a class="line-no" href="#174">174</a><span class="line-code"><span class="attr">)))]</span></span></div>
+<div class="src-line" id="175"><a class="line-no" href="#175">175</a><span class="line-code"><span class="kw">fn</span> detect() -&gt; bool {</span></div>
+<div class="src-line" id="176"><a class="line-no" href="#176">176</a><span class="line-code">    <span class="kw-2">false</span></span></div>
+<div class="src-line" id="177"><a class="line-no" href="#177">177</a><span class="line-code">}</span></div>
+<div class="src-line" id="178"><a class="line-no" href="#178">178</a><span class="line-code"></span></div>
+<div class="src-line" id="179"><a class="line-no" href="#179">179</a><span class="line-code"><span class="kw">static</span> HW: LazyLock&lt;bool&gt; = LazyLock::new(detect_now);</span></div>
+<div class="src-line" id="180"><a class="line-no" href="#180">180</a><span class="line-code"></span></div>
+<div class="src-line" id="181"><a class="line-no" href="#181">181</a><span class="line-code"><span class="comment">// (FERO_DEBUG=noaes: software, as for AES.)</span></span></div>
+<div class="src-line" id="182"><a class="line-no" href="#182">182</a><span class="line-code"><span class="kw">fn</span> detect_now() -&gt; bool {</span></div>
+<div class="src-line" id="183"><a class="line-no" href="#183">183</a><span class="line-code">    <span class="kw">if</span> debug_on(<span class="string">&quot;noaes&quot;</span>) {</span></div>
+<div class="src-line" id="184"><a class="line-no" href="#184">184</a><span class="line-code">        <span class="kw">return</span> <span class="kw-2">false</span>;</span></div>
+<div class="src-line" id="185"><a class="line-no" href="#185">185</a><span class="line-code">    }</span></div>
+<div class="src-line" id="186"><a class="line-no" href="#186">186</a><span class="line-code">    detect()</span></div>
+<div class="src-line" id="187"><a class="line-no" href="#187">187</a><span class="line-code">}</span></div>
+<div class="src-line" id="188"><a class="line-no" href="#188">188</a><span class="line-code"></span></div>
+<div class="src-line" id="189"><a class="line-no" href="#189">189</a><span class="line-code"><span class="comment">// The blocks on the CPU's instructions, if it has them.</span></span></div>
+<div class="src-line" id="190"><a class="line-no" href="#190">190</a><span class="line-code"><span class="attr">#[cfg(any(target_arch = &quot;aarch64&quot;, target_arch = &quot;x86_64&quot;))]</span></span></div>
+<div class="src-line" id="191"><a class="line-no" href="#191">191</a><span class="line-code"><span class="kw">fn</span> hw_blocks(h: &amp;<span class="kw">mut</span> [u32; <span class="number">8</span>], data: &amp;[u8], at: usize, n: usize) -&gt; bool {</span></div>
+<div class="src-line" id="192"><a class="line-no" href="#192">192</a><span class="line-code">    <span class="kw">if</span> !*LazyLock::force(&amp;HW) {</span></div>
+<div class="src-line" id="193"><a class="line-no" href="#193">193</a><span class="line-code">        <span class="kw">return</span> <span class="kw-2">false</span>;</span></div>
+<div class="src-line" id="194"><a class="line-no" href="#194">194</a><span class="line-code">    }</span></div>
+<div class="src-line" id="195"><a class="line-no" href="#195">195</a><span class="line-code">    <span class="kw">if</span> n &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="196"><a class="line-no" href="#196">196</a><span class="line-code">        <span class="kw">unsafe</span> { sha256_blocks(h.as_mut_ptr(), data.as_ptr().add(at), n, K256.as_ptr()) };</span></div>
+<div class="src-line" id="197"><a class="line-no" href="#197">197</a><span class="line-code">    }</span></div>
+<div class="src-line" id="198"><a class="line-no" href="#198">198</a><span class="line-code">    <span class="kw-2">true</span></span></div>
+<div class="src-line" id="199"><a class="line-no" href="#199">199</a><span class="line-code">}</span></div>
+<div class="src-line" id="200"><a class="line-no" href="#200">200</a><span class="line-code"></span></div>
+<div class="src-line" id="201"><a class="line-no" href="#201">201</a><span class="line-code"><span class="attr">#[cfg(not(any(target_arch = &quot;aarch64&quot;, target_arch = &quot;x86_64&quot;)))]</span></span></div>
+<div class="src-line" id="202"><a class="line-no" href="#202">202</a><span class="line-code"><span class="kw">fn</span> hw_blocks(_h: &amp;<span class="kw">mut</span> [u32; <span class="number">8</span>], _data: &amp;[u8], _at: usize, _n: usize) -&gt; bool {</span></div>
+<div class="src-line" id="203"><a class="line-no" href="#203">203</a><span class="line-code">    <span class="kw-2">false</span></span></div>
+<div class="src-line" id="204"><a class="line-no" href="#204">204</a><span class="line-code">}</span></div>
+<div class="src-line" id="205"><a class="line-no" href="#205">205</a><span class="line-code"></span></div>
+<div class="src-line" id="206"><a class="line-no" href="#206">206</a><span class="line-code"><span class="attr">#[derive(Clone)]</span></span></div>
+<div class="src-line" id="207"><a class="line-no" href="#207">207</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">struct</span> Core256 {</span></div>
+<div class="src-line" id="208"><a class="line-no" href="#208">208</a><span class="line-code">    h: [u32; <span class="number">8</span>],</span></div>
+<div class="src-line" id="209"><a class="line-no" href="#209">209</a><span class="line-code">}</span></div>
+<div class="src-line" id="210"><a class="line-no" href="#210">210</a><span class="line-code"></span></div>
+<div class="src-line" id="211"><a class="line-no" href="#211">211</a><span class="line-code"><span class="kw">impl</span> BlockCore <span class="kw">for</span> Core256 {</span></div>
+<div class="src-line" id="212"><a class="line-no" href="#212">212</a><span class="line-code">    <span class="kw">const</span> BLOCK: usize = <span class="number">64</span>;</span></div>
+<div class="src-line" id="213"><a class="line-no" href="#213">213</a><span class="line-code">    <span class="kw">fn</span> compress(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>, data: &amp;[u8], at: usize, n: usize) {</span></div>
+<div class="src-line" id="214"><a class="line-no" href="#214">214</a><span class="line-code">        <span class="kw">if</span> hw_blocks(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>.h, data, at, n) {</span></div>
+<div class="src-line" id="215"><a class="line-no" href="#215">215</a><span class="line-code">            <span class="kw">return</span>;</span></div>
+<div class="src-line" id="216"><a class="line-no" href="#216">216</a><span class="line-code">        }</span></div>
+<div class="src-line" id="217"><a class="line-no" href="#217">217</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> w = [<span class="number">0u32</span>; <span class="number">64</span>];</span></div>
+<div class="src-line" id="218"><a class="line-no" href="#218">218</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> a0 = <span class="kw-2">self</span>.h[<span class="number">0</span>];</span></div>
+<div class="src-line" id="219"><a class="line-no" href="#219">219</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> b0 = <span class="kw-2">self</span>.h[<span class="number">1</span>];</span></div>
+<div class="src-line" id="220"><a class="line-no" href="#220">220</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> c0 = <span class="kw-2">self</span>.h[<span class="number">2</span>];</span></div>
+<div class="src-line" id="221"><a class="line-no" href="#221">221</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> d0 = <span class="kw-2">self</span>.h[<span class="number">3</span>];</span></div>
+<div class="src-line" id="222"><a class="line-no" href="#222">222</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> e0 = <span class="kw-2">self</span>.h[<span class="number">4</span>];</span></div>
+<div class="src-line" id="223"><a class="line-no" href="#223">223</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> f0 = <span class="kw-2">self</span>.h[<span class="number">5</span>];</span></div>
+<div class="src-line" id="224"><a class="line-no" href="#224">224</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> g0 = <span class="kw-2">self</span>.h[<span class="number">6</span>];</span></div>
+<div class="src-line" id="225"><a class="line-no" href="#225">225</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> h0 = <span class="kw-2">self</span>.h[<span class="number">7</span>];</span></div>
+<div class="src-line" id="226"><a class="line-no" href="#226">226</a><span class="line-code">        <span class="kw">for</span> blk <span class="kw">in</span> <span class="number">0</span>..n {</span></div>
+<div class="src-line" id="227"><a class="line-no" href="#227">227</a><span class="line-code">            <span class="kw">let</span> p = at + <span class="number">64</span> * blk;</span></div>
+<div class="src-line" id="228"><a class="line-no" href="#228">228</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> i = <span class="number">0</span>;</span></div>
+<div class="src-line" id="229"><a class="line-no" href="#229">229</a><span class="line-code">            <span class="kw">while</span> i &lt; <span class="number">16</span> {</span></div>
+<div class="src-line" id="230"><a class="line-no" href="#230">230</a><span class="line-code">                w[i] = be32(data, p + <span class="number">4</span> * i);</span></div>
+<div class="src-line" id="231"><a class="line-no" href="#231">231</a><span class="line-code">                i += <span class="number">1</span>;</span></div>
+<div class="src-line" id="232"><a class="line-no" href="#232">232</a><span class="line-code">            }</span></div>
+<div class="src-line" id="233"><a class="line-no" href="#233">233</a><span class="line-code">            <span class="kw">while</span> i &lt; <span class="number">64</span> {</span></div>
+<div class="src-line" id="234"><a class="line-no" href="#234">234</a><span class="line-code">                <span class="kw">let</span> x = w[i - <span class="number">15</span>];</span></div>
+<div class="src-line" id="235"><a class="line-no" href="#235">235</a><span class="line-code">                <span class="kw">let</span> y = w[i - <span class="number">2</span>];</span></div>
+<div class="src-line" id="236"><a class="line-no" href="#236">236</a><span class="line-code">                <span class="kw">let</span> s0 = rotr32(x, <span class="number">7</span>) ^ rotr32(x, <span class="number">18</span>) ^ (x &gt;&gt; <span class="number">3</span>);</span></div>
+<div class="src-line" id="237"><a class="line-no" href="#237">237</a><span class="line-code">                <span class="kw">let</span> s1 = rotr32(y, <span class="number">17</span>) ^ rotr32(y, <span class="number">19</span>) ^ (y &gt;&gt; <span class="number">10</span>);</span></div>
+<div class="src-line" id="238"><a class="line-no" href="#238">238</a><span class="line-code">                w[i] = add32(add32(w[i - <span class="number">16</span>], s0), add32(w[i - <span class="number">7</span>], s1));</span></div>
+<div class="src-line" id="239"><a class="line-no" href="#239">239</a><span class="line-code">                i += <span class="number">1</span>;</span></div>
+<div class="src-line" id="240"><a class="line-no" href="#240">240</a><span class="line-code">            }</span></div>
+<div class="src-line" id="241"><a class="line-no" href="#241">241</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> a = a0;</span></div>
+<div class="src-line" id="242"><a class="line-no" href="#242">242</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> b = b0;</span></div>
+<div class="src-line" id="243"><a class="line-no" href="#243">243</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> c = c0;</span></div>
+<div class="src-line" id="244"><a class="line-no" href="#244">244</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> d = d0;</span></div>
+<div class="src-line" id="245"><a class="line-no" href="#245">245</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> e = e0;</span></div>
+<div class="src-line" id="246"><a class="line-no" href="#246">246</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> f = f0;</span></div>
+<div class="src-line" id="247"><a class="line-no" href="#247">247</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> g = g0;</span></div>
+<div class="src-line" id="248"><a class="line-no" href="#248">248</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> h = h0;</span></div>
+<div class="src-line" id="249"><a class="line-no" href="#249">249</a><span class="line-code">            i = <span class="number">0</span>;</span></div>
+<div class="src-line" id="250"><a class="line-no" href="#250">250</a><span class="line-code">            <span class="kw">while</span> i &lt; <span class="number">64</span> {</span></div>
+<div class="src-line" id="251"><a class="line-no" href="#251">251</a><span class="line-code">                <span class="kw">let</span> s1 = rotr32(e, <span class="number">6</span>) ^ rotr32(e, <span class="number">11</span>) ^ rotr32(e, <span class="number">25</span>);</span></div>
+<div class="src-line" id="252"><a class="line-no" href="#252">252</a><span class="line-code">                <span class="kw">let</span> ch = (e &amp; f) ^ (!e &amp; g);</span></div>
+<div class="src-line" id="253"><a class="line-no" href="#253">253</a><span class="line-code">                <span class="kw">let</span> t1 = add32(add32(add32(h, s1), add32(ch, K256[i])), w[i]);</span></div>
+<div class="src-line" id="254"><a class="line-no" href="#254">254</a><span class="line-code">                <span class="kw">let</span> s0 = rotr32(a, <span class="number">2</span>) ^ rotr32(a, <span class="number">13</span>) ^ rotr32(a, <span class="number">22</span>);</span></div>
+<div class="src-line" id="255"><a class="line-no" href="#255">255</a><span class="line-code">                <span class="kw">let</span> maj = (a &amp; b) ^ (a &amp; c) ^ (b &amp; c);</span></div>
+<div class="src-line" id="256"><a class="line-no" href="#256">256</a><span class="line-code">                h = g;</span></div>
+<div class="src-line" id="257"><a class="line-no" href="#257">257</a><span class="line-code">                g = f;</span></div>
+<div class="src-line" id="258"><a class="line-no" href="#258">258</a><span class="line-code">                f = e;</span></div>
+<div class="src-line" id="259"><a class="line-no" href="#259">259</a><span class="line-code">                e = add32(d, t1);</span></div>
+<div class="src-line" id="260"><a class="line-no" href="#260">260</a><span class="line-code">                d = c;</span></div>
+<div class="src-line" id="261"><a class="line-no" href="#261">261</a><span class="line-code">                c = b;</span></div>
+<div class="src-line" id="262"><a class="line-no" href="#262">262</a><span class="line-code">                b = a;</span></div>
+<div class="src-line" id="263"><a class="line-no" href="#263">263</a><span class="line-code">                a = add32(t1, add32(s0, maj));</span></div>
+<div class="src-line" id="264"><a class="line-no" href="#264">264</a><span class="line-code">                i += <span class="number">1</span>;</span></div>
+<div class="src-line" id="265"><a class="line-no" href="#265">265</a><span class="line-code">            }</span></div>
+<div class="src-line" id="266"><a class="line-no" href="#266">266</a><span class="line-code">            a0 = add32(a0, a);</span></div>
+<div class="src-line" id="267"><a class="line-no" href="#267">267</a><span class="line-code">            b0 = add32(b0, b);</span></div>
+<div class="src-line" id="268"><a class="line-no" href="#268">268</a><span class="line-code">            c0 = add32(c0, c);</span></div>
+<div class="src-line" id="269"><a class="line-no" href="#269">269</a><span class="line-code">            d0 = add32(d0, d);</span></div>
+<div class="src-line" id="270"><a class="line-no" href="#270">270</a><span class="line-code">            e0 = add32(e0, e);</span></div>
+<div class="src-line" id="271"><a class="line-no" href="#271">271</a><span class="line-code">            f0 = add32(f0, f);</span></div>
+<div class="src-line" id="272"><a class="line-no" href="#272">272</a><span class="line-code">            g0 = add32(g0, g);</span></div>
+<div class="src-line" id="273"><a class="line-no" href="#273">273</a><span class="line-code">            h0 = add32(h0, h);</span></div>
+<div class="src-line" id="274"><a class="line-no" href="#274">274</a><span class="line-code">        }</span></div>
+<div class="src-line" id="275"><a class="line-no" href="#275">275</a><span class="line-code">        <span class="kw-2">self</span>.h = [a0, b0, c0, d0, e0, f0, g0, h0];</span></div>
+<div class="src-line" id="276"><a class="line-no" href="#276">276</a><span class="line-code">    }</span></div>
+<div class="src-line" id="277"><a class="line-no" href="#277">277</a><span class="line-code">}</span></div>
+<div class="src-line" id="278"><a class="line-no" href="#278">278</a><span class="line-code"></span></div>
+<div class="src-line" id="279"><a class="line-no" href="#279">279</a><span class="line-code"><span class="attr">#[derive(Clone)]</span></span></div>
+<div class="src-line" id="280"><a class="line-no" href="#280">280</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">struct</span> Core512 {</span></div>
+<div class="src-line" id="281"><a class="line-no" href="#281">281</a><span class="line-code">    h: [u64; <span class="number">8</span>],</span></div>
+<div class="src-line" id="282"><a class="line-no" href="#282">282</a><span class="line-code">}</span></div>
+<div class="src-line" id="283"><a class="line-no" href="#283">283</a><span class="line-code"></span></div>
+<div class="src-line" id="284"><a class="line-no" href="#284">284</a><span class="line-code"><span class="kw">impl</span> BlockCore <span class="kw">for</span> Core512 {</span></div>
+<div class="src-line" id="285"><a class="line-no" href="#285">285</a><span class="line-code">    <span class="kw">const</span> BLOCK: usize = <span class="number">128</span>;</span></div>
+<div class="src-line" id="286"><a class="line-no" href="#286">286</a><span class="line-code">    <span class="kw">fn</span> compress(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>, data: &amp;[u8], at: usize, n: usize) {</span></div>
+<div class="src-line" id="287"><a class="line-no" href="#287">287</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> w = [<span class="number">0u64</span>; <span class="number">80</span>];</span></div>
+<div class="src-line" id="288"><a class="line-no" href="#288">288</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> a0 = <span class="kw-2">self</span>.h[<span class="number">0</span>];</span></div>
+<div class="src-line" id="289"><a class="line-no" href="#289">289</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> b0 = <span class="kw-2">self</span>.h[<span class="number">1</span>];</span></div>
+<div class="src-line" id="290"><a class="line-no" href="#290">290</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> c0 = <span class="kw-2">self</span>.h[<span class="number">2</span>];</span></div>
+<div class="src-line" id="291"><a class="line-no" href="#291">291</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> d0 = <span class="kw-2">self</span>.h[<span class="number">3</span>];</span></div>
+<div class="src-line" id="292"><a class="line-no" href="#292">292</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> e0 = <span class="kw-2">self</span>.h[<span class="number">4</span>];</span></div>
+<div class="src-line" id="293"><a class="line-no" href="#293">293</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> f0 = <span class="kw-2">self</span>.h[<span class="number">5</span>];</span></div>
+<div class="src-line" id="294"><a class="line-no" href="#294">294</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> g0 = <span class="kw-2">self</span>.h[<span class="number">6</span>];</span></div>
+<div class="src-line" id="295"><a class="line-no" href="#295">295</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> h0 = <span class="kw-2">self</span>.h[<span class="number">7</span>];</span></div>
+<div class="src-line" id="296"><a class="line-no" href="#296">296</a><span class="line-code">        <span class="kw">for</span> blk <span class="kw">in</span> <span class="number">0</span>..n {</span></div>
+<div class="src-line" id="297"><a class="line-no" href="#297">297</a><span class="line-code">            <span class="kw">let</span> p = at + <span class="number">128</span> * blk;</span></div>
+<div class="src-line" id="298"><a class="line-no" href="#298">298</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> i = <span class="number">0</span>;</span></div>
+<div class="src-line" id="299"><a class="line-no" href="#299">299</a><span class="line-code">            <span class="kw">while</span> i &lt; <span class="number">16</span> {</span></div>
+<div class="src-line" id="300"><a class="line-no" href="#300">300</a><span class="line-code">                w[i] = be64(data, p + <span class="number">8</span> * i);</span></div>
+<div class="src-line" id="301"><a class="line-no" href="#301">301</a><span class="line-code">                i += <span class="number">1</span>;</span></div>
+<div class="src-line" id="302"><a class="line-no" href="#302">302</a><span class="line-code">            }</span></div>
+<div class="src-line" id="303"><a class="line-no" href="#303">303</a><span class="line-code">            <span class="kw">while</span> i &lt; <span class="number">80</span> {</span></div>
+<div class="src-line" id="304"><a class="line-no" href="#304">304</a><span class="line-code">                <span class="kw">let</span> x = w[i - <span class="number">15</span>];</span></div>
+<div class="src-line" id="305"><a class="line-no" href="#305">305</a><span class="line-code">                <span class="kw">let</span> y = w[i - <span class="number">2</span>];</span></div>
+<div class="src-line" id="306"><a class="line-no" href="#306">306</a><span class="line-code">                <span class="kw">let</span> s0 = rotr64(x, <span class="number">1</span>) ^ rotr64(x, <span class="number">8</span>) ^ (x &gt;&gt; <span class="number">7</span>);</span></div>
+<div class="src-line" id="307"><a class="line-no" href="#307">307</a><span class="line-code">                <span class="kw">let</span> s1 = rotr64(y, <span class="number">19</span>) ^ rotr64(y, <span class="number">61</span>) ^ (y &gt;&gt; <span class="number">6</span>);</span></div>
+<div class="src-line" id="308"><a class="line-no" href="#308">308</a><span class="line-code">                w[i] = add64(add64(w[i - <span class="number">16</span>], s0), add64(w[i - <span class="number">7</span>], s1));</span></div>
+<div class="src-line" id="309"><a class="line-no" href="#309">309</a><span class="line-code">                i += <span class="number">1</span>;</span></div>
+<div class="src-line" id="310"><a class="line-no" href="#310">310</a><span class="line-code">            }</span></div>
+<div class="src-line" id="311"><a class="line-no" href="#311">311</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> a = a0;</span></div>
+<div class="src-line" id="312"><a class="line-no" href="#312">312</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> b = b0;</span></div>
+<div class="src-line" id="313"><a class="line-no" href="#313">313</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> c = c0;</span></div>
+<div class="src-line" id="314"><a class="line-no" href="#314">314</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> d = d0;</span></div>
+<div class="src-line" id="315"><a class="line-no" href="#315">315</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> e = e0;</span></div>
+<div class="src-line" id="316"><a class="line-no" href="#316">316</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> f = f0;</span></div>
+<div class="src-line" id="317"><a class="line-no" href="#317">317</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> g = g0;</span></div>
+<div class="src-line" id="318"><a class="line-no" href="#318">318</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> h = h0;</span></div>
+<div class="src-line" id="319"><a class="line-no" href="#319">319</a><span class="line-code">            i = <span class="number">0</span>;</span></div>
+<div class="src-line" id="320"><a class="line-no" href="#320">320</a><span class="line-code">            <span class="kw">while</span> i &lt; <span class="number">80</span> {</span></div>
+<div class="src-line" id="321"><a class="line-no" href="#321">321</a><span class="line-code">                <span class="kw">let</span> s1 = rotr64(e, <span class="number">14</span>) ^ rotr64(e, <span class="number">18</span>) ^ rotr64(e, <span class="number">41</span>);</span></div>
+<div class="src-line" id="322"><a class="line-no" href="#322">322</a><span class="line-code">                <span class="kw">let</span> ch = (e &amp; f) ^ (!e &amp; g);</span></div>
+<div class="src-line" id="323"><a class="line-no" href="#323">323</a><span class="line-code">                <span class="kw">let</span> t1 = add64(add64(add64(h, s1), add64(ch, K512[i])), w[i]);</span></div>
+<div class="src-line" id="324"><a class="line-no" href="#324">324</a><span class="line-code">                <span class="kw">let</span> s0 = rotr64(a, <span class="number">28</span>) ^ rotr64(a, <span class="number">34</span>) ^ rotr64(a, <span class="number">39</span>);</span></div>
+<div class="src-line" id="325"><a class="line-no" href="#325">325</a><span class="line-code">                <span class="kw">let</span> maj = (a &amp; b) ^ (a &amp; c) ^ (b &amp; c);</span></div>
+<div class="src-line" id="326"><a class="line-no" href="#326">326</a><span class="line-code">                h = g;</span></div>
+<div class="src-line" id="327"><a class="line-no" href="#327">327</a><span class="line-code">                g = f;</span></div>
+<div class="src-line" id="328"><a class="line-no" href="#328">328</a><span class="line-code">                f = e;</span></div>
+<div class="src-line" id="329"><a class="line-no" href="#329">329</a><span class="line-code">                e = add64(d, t1);</span></div>
+<div class="src-line" id="330"><a class="line-no" href="#330">330</a><span class="line-code">                d = c;</span></div>
+<div class="src-line" id="331"><a class="line-no" href="#331">331</a><span class="line-code">                c = b;</span></div>
+<div class="src-line" id="332"><a class="line-no" href="#332">332</a><span class="line-code">                b = a;</span></div>
+<div class="src-line" id="333"><a class="line-no" href="#333">333</a><span class="line-code">                a = add64(t1, add64(s0, maj));</span></div>
+<div class="src-line" id="334"><a class="line-no" href="#334">334</a><span class="line-code">                i += <span class="number">1</span>;</span></div>
+<div class="src-line" id="335"><a class="line-no" href="#335">335</a><span class="line-code">            }</span></div>
+<div class="src-line" id="336"><a class="line-no" href="#336">336</a><span class="line-code">            a0 = add64(a0, a);</span></div>
+<div class="src-line" id="337"><a class="line-no" href="#337">337</a><span class="line-code">            b0 = add64(b0, b);</span></div>
+<div class="src-line" id="338"><a class="line-no" href="#338">338</a><span class="line-code">            c0 = add64(c0, c);</span></div>
+<div class="src-line" id="339"><a class="line-no" href="#339">339</a><span class="line-code">            d0 = add64(d0, d);</span></div>
+<div class="src-line" id="340"><a class="line-no" href="#340">340</a><span class="line-code">            e0 = add64(e0, e);</span></div>
+<div class="src-line" id="341"><a class="line-no" href="#341">341</a><span class="line-code">            f0 = add64(f0, f);</span></div>
+<div class="src-line" id="342"><a class="line-no" href="#342">342</a><span class="line-code">            g0 = add64(g0, g);</span></div>
+<div class="src-line" id="343"><a class="line-no" href="#343">343</a><span class="line-code">            h0 = add64(h0, h);</span></div>
+<div class="src-line" id="344"><a class="line-no" href="#344">344</a><span class="line-code">        }</span></div>
+<div class="src-line" id="345"><a class="line-no" href="#345">345</a><span class="line-code">        <span class="kw-2">self</span>.h = [a0, b0, c0, d0, e0, f0, g0, h0];</span></div>
+<div class="src-line" id="346"><a class="line-no" href="#346">346</a><span class="line-code">    }</span></div>
+<div class="src-line" id="347"><a class="line-no" href="#347">347</a><span class="line-code">}</span></div>
+<div class="src-line" id="348"><a class="line-no" href="#348">348</a><span class="line-code"></span></div>
+<div class="src-line" id="349"><a class="line-no" href="#349">349</a><span class="line-code"><span class="kw">const</span> IV224: [u32; <span class="number">8</span>] = [</span></div>
+<div class="src-line" id="350"><a class="line-no" href="#350">350</a><span class="line-code">    <span class="number">0xc1059ed8</span>, <span class="number">0x367cd507</span>, <span class="number">0x3070dd17</span>, <span class="number">0xf70e5939</span>, <span class="number">0xffc00b31</span>, <span class="number">0x68581511</span>, <span class="number">0x64f98fa7</span>, <span class="number">0xbefa4fa4</span>,</span></div>
+<div class="src-line" id="351"><a class="line-no" href="#351">351</a><span class="line-code">];</span></div>
+<div class="src-line" id="352"><a class="line-no" href="#352">352</a><span class="line-code"><span class="kw">const</span> IV256: [u32; <span class="number">8</span>] = [</span></div>
+<div class="src-line" id="353"><a class="line-no" href="#353">353</a><span class="line-code">    <span class="number">0x6a09e667</span>, <span class="number">0xbb67ae85</span>, <span class="number">0x3c6ef372</span>, <span class="number">0xa54ff53a</span>, <span class="number">0x510e527f</span>, <span class="number">0x9b05688c</span>, <span class="number">0x1f83d9ab</span>, <span class="number">0x5be0cd19</span>,</span></div>
+<div class="src-line" id="354"><a class="line-no" href="#354">354</a><span class="line-code">];</span></div>
+<div class="src-line" id="355"><a class="line-no" href="#355">355</a><span class="line-code"><span class="kw">const</span> IV384: [u64; <span class="number">8</span>] = [</span></div>
+<div class="src-line" id="356"><a class="line-no" href="#356">356</a><span class="line-code">    <span class="number">0xcbbb9d5dc1059ed8</span>,</span></div>
+<div class="src-line" id="357"><a class="line-no" href="#357">357</a><span class="line-code">    <span class="number">0x629a292a367cd507</span>,</span></div>
+<div class="src-line" id="358"><a class="line-no" href="#358">358</a><span class="line-code">    <span class="number">0x9159015a3070dd17</span>,</span></div>
+<div class="src-line" id="359"><a class="line-no" href="#359">359</a><span class="line-code">    <span class="number">0x152fecd8f70e5939</span>,</span></div>
+<div class="src-line" id="360"><a class="line-no" href="#360">360</a><span class="line-code">    <span class="number">0x67332667ffc00b31</span>,</span></div>
+<div class="src-line" id="361"><a class="line-no" href="#361">361</a><span class="line-code">    <span class="number">0x8eb44a8768581511</span>,</span></div>
+<div class="src-line" id="362"><a class="line-no" href="#362">362</a><span class="line-code">    <span class="number">0xdb0c2e0d64f98fa7</span>,</span></div>
+<div class="src-line" id="363"><a class="line-no" href="#363">363</a><span class="line-code">    <span class="number">0x47b5481dbefa4fa4</span>,</span></div>
+<div class="src-line" id="364"><a class="line-no" href="#364">364</a><span class="line-code">];</span></div>
+<div class="src-line" id="365"><a class="line-no" href="#365">365</a><span class="line-code"><span class="kw">const</span> IV512: [u64; <span class="number">8</span>] = [</span></div>
+<div class="src-line" id="366"><a class="line-no" href="#366">366</a><span class="line-code">    <span class="number">0x6a09e667f3bcc908</span>,</span></div>
+<div class="src-line" id="367"><a class="line-no" href="#367">367</a><span class="line-code">    <span class="number">0xbb67ae8584caa73b</span>,</span></div>
+<div class="src-line" id="368"><a class="line-no" href="#368">368</a><span class="line-code">    <span class="number">0x3c6ef372fe94f82b</span>,</span></div>
+<div class="src-line" id="369"><a class="line-no" href="#369">369</a><span class="line-code">    <span class="number">0xa54ff53a5f1d36f1</span>,</span></div>
+<div class="src-line" id="370"><a class="line-no" href="#370">370</a><span class="line-code">    <span class="number">0x510e527fade682d1</span>,</span></div>
+<div class="src-line" id="371"><a class="line-no" href="#371">371</a><span class="line-code">    <span class="number">0x9b05688c2b3e6c1f</span>,</span></div>
+<div class="src-line" id="372"><a class="line-no" href="#372">372</a><span class="line-code">    <span class="number">0x1f83d9abfb41bd6b</span>,</span></div>
+<div class="src-line" id="373"><a class="line-no" href="#373">373</a><span class="line-code">    <span class="number">0x5be0cd19137e2179</span>,</span></div>
+<div class="src-line" id="374"><a class="line-no" href="#374">374</a><span class="line-code">];</span></div>
+<div class="src-line" id="375"><a class="line-no" href="#375">375</a><span class="line-code"></span></div>
+<div class="src-line" id="376"><a class="line-no" href="#376">376</a><span class="line-code"><span class="kw">fn</span> out256(b: &amp;<span class="kw">mut</span> Buffer&lt;Core256&gt;, words: usize) -&gt; Vec&lt;u8&gt; {</span></div>
+<div class="src-line" id="377"><a class="line-no" href="#377">377</a><span class="line-code">    b.pad(<span class="number">8</span>, <span class="kw-2">true</span>);</span></div>
+<div class="src-line" id="378"><a class="line-no" href="#378">378</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> out = Vec::with_capacity(<span class="number">4</span> * words);</span></div>
+<div class="src-line" id="379"><a class="line-no" href="#379">379</a><span class="line-code">    <span class="kw">for</span> i <span class="kw">in</span> <span class="number">0</span>..words {</span></div>
+<div class="src-line" id="380"><a class="line-no" href="#380">380</a><span class="line-code">        push_be32(&amp;<span class="kw">mut</span> out, b.core.h[i]);</span></div>
+<div class="src-line" id="381"><a class="line-no" href="#381">381</a><span class="line-code">    }</span></div>
+<div class="src-line" id="382"><a class="line-no" href="#382">382</a><span class="line-code">    out</span></div>
+<div class="src-line" id="383"><a class="line-no" href="#383">383</a><span class="line-code">}</span></div>
+<div class="src-line" id="384"><a class="line-no" href="#384">384</a><span class="line-code"></span></div>
+<div class="src-line" id="385"><a class="line-no" href="#385">385</a><span class="line-code"><span class="kw">fn</span> out512(b: &amp;<span class="kw">mut</span> Buffer&lt;Core512&gt;, bytes: usize) -&gt; Vec&lt;u8&gt; {</span></div>
+<div class="src-line" id="386"><a class="line-no" href="#386">386</a><span class="line-code">    b.pad(<span class="number">16</span>, <span class="kw-2">true</span>);</span></div>
+<div class="src-line" id="387"><a class="line-no" href="#387">387</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> out = Vec::with_capacity(<span class="number">64</span>);</span></div>
+<div class="src-line" id="388"><a class="line-no" href="#388">388</a><span class="line-code">    <span class="kw">for</span> i <span class="kw">in</span> <span class="number">0</span>..<span class="number">8</span> {</span></div>
+<div class="src-line" id="389"><a class="line-no" href="#389">389</a><span class="line-code">        push_be64(&amp;<span class="kw">mut</span> out, b.core.h[i]);</span></div>
+<div class="src-line" id="390"><a class="line-no" href="#390">390</a><span class="line-code">    }</span></div>
+<div class="src-line" id="391"><a class="line-no" href="#391">391</a><span class="line-code">    out.truncate(bytes);</span></div>
+<div class="src-line" id="392"><a class="line-no" href="#392">392</a><span class="line-code">    out</span></div>
+<div class="src-line" id="393"><a class="line-no" href="#393">393</a><span class="line-code">}</span></div>
+<div class="src-line" id="394"><a class="line-no" href="#394">394</a><span class="line-code"></span></div>
+<div class="src-line" id="395"><a class="line-no" href="#395">395</a><span class="line-code"><span class="doccomment">/// The SHA-224 hash: SHA-256 with other initial values and 28 bytes of</span></span></div>
+<div class="src-line" id="396"><a class="line-no" href="#396">396</a><span class="line-code"><span class="doccomment">/// output.</span></span></div>
+<div class="src-line" id="397"><a class="line-no" href="#397">397</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="398"><a class="line-no" href="#398">398</a><span class="line-code"><span class="doccomment">/// # Examples</span></span></div>
+<div class="src-line" id="399"><a class="line-no" href="#399">399</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="400"><a class="line-no" href="#400">400</a><span class="line-code"><span class="doccomment">/// ```</span></span></div>
+<div class="src-line" id="401"><a class="line-no" href="#401">401</a><span class="line-code"><span class="doccomment">/// use crypto::sha2::{Digest, Sha224};</span></span></div>
+<div class="src-line" id="402"><a class="line-no" href="#402">402</a><span class="line-code"><span class="doccomment">/// use hex;</span></span></div>
+<div class="src-line" id="403"><a class="line-no" href="#403">403</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="404"><a class="line-no" href="#404">404</a><span class="line-code"><span class="doccomment">/// assert_eq!(hex::encode(Sha224::digest(b&quot;abc&quot;)), &quot;23097d223405d8228642a477bda255b32aadbce4bda0b3f7e36c9da7&quot;);</span></span></div>
+<div class="src-line" id="405"><a class="line-no" href="#405">405</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="406"><a class="line-no" href="#406">406</a><span class="line-code"><span class="doccomment">/// let mut h = Sha224::new();</span></span></div>
+<div class="src-line" id="407"><a class="line-no" href="#407">407</a><span class="line-code"><span class="doccomment">/// h.update(b&quot;a&quot;);</span></span></div>
+<div class="src-line" id="408"><a class="line-no" href="#408">408</a><span class="line-code"><span class="doccomment">/// h.update(b&quot;bc&quot;);</span></span></div>
+<div class="src-line" id="409"><a class="line-no" href="#409">409</a><span class="line-code"><span class="doccomment">/// assert_eq!(h.finalize(), Sha224::digest(b&quot;abc&quot;));</span></span></div>
+<div class="src-line" id="410"><a class="line-no" href="#410">410</a><span class="line-code"><span class="doccomment">/// ```</span></span></div>
+<div class="src-line" id="411"><a class="line-no" href="#411">411</a><span class="line-code"><span class="attr">#[derive(Clone)]</span></span></div>
+<div class="src-line" id="412"><a class="line-no" href="#412">412</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> Sha224 {</span></div>
+<div class="src-line" id="413"><a class="line-no" href="#413">413</a><span class="line-code">    b: Buffer&lt;Core256&gt;,</span></div>
+<div class="src-line" id="414"><a class="line-no" href="#414">414</a><span class="line-code">}</span></div>
+<div class="src-line" id="415"><a class="line-no" href="#415">415</a><span class="line-code"></span></div>
+<div class="src-line" id="416"><a class="line-no" href="#416">416</a><span class="line-code"><span class="doccomment">/// The SHA-256 hash (32 bytes of output).</span></span></div>
+<div class="src-line" id="417"><a class="line-no" href="#417">417</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="418"><a class="line-no" href="#418">418</a><span class="line-code"><span class="doccomment">/// # Examples</span></span></div>
+<div class="src-line" id="419"><a class="line-no" href="#419">419</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="420"><a class="line-no" href="#420">420</a><span class="line-code"><span class="doccomment">/// ```</span></span></div>
+<div class="src-line" id="421"><a class="line-no" href="#421">421</a><span class="line-code"><span class="doccomment">/// use crypto::sha2::{Digest, Sha256};</span></span></div>
+<div class="src-line" id="422"><a class="line-no" href="#422">422</a><span class="line-code"><span class="doccomment">/// use hex;</span></span></div>
+<div class="src-line" id="423"><a class="line-no" href="#423">423</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="424"><a class="line-no" href="#424">424</a><span class="line-code"><span class="doccomment">/// assert_eq!(hex::encode(Sha256::digest(b&quot;abc&quot;)), &quot;ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad&quot;);</span></span></div>
+<div class="src-line" id="425"><a class="line-no" href="#425">425</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="426"><a class="line-no" href="#426">426</a><span class="line-code"><span class="doccomment">/// let mut h = Sha256::new();</span></span></div>
+<div class="src-line" id="427"><a class="line-no" href="#427">427</a><span class="line-code"><span class="doccomment">/// h.update(b&quot;a&quot;);</span></span></div>
+<div class="src-line" id="428"><a class="line-no" href="#428">428</a><span class="line-code"><span class="doccomment">/// h.update(b&quot;bc&quot;);</span></span></div>
+<div class="src-line" id="429"><a class="line-no" href="#429">429</a><span class="line-code"><span class="doccomment">/// assert_eq!(h.finalize(), Sha256::digest(b&quot;abc&quot;));</span></span></div>
+<div class="src-line" id="430"><a class="line-no" href="#430">430</a><span class="line-code"><span class="doccomment">/// ```</span></span></div>
+<div class="src-line" id="431"><a class="line-no" href="#431">431</a><span class="line-code"><span class="attr">#[derive(Clone)]</span></span></div>
+<div class="src-line" id="432"><a class="line-no" href="#432">432</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> Sha256 {</span></div>
+<div class="src-line" id="433"><a class="line-no" href="#433">433</a><span class="line-code">    b: Buffer&lt;Core256&gt;,</span></div>
+<div class="src-line" id="434"><a class="line-no" href="#434">434</a><span class="line-code">}</span></div>
+<div class="src-line" id="435"><a class="line-no" href="#435">435</a><span class="line-code"></span></div>
+<div class="src-line" id="436"><a class="line-no" href="#436">436</a><span class="line-code"><span class="doccomment">/// The SHA-384 hash: SHA-512 with other initial values and 48 bytes of</span></span></div>
+<div class="src-line" id="437"><a class="line-no" href="#437">437</a><span class="line-code"><span class="doccomment">/// output.</span></span></div>
+<div class="src-line" id="438"><a class="line-no" href="#438">438</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="439"><a class="line-no" href="#439">439</a><span class="line-code"><span class="doccomment">/// # Examples</span></span></div>
+<div class="src-line" id="440"><a class="line-no" href="#440">440</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="441"><a class="line-no" href="#441">441</a><span class="line-code"><span class="doccomment">/// ```</span></span></div>
+<div class="src-line" id="442"><a class="line-no" href="#442">442</a><span class="line-code"><span class="doccomment">/// use crypto::sha2::{Digest, Sha384};</span></span></div>
+<div class="src-line" id="443"><a class="line-no" href="#443">443</a><span class="line-code"><span class="doccomment">/// use hex;</span></span></div>
+<div class="src-line" id="444"><a class="line-no" href="#444">444</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="445"><a class="line-no" href="#445">445</a><span class="line-code"><span class="doccomment">/// assert_eq!(hex::encode(Sha384::digest(b&quot;abc&quot;)), &quot;cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7&quot;);</span></span></div>
+<div class="src-line" id="446"><a class="line-no" href="#446">446</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="447"><a class="line-no" href="#447">447</a><span class="line-code"><span class="doccomment">/// let mut h = Sha384::new();</span></span></div>
+<div class="src-line" id="448"><a class="line-no" href="#448">448</a><span class="line-code"><span class="doccomment">/// h.update(b&quot;a&quot;);</span></span></div>
+<div class="src-line" id="449"><a class="line-no" href="#449">449</a><span class="line-code"><span class="doccomment">/// h.update(b&quot;bc&quot;);</span></span></div>
+<div class="src-line" id="450"><a class="line-no" href="#450">450</a><span class="line-code"><span class="doccomment">/// assert_eq!(h.finalize(), Sha384::digest(b&quot;abc&quot;));</span></span></div>
+<div class="src-line" id="451"><a class="line-no" href="#451">451</a><span class="line-code"><span class="doccomment">/// ```</span></span></div>
+<div class="src-line" id="452"><a class="line-no" href="#452">452</a><span class="line-code"><span class="attr">#[derive(Clone)]</span></span></div>
+<div class="src-line" id="453"><a class="line-no" href="#453">453</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> Sha384 {</span></div>
+<div class="src-line" id="454"><a class="line-no" href="#454">454</a><span class="line-code">    b: Buffer&lt;Core512&gt;,</span></div>
+<div class="src-line" id="455"><a class="line-no" href="#455">455</a><span class="line-code">}</span></div>
+<div class="src-line" id="456"><a class="line-no" href="#456">456</a><span class="line-code"></span></div>
+<div class="src-line" id="457"><a class="line-no" href="#457">457</a><span class="line-code"><span class="doccomment">/// The SHA-512 hash (64 bytes of output).</span></span></div>
+<div class="src-line" id="458"><a class="line-no" href="#458">458</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="459"><a class="line-no" href="#459">459</a><span class="line-code"><span class="doccomment">/// # Examples</span></span></div>
+<div class="src-line" id="460"><a class="line-no" href="#460">460</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="461"><a class="line-no" href="#461">461</a><span class="line-code"><span class="doccomment">/// ```</span></span></div>
+<div class="src-line" id="462"><a class="line-no" href="#462">462</a><span class="line-code"><span class="doccomment">/// use crypto::sha2::{Digest, Sha512};</span></span></div>
+<div class="src-line" id="463"><a class="line-no" href="#463">463</a><span class="line-code"><span class="doccomment">/// use hex;</span></span></div>
+<div class="src-line" id="464"><a class="line-no" href="#464">464</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="465"><a class="line-no" href="#465">465</a><span class="line-code"><span class="doccomment">/// assert_eq!(hex::encode(Sha512::digest(b&quot;abc&quot;)), &quot;ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f&quot;);</span></span></div>
+<div class="src-line" id="466"><a class="line-no" href="#466">466</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="467"><a class="line-no" href="#467">467</a><span class="line-code"><span class="doccomment">/// let mut h = Sha512::new();</span></span></div>
+<div class="src-line" id="468"><a class="line-no" href="#468">468</a><span class="line-code"><span class="doccomment">/// h.update(b&quot;a&quot;);</span></span></div>
+<div class="src-line" id="469"><a class="line-no" href="#469">469</a><span class="line-code"><span class="doccomment">/// h.update(b&quot;bc&quot;);</span></span></div>
+<div class="src-line" id="470"><a class="line-no" href="#470">470</a><span class="line-code"><span class="doccomment">/// assert_eq!(h.finalize(), Sha512::digest(b&quot;abc&quot;));</span></span></div>
+<div class="src-line" id="471"><a class="line-no" href="#471">471</a><span class="line-code"><span class="doccomment">/// ```</span></span></div>
+<div class="src-line" id="472"><a class="line-no" href="#472">472</a><span class="line-code"><span class="attr">#[derive(Clone)]</span></span></div>
+<div class="src-line" id="473"><a class="line-no" href="#473">473</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> Sha512 {</span></div>
+<div class="src-line" id="474"><a class="line-no" href="#474">474</a><span class="line-code">    b: Buffer&lt;Core512&gt;,</span></div>
+<div class="src-line" id="475"><a class="line-no" href="#475">475</a><span class="line-code">}</span></div>
+<div class="src-line" id="476"><a class="line-no" href="#476">476</a><span class="line-code"></span></div>
+<div class="src-line" id="477"><a class="line-no" href="#477">477</a><span class="line-code"><span class="kw">impl</span> Digest <span class="kw">for</span> Sha224 {</span></div>
+<div class="src-line" id="478"><a class="line-no" href="#478">478</a><span class="line-code">    <span class="kw">const</span> OUTPUT_SIZE: usize = <span class="number">28</span>;</span></div>
+<div class="src-line" id="479"><a class="line-no" href="#479">479</a><span class="line-code">    <span class="kw">const</span> BLOCK_SIZE: usize = <span class="number">64</span>;</span></div>
+<div class="src-line" id="480"><a class="line-no" href="#480">480</a><span class="line-code">    <span class="kw">fn</span> new() -&gt; Sha224 {</span></div>
+<div class="src-line" id="481"><a class="line-no" href="#481">481</a><span class="line-code">        Sha224 {</span></div>
+<div class="src-line" id="482"><a class="line-no" href="#482">482</a><span class="line-code">            b: Buffer::new(Core256 { h: IV224 }),</span></div>
+<div class="src-line" id="483"><a class="line-no" href="#483">483</a><span class="line-code">        }</span></div>
+<div class="src-line" id="484"><a class="line-no" href="#484">484</a><span class="line-code">    }</span></div>
+<div class="src-line" id="485"><a class="line-no" href="#485">485</a><span class="line-code"></span></div>
+<div class="src-line" id="486"><a class="line-no" href="#486">486</a><span class="line-code">    <span class="kw">fn</span> update_bytes(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>, data: &amp;[u8]) {</span></div>
+<div class="src-line" id="487"><a class="line-no" href="#487">487</a><span class="line-code">        <span class="kw-2">self</span>.b.update(data);</span></div>
+<div class="src-line" id="488"><a class="line-no" href="#488">488</a><span class="line-code">    }</span></div>
+<div class="src-line" id="489"><a class="line-no" href="#489">489</a><span class="line-code"></span></div>
+<div class="src-line" id="490"><a class="line-no" href="#490">490</a><span class="line-code">    <span class="kw">fn</span> finalize_bytes(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) -&gt; Vec&lt;u8&gt; {</span></div>
+<div class="src-line" id="491"><a class="line-no" href="#491">491</a><span class="line-code">        out256(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>.b, <span class="number">7</span>)</span></div>
+<div class="src-line" id="492"><a class="line-no" href="#492">492</a><span class="line-code">    }</span></div>
+<div class="src-line" id="493"><a class="line-no" href="#493">493</a><span class="line-code"></span></div>
+<div class="src-line" id="494"><a class="line-no" href="#494">494</a><span class="line-code">    <span class="kw">fn</span> reset(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) {</span></div>
+<div class="src-line" id="495"><a class="line-no" href="#495">495</a><span class="line-code">        <span class="kw-2">self</span>.b = Buffer::new(Core256 { h: IV224 });</span></div>
+<div class="src-line" id="496"><a class="line-no" href="#496">496</a><span class="line-code">    }</span></div>
+<div class="src-line" id="497"><a class="line-no" href="#497">497</a><span class="line-code">}</span></div>
+<div class="src-line" id="498"><a class="line-no" href="#498">498</a><span class="line-code"></span></div>
+<div class="src-line" id="499"><a class="line-no" href="#499">499</a><span class="line-code"><span class="kw">impl</span> Digest <span class="kw">for</span> Sha256 {</span></div>
+<div class="src-line" id="500"><a class="line-no" href="#500">500</a><span class="line-code">    <span class="kw">const</span> OUTPUT_SIZE: usize = <span class="number">32</span>;</span></div>
+<div class="src-line" id="501"><a class="line-no" href="#501">501</a><span class="line-code">    <span class="kw">const</span> BLOCK_SIZE: usize = <span class="number">64</span>;</span></div>
+<div class="src-line" id="502"><a class="line-no" href="#502">502</a><span class="line-code">    <span class="kw">fn</span> new() -&gt; Sha256 {</span></div>
+<div class="src-line" id="503"><a class="line-no" href="#503">503</a><span class="line-code">        Sha256 {</span></div>
+<div class="src-line" id="504"><a class="line-no" href="#504">504</a><span class="line-code">            b: Buffer::new(Core256 { h: IV256 }),</span></div>
+<div class="src-line" id="505"><a class="line-no" href="#505">505</a><span class="line-code">        }</span></div>
+<div class="src-line" id="506"><a class="line-no" href="#506">506</a><span class="line-code">    }</span></div>
+<div class="src-line" id="507"><a class="line-no" href="#507">507</a><span class="line-code"></span></div>
+<div class="src-line" id="508"><a class="line-no" href="#508">508</a><span class="line-code">    <span class="kw">fn</span> update_bytes(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>, data: &amp;[u8]) {</span></div>
+<div class="src-line" id="509"><a class="line-no" href="#509">509</a><span class="line-code">        <span class="kw-2">self</span>.b.update(data);</span></div>
+<div class="src-line" id="510"><a class="line-no" href="#510">510</a><span class="line-code">    }</span></div>
+<div class="src-line" id="511"><a class="line-no" href="#511">511</a><span class="line-code"></span></div>
+<div class="src-line" id="512"><a class="line-no" href="#512">512</a><span class="line-code">    <span class="kw">fn</span> finalize_bytes(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) -&gt; Vec&lt;u8&gt; {</span></div>
+<div class="src-line" id="513"><a class="line-no" href="#513">513</a><span class="line-code">        out256(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>.b, <span class="number">8</span>)</span></div>
+<div class="src-line" id="514"><a class="line-no" href="#514">514</a><span class="line-code">    }</span></div>
+<div class="src-line" id="515"><a class="line-no" href="#515">515</a><span class="line-code"></span></div>
+<div class="src-line" id="516"><a class="line-no" href="#516">516</a><span class="line-code">    <span class="kw">fn</span> reset(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) {</span></div>
+<div class="src-line" id="517"><a class="line-no" href="#517">517</a><span class="line-code">        <span class="kw-2">self</span>.b = Buffer::new(Core256 { h: IV256 });</span></div>
+<div class="src-line" id="518"><a class="line-no" href="#518">518</a><span class="line-code">    }</span></div>
+<div class="src-line" id="519"><a class="line-no" href="#519">519</a><span class="line-code">}</span></div>
+<div class="src-line" id="520"><a class="line-no" href="#520">520</a><span class="line-code"></span></div>
+<div class="src-line" id="521"><a class="line-no" href="#521">521</a><span class="line-code"><span class="kw">impl</span> Digest <span class="kw">for</span> Sha384 {</span></div>
+<div class="src-line" id="522"><a class="line-no" href="#522">522</a><span class="line-code">    <span class="kw">const</span> OUTPUT_SIZE: usize = <span class="number">48</span>;</span></div>
+<div class="src-line" id="523"><a class="line-no" href="#523">523</a><span class="line-code">    <span class="kw">const</span> BLOCK_SIZE: usize = <span class="number">128</span>;</span></div>
+<div class="src-line" id="524"><a class="line-no" href="#524">524</a><span class="line-code">    <span class="kw">fn</span> new() -&gt; Sha384 {</span></div>
+<div class="src-line" id="525"><a class="line-no" href="#525">525</a><span class="line-code">        Sha384 {</span></div>
+<div class="src-line" id="526"><a class="line-no" href="#526">526</a><span class="line-code">            b: Buffer::new(Core512 { h: IV384 }),</span></div>
+<div class="src-line" id="527"><a class="line-no" href="#527">527</a><span class="line-code">        }</span></div>
+<div class="src-line" id="528"><a class="line-no" href="#528">528</a><span class="line-code">    }</span></div>
+<div class="src-line" id="529"><a class="line-no" href="#529">529</a><span class="line-code"></span></div>
+<div class="src-line" id="530"><a class="line-no" href="#530">530</a><span class="line-code">    <span class="kw">fn</span> update_bytes(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>, data: &amp;[u8]) {</span></div>
+<div class="src-line" id="531"><a class="line-no" href="#531">531</a><span class="line-code">        <span class="kw-2">self</span>.b.update(data);</span></div>
+<div class="src-line" id="532"><a class="line-no" href="#532">532</a><span class="line-code">    }</span></div>
+<div class="src-line" id="533"><a class="line-no" href="#533">533</a><span class="line-code"></span></div>
+<div class="src-line" id="534"><a class="line-no" href="#534">534</a><span class="line-code">    <span class="kw">fn</span> finalize_bytes(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) -&gt; Vec&lt;u8&gt; {</span></div>
+<div class="src-line" id="535"><a class="line-no" href="#535">535</a><span class="line-code">        out512(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>.b, <span class="number">48</span>)</span></div>
+<div class="src-line" id="536"><a class="line-no" href="#536">536</a><span class="line-code">    }</span></div>
+<div class="src-line" id="537"><a class="line-no" href="#537">537</a><span class="line-code"></span></div>
+<div class="src-line" id="538"><a class="line-no" href="#538">538</a><span class="line-code">    <span class="kw">fn</span> reset(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) {</span></div>
+<div class="src-line" id="539"><a class="line-no" href="#539">539</a><span class="line-code">        <span class="kw-2">self</span>.b = Buffer::new(Core512 { h: IV384 });</span></div>
+<div class="src-line" id="540"><a class="line-no" href="#540">540</a><span class="line-code">    }</span></div>
+<div class="src-line" id="541"><a class="line-no" href="#541">541</a><span class="line-code">}</span></div>
+<div class="src-line" id="542"><a class="line-no" href="#542">542</a><span class="line-code"></span></div>
+<div class="src-line" id="543"><a class="line-no" href="#543">543</a><span class="line-code"><span class="kw">impl</span> Digest <span class="kw">for</span> Sha512 {</span></div>
+<div class="src-line" id="544"><a class="line-no" href="#544">544</a><span class="line-code">    <span class="kw">const</span> OUTPUT_SIZE: usize = <span class="number">64</span>;</span></div>
+<div class="src-line" id="545"><a class="line-no" href="#545">545</a><span class="line-code">    <span class="kw">const</span> BLOCK_SIZE: usize = <span class="number">128</span>;</span></div>
+<div class="src-line" id="546"><a class="line-no" href="#546">546</a><span class="line-code">    <span class="kw">fn</span> new() -&gt; Sha512 {</span></div>
+<div class="src-line" id="547"><a class="line-no" href="#547">547</a><span class="line-code">        Sha512 {</span></div>
+<div class="src-line" id="548"><a class="line-no" href="#548">548</a><span class="line-code">            b: Buffer::new(Core512 { h: IV512 }),</span></div>
+<div class="src-line" id="549"><a class="line-no" href="#549">549</a><span class="line-code">        }</span></div>
+<div class="src-line" id="550"><a class="line-no" href="#550">550</a><span class="line-code">    }</span></div>
+<div class="src-line" id="551"><a class="line-no" href="#551">551</a><span class="line-code"></span></div>
+<div class="src-line" id="552"><a class="line-no" href="#552">552</a><span class="line-code">    <span class="kw">fn</span> update_bytes(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>, data: &amp;[u8]) {</span></div>
+<div class="src-line" id="553"><a class="line-no" href="#553">553</a><span class="line-code">        <span class="kw-2">self</span>.b.update(data);</span></div>
+<div class="src-line" id="554"><a class="line-no" href="#554">554</a><span class="line-code">    }</span></div>
+<div class="src-line" id="555"><a class="line-no" href="#555">555</a><span class="line-code"></span></div>
+<div class="src-line" id="556"><a class="line-no" href="#556">556</a><span class="line-code">    <span class="kw">fn</span> finalize_bytes(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) -&gt; Vec&lt;u8&gt; {</span></div>
+<div class="src-line" id="557"><a class="line-no" href="#557">557</a><span class="line-code">        out512(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>.b, <span class="number">64</span>)</span></div>
+<div class="src-line" id="558"><a class="line-no" href="#558">558</a><span class="line-code">    }</span></div>
+<div class="src-line" id="559"><a class="line-no" href="#559">559</a><span class="line-code"></span></div>
+<div class="src-line" id="560"><a class="line-no" href="#560">560</a><span class="line-code">    <span class="kw">fn</span> reset(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) {</span></div>
+<div class="src-line" id="561"><a class="line-no" href="#561">561</a><span class="line-code">        <span class="kw-2">self</span>.b = Buffer::new(Core512 { h: IV512 });</span></div>
+<div class="src-line" id="562"><a class="line-no" href="#562">562</a><span class="line-code">    }</span></div>
+<div class="src-line" id="563"><a class="line-no" href="#563">563</a><span class="line-code">}</span></div>
+<div class="src-line" id="564"><a class="line-no" href="#564">564</a><span class="line-code"></span></div>
+<div class="src-line" id="565"><a class="line-no" href="#565">565</a><span class="line-code"><span class="kw">impl</span> io::Write <span class="kw">for</span> Sha224 {</span></div>
+<div class="src-line" id="566"><a class="line-no" href="#566">566</a><span class="line-code">    <span class="kw">fn</span> write(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>, buf: &amp;[u8]) -&gt; io::Result&lt;usize&gt; {</span></div>
+<div class="src-line" id="567"><a class="line-no" href="#567">567</a><span class="line-code">        <span class="kw-2">self</span>.b.update(buf);</span></div>
+<div class="src-line" id="568"><a class="line-no" href="#568">568</a><span class="line-code">        Ok(buf.len())</span></div>
+<div class="src-line" id="569"><a class="line-no" href="#569">569</a><span class="line-code">    }</span></div>
+<div class="src-line" id="570"><a class="line-no" href="#570">570</a><span class="line-code"></span></div>
+<div class="src-line" id="571"><a class="line-no" href="#571">571</a><span class="line-code">    <span class="kw">fn</span> flush(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) -&gt; io::Result&lt;()&gt; {</span></div>
+<div class="src-line" id="572"><a class="line-no" href="#572">572</a><span class="line-code">        Ok(())</span></div>
+<div class="src-line" id="573"><a class="line-no" href="#573">573</a><span class="line-code">    }</span></div>
+<div class="src-line" id="574"><a class="line-no" href="#574">574</a><span class="line-code">}</span></div>
+<div class="src-line" id="575"><a class="line-no" href="#575">575</a><span class="line-code"></span></div>
+<div class="src-line" id="576"><a class="line-no" href="#576">576</a><span class="line-code"><span class="kw">impl</span> io::Write <span class="kw">for</span> Sha256 {</span></div>
+<div class="src-line" id="577"><a class="line-no" href="#577">577</a><span class="line-code">    <span class="kw">fn</span> write(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>, buf: &amp;[u8]) -&gt; io::Result&lt;usize&gt; {</span></div>
+<div class="src-line" id="578"><a class="line-no" href="#578">578</a><span class="line-code">        <span class="kw-2">self</span>.b.update(buf);</span></div>
+<div class="src-line" id="579"><a class="line-no" href="#579">579</a><span class="line-code">        Ok(buf.len())</span></div>
+<div class="src-line" id="580"><a class="line-no" href="#580">580</a><span class="line-code">    }</span></div>
+<div class="src-line" id="581"><a class="line-no" href="#581">581</a><span class="line-code"></span></div>
+<div class="src-line" id="582"><a class="line-no" href="#582">582</a><span class="line-code">    <span class="kw">fn</span> flush(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) -&gt; io::Result&lt;()&gt; {</span></div>
+<div class="src-line" id="583"><a class="line-no" href="#583">583</a><span class="line-code">        Ok(())</span></div>
+<div class="src-line" id="584"><a class="line-no" href="#584">584</a><span class="line-code">    }</span></div>
+<div class="src-line" id="585"><a class="line-no" href="#585">585</a><span class="line-code">}</span></div>
+<div class="src-line" id="586"><a class="line-no" href="#586">586</a><span class="line-code"></span></div>
+<div class="src-line" id="587"><a class="line-no" href="#587">587</a><span class="line-code"><span class="kw">impl</span> io::Write <span class="kw">for</span> Sha384 {</span></div>
+<div class="src-line" id="588"><a class="line-no" href="#588">588</a><span class="line-code">    <span class="kw">fn</span> write(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>, buf: &amp;[u8]) -&gt; io::Result&lt;usize&gt; {</span></div>
+<div class="src-line" id="589"><a class="line-no" href="#589">589</a><span class="line-code">        <span class="kw-2">self</span>.b.update(buf);</span></div>
+<div class="src-line" id="590"><a class="line-no" href="#590">590</a><span class="line-code">        Ok(buf.len())</span></div>
+<div class="src-line" id="591"><a class="line-no" href="#591">591</a><span class="line-code">    }</span></div>
+<div class="src-line" id="592"><a class="line-no" href="#592">592</a><span class="line-code"></span></div>
+<div class="src-line" id="593"><a class="line-no" href="#593">593</a><span class="line-code">    <span class="kw">fn</span> flush(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) -&gt; io::Result&lt;()&gt; {</span></div>
+<div class="src-line" id="594"><a class="line-no" href="#594">594</a><span class="line-code">        Ok(())</span></div>
+<div class="src-line" id="595"><a class="line-no" href="#595">595</a><span class="line-code">    }</span></div>
+<div class="src-line" id="596"><a class="line-no" href="#596">596</a><span class="line-code">}</span></div>
+<div class="src-line" id="597"><a class="line-no" href="#597">597</a><span class="line-code"></span></div>
+<div class="src-line" id="598"><a class="line-no" href="#598">598</a><span class="line-code"><span class="kw">impl</span> io::Write <span class="kw">for</span> Sha512 {</span></div>
+<div class="src-line" id="599"><a class="line-no" href="#599">599</a><span class="line-code">    <span class="kw">fn</span> write(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>, buf: &amp;[u8]) -&gt; io::Result&lt;usize&gt; {</span></div>
+<div class="src-line" id="600"><a class="line-no" href="#600">600</a><span class="line-code">        <span class="kw-2">self</span>.b.update(buf);</span></div>
+<div class="src-line" id="601"><a class="line-no" href="#601">601</a><span class="line-code">        Ok(buf.len())</span></div>
+<div class="src-line" id="602"><a class="line-no" href="#602">602</a><span class="line-code">    }</span></div>
+<div class="src-line" id="603"><a class="line-no" href="#603">603</a><span class="line-code"></span></div>
+<div class="src-line" id="604"><a class="line-no" href="#604">604</a><span class="line-code">    <span class="kw">fn</span> flush(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) -&gt; io::Result&lt;()&gt; {</span></div>
+<div class="src-line" id="605"><a class="line-no" href="#605">605</a><span class="line-code">        Ok(())</span></div>
+<div class="src-line" id="606"><a class="line-no" href="#606">606</a><span class="line-code">    }</span></div>
+<div class="src-line" id="607"><a class="line-no" href="#607">607</a><span class="line-code">}</span></div>
+<div class="src-line" id="608"><a class="line-no" href="#608">608</a><span class="line-code"></span></div>
+<div class="src-line" id="609"><a class="line-no" href="#609">609</a><span class="line-code"><span class="kw">impl</span> Default <span class="kw">for</span> Sha224 {</span></div>
+<div class="src-line" id="610"><a class="line-no" href="#610">610</a><span class="line-code">    <span class="kw">fn</span> <span class="kw">default</span>() -&gt; Sha224 {</span></div>
+<div class="src-line" id="611"><a class="line-no" href="#611">611</a><span class="line-code">        Sha224::new()</span></div>
+<div class="src-line" id="612"><a class="line-no" href="#612">612</a><span class="line-code">    }</span></div>
+<div class="src-line" id="613"><a class="line-no" href="#613">613</a><span class="line-code">}</span></div>
+<div class="src-line" id="614"><a class="line-no" href="#614">614</a><span class="line-code"></span></div>
+<div class="src-line" id="615"><a class="line-no" href="#615">615</a><span class="line-code"><span class="kw">impl</span> Default <span class="kw">for</span> Sha256 {</span></div>
+<div class="src-line" id="616"><a class="line-no" href="#616">616</a><span class="line-code">    <span class="kw">fn</span> <span class="kw">default</span>() -&gt; Sha256 {</span></div>
+<div class="src-line" id="617"><a class="line-no" href="#617">617</a><span class="line-code">        Sha256::new()</span></div>
+<div class="src-line" id="618"><a class="line-no" href="#618">618</a><span class="line-code">    }</span></div>
+<div class="src-line" id="619"><a class="line-no" href="#619">619</a><span class="line-code">}</span></div>
+<div class="src-line" id="620"><a class="line-no" href="#620">620</a><span class="line-code"></span></div>
+<div class="src-line" id="621"><a class="line-no" href="#621">621</a><span class="line-code"><span class="kw">impl</span> Default <span class="kw">for</span> Sha384 {</span></div>
+<div class="src-line" id="622"><a class="line-no" href="#622">622</a><span class="line-code">    <span class="kw">fn</span> <span class="kw">default</span>() -&gt; Sha384 {</span></div>
+<div class="src-line" id="623"><a class="line-no" href="#623">623</a><span class="line-code">        Sha384::new()</span></div>
+<div class="src-line" id="624"><a class="line-no" href="#624">624</a><span class="line-code">    }</span></div>
+<div class="src-line" id="625"><a class="line-no" href="#625">625</a><span class="line-code">}</span></div>
+<div class="src-line" id="626"><a class="line-no" href="#626">626</a><span class="line-code"></span></div>
+<div class="src-line" id="627"><a class="line-no" href="#627">627</a><span class="line-code"><span class="kw">impl</span> Default <span class="kw">for</span> Sha512 {</span></div>
+<div class="src-line" id="628"><a class="line-no" href="#628">628</a><span class="line-code">    <span class="kw">fn</span> <span class="kw">default</span>() -&gt; Sha512 {</span></div>
+<div class="src-line" id="629"><a class="line-no" href="#629">629</a><span class="line-code">        Sha512::new()</span></div>
+<div class="src-line" id="630"><a class="line-no" href="#630">630</a><span class="line-code">    }</span></div>
+<div class="src-line" id="631"><a class="line-no" href="#631">631</a><span class="line-code">}</span></div>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="crypto" data-fero-registry-vers="0.1.1" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lib.fr - source - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../serde/index.html">serde</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3>Source Files</h3>
+<ul class="block">
+<li><a href="../../src/serde/de.fr.html">de.fr</a></li>
+<li><a href="../../src/serde/derive.fr.html">derive.fr</a></li>
+<li><a href="../../src/serde/impls.fr.html">impls.fr</a></li>
+<li><a class="current" href="../../src/serde/lib.fr.html">lib.fr</a></li>
+<li><a href="../../src/serde/private.fr.html">private.fr</a></li>
+<li><a href="../../src/serde/ser.fr.html">ser.fr</a></li>
+</ul>
+</nav>
+<main class="src-main">
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Source serde / lib.fr</h1></div>
+<div class="src-view">
+<div class="src-line" id="1"><a class="line-no" href="#1">1</a><span class="line-code"><span class="doccomment">//! A framework for serializing and deserializing values, with `'de`</span></span></div>
+<div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"><span class="doccomment">//! lifetimes and zero-copy deserialization.</span></span></div>
+<div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code"><span class="doccomment">//! Types implement [`Serialize`] and [`Deserialize&lt;'de&gt;`], usually with</span></span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code"><span class="doccomment">//! `#[derive(Serialize, Deserialize)]`; data formats ([`std::json`],</span></span></div>
+<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code"><span class="doccomment">//! [`std::csv`]) implement [`Serializer`] and [`Deserializer&lt;'de&gt;`]. The</span></span></div>
+<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code"><span class="doccomment">//! two meet in serde's data model (booleans, integers, floats, strings,</span></span></div>
+<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code"><span class="doccomment">//! bytes, options, sequences, maps, structs and enum variants), so any type</span></span></div>
+<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code"><span class="doccomment">//! with the derives can be written in any format.</span></span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code"><span class="doccomment">//! Types that can be deserialized without borrowing from the input (anything</span></span></div>
+<div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code"><span class="doccomment">//! implementing `for&lt;'de&gt; Deserialize&lt;'de&gt;`) automatically implement</span></span></div>
+<div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code"><span class="doccomment">//! [`DeserializeOwned`]. Types containing borrowed data such as `&amp;'a str` or</span></span></div>
+<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code"><span class="doccomment">//! `&amp;'a [u8]` implement `Deserialize&lt;'de&gt;` where `'de: 'a` and can borrow</span></span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code"><span class="doccomment">//! directly from the deserializer's input buffer.</span></span></div>
+<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code"><span class="doccomment">//! `use serde::{Deserialize, Serialize};` brings in both the traits</span></span></div>
+<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code"><span class="doccomment">//! and the derive macros of the same names. Hand-written implementations</span></span></div>
+<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code"><span class="doccomment">//! use the traits of [`ser`] and [`de`] (see [`Serialize`] and</span></span></div>
+<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code"><span class="doccomment">//! [`de::Visitor`] for examples).</span></span></div>
+<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code"><span class="doccomment">//! # Examples</span></span></div>
+<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code"><span class="doccomment">//! ```ignore</span></span></div>
+<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code"><span class="doccomment">//! use json;</span></span></div>
+<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code"><span class="doccomment">//! use serde::{Deserialize, Serialize};</span></span></div>
+<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code"><span class="doccomment">//! #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]</span></span></div>
+<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code"><span class="doccomment">//! enum Shape {</span></span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code"><span class="doccomment">//!     Circle { r: f64 },</span></span></div>
+<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code"><span class="doccomment">//!     Square(f64),</span></span></div>
+<div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code"><span class="doccomment">//!     Empty,</span></span></div>
+<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code"><span class="doccomment">//! }</span></span></div>
+<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code"><span class="doccomment">//! #[derive(Serialize, Deserialize, Debug, PartialEq)]</span></span></div>
+<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code"><span class="doccomment">//! struct Drawing {</span></span></div>
+<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code"><span class="doccomment">//!     name: String,</span></span></div>
+<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code"><span class="doccomment">//!     shapes: Vec&lt;Shape&gt;,</span></span></div>
+<div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code"><span class="doccomment">//!     scale: Option&lt;f64&gt;,</span></span></div>
+<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code"><span class="doccomment">//! }</span></span></div>
+<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code"><span class="doccomment">//! let d = Drawing {</span></span></div>
+<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code"><span class="doccomment">//!     name: &quot;logo&quot;.to_string(),</span></span></div>
+<div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code"><span class="doccomment">//!     shapes: vec![Shape::Circle { r: 1.5 }, Shape::Square(2.0), Shape::Empty],</span></span></div>
+<div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code"><span class="doccomment">//!     scale: None,</span></span></div>
+<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code"><span class="doccomment">//! };</span></span></div>
+<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code"><span class="doccomment">//! let s = json::to_string(&amp;d).unwrap();</span></span></div>
+<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code"><span class="doccomment">//! assert_eq!(s.as_str(), r#&quot;{&quot;name&quot;:&quot;logo&quot;,&quot;shapes&quot;:[{&quot;Circle&quot;:{&quot;r&quot;:1.5}},{&quot;Square&quot;:2},&quot;Empty&quot;],&quot;scale&quot;:null}&quot;#);</span></span></div>
+<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code"><span class="doccomment">//! assert_eq!(json::from_str::&lt;Drawing&gt;(s.as_str()).unwrap(), d);</span></span></div>
+<div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code"><span class="doccomment">//! ```</span></span></div>
+<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code"><span class="doccomment">//! # Attributes</span></span></div>
+<div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code"><span class="doccomment">//! The derives support `#[serde(...)]` attributes:</span></span></div>
+<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code"><span class="doccomment">//! - on a struct or enum: `rename_all = &quot;...&quot;` (`lowercase`, `UPPERCASE`,</span></span></div>
+<div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code"><span class="doccomment">//!   `PascalCase`, `camelCase`, `snake_case`, `SCREAMING_SNAKE_CASE`,</span></span></div>
+<div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code"><span class="doccomment">//!   `kebab-case`, `SCREAMING-KEBAB-CASE`), `deny_unknown_fields`, `default`</span></span></div>
+<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code"><span class="doccomment">//!   (missing fields from the type's `Default`), and the enum representations</span></span></div>
+<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code"><span class="doccomment">//!   below;</span></span></div>
+<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code"><span class="doccomment">//! - on a field: `rename = &quot;name&quot;`, `skip`, `skip_serializing`,</span></span></div>
+<div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code"><span class="doccomment">//!   `skip_deserializing`, `default` or `default = &quot;path&quot;`,</span></span></div>
+<div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code"><span class="doccomment">//!   `skip_serializing_if = &quot;path&quot;`, `borrow`;</span></span></div>
+<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code"><span class="doccomment">//! - on a variant: `rename = &quot;name&quot;`.</span></span></div>
+<div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code"><span class="doccomment">//! Enums are externally tagged by default (`&quot;Variant&quot;` or</span></span></div>
+<div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code"><span class="doccomment">//! `{&quot;Variant&quot;: content}`); `#[serde(tag = &quot;t&quot;)]` makes them internally</span></span></div>
+<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code"><span class="doccomment">//! tagged (`{&quot;t&quot;: &quot;Variant&quot;, ...fields}`), `#[serde(tag = &quot;t&quot;, content =</span></span></div>
+<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code"><span class="doccomment">//! &quot;c&quot;)]` adjacently tagged (`{&quot;t&quot;: &quot;Variant&quot;, &quot;c&quot;: content}`), and</span></span></div>
+<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code"><span class="doccomment">//! `#[serde(untagged)]` untagged (the content alone; reading tries the</span></span></div>
+<div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code"><span class="doccomment">//! variants in order).</span></span></div>
+<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code"></span></div>
+<div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code"><span class="kw">pub</span> <span class="kw">mod</span> de;</span></div>
+<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code"><span class="kw">pub</span> <span class="kw">mod</span> derive;</span></div>
+<div class="src-line" id="75"><a class="line-no" href="#75">75</a><span class="line-code"><span class="kw">mod</span> impls;</span></div>
+<div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code"><span class="kw">pub</span> <span class="kw">mod</span> private;</span></div>
+<div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code"><span class="kw">pub</span> <span class="kw">mod</span> ser;</span></div>
+<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code"></span></div>
+<div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code"><span class="comment">// The derives, with the traits' names (one use takes both).</span></span></div>
+<div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code"><span class="kw">pub</span> <span class="kw">use</span> <span class="kw-2">self</span>::derive::{Deserialize, Serialize};</span></div>
+<div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code"><span class="kw">pub</span> <span class="kw">use</span> <span class="kw-2">self</span>::{</span></div>
+<div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code">    de::{Deserialize, DeserializeOwned, Deserializer},</span></div>
+<div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code">    ser::{Serialize, Serializer},</span></div>
+<div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code">};</span></div>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="serde" data-fero-registry-vers="0.1.1" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

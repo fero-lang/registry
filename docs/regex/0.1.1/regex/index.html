@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>regex - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../regex/index.html">regex</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#traits">Traits</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Crate <span class="mod">regex</span></h1><a class="src" href="../src/regex/lib.fr.html#1">source</a></div>
+<div class="docblock"><p>Regular expression matching, searching, splitting, and replacement.</p>
+<p>The syntax and semantics follow RE2: there are no backreferences or
+look-around, so a search takes time linear in the length of the haystack.
+Matches are leftmost-first; positions are byte offsets into the haystack.</p>
+<p>The main type is <a href="../regex/struct.Regex.html"><code>Regex</code></a>: <a href="../regex/struct.Regex.html#method.new"><code>Regex::new</code></a> compiles a pattern, and its
+methods search a haystack (<a href="../regex/struct.Regex.html#method.is_match"><code>is_match</code></a>,
+<a href="../regex/struct.Regex.html#method.find"><code>find</code></a>, <a href="../regex/struct.Regex.html#method.captures"><code>captures</code></a>, their <code>_iter</code>
+forms), split it or replace matches. <a href="../regex/struct.RegexBuilder.html"><code>RegexBuilder</code></a> sets flags and
+limits; <a href="../regex/struct.RegexSet.html"><code>RegexSet</code></a> matches several patterns in one pass.</p>
+<p>A replacement computed by a closure is passed to
+<a href="../regex/struct.Regex.html#method.replace_all_with"><code>Regex::replace_all_with</code></a> (and <code>replace_with</code>, <code>replacen_with</code>), and a
+capture group's text is accessed via <a href="../regex/struct.Captures.html#method.at"><code>Captures::at</code></a> or
+<a href="../regex/struct.Captures.html#method.name"><code>Captures::name</code></a>.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> regex::Regex;
+
+<span class="kw">let</span> re = Regex::new(<span class="string">r&quot;(?P&lt;y&gt;\d{4})-(?P&lt;m&gt;\d{2})&quot;</span>).unwrap();
+<span class="macro">assert</span>!(re.is_match(<span class="string">&quot;released on 2024-05&quot;</span>));
+
+<span class="kw">let</span> caps = re.captures(<span class="string">&quot;released on 2024-05&quot;</span>).unwrap();
+<span class="macro">assert_eq</span>!(caps.name(<span class="string">&quot;y&quot;</span>).unwrap().as_str(), <span class="string">&quot;2024&quot;</span>);
+<span class="macro">assert_eq</span>!(caps.at(<span class="number">2</span>), <span class="string">&quot;05&quot;</span>);
+
+<span class="macro">assert_eq</span>!(re.replace_all(<span class="string">&quot;2024-05 and 2025-01&quot;</span>, <span class="string">&quot;$m/$y&quot;</span>), <span class="string">&quot;05/2024 and 01/2025&quot;</span>);
+
+<span class="kw">let</span> words: Vec&lt;&amp;str&gt; = Regex::new(<span class="string">r&quot;\w+&quot;</span>)
+    .unwrap()
+    .find_iter(<span class="string">&quot;a bc, def&quot;</span>)
+    .map(|m| m.as_str())
+    .collect();
+<span class="macro">assert_eq</span>!(words, <span class="macro">vec</span>![<span class="string">&quot;a&quot;</span>, <span class="string">&quot;bc&quot;</span>, <span class="string">&quot;def&quot;</span>]);</code></pre>
+<h2 id="syntax"><a class="anchor" href="#syntax">§</a>Syntax</h2>
+<pre><code>.             any character but \n (with the s flag, \n too)
+[xyz]  [^xyz] a character class, and its negation
+[a-z]         a range; [[:alpha:]] an ASCII class; [a-y&amp;&amp;xyz] [a-z--b]
+              [a-c~~b-d] intersection, difference, symmetric difference
+\d \w \s      digit, word character, whitespace (Unicode); \D \W \S
+\pL \p{Greek} a Unicode general category or script; \PL \P{..}
+\n \t \x7F \x{10FFFF} \u{..}   escapes
+
+xy  x|y       concatenation, alternation
+x* x+ x?      zero or more, one or more, zero or one (greedy)
+x{n} x{n,} x{n,m}              repetitions
+x*? x+? x?? x{n,m}?            lazy forms
+
+(x)  (?P&lt;name&gt;x)  (?&lt;name&gt;x)   capture groups, numbered from 1
+(?:x)  (?flags)  (?flags:x)    a group without capture; set flags
+
+^ $           start and end of the text (of a line with the m flag)
+\A \z         start and end of the text
+\b \B         word boundary, not a word boundary
+\b{start} \b{end} \&lt; \&gt;        start and end of a word
+
+Flags: i  case-insensitive          m  ^ and $ match at lines
+       s  . matches \n              x  ignore whitespace, # comments
+       U  swap greedy and lazy      u  Unicode (on by default)</code></pre>
+<p>Unicode classes cover the general categories, the scripts and a few
+properties (<code>Alphabetic</code>, <code>White_Space</code>, <code>Lowercase</code>, <code>Uppercase</code>...),
+from Unicode 15.0; case-insensitive matching uses simple case folding.</p>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.CaptureMatches.html">CaptureMatches</a></dt><dd>An iterator over the groups of the non-overlapping matches of a regex,
+made by <a href="../regex/struct.Regex.html#method.captures_iter"><code>Regex::captures_iter</code></a>.</dd>
+<dt><a class="struct" href="struct.Captures.html">Captures</a></dt><dd>The capture groups of a match.</dd>
+<dt><a class="struct" href="struct.Match.html">Match</a></dt><dd>A match of a regex: its byte range in the haystack and its text.</dd>
+<dt><a class="struct" href="struct.Matches.html">Matches</a></dt><dd>An iterator over the non-overlapping matches of a regex, made by
+<a href="../regex/struct.Regex.html#method.find_iter"><code>Regex::find_iter</code></a>.</dd>
+<dt><a class="struct" href="struct.NoExpand.html">NoExpand</a></dt><dd>A replacement used as it is: <code>$</code> is not special in it.</dd>
+<dt><a class="struct" href="struct.Regex.html">Regex</a></dt><dd>A compiled regular expression.</dd>
+<dt><a class="struct" href="struct.RegexBuilder.html">RegexBuilder</a></dt><dd>A builder of a <a href="../regex/struct.Regex.html"><code>Regex</code></a> with flags and limits.</dd>
+<dt><a class="struct" href="struct.RegexSet.html">RegexSet</a></dt><dd>A set of regular expressions matched together, in one pass over the
+haystack.</dd>
+<dt><a class="struct" href="struct.RegexSetBuilder.html">RegexSetBuilder</a></dt><dd>A builder of a <a href="../regex/struct.RegexSet.html"><code>RegexSet</code></a> with flags and limits, as <a href="../regex/struct.RegexBuilder.html"><code>RegexBuilder</code></a>.</dd>
+<dt><a class="struct" href="struct.SetMatches.html">SetMatches</a></dt><dd>Which patterns of a <a href="../regex/struct.RegexSet.html"><code>RegexSet</code></a> matched, as <a href="../regex/struct.RegexSet.html#method.matches"><code>RegexSet::matches</code></a>
+returns it.</dd>
+<dt><a class="struct" href="struct.Split.html">Split</a></dt><dd>An iterator over the pieces of a haystack between the matches of a
+regex, made by <a href="../regex/struct.Regex.html#method.split"><code>Regex::split</code></a>.</dd>
+<dt><a class="struct" href="struct.SplitN.html">SplitN</a></dt><dd>An iterator over at most a given number of pieces of a haystack
+between the matches of a regex, made by <a href="../regex/struct.Regex.html#method.splitn"><code>Regex::splitn</code></a>.</dd>
+</dl>
+<h2 id="enums" class="section">Enums</h2>
+<dl class="items">
+<dt><a class="enum" href="enum.Error.html">Error</a></dt><dd>An error compiling a regular expression.</dd>
+</dl>
+<h2 id="traits" class="section">Traits</h2>
+<dl class="items">
+<dt><a class="trait" href="trait.Replacer.html">Replacer</a></dt><dd>A replacement for the matches of <a href="../regex/struct.Regex.html#method.replace"><code>Regex::replace</code></a> and the like.</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.escape.html">escape</a></dt><dd>Escapes the meta characters of <code>text</code>, so that it matches literally as
+a pattern.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="regex" data-fero-registry-vers="0.1.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

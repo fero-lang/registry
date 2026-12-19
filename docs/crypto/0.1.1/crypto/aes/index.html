@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crypto::aes - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../crypto/index.html">crypto</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3 class="location">Module aes</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+<h3><a href="../../crypto/index.html">In crypto</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Module <a href="../../crypto/index.html">crypto</a>::<span class="mod">aes</span></h1><a class="src" href="../../src/crypto/aes.fr.html#1">source</a></div>
+<div class="docblock"><p>The AES block cipher (FIPS 197): <a href="../../crypto/aes/struct.Aes128.html"><code>Aes128</code></a>,
+<a href="../../crypto/aes/struct.Aes192.html"><code>Aes192</code></a> and <a href="../../crypto/aes/struct.Aes256.html"><code>Aes256</code></a>,
+made with <code>new_from_slice(key)</code>, encrypting and decrypting 16-byte
+blocks in place.</p>
+<p>A block cipher alone is not encryption: to encrypt messages use an AEAD
+such as <a href="../../crypto/aes_gcm/index.html"><code>crate::aes_gcm</code></a>.</p>
+<p>With the CPU's AES instructions (arm64's crypto extension, x86's
+AES-NI; aes_arm64.s, aes_amd64.s) encryption runs in hardware;
+otherwise it runs in software using lookup tables (table lookups depend
+on the data). Decryption runs in software (GCM and CTR only encrypt).</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<p>FIPS 197, appendix C.1:</p>
+<pre class="fero"><code><span class="kw">use</span> crypto::aes::Aes128;
+<span class="kw">use</span> hex;
+
+<span class="kw">let</span> key = hex::decode(<span class="string">&quot;000102030405060708090a0b0c0d0e0f&quot;</span>).unwrap();
+<span class="kw">let</span> c = Aes128::new_from_slice(key.as_slice()).unwrap();
+<span class="kw">let</span> <span class="kw">mut</span> block = hex::decode(<span class="string">&quot;00112233445566778899aabbccddeeff&quot;</span>).unwrap();
+c.encrypt_block(block.as_mut_slice());
+<span class="macro">assert_eq</span>!(hex::encode(&amp;block), <span class="string">&quot;69c4e0d86a7b0430d8cdb78070b4c55a&quot;</span>);
+c.decrypt_block(block.as_mut_slice());
+<span class="macro">assert_eq</span>!(hex::encode(&amp;block), <span class="string">&quot;00112233445566778899aabbccddeeff&quot;</span>);</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Aes128.html">Aes128</a></dt><dd>The AES-128 block cipher (16-byte keys, 16-byte blocks).</dd>
+<dt><a class="struct" href="struct.Aes192.html">Aes192</a></dt><dd>The AES-192 block cipher (24-byte keys, 16-byte blocks).</dd>
+<dt><a class="struct" href="struct.Aes256.html">Aes256</a></dt><dd>The AES-256 block cipher (32-byte keys, 16-byte blocks).</dd>
+<dt><a class="struct" href="struct.Key.html">Key</a></dt><dd>An expanded AES key of any size.</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.has_hardware.html">has_hardware</a></dt><dd>Whether AES and carry-less multiplication run on the CPU's instructions
+(AES-NI and PCLMULQDQ, or arm64's AES and PMULL).</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="crypto" data-fero-registry-vers="0.1.1" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>
