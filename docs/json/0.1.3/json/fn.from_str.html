@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>from_str in json - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../json/index.html">json</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3><a href="../json/index.html">In json</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Function <a href="../json/index.html">json</a>::<span class="fn">from_str</span></h1><a class="src" href="../src/json/lib.fr.html#405">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">from_str</span>&lt;'a, T: Deserialize&lt;'a&gt;&gt;(s: &amp;'a <span class="primitive">str</span>) -&gt; <a class="type" href="../json/type.Result.html" title="type json::json::Result">Result</a>&lt;T&gt;</code></pre>
+<div class="docblock"><p>Deserializes a value of type <code>T</code> from a string of JSON text.</p>
+<p>Strings without escape sequences may be borrowed directly from <code>s</code> for
+zero-copy deserialization into types containing <code>&amp;'a str</code> or
+<code>#[serde(borrow)] Cow&lt;'a, str&gt;</code>.</p>
+<p>Whitespace is allowed around the value; anything else after it is an
+error. Unknown fields of a struct are skipped (unless the struct has
+<code>#[serde(deny_unknown_fields)]</code>), and a missing field is an error unless
+its type is an <code>Option</code> or it has <code>#[serde(default)]</code>.</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p>Fails if <code>s</code> is not valid JSON, if it does not match the shape of <code>T</code>
+(a string where a number is expected, a missing field, an integer out
+of range...), or if there are trailing characters after the value. The
+error's message ends with the byte offset where reading stopped.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> json;
+<span class="kw">use</span> serde::Deserialize;
+
+<span class="attr">#[derive(Deserialize, Debug, PartialEq)]</span>
+<span class="kw">struct</span> Point {
+    x: i32,
+    y: i32,
+    label: Option&lt;String&gt;,
+}
+
+<span class="kw">let</span> p: Point = json::from_str(<span class="string">&quot; { \&quot;y\&quot;: 2, \&quot;x\&quot;: 1, \&quot;extra\&quot;: [true] } &quot;</span>).unwrap();
+<span class="macro">assert_eq</span>!(p, Point {
+        x: <span class="number">1</span>,
+        y: <span class="number">2</span>,
+        label: None,
+    });
+
+<span class="kw">let</span> v: Vec&lt;f64&gt; = json::from_str(<span class="string">&quot;[1, 2.5, -3e2]&quot;</span>).unwrap();
+<span class="macro">assert_eq</span>!(v, <span class="macro">vec</span>![<span class="number">1.0</span>, <span class="number">2.5</span>, -<span class="number">300.0</span>]);
+
+<span class="macro">assert</span>!(json::from_str::&lt;Point&gt;(<span class="string">&quot;{\&quot;x\&quot;: 1}&quot;</span>).is_err());
+<span class="macro">assert</span>!(json::from_str::&lt;i32&gt;(<span class="string">&quot;1 2&quot;</span>).is_err());</code></pre>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="json" data-fero-registry-vers="0.1.3" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

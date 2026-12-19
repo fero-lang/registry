@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subcommand in cli::derive - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../cli/index.html">cli</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3><a href="../../cli/derive/index.html">In cli::derive</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Derive Macro <a href="../../cli/index.html">cli</a>::<a href="../../cli/derive/index.html">derive</a>::<span class="derive">Subcommand</span></h1><a class="src" href="../../src/cli/derive.fr.html#851">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">subcommand_derive</span>(t: &amp;<a class="struct" href="../../../../std/std/macros/struct.TypeInfo.html" title="struct std::std::macros::TypeInfo">TypeInfo</a>) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<a class="struct" href="../../../../std/std/macros/struct.Code.html" title="struct std::std::macros::Code">Code</a>, <a class="struct" href="../../../../std/std/macros/struct.Error.html" title="struct std::std::macros::Error">Error</a>&gt;</code></pre>
+<div class="docblock"><p>Derives <a href="../../cli/trait.Subcommand.html"><code>Subcommand</code></a> and
+<a href="../../cli/trait.FromArgMatches.html"><code>FromArgMatches</code></a> for an enum with a subcommand
+per variant.</p>
+<p>A variant's subcommand is named by the variant in kebab-case or by
+<code>#[command(name = &quot;...&quot;)]</code>, and its <code>///</code> comment is the subcommand's
+about. A unit variant takes no arguments, a variant with named fields
+takes them as arguments, and a variant with one unnamed field takes the
+arguments of that <a href="../../cli/trait.Args.html"><code>Args</code></a> type.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> cli::{Args, Parser, Subcommand};
+
+<span class="attr">#[derive(Parser, Debug)]</span>
+<span class="attr">#[command(name = &quot;pkg&quot;)]</span>
+<span class="kw">struct</span> Cli {
+    <span class="attr">#[command(subcommand)]</span>
+    command: Option&lt;Commands&gt;,
+}
+
+<span class="attr">#[derive(Subcommand, Debug, PartialEq)]</span>
+<span class="kw">enum</span> Commands {
+    <span class="doccomment">/// Installs packages</span>
+    Install { names: Vec&lt;String&gt; },
+    <span class="doccomment">/// Removes a package</span>
+    Remove(RemoveArgs),
+    <span class="attr">#[command(name = &quot;ls&quot;)]</span>
+    List,
+}
+
+<span class="attr">#[derive(Args, Debug, PartialEq)]</span>
+<span class="kw">struct</span> RemoveArgs {
+    name: String,
+    <span class="attr">#[arg(long)]</span>
+    purge: bool,
+}
+
+<span class="kw">let</span> cli = Cli::parse_from([<span class="string">&quot;pkg&quot;</span>, <span class="string">&quot;remove&quot;</span>, <span class="string">&quot;vim&quot;</span>, <span class="string">&quot;--purge&quot;</span>]);
+<span class="macro">assert_eq</span>!(cli.command, Some(Commands::Remove(RemoveArgs {
+        name: <span class="string">&quot;vim&quot;</span>.to_string(),
+        purge: <span class="kw-2">true</span>,
+    })));
+<span class="macro">assert_eq</span>!(Cli::parse_from([<span class="string">&quot;pkg&quot;</span>, <span class="string">&quot;ls&quot;</span>]).command, Some(Commands::List));
+<span class="macro">assert_eq</span>!(Cli::parse_from([<span class="string">&quot;pkg&quot;</span>]).command, None);</code></pre>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="cli" data-fero-registry-vers="0.1.3" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>
