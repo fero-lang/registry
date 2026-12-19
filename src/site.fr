@@ -43,6 +43,14 @@ struct CrateCard {
     description: String,
 }
 
+struct VersionRow {
+    vers: String,
+    yanked: bool,
+    archive: String,
+    published_iso: String,
+    published_display: String,
+}
+
 #[derive(Template)]
 #[template(path = "templates/shell.html")]
 struct ShellTmpl<'a> {
@@ -82,7 +90,7 @@ struct CrateTmpl<'a> {
     license: &'a str,
     categories: &'a Vec<String>,
     keywords: &'a Vec<String>,
-    versions: &'a Vec<VersionEntry>,
+    versions: &'a Vec<VersionRow>,
 }
 
 #[derive(Template)]
@@ -419,6 +427,15 @@ fn render_category_page(
     .render()
 }
 
+fn format_published_utc(iso: &str) -> String {
+    // Converts "2026-12-19T00:17:19Z" -> "2026-12-19 00:17 UTC".
+    let s = iso.trim();
+    if s.len() >= 16 && s.as_bytes()[10] == b'T' {
+        return format!("{} {} UTC", &s[0..10], &s[11..16]);
+    }
+    s.to_string()
+}
+
 fn render_crate_page(
     c: &CrateIndex,
     categories: &Vec<Category>,
@@ -426,6 +443,16 @@ fn render_crate_page(
 ) -> String {
     let cats = build_sidebar_cats(categories, by_cat, "");
     let sorted: Vec<VersionEntry> = sorted_versions_desc(c);
+    let mut rows: Vec<VersionRow> = Vec::with_capacity(sorted.len());
+    for v in sorted.iter() {
+        rows.push(VersionRow {
+            vers: v.vers.clone(),
+            yanked: v.yanked,
+            archive: v.archive.clone(),
+            published_display: format_published_utc(v.published_at.as_str()),
+            published_iso: v.published_at.clone(),
+        });
+    }
     let latest = match latest_version(c) {
         Some(v) => v.vers.clone(),
         None => "0.0.0".to_string(),
@@ -441,7 +468,7 @@ fn render_crate_page(
         license: c.license.as_str(),
         categories: &c.categories,
         keywords: &c.keywords,
-        versions: &sorted,
+        versions: &rows,
     }
     .render();
     let title = format!("{} - Fero Registry", c.name);
@@ -572,6 +599,15 @@ const SITE_JS: &'static str = r#"(function () {
         document.documentElement.removeAttribute("data-theme");
       }
     });
+  }
+  var times = document.querySelectorAll("time[datetime]");
+  for (var ti = 0; ti < times.length; ti++) {
+    var el = times[ti];
+    var d = new Date(el.getAttribute("datetime"));
+    if (!isNaN(d.getTime())) {
+      var pad = function (n) { return n < 10 ? "0" + n : "" + n; };
+      el.textContent = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    }
   }
   var params = new URLSearchParams(location.search);
   if (params.get("search")) { input.value = params.get("search"); run(input.value); }
