@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>notify - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../notify/index.html">notify</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Crate <span class="mod">notify</span></h1><a class="src" href="../src/notify/lib.fr.html#1">source</a></div>
+<div class="docblock"><p>Zero-dependency, cross-platform filesystem change watcher with a built-in
+event debouncer.</p>
+<p><code>notify</code> watches directories (recursively or non-recursively) and individual
+files using each operating system's native notification mechanism:</p>
+<ul>
+<li><strong>Windows</strong>: <code>ReadDirectoryChangesW</code> with <code>OVERLAPPED</code> I/O and
+<code>WaitForMultipleObjects</code> wake signaling.</li>
+<li><strong>Linux</strong>: <code>inotify</code> (<code>inotify_init1</code>) multiplexed with a self-pipe via
+<code>poll</code>.</li>
+<li><strong>macOS</strong>: <code>kqueue</code> (<code>EVFILT_VNODE</code>) multiplexed with a self-pipe via
+<code>EVFILT_READ</code> and recursive directory tracking.</li>
+<li><strong>JS / Wasm</strong>: stub returning <a href="../notify/enum.ErrorKind.html#variant.Unsupported"><code>ErrorKind::Unsupported</code></a>.</li>
+</ul>
+<p>Dropping a <a href="../notify/struct.Watcher.html"><code>Watcher</code></a> or <a href="../notify/struct.Debouncer.html"><code>Debouncer</code></a> cleanly signals its background
+thread to exit and joins it with zero handle or file descriptor leaks.</p>
+<h2 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h2>
+<pre class="fero ignore"><code><span class="kw">use</span> std::path::Path;
+<span class="kw">use</span> std::sync::mpsc;
+<span class="kw">use</span> notify::{RecursiveMode, Watcher};
+
+<span class="kw">let</span> (tx, rx) = mpsc::channel();
+<span class="kw">let</span> <span class="kw">mut</span> watcher = Watcher::new(tx).expect(<span class="string">&quot;create watcher&quot;</span>);
+watcher.watch(Path::new(<span class="string">&quot;.&quot;</span>), RecursiveMode::Recursive).expect(<span class="string">&quot;watch&quot;</span>);
+
+<span class="kw">while</span> <span class="kw">let</span> Ok(event) = rx.recv() {
+    <span class="macro">println</span>!(<span class="string">&quot;{:?}: {:?}&quot;</span>, event.kind, event.paths);
+}</code></pre>
+<p>For bursty editor saves or build tools, wrap watching in <a href="../notify/struct.Debouncer.html"><code>Debouncer</code></a> (or
+call <a href="../notify/fn.coalesce_events.html"><code>coalesce_events</code></a> directly):</p>
+<pre class="fero"><code><span class="kw">use</span> std::path::PathBuf;
+
+<span class="kw">use</span> notify::{Event, EventKind, coalesce_events};
+
+<span class="kw">let</span> p = PathBuf::from(<span class="string">&quot;main.fr&quot;</span>);
+<span class="kw">let</span> events = <span class="macro">vec</span>![
+    Event::new(EventKind::Create, p.clone()),
+    Event::new(EventKind::Modify, p.clone()),
+];
+<span class="macro">assert_eq</span>!(
+    coalesce_events(&amp;events),
+    <span class="macro">vec</span>![Event::new(EventKind::Create, p)]
+);</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Debouncer.html">Debouncer</a></dt><dd>Filesystem watcher that debounces and coalesces bursts of events into
+deduplicated <code>Vec&lt;Event&gt;</code> batches.</dd>
+<dt><a class="struct" href="struct.Error.html">Error</a></dt><dd>An error returned by <a href="../notify/struct.Watcher.html"><code>Watcher</code></a> or <a href="../notify/struct.Debouncer.html"><code>Debouncer</code></a> operations.</dd>
+<dt><a class="struct" href="struct.Event.html">Event</a></dt><dd>A filesystem change notification produced by a <a href="../notify/struct.Watcher.html"><code>Watcher</code></a> or <a href="../notify/struct.Debouncer.html"><code>Debouncer</code></a>.</dd>
+<dt><a class="struct" href="struct.Watcher.html">Watcher</a></dt><dd>Cross-platform filesystem change watcher.</dd>
+</dl>
+<h2 id="enums" class="section">Enums</h2>
+<dl class="items">
+<dt><a class="enum" href="enum.ErrorKind.html">ErrorKind</a></dt><dd>Broad categories of errors returned by <a href="../notify/struct.Watcher.html"><code>Watcher</code></a> and <a href="../notify/struct.Debouncer.html"><code>Debouncer</code></a>.</dd>
+<dt><a class="enum" href="enum.EventKind.html">EventKind</a></dt><dd>The kind of filesystem change reported by an <a href="../notify/struct.Event.html"><code>Event</code></a>.</dd>
+<dt><a class="enum" href="enum.RecursiveMode.html">RecursiveMode</a></dt><dd>Controls whether watching a directory also watches nested subdirectories.</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.coalesce_events.html">coalesce_events</a></dt><dd>Coalesces a burst of raw filesystem <a href="../notify/struct.Event.html"><code>Event</code></a>s into a minimal, deduplicated
+sequence while preserving chronological order of affected paths.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="notify" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

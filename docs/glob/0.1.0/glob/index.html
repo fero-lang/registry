@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>glob - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../glob/index.html">glob</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Crate <span class="mod">glob</span></h1><a class="src" href="../src/glob/lib.fr.html#1">source</a></div>
+<div class="docblock"><p>Fast, zero-dependency glob pattern compiler and multi-pattern <a href="../glob/struct.GlobSet.html"><code>GlobSet</code></a>
+matcher.</p>
+<p><code>glob</code> compiles glob patterns into either O(1)/linear fast-path matchers
+(literals, extensions, prefixes, suffixes, top-level directory prefixes) or
+a linear-time Thompson NFA that is immune to catastrophic backtracking.</p>
+<h2 id="supported-syntax"><a class="anchor" href="#supported-syntax">§</a>Supported Syntax</h2>
+<ul>
+<li><code>?</code> matches any single character (except <code>/</code> when
+<a href="../glob/struct.GlobOptions.html#structfield.literal_separator"><code>GlobOptions::literal_separator</code></a> is <code>true</code>, the default).</li>
+<li><code>*</code> matches zero or more characters (not crossing <code>/</code> when
+<a href="../glob/struct.GlobOptions.html#structfield.literal_separator"><code>GlobOptions::literal_separator</code></a> is <code>true</code>).</li>
+<li><code>**</code> matches zero or more path segments (<code>**/foo</code> matches <code>foo</code> and
+<code>a/b/foo</code>; <code>foo/**</code> matches <code>foo/a</code> and <code>foo/a/b</code>; <code>a/**/b</code> matches <code>a/b</code>
+and <code>a/x/y/b</code>).</li>
+<li><code>[abc]</code>, <code>[a-z]</code>, <code>[!a-z]</code> / <code>[^a-z]</code> match character classes (with
+escaped <code>\]</code> and <code>\-</code>).</li>
+<li><code>{a,b,c}</code> matches alternation braces, including nested braces such as
+<code>{src,lib}/**/*.{fr,rs}</code>.</li>
+<li><code>\</code> escapes metacharacters when <a href="../glob/struct.GlobOptions.html#structfield.backslash_escape"><code>GlobOptions::backslash_escape</code></a> is
+<code>true</code> (the default).</li>
+</ul>
+<p>Candidate paths automatically normalize Windows <code>\</code> separators to <code>/</code>, so
+<code>src\main.fr</code> matches <code>src/*.fr</code> on every platform.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<p>Single-pattern matching with <a href="../glob/struct.Glob.html"><code>Glob</code></a>:</p>
+<pre class="fero"><code><span class="kw">use</span> glob::Glob;
+
+<span class="kw">let</span> g = Glob::new(<span class="string">&quot;{src,lib}/**/*.{fr,rs}&quot;</span>).unwrap();
+<span class="macro">assert</span>!(g.is_match(<span class="string">&quot;src/main.fr&quot;</span>));
+<span class="macro">assert</span>!(g.is_match(<span class="string">&quot;lib\\sub\\mod.rs&quot;</span>));
+<span class="macro">assert</span>!(!g.is_match(<span class="string">&quot;tests/main.fr&quot;</span>));</code></pre>
+<p>Multi-pattern matching with <a href="../glob/struct.GlobSetBuilder.html"><code>GlobSetBuilder</code></a> and <a href="../glob/struct.GlobSet.html"><code>GlobSet</code></a>:</p>
+<pre class="fero"><code><span class="kw">use</span> glob::{Glob, GlobSetBuilder};
+
+<span class="kw">let</span> <span class="kw">mut</span> builder = GlobSetBuilder::new();
+builder.add(Glob::new(<span class="string">&quot;**/*.log&quot;</span>).unwrap());
+builder.add(Glob::new(<span class="string">&quot;important.log&quot;</span>).unwrap());
+builder.add(Glob::new(<span class="string">&quot;target/**&quot;</span>).unwrap());
+<span class="kw">let</span> set = builder.build().unwrap();
+
+<span class="macro">assert</span>!(set.is_match(<span class="string">&quot;target/debug/app&quot;</span>));
+<span class="macro">assert_eq</span>!(set.matches(<span class="string">&quot;important.log&quot;</span>), <span class="macro">vec</span>![<span class="number">0</span>, <span class="number">1</span>]);</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Error.html">Error</a></dt><dd>An error that occurred while parsing or compiling a glob pattern.</dd>
+<dt><a class="struct" href="struct.Glob.html">Glob</a></dt><dd>A compiled glob pattern.</dd>
+<dt><a class="struct" href="struct.GlobOptions.html">GlobOptions</a></dt><dd>Configuration options controlling glob syntax and matching behavior.</dd>
+<dt><a class="struct" href="struct.GlobSet.html">GlobSet</a></dt><dd>A compiled set of glob patterns that matches paths against all patterns in
+one pass.</dd>
+<dt><a class="struct" href="struct.GlobSetBuilder.html">GlobSetBuilder</a></dt><dd>A builder for constructing a <a href="../glob/struct.GlobSet.html"><code>GlobSet</code></a>.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="glob" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

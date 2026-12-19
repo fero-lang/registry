@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>term - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../term/index.html">term</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<ul class="block">
+<li><a href="#reexports">Re-exports</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Crate <span class="mod">term</span></h1><a class="src" href="../src/term/lib.fr.html#1">source</a></div>
+<div class="docblock"><p>Cross-platform terminal colors, styling, TTY detection, ANSI control, raw
+mode, and keyboard/mouse/paste/focus/resize input events.</p>
+<h2 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h2>
+<pre class="fero ignore"><code><span class="kw">use</span> term::{Color, Stream, Style, Stylize};
+
+<span class="kw">let</span> use_color = term::supports_color(Stream::Stderr);
+<span class="kw">let</span> err = Style::new().red().bold();
+<span class="macro">eprintln</span>!(<span class="string">&quot;{} something went wrong&quot;</span>, err.paint_if(use_color, <span class="string">&quot;error:&quot;</span>));
+
+<span class="comment">// Or with the Stylize trait:</span>
+<span class="macro">println</span>!(<span class="string">&quot;{}&quot;</span>, <span class="string">&quot;ok&quot;</span>.green().bold().for_stream(Stream::Stdout));</code></pre>
+<h2 id="raw-mode-and-input-events"><a class="anchor" href="#raw-mode-and-input-events">§</a>Raw Mode and Input Events</h2>
+<pre class="fero ignore"><code><span class="kw">use</span> std::time::Duration;
+<span class="kw">use</span> term::{event, raw, Event, KeyCode};
+
+<span class="kw">fn</span> run() -&gt; std::io::Result&lt;()&gt; {
+    <span class="kw">let</span> _raw = raw::enter_raw_mode()?;
+    <span class="kw">if</span> event::poll(Duration::from_millis(<span class="number">250</span>))? {
+        <span class="kw">if</span> <span class="kw">let</span> Event::Key(key) = event::read()? {
+            <span class="kw">if</span> key.code == KeyCode::Esc {
+                <span class="kw">return</span> Ok(());
+            }
+        }
+    }
+    Ok(())
+}</code></pre>
+</div>
+<h2 id="reexports" class="section">Re-exports</h2>
+<ul class="reexports">
+<li><code><span class="kw">pub use</span> control::<a class="constant" href="../term/control/constant.ALT_SCREEN_ENTER.html" title="constant term::term::control::ALT_SCREEN_ENTER">ALT_SCREEN_ENTER</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="constant" href="../term/control/constant.ALT_SCREEN_LEAVE.html" title="constant term::term::control::ALT_SCREEN_LEAVE">ALT_SCREEN_LEAVE</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="constant" href="../term/control/constant.BRACKETED_PASTE_DISABLE.html" title="constant term::term::control::BRACKETED_PASTE_DISABLE">BRACKETED_PASTE_DISABLE</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="constant" href="../term/control/constant.BRACKETED_PASTE_ENABLE.html" title="constant term::term::control::BRACKETED_PASTE_ENABLE">BRACKETED_PASTE_ENABLE</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="constant" href="../term/control/constant.CLEAR_LINE.html" title="constant term::term::control::CLEAR_LINE">CLEAR_LINE</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="constant" href="../term/control/constant.CLEAR_SCREEN.html" title="constant term::term::control::CLEAR_SCREEN">CLEAR_SCREEN</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="constant" href="../term/control/constant.CLEAR_TO_EOL.html" title="constant term::term::control::CLEAR_TO_EOL">CLEAR_TO_EOL</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="constant" href="../term/control/constant.CURSOR_BAR.html" title="constant term::term::control::CURSOR_BAR">CURSOR_BAR</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="constant" href="../term/control/constant.CURSOR_BLOCK.html" title="constant term::term::control::CURSOR_BLOCK">CURSOR_BLOCK</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="constant" href="../term/control/constant.CURSOR_DEFAULT.html" title="constant term::term::control::CURSOR_DEFAULT">CURSOR_DEFAULT</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="constant" href="../term/control/constant.CURSOR_UNDERLINE.html" title="constant term::term::control::CURSOR_UNDERLINE">CURSOR_UNDERLINE</a>;</code></li>
+<li><code><span class="kw">pub use</span> style::<a class="enum" href="../term/style/enum.Color.html" title="enum term::term::style::Color">Color</a>;</code></li>
+<li><code><span class="kw">pub use</span> detect::<a class="enum" href="../term/detect/enum.ColorChoice.html" title="enum term::term::detect::ColorChoice">ColorChoice</a>;</code></li>
+<li><code><span class="kw">pub use</span> detect::<a class="enum" href="../term/detect/enum.ColorLevel.html" title="enum term::term::detect::ColorLevel">ColorLevel</a>;</code></li>
+<li><code><span class="kw">pub use</span> event::<a class="enum" href="../term/event/enum.Event.html" title="enum term::term::event::Event">Event</a>;</code></li>
+<li><code><span class="kw">pub use</span> event::<a class="struct" href="../term/event/struct.EventParser.html" title="struct term::term::event::EventParser">EventParser</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="constant" href="../term/control/constant.FOCUS_DISABLE.html" title="constant term::term::control::FOCUS_DISABLE">FOCUS_DISABLE</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="constant" href="../term/control/constant.FOCUS_ENABLE.html" title="constant term::term::control::FOCUS_ENABLE">FOCUS_ENABLE</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="constant" href="../term/control/constant.HIDE_CURSOR.html" title="constant term::term::control::HIDE_CURSOR">HIDE_CURSOR</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="constant" href="../term/control/constant.KITTY_KB_DISABLE.html" title="constant term::term::control::KITTY_KB_DISABLE">KITTY_KB_DISABLE</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="constant" href="../term/control/constant.KITTY_KB_ENABLE.html" title="constant term::term::control::KITTY_KB_ENABLE">KITTY_KB_ENABLE</a>;</code></li>
+<li><code><span class="kw">pub use</span> event::<a class="enum" href="../term/event/enum.KeyCode.html" title="enum term::term::event::KeyCode">KeyCode</a>;</code></li>
+<li><code><span class="kw">pub use</span> event::<a class="struct" href="../term/event/struct.KeyEvent.html" title="struct term::term::event::KeyEvent">KeyEvent</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="constant" href="../term/control/constant.MOUSE_DISABLE.html" title="constant term::term::control::MOUSE_DISABLE">MOUSE_DISABLE</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="constant" href="../term/control/constant.MOUSE_ENABLE.html" title="constant term::term::control::MOUSE_ENABLE">MOUSE_ENABLE</a>;</code></li>
+<li><code><span class="kw">pub use</span> event::<a class="struct" href="../term/event/struct.Modifiers.html" title="struct term::term::event::Modifiers">Modifiers</a>;</code></li>
+<li><code><span class="kw">pub use</span> event::<a class="enum" href="../term/event/enum.MouseButton.html" title="enum term::term::event::MouseButton">MouseButton</a>;</code></li>
+<li><code><span class="kw">pub use</span> event::<a class="struct" href="../term/event/struct.MouseEvent.html" title="struct term::term::event::MouseEvent">MouseEvent</a>;</code></li>
+<li><code><span class="kw">pub use</span> event::<a class="enum" href="../term/event/enum.MouseEventKind.html" title="enum term::term::event::MouseEventKind">MouseEventKind</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="constant" href="../term/control/constant.RESET.html" title="constant term::term::control::RESET">RESET</a>;</code></li>
+<li><code><span class="kw">pub use</span> raw::<a class="struct" href="../term/raw/struct.RawModeGuard.html" title="struct term::term::raw::RawModeGuard">RawModeGuard</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="constant" href="../term/control/constant.SHOW_CURSOR.html" title="constant term::term::control::SHOW_CURSOR">SHOW_CURSOR</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="constant" href="../term/control/constant.SYNC_UPDATE_BEGIN.html" title="constant term::term::control::SYNC_UPDATE_BEGIN">SYNC_UPDATE_BEGIN</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="constant" href="../term/control/constant.SYNC_UPDATE_END.html" title="constant term::term::control::SYNC_UPDATE_END">SYNC_UPDATE_END</a>;</code></li>
+<li><code><span class="kw">pub use</span> detect::<a class="enum" href="../term/detect/enum.Stream.html" title="enum term::term::detect::Stream">Stream</a>;</code></li>
+<li><code><span class="kw">pub use</span> style::<a class="struct" href="../term/style/struct.Style.html" title="struct term::term::style::Style">Style</a>;</code></li>
+<li><code><span class="kw">pub use</span> style::<a class="struct" href="../term/style/struct.Styled.html" title="struct term::term::style::Styled">Styled</a>;</code></li>
+<li><code><span class="kw">pub use</span> style::<a class="trait" href="../term/style/trait.Stylize.html" title="trait term::term::style::Stylize">Stylize</a>;</code></li>
+<li><code><span class="kw">pub use</span> detect::<a class="fn" href="../term/detect/fn.color_level.html" title="fn term::term::detect::color_level">color_level</a>;</code></li>
+<li><code><span class="kw">pub use</span> raw::<a class="fn" href="../term/raw/fn.disable_raw_mode.html" title="fn term::term::raw::disable_raw_mode">disable_raw_mode</a>;</code></li>
+<li><code><span class="kw">pub use</span> detect::<a class="fn" href="../term/detect/fn.enable_ansi.html" title="fn term::term::detect::enable_ansi">enable_ansi</a>;</code></li>
+<li><code><span class="kw">pub use</span> raw::<a class="fn" href="../term/raw/fn.enable_raw_mode.html" title="fn term::term::raw::enable_raw_mode">enable_raw_mode</a>;</code></li>
+<li><code><span class="kw">pub use</span> raw::<a class="fn" href="../term/raw/fn.enter_raw_mode.html" title="fn term::term::raw::enter_raw_mode">enter_raw_mode</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="fn" href="../term/control/fn.hyperlink.html" title="fn term::term::control::hyperlink">hyperlink</a>;</code></li>
+<li><code><span class="kw">pub use</span> raw::<a class="fn" href="../term/raw/fn.is_raw_mode_enabled.html" title="fn term::term::raw::is_raw_mode_enabled">is_raw_mode_enabled</a>;</code></li>
+<li><code><span class="kw">pub use</span> detect::<a class="fn" href="../term/detect/fn.is_terminal.html" title="fn term::term::detect::is_terminal">is_terminal</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="fn" href="../term/control/fn.move_down.html" title="fn term::term::control::move_down">move_down</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="fn" href="../term/control/fn.move_left.html" title="fn term::term::control::move_left">move_left</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="fn" href="../term/control/fn.move_right.html" title="fn term::term::control::move_right">move_right</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="fn" href="../term/control/fn.move_to.html" title="fn term::term::control::move_to">move_to</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="fn" href="../term/control/fn.move_to_column.html" title="fn term::term::control::move_to_column">move_to_column</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="fn" href="../term/control/fn.move_up.html" title="fn term::term::control::move_up">move_up</a>;</code></li>
+<li><code><span class="kw">pub use</span> control::<a class="fn" href="../term/control/fn.set_title.html" title="fn term::term::control::set_title">set_title</a>;</code></li>
+<li><code><span class="kw">pub use</span> detect::<a class="fn" href="../term/detect/fn.should_color.html" title="fn term::term::detect::should_color">should_color</a>;</code></li>
+<li><code><span class="kw">pub use</span> detect::<a class="fn" href="../term/detect/fn.size.html" title="fn term::term::detect::size">size</a>;</code></li>
+<li><code><span class="kw">pub use</span> detect::<a class="fn" href="../term/detect/fn.size_for.html" title="fn term::term::detect::size_for">size_for</a>;</code></li>
+<li><code><span class="kw">pub use</span> style::<a class="fn" href="../term/style/fn.strip_ansi.html" title="fn term::term::style::strip_ansi">strip_ansi</a>;</code></li>
+<li><code><span class="kw">pub use</span> detect::<a class="fn" href="../term/detect/fn.supports_color.html" title="fn term::term::detect::supports_color">supports_color</a>;</code></li>
+<li><code><span class="kw">pub use</span> style::<a class="fn" href="../term/style/fn.visible_len.html" title="fn term::term::style::visible_len">visible_len</a>;</code></li>
+</ul>
+<h2 id="modules" class="section">Modules</h2>
+<dl class="items">
+<dt><a class="mod" href="control/index.html">control</a></dt><dd>ANSI cursor movement, screen clearing, alternate screen, cursor shapes,
+mouse tracking, bracketed paste, focus events, synchronized output, Kitty
+keyboard protocol, window title, and OSC 8 hyperlinks.</dd>
+<dt><a class="mod" href="detect/index.html">detect</a></dt><dd>Terminal detection, color capability probing, Windows VT enabling, and
+window size queries.</dd>
+<dt><a class="mod" href="event/index.html">event</a></dt><dd>Cross-platform terminal input events and a pure-Fero ANSI/VT/Kitty/SGR
+escape-sequence parser.</dd>
+<dt><a class="mod" href="raw/index.html">raw</a></dt><dd>Cross-platform terminal raw mode with an RAII restoration guard.</dd>
+<dt><a class="mod" href="style/index.html">style</a></dt><dd>ANSI colors, composable text styles, <code>Styled&lt;T&gt;</code>, and ANSI stripping.</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.style.html">style</a></dt><dd>Wraps a displayable value for inline styling.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="term" data-fero-registry-vers="0.2.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>
