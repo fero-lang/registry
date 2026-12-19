@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>which - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../which/index.html">which</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<ul class="block">
+<li><a href="#enums">Enums</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Crate <span class="mod">which</span></h1><a class="src" href="../src/which/lib.fr.html#1">source</a></div>
+<div class="docblock"><p>Cross-platform utility to locate executable programs in <code>PATH</code> or by direct
+path.</p>
+<h2 id="platform-behavior"><a class="anchor" href="#platform-behavior">§</a>Platform Behavior</h2>
+<ul>
+<li><strong>Windows</strong>: splits <code>PATH</code> using <code>;</code> (respecting quoted entries) and
+checks candidates against <code>PATHEXT</code> (defaulting to <code>.COM;.EXE;.BAT;.CMD</code>
+when unset). If a candidate already ends with a <code>PATHEXT</code> entry (ASCII
+case-insensitive) or has an extension, it is tested as-is first before
+appending each <code>PATHEXT</code> entry. Targets must be regular files. Names
+containing <code>/</code>, <code>\</code>, or a drive prefix (such as <code>C:</code>) are resolved
+directly rather than searching <code>PATH</code>.</li>
+<li><strong>Unix (Linux / macOS)</strong>: splits <code>PATH</code> using <code>:</code> and requires targets to
+be regular files with at least one execute permission bit set (<code>mode &amp; 0o111 != 0</code>). Names containing <code>/</code> are resolved directly rather than
+searching <code>PATH</code>.</li>
+</ul>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">let</span> path = which::which(<span class="string">&quot;fero&quot;</span>).unwrap();
+<span class="macro">println</span>!(<span class="string">&quot;{}&quot;</span>, path.display());</code></pre>
+<pre class="fero"><code><span class="kw">use</span> std::ffi::OsStr;
+
+<span class="macro">assert_eq</span>!(
+    which::which_in(<span class="string">&quot;&quot;</span>, Some(OsStr::new(<span class="string">&quot;&quot;</span>)), <span class="string">&quot;.&quot;</span>),
+    Err(which::Error::CannotFindBinaryPath)
+);</code></pre>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<dl class="items">
+<dt><a class="enum" href="enum.Error.html">Error</a></dt><dd>Errors that can occur when locating an executable program.</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.which.html">which</a></dt><dd>Locates an executable program in the current process's <code>PATH</code>.</dd>
+<dt><a class="fn" href="fn.which_all.html">which_all</a></dt><dd>Locates all matching executable programs in the current process's <code>PATH</code>,
+preserving search order and omitting duplicate paths.</dd>
+<dt><a class="fn" href="fn.which_in.html">which_in</a></dt><dd>Locates an executable program using an explicit <code>paths</code> search list and
+current working directory <code>cwd</code>.</dd>
+<dt><a class="fn" href="fn.which_in_all.html">which_in_all</a></dt><dd>Locates all matching executable programs using an explicit <code>paths</code> search
+list and current working directory <code>cwd</code>, preserving search order and
+omitting duplicate paths.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="which" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

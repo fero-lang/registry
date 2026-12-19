@@ -48,7 +48,7 @@ var SEARCH_INDEX = [
 ["builder","method","tls::TlsAcceptor","Returns a builder of acceptors that present identity, with other settings.","tls/struct.TlsAcceptor.html#method.builder"],
 ["with_default_alpn","method","tls::TlsAcceptor","","tls/struct.TlsAcceptor.html#method.with_default_alpn"],
 ["accept","method","tls::TlsAcceptor","Runs the server's async handshake over stream (connected to a client) and returns the encrypted stream.","tls/struct.TlsAcceptor.html#method.accept"],
-["Certificate","struct","tls","A parsed X.509 certificate (Go's Certificate, with its fields as methods).","tls/struct.Certificate.html"],
+["Certificate","struct","tls","A parsed X.509 certificate, with its fields exposed as methods.","tls/struct.Certificate.html"],
 ["from_der","method","tls::Certificate","The certificate of a DER encoding.","tls/struct.Certificate.html#method.from_der"],
 ["from_pem","method","tls::Certificate","The certificate of the first \"CERTIFICATE\" block of PEM text.","tls/struct.Certificate.html#method.from_pem"],
 ["from_pem_many","method","tls::Certificate","Every \"CERTIFICATE\" block of PEM text.","tls/struct.Certificate.html#method.from_pem_many"],
@@ -80,5 +80,5 @@ var SEARCH_INDEX = [
 ["has_unhandled_critical_extensions","method","tls::Certificate","Whether the certificate has critical extensions this does not know.","tls/struct.Certificate.html#method.has_unhandled_critical_extensions"],
 ["check_signature_from","method","tls::Certificate","Checks that parent signed this certificate (and may sign certificates).","tls/struct.Certificate.html#method.check_signature_from"],
 ["verify_hostname","method","tls::Certificate","Checks that the certificate is for host: a DNS name (matched against the DNS names, a wildcard standing for one leftmost label) or an IP address (against the...","tls/struct.Certificate.html#method.verify_hostname"],
-["verify","method","tls::Certificate","Verifies the certificate as Go's Certificate.Verify: builds every chain from it through opts.intermediates to one of opts.roots (the system's when None), che...","tls/struct.Certificate.html#method.verify"],
+["verify","method","tls::Certificate","Verifies the certificate: builds every valid chain from it through opts.intermediates to one of opts.roots (the system's roots when None), checking validity ...","tls/struct.Certificate.html#method.verify"],
 ];
