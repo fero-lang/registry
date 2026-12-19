@@ -386,7 +386,7 @@
 <div class="src-line" id="257"><a class="line-no" href="#257">257</a><span class="line-code">    <span class="doccomment">/// Writes all of buf.</span></span></div>
 <div class="src-line" id="258"><a class="line-no" href="#258">258</a><span class="line-code">    <span class="kw">fn</span> write_all(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>, buf: &amp;[u8]) -&gt; Result&lt;()&gt; {</span></div>
 <div class="src-line" id="259"><a class="line-no" href="#259">259</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> rest = buf;</span></div>
-<div class="src-line" id="260"><a class="line-no" href="#260">260</a><span class="line-code">        <span class="kw">while</span> rest.len() &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="260"><a class="line-no" href="#260">260</a><span class="line-code">        <span class="kw">while</span> !rest.is_empty() {</span></div>
 <div class="src-line" id="261"><a class="line-no" href="#261">261</a><span class="line-code">            <span class="kw">match</span> <span class="kw-2">self</span>.write(rest) {</span></div>
 <div class="src-line" id="262"><a class="line-no" href="#262">262</a><span class="line-code">                Ok(<span class="number">0</span>) =&gt; {</span></div>
 <div class="src-line" id="263"><a class="line-no" href="#263">263</a><span class="line-code">                    <span class="kw">return</span> Err(Error::from_static(</span></div>
@@ -492,7 +492,7 @@
 <div class="src-line" id="363"><a class="line-no" href="#363">363</a><span class="line-code"></span></div>
 <div class="src-line" id="364"><a class="line-no" href="#364">364</a><span class="line-code">    <span class="doccomment">/// Whether there is more to read.</span></span></div>
 <div class="src-line" id="365"><a class="line-no" href="#365">365</a><span class="line-code">    <span class="kw">fn</span> has_data_left(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) -&gt; Result&lt;bool&gt; {</span></div>
-<div class="src-line" id="366"><a class="line-no" href="#366">366</a><span class="line-code">        Ok(<span class="kw-2">self</span>.fill_buf()?.len() &gt; <span class="number">0</span>)</span></div>
+<div class="src-line" id="366"><a class="line-no" href="#366">366</a><span class="line-code">        Ok(!<span class="kw-2">self</span>.fill_buf()?.is_empty())</span></div>
 <div class="src-line" id="367"><a class="line-no" href="#367">367</a><span class="line-code">    }</span></div>
 <div class="src-line" id="368"><a class="line-no" href="#368">368</a><span class="line-code"></span></div>
 <div class="src-line" id="369"><a class="line-no" href="#369">369</a><span class="line-code">    <span class="doccomment">/// Reads up to and with byte delim (or to the end), appended to buf:</span></span></div>
@@ -519,7 +519,7 @@
 <div class="src-line" id="390"><a class="line-no" href="#390">390</a><span class="line-code">                    (<span class="kw-2">true</span>, i + <span class="number">1</span>)</span></div>
 <div class="src-line" id="391"><a class="line-no" href="#391">391</a><span class="line-code">                } <span class="kw">else</span> {</span></div>
 <div class="src-line" id="392"><a class="line-no" href="#392">392</a><span class="line-code">                    buf.extend_from_slice(available);</span></div>
-<div class="src-line" id="393"><a class="line-no" href="#393">393</a><span class="line-code">                    (available.len() == <span class="number">0</span>, available.len())</span></div>
+<div class="src-line" id="393"><a class="line-no" href="#393">393</a><span class="line-code">                    (available.is_empty(), available.len())</span></div>
 <div class="src-line" id="394"><a class="line-no" href="#394">394</a><span class="line-code">                }</span></div>
 <div class="src-line" id="395"><a class="line-no" href="#395">395</a><span class="line-code">            };</span></div>
 <div class="src-line" id="396"><a class="line-no" href="#396">396</a><span class="line-code">            <span class="kw-2">self</span>.consume(used);</span></div>
@@ -719,7 +719,7 @@
 <div class="src-line" id="590"><a class="line-no" href="#590">590</a><span class="line-code"><span class="kw">impl</span>&lt;T: BufRead, U: BufRead&gt; BufRead <span class="kw">for</span> Chain&lt;T, U&gt; {</span></div>
 <div class="src-line" id="591"><a class="line-no" href="#591">591</a><span class="line-code">    <span class="kw">fn</span> fill_buf(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) -&gt; Result&lt;&amp;[u8]&gt; {</span></div>
 <div class="src-line" id="592"><a class="line-no" href="#592">592</a><span class="line-code">        <span class="kw">if</span> !<span class="kw-2">self</span>.done_first {</span></div>
-<div class="src-line" id="593"><a class="line-no" href="#593">593</a><span class="line-code">            <span class="kw">let</span> empty = <span class="kw-2">self</span>.first.fill_buf()?.len() == <span class="number">0</span>;</span></div>
+<div class="src-line" id="593"><a class="line-no" href="#593">593</a><span class="line-code">            <span class="kw">let</span> empty = <span class="kw-2">self</span>.first.fill_buf()?.is_empty();</span></div>
 <div class="src-line" id="594"><a class="line-no" href="#594">594</a><span class="line-code">            <span class="kw">if</span> !empty {</span></div>
 <div class="src-line" id="595"><a class="line-no" href="#595">595</a><span class="line-code">                <span class="kw">return</span> <span class="kw-2">self</span>.first.fill_buf();</span></div>
 <div class="src-line" id="596"><a class="line-no" href="#596">596</a><span class="line-code">            }</span></div>
@@ -833,9 +833,9 @@
 <div class="src-line" id="704"><a class="line-no" href="#704">704</a><span class="line-code">        <span class="kw">match</span> <span class="kw-2">self</span>.buf.read_line(&amp;<span class="kw">mut</span> s) {</span></div>
 <div class="src-line" id="705"><a class="line-no" href="#705">705</a><span class="line-code">            Ok(<span class="number">0</span>) =&gt; None,</span></div>
 <div class="src-line" id="706"><a class="line-no" href="#706">706</a><span class="line-code">            Ok(_) =&gt; {</span></div>
-<div class="src-line" id="707"><a class="line-no" href="#707">707</a><span class="line-code">                <span class="kw">if</span> s.ends_with(<span class="string">&quot;\n&quot;</span>) {</span></div>
+<div class="src-line" id="707"><a class="line-no" href="#707">707</a><span class="line-code">                <span class="kw">if</span> s.ends_with(<span class="string">'\n'</span>) {</span></div>
 <div class="src-line" id="708"><a class="line-no" href="#708">708</a><span class="line-code">                    s.pop();</span></div>
-<div class="src-line" id="709"><a class="line-no" href="#709">709</a><span class="line-code">                    <span class="kw">if</span> s.ends_with(<span class="string">&quot;\r&quot;</span>) {</span></div>
+<div class="src-line" id="709"><a class="line-no" href="#709">709</a><span class="line-code">                    <span class="kw">if</span> s.ends_with(<span class="string">'\r'</span>) {</span></div>
 <div class="src-line" id="710"><a class="line-no" href="#710">710</a><span class="line-code">                        s.pop();</span></div>
 <div class="src-line" id="711"><a class="line-no" href="#711">711</a><span class="line-code">                    }</span></div>
 <div class="src-line" id="712"><a class="line-no" href="#712">712</a><span class="line-code">                }</span></div>
@@ -848,5 +848,5 @@
 </div>
 </section>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.6.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.7.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
 </body></html>

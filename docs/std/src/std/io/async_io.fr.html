@@ -614,7 +614,7 @@
 <div class="src-line" id="485"><a class="line-no" href="#485">485</a><span class="line-code"></span></div>
 <div class="src-line" id="486"><a class="line-no" href="#486">486</a><span class="line-code">    <span class="kw">fn</span> poll(<span class="kw-2">self</span>: Pin&lt;&amp;<span class="kw">mut</span> <span class="kw-2">Self</span>&gt;, cx: &amp;<span class="kw">mut</span> Context) -&gt; Poll&lt;io::Result&lt;()&gt;&gt; {</span></div>
 <div class="src-line" id="487"><a class="line-no" href="#487">487</a><span class="line-code">        <span class="kw">let</span> this = Pin::get_mut(<span class="kw-2">self</span>);</span></div>
-<div class="src-line" id="488"><a class="line-no" href="#488">488</a><span class="line-code">        <span class="kw">while</span> this.buf.len() &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="488"><a class="line-no" href="#488">488</a><span class="line-code">        <span class="kw">while</span> !this.buf.is_empty() {</span></div>
 <div class="src-line" id="489"><a class="line-no" href="#489">489</a><span class="line-code">            <span class="kw">match</span> Pin::new(&amp;<span class="kw">mut</span> *this.writer).poll_write(cx, this.buf) {</span></div>
 <div class="src-line" id="490"><a class="line-no" href="#490">490</a><span class="line-code">                Poll::Ready(Ok(<span class="number">0</span>)) =&gt; {</span></div>
 <div class="src-line" id="491"><a class="line-no" href="#491">491</a><span class="line-code">                    <span class="kw">return</span> Poll::Ready(Err(io::Error::from(ErrorKind::WriteZero)));</span></div>
@@ -726,7 +726,7 @@
 <div class="src-line" id="597"><a class="line-no" href="#597">597</a><span class="line-code">                }</span></div>
 <div class="src-line" id="598"><a class="line-no" href="#598">598</a><span class="line-code">                None =&gt; {</span></div>
 <div class="src-line" id="599"><a class="line-no" href="#599">599</a><span class="line-code">                    buf.extend_from_slice(avail);</span></div>
-<div class="src-line" id="600"><a class="line-no" href="#600">600</a><span class="line-code">                    (avail.len() == <span class="number">0</span>, avail.len())</span></div>
+<div class="src-line" id="600"><a class="line-no" href="#600">600</a><span class="line-code">                    (avail.is_empty(), avail.len())</span></div>
 <div class="src-line" id="601"><a class="line-no" href="#601">601</a><span class="line-code">                }</span></div>
 <div class="src-line" id="602"><a class="line-no" href="#602">602</a><span class="line-code">            }</span></div>
 <div class="src-line" id="603"><a class="line-no" href="#603">603</a><span class="line-code">        };</span></div>
@@ -845,7 +845,7 @@
 <div class="src-line" id="716"><a class="line-no" href="#716">716</a><span class="line-code">        Poll::Ready(Err(e)) =&gt; <span class="kw">return</span> Poll::Ready(Err(e)),</span></div>
 <div class="src-line" id="717"><a class="line-no" href="#717">717</a><span class="line-code">        Poll::Pending =&gt; <span class="kw">return</span> Poll::Pending,</span></div>
 <div class="src-line" id="718"><a class="line-no" href="#718">718</a><span class="line-code">    };</span></div>
-<div class="src-line" id="719"><a class="line-no" href="#719">719</a><span class="line-code">    <span class="kw">if</span> n == <span class="number">0</span> &amp;&amp; bytes.len() == <span class="number">0</span> {</span></div>
+<div class="src-line" id="719"><a class="line-no" href="#719">719</a><span class="line-code">    <span class="kw">if</span> n == <span class="number">0</span> &amp;&amp; bytes.is_empty() {</span></div>
 <div class="src-line" id="720"><a class="line-no" href="#720">720</a><span class="line-code">        <span class="kw">return</span> Poll::Ready(Ok(None));</span></div>
 <div class="src-line" id="721"><a class="line-no" href="#721">721</a><span class="line-code">    }</span></div>
 <div class="src-line" id="722"><a class="line-no" href="#722">722</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> b = <span class="kw">crate</span>::mem::take(bytes);</span></div>
@@ -866,5 +866,5 @@
 </div>
 </section>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.6.0" data-fero-registry-depth="3" src="../../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.7.0" data-fero-registry-depth="3" src="../../../../versions.js"></script>
 </body></html>

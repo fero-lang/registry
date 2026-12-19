@@ -1342,75 +1342,85 @@
 <div class="src-line" id="1213"><a class="line-no" href="#1213">1213</a><span class="line-code">    <span class="kw">pub</span> typ: u32,</span></div>
 <div class="src-line" id="1214"><a class="line-no" href="#1214">1214</a><span class="line-code">}</span></div>
 <div class="src-line" id="1215"><a class="line-no" href="#1215">1215</a><span class="line-code"></span></div>
-<div class="src-line" id="1216"><a class="line-no" href="#1216">1216</a><span class="line-code"><span class="doccomment">/// A nul-terminated copy of s (InvalidInput if s has a nul byte).</span></span></div>
-<div class="src-line" id="1217"><a class="line-no" href="#1217">1217</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> cstring(s: &amp;OsStr) -&gt; io::Result&lt;Vec&lt;u8&gt;&gt; {</span></div>
-<div class="src-line" id="1218"><a class="line-no" href="#1218">1218</a><span class="line-code">    <span class="kw">let</span> b = s.as_encoded_bytes();</span></div>
-<div class="src-line" id="1219"><a class="line-no" href="#1219">1219</a><span class="line-code">    <span class="kw">if</span> b.contains(&amp;<span class="number">0</span>) {</span></div>
-<div class="src-line" id="1220"><a class="line-no" href="#1220">1220</a><span class="line-code">        <span class="kw">return</span> Err(io::Error::from_static(</span></div>
-<div class="src-line" id="1221"><a class="line-no" href="#1221">1221</a><span class="line-code">            io::ErrorKind::InvalidInput,</span></div>
-<div class="src-line" id="1222"><a class="line-no" href="#1222">1222</a><span class="line-code">            <span class="string">&quot;file name contained an unexpected NUL byte&quot;</span>,</span></div>
-<div class="src-line" id="1223"><a class="line-no" href="#1223">1223</a><span class="line-code">        ));</span></div>
-<div class="src-line" id="1224"><a class="line-no" href="#1224">1224</a><span class="line-code">    }</span></div>
-<div class="src-line" id="1225"><a class="line-no" href="#1225">1225</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> v: Vec&lt;u8&gt; = Vec::with_capacity(b.len() + <span class="number">1</span>);</span></div>
-<div class="src-line" id="1226"><a class="line-no" href="#1226">1226</a><span class="line-code">    v.extend_from_slice(b);</span></div>
-<div class="src-line" id="1227"><a class="line-no" href="#1227">1227</a><span class="line-code">    v.push(<span class="number">0</span>);</span></div>
-<div class="src-line" id="1228"><a class="line-no" href="#1228">1228</a><span class="line-code">    Ok(v)</span></div>
-<div class="src-line" id="1229"><a class="line-no" href="#1229">1229</a><span class="line-code">}</span></div>
-<div class="src-line" id="1230"><a class="line-no" href="#1230">1230</a><span class="line-code"></span></div>
-<div class="src-line" id="1231"><a class="line-no" href="#1231">1231</a><span class="line-code"><span class="doccomment">/// The bytes at a C pointer, up to the nul (copied).</span></span></div>
-<div class="src-line" id="1232"><a class="line-no" href="#1232">1232</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> from_cstr(p: *<span class="kw">const</span> u8) -&gt; OsString {</span></div>
-<div class="src-line" id="1233"><a class="line-no" href="#1233">1233</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> n = <span class="number">0</span>;</span></div>
-<div class="src-line" id="1234"><a class="line-no" href="#1234">1234</a><span class="line-code">    <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="1235"><a class="line-no" href="#1235">1235</a><span class="line-code">        <span class="kw">while</span> *p.add(n) != <span class="number">0</span> {</span></div>
-<div class="src-line" id="1236"><a class="line-no" href="#1236">1236</a><span class="line-code">            n += <span class="number">1</span>;</span></div>
-<div class="src-line" id="1237"><a class="line-no" href="#1237">1237</a><span class="line-code">        }</span></div>
-<div class="src-line" id="1238"><a class="line-no" href="#1238">1238</a><span class="line-code">        OsString::from_vec(<span class="kw">crate</span>::slice::from_raw_parts(p, n).to_vec())</span></div>
-<div class="src-line" id="1239"><a class="line-no" href="#1239">1239</a><span class="line-code">    }</span></div>
-<div class="src-line" id="1240"><a class="line-no" href="#1240">1240</a><span class="line-code">}</span></div>
-<div class="src-line" id="1241"><a class="line-no" href="#1241">1241</a><span class="line-code"></span></div>
-<div class="src-line" id="1242"><a class="line-no" href="#1242">1242</a><span class="line-code"><span class="doccomment">/// A zeroed buffer of n bytes.</span></span></div>
-<div class="src-line" id="1243"><a class="line-no" href="#1243">1243</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> zeroed(n: usize) -&gt; Vec&lt;u8&gt; {</span></div>
-<div class="src-line" id="1244"><a class="line-no" href="#1244">1244</a><span class="line-code">    <span class="kw">crate</span>::vec::from_elem(<span class="number">0u8</span>, n)</span></div>
-<div class="src-line" id="1245"><a class="line-no" href="#1245">1245</a><span class="line-code">}</span></div>
-<div class="src-line" id="1246"><a class="line-no" href="#1246">1246</a><span class="line-code"></span></div>
-<div class="src-line" id="1247"><a class="line-no" href="#1247">1247</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> rd_u16(b: &amp;[u8], at: usize) -&gt; u64 {</span></div>
-<div class="src-line" id="1248"><a class="line-no" href="#1248">1248</a><span class="line-code">    b[at] <span class="kw">as</span> u64 | (b[at + <span class="number">1</span>] <span class="kw">as</span> u64) &lt;&lt; <span class="number">8</span></span></div>
-<div class="src-line" id="1249"><a class="line-no" href="#1249">1249</a><span class="line-code">}</span></div>
-<div class="src-line" id="1250"><a class="line-no" href="#1250">1250</a><span class="line-code"></span></div>
-<div class="src-line" id="1251"><a class="line-no" href="#1251">1251</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> rd_u32(b: &amp;[u8], at: usize) -&gt; u64 {</span></div>
-<div class="src-line" id="1252"><a class="line-no" href="#1252">1252</a><span class="line-code">    rd_u16(b, at) | rd_u16(b, at + <span class="number">2</span>) &lt;&lt; <span class="number">16</span></span></div>
-<div class="src-line" id="1253"><a class="line-no" href="#1253">1253</a><span class="line-code">}</span></div>
-<div class="src-line" id="1254"><a class="line-no" href="#1254">1254</a><span class="line-code"></span></div>
-<div class="src-line" id="1255"><a class="line-no" href="#1255">1255</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> rd_u64(b: &amp;[u8], at: usize) -&gt; u64 {</span></div>
-<div class="src-line" id="1256"><a class="line-no" href="#1256">1256</a><span class="line-code">    rd_u32(b, at) | rd_u32(b, at + <span class="number">4</span>) &lt;&lt; <span class="number">32</span></span></div>
-<div class="src-line" id="1257"><a class="line-no" href="#1257">1257</a><span class="line-code">}</span></div>
-<div class="src-line" id="1258"><a class="line-no" href="#1258">1258</a><span class="line-code"></span></div>
-<div class="src-line" id="1259"><a class="line-no" href="#1259">1259</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> wr_u32(b: &amp;<span class="kw">mut</span> [u8], at: usize, v: u64) {</span></div>
-<div class="src-line" id="1260"><a class="line-no" href="#1260">1260</a><span class="line-code">    <span class="kw">for</span> i <span class="kw">in</span> <span class="number">0</span>..<span class="number">4</span> {</span></div>
-<div class="src-line" id="1261"><a class="line-no" href="#1261">1261</a><span class="line-code">        b[at + i] = (v &gt;&gt; (<span class="number">8</span> * i) <span class="kw">as</span> u32) <span class="kw">as</span> u8;</span></div>
-<div class="src-line" id="1262"><a class="line-no" href="#1262">1262</a><span class="line-code">    }</span></div>
+<div class="src-line" id="1216"><a class="line-no" href="#1216">1216</a><span class="line-code"><span class="doccomment">/// Raw resource-usage counters collected when reaping a child process.</span></span></div>
+<div class="src-line" id="1217"><a class="line-no" href="#1217">1217</a><span class="line-code"><span class="attr">#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]</span></span></div>
+<div class="src-line" id="1218"><a class="line-no" href="#1218">1218</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> ProcessUsage {</span></div>
+<div class="src-line" id="1219"><a class="line-no" href="#1219">1219</a><span class="line-code">    <span class="kw">pub</span> max_rss_bytes: u64,</span></div>
+<div class="src-line" id="1220"><a class="line-no" href="#1220">1220</a><span class="line-code">    <span class="kw">pub</span> user_secs: u64,</span></div>
+<div class="src-line" id="1221"><a class="line-no" href="#1221">1221</a><span class="line-code">    <span class="kw">pub</span> user_nanos: u32,</span></div>
+<div class="src-line" id="1222"><a class="line-no" href="#1222">1222</a><span class="line-code">    <span class="kw">pub</span> system_secs: u64,</span></div>
+<div class="src-line" id="1223"><a class="line-no" href="#1223">1223</a><span class="line-code">    <span class="kw">pub</span> system_nanos: u32,</span></div>
+<div class="src-line" id="1224"><a class="line-no" href="#1224">1224</a><span class="line-code">}</span></div>
+<div class="src-line" id="1225"><a class="line-no" href="#1225">1225</a><span class="line-code"></span></div>
+<div class="src-line" id="1226"><a class="line-no" href="#1226">1226</a><span class="line-code"><span class="doccomment">/// A nul-terminated copy of s (InvalidInput if s has a nul byte).</span></span></div>
+<div class="src-line" id="1227"><a class="line-no" href="#1227">1227</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> cstring(s: &amp;OsStr) -&gt; io::Result&lt;Vec&lt;u8&gt;&gt; {</span></div>
+<div class="src-line" id="1228"><a class="line-no" href="#1228">1228</a><span class="line-code">    <span class="kw">let</span> b = s.as_encoded_bytes();</span></div>
+<div class="src-line" id="1229"><a class="line-no" href="#1229">1229</a><span class="line-code">    <span class="kw">if</span> b.contains(&amp;<span class="number">0</span>) {</span></div>
+<div class="src-line" id="1230"><a class="line-no" href="#1230">1230</a><span class="line-code">        <span class="kw">return</span> Err(io::Error::from_static(</span></div>
+<div class="src-line" id="1231"><a class="line-no" href="#1231">1231</a><span class="line-code">            io::ErrorKind::InvalidInput,</span></div>
+<div class="src-line" id="1232"><a class="line-no" href="#1232">1232</a><span class="line-code">            <span class="string">&quot;file name contained an unexpected NUL byte&quot;</span>,</span></div>
+<div class="src-line" id="1233"><a class="line-no" href="#1233">1233</a><span class="line-code">        ));</span></div>
+<div class="src-line" id="1234"><a class="line-no" href="#1234">1234</a><span class="line-code">    }</span></div>
+<div class="src-line" id="1235"><a class="line-no" href="#1235">1235</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> v: Vec&lt;u8&gt; = Vec::with_capacity(b.len() + <span class="number">1</span>);</span></div>
+<div class="src-line" id="1236"><a class="line-no" href="#1236">1236</a><span class="line-code">    v.extend_from_slice(b);</span></div>
+<div class="src-line" id="1237"><a class="line-no" href="#1237">1237</a><span class="line-code">    v.push(<span class="number">0</span>);</span></div>
+<div class="src-line" id="1238"><a class="line-no" href="#1238">1238</a><span class="line-code">    Ok(v)</span></div>
+<div class="src-line" id="1239"><a class="line-no" href="#1239">1239</a><span class="line-code">}</span></div>
+<div class="src-line" id="1240"><a class="line-no" href="#1240">1240</a><span class="line-code"></span></div>
+<div class="src-line" id="1241"><a class="line-no" href="#1241">1241</a><span class="line-code"><span class="doccomment">/// The bytes at a C pointer, up to the nul (copied).</span></span></div>
+<div class="src-line" id="1242"><a class="line-no" href="#1242">1242</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> from_cstr(p: *<span class="kw">const</span> u8) -&gt; OsString {</span></div>
+<div class="src-line" id="1243"><a class="line-no" href="#1243">1243</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> n = <span class="number">0</span>;</span></div>
+<div class="src-line" id="1244"><a class="line-no" href="#1244">1244</a><span class="line-code">    <span class="kw">unsafe</span> {</span></div>
+<div class="src-line" id="1245"><a class="line-no" href="#1245">1245</a><span class="line-code">        <span class="kw">while</span> *p.add(n) != <span class="number">0</span> {</span></div>
+<div class="src-line" id="1246"><a class="line-no" href="#1246">1246</a><span class="line-code">            n += <span class="number">1</span>;</span></div>
+<div class="src-line" id="1247"><a class="line-no" href="#1247">1247</a><span class="line-code">        }</span></div>
+<div class="src-line" id="1248"><a class="line-no" href="#1248">1248</a><span class="line-code">        OsString::from_vec(<span class="kw">crate</span>::slice::from_raw_parts(p, n).to_vec())</span></div>
+<div class="src-line" id="1249"><a class="line-no" href="#1249">1249</a><span class="line-code">    }</span></div>
+<div class="src-line" id="1250"><a class="line-no" href="#1250">1250</a><span class="line-code">}</span></div>
+<div class="src-line" id="1251"><a class="line-no" href="#1251">1251</a><span class="line-code"></span></div>
+<div class="src-line" id="1252"><a class="line-no" href="#1252">1252</a><span class="line-code"><span class="doccomment">/// A zeroed buffer of n bytes.</span></span></div>
+<div class="src-line" id="1253"><a class="line-no" href="#1253">1253</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> zeroed(n: usize) -&gt; Vec&lt;u8&gt; {</span></div>
+<div class="src-line" id="1254"><a class="line-no" href="#1254">1254</a><span class="line-code">    <span class="kw">crate</span>::vec::from_elem(<span class="number">0u8</span>, n)</span></div>
+<div class="src-line" id="1255"><a class="line-no" href="#1255">1255</a><span class="line-code">}</span></div>
+<div class="src-line" id="1256"><a class="line-no" href="#1256">1256</a><span class="line-code"></span></div>
+<div class="src-line" id="1257"><a class="line-no" href="#1257">1257</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> rd_u16(b: &amp;[u8], at: usize) -&gt; u64 {</span></div>
+<div class="src-line" id="1258"><a class="line-no" href="#1258">1258</a><span class="line-code">    b[at] <span class="kw">as</span> u64 | (b[at + <span class="number">1</span>] <span class="kw">as</span> u64) &lt;&lt; <span class="number">8</span></span></div>
+<div class="src-line" id="1259"><a class="line-no" href="#1259">1259</a><span class="line-code">}</span></div>
+<div class="src-line" id="1260"><a class="line-no" href="#1260">1260</a><span class="line-code"></span></div>
+<div class="src-line" id="1261"><a class="line-no" href="#1261">1261</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> rd_u32(b: &amp;[u8], at: usize) -&gt; u64 {</span></div>
+<div class="src-line" id="1262"><a class="line-no" href="#1262">1262</a><span class="line-code">    rd_u16(b, at) | rd_u16(b, at + <span class="number">2</span>) &lt;&lt; <span class="number">16</span></span></div>
 <div class="src-line" id="1263"><a class="line-no" href="#1263">1263</a><span class="line-code">}</span></div>
 <div class="src-line" id="1264"><a class="line-no" href="#1264">1264</a><span class="line-code"></span></div>
-<div class="src-line" id="1265"><a class="line-no" href="#1265">1265</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> wr_u64(b: &amp;<span class="kw">mut</span> [u8], at: usize, v: u64) {</span></div>
-<div class="src-line" id="1266"><a class="line-no" href="#1266">1266</a><span class="line-code">    wr_u32(b, at, v &amp; <span class="number">0xffffffff</span>);</span></div>
-<div class="src-line" id="1267"><a class="line-no" href="#1267">1267</a><span class="line-code">    wr_u32(b, at + <span class="number">4</span>, v &gt;&gt; <span class="number">32</span>);</span></div>
-<div class="src-line" id="1268"><a class="line-no" href="#1268">1268</a><span class="line-code">}</span></div>
-<div class="src-line" id="1269"><a class="line-no" href="#1269">1269</a><span class="line-code"></span></div>
-<div class="src-line" id="1270"><a class="line-no" href="#1270">1270</a><span class="line-code"><span class="doccomment">/// Splits &quot;NAME=value&quot; (a name may start with '=', as Windows' &quot;=C:&quot;).</span></span></div>
-<div class="src-line" id="1271"><a class="line-no" href="#1271">1271</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> split_env(s: &amp;OsStr) -&gt; Option&lt;(OsString, OsString)&gt; {</span></div>
-<div class="src-line" id="1272"><a class="line-no" href="#1272">1272</a><span class="line-code">    <span class="kw">let</span> b = s.as_encoded_bytes();</span></div>
-<div class="src-line" id="1273"><a class="line-no" href="#1273">1273</a><span class="line-code">    <span class="kw">for</span> i <span class="kw">in</span> <span class="number">1</span>..b.len() {</span></div>
-<div class="src-line" id="1274"><a class="line-no" href="#1274">1274</a><span class="line-code">        <span class="kw">if</span> b[i] == b<span class="string">'='</span> {</span></div>
-<div class="src-line" id="1275"><a class="line-no" href="#1275">1275</a><span class="line-code">            <span class="kw">return</span> Some((</span></div>
-<div class="src-line" id="1276"><a class="line-no" href="#1276">1276</a><span class="line-code">                OsString::from_vec(b[<span class="number">0</span>..i].to_vec()),</span></div>
-<div class="src-line" id="1277"><a class="line-no" href="#1277">1277</a><span class="line-code">                OsString::from_vec(b[i + <span class="number">1</span>..].to_vec()),</span></div>
-<div class="src-line" id="1278"><a class="line-no" href="#1278">1278</a><span class="line-code">            ));</span></div>
-<div class="src-line" id="1279"><a class="line-no" href="#1279">1279</a><span class="line-code">        }</span></div>
-<div class="src-line" id="1280"><a class="line-no" href="#1280">1280</a><span class="line-code">    }</span></div>
-<div class="src-line" id="1281"><a class="line-no" href="#1281">1281</a><span class="line-code">    None</span></div>
-<div class="src-line" id="1282"><a class="line-no" href="#1282">1282</a><span class="line-code">}</span></div>
+<div class="src-line" id="1265"><a class="line-no" href="#1265">1265</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> rd_u64(b: &amp;[u8], at: usize) -&gt; u64 {</span></div>
+<div class="src-line" id="1266"><a class="line-no" href="#1266">1266</a><span class="line-code">    rd_u32(b, at) | rd_u32(b, at + <span class="number">4</span>) &lt;&lt; <span class="number">32</span></span></div>
+<div class="src-line" id="1267"><a class="line-no" href="#1267">1267</a><span class="line-code">}</span></div>
+<div class="src-line" id="1268"><a class="line-no" href="#1268">1268</a><span class="line-code"></span></div>
+<div class="src-line" id="1269"><a class="line-no" href="#1269">1269</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> wr_u32(b: &amp;<span class="kw">mut</span> [u8], at: usize, v: u64) {</span></div>
+<div class="src-line" id="1270"><a class="line-no" href="#1270">1270</a><span class="line-code">    <span class="kw">for</span> i <span class="kw">in</span> <span class="number">0</span>..<span class="number">4</span> {</span></div>
+<div class="src-line" id="1271"><a class="line-no" href="#1271">1271</a><span class="line-code">        b[at + i] = (v &gt;&gt; (<span class="number">8</span> * i) <span class="kw">as</span> u32) <span class="kw">as</span> u8;</span></div>
+<div class="src-line" id="1272"><a class="line-no" href="#1272">1272</a><span class="line-code">    }</span></div>
+<div class="src-line" id="1273"><a class="line-no" href="#1273">1273</a><span class="line-code">}</span></div>
+<div class="src-line" id="1274"><a class="line-no" href="#1274">1274</a><span class="line-code"></span></div>
+<div class="src-line" id="1275"><a class="line-no" href="#1275">1275</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> wr_u64(b: &amp;<span class="kw">mut</span> [u8], at: usize, v: u64) {</span></div>
+<div class="src-line" id="1276"><a class="line-no" href="#1276">1276</a><span class="line-code">    wr_u32(b, at, v &amp; <span class="number">0xffffffff</span>);</span></div>
+<div class="src-line" id="1277"><a class="line-no" href="#1277">1277</a><span class="line-code">    wr_u32(b, at + <span class="number">4</span>, v &gt;&gt; <span class="number">32</span>);</span></div>
+<div class="src-line" id="1278"><a class="line-no" href="#1278">1278</a><span class="line-code">}</span></div>
+<div class="src-line" id="1279"><a class="line-no" href="#1279">1279</a><span class="line-code"></span></div>
+<div class="src-line" id="1280"><a class="line-no" href="#1280">1280</a><span class="line-code"><span class="doccomment">/// Splits &quot;NAME=value&quot; (a name may start with '=', as Windows' &quot;=C:&quot;).</span></span></div>
+<div class="src-line" id="1281"><a class="line-no" href="#1281">1281</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> split_env(s: &amp;OsStr) -&gt; Option&lt;(OsString, OsString)&gt; {</span></div>
+<div class="src-line" id="1282"><a class="line-no" href="#1282">1282</a><span class="line-code">    <span class="kw">let</span> b = s.as_encoded_bytes();</span></div>
+<div class="src-line" id="1283"><a class="line-no" href="#1283">1283</a><span class="line-code">    <span class="kw">for</span> i <span class="kw">in</span> <span class="number">1</span>..b.len() {</span></div>
+<div class="src-line" id="1284"><a class="line-no" href="#1284">1284</a><span class="line-code">        <span class="kw">if</span> b[i] == b<span class="string">'='</span> {</span></div>
+<div class="src-line" id="1285"><a class="line-no" href="#1285">1285</a><span class="line-code">            <span class="kw">return</span> Some((</span></div>
+<div class="src-line" id="1286"><a class="line-no" href="#1286">1286</a><span class="line-code">                OsString::from_vec(b[<span class="number">0</span>..i].to_vec()),</span></div>
+<div class="src-line" id="1287"><a class="line-no" href="#1287">1287</a><span class="line-code">                OsString::from_vec(b[i + <span class="number">1</span>..].to_vec()),</span></div>
+<div class="src-line" id="1288"><a class="line-no" href="#1288">1288</a><span class="line-code">            ));</span></div>
+<div class="src-line" id="1289"><a class="line-no" href="#1289">1289</a><span class="line-code">        }</span></div>
+<div class="src-line" id="1290"><a class="line-no" href="#1290">1290</a><span class="line-code">    }</span></div>
+<div class="src-line" id="1291"><a class="line-no" href="#1291">1291</a><span class="line-code">    None</span></div>
+<div class="src-line" id="1292"><a class="line-no" href="#1292">1292</a><span class="line-code">}</span></div>
 </div>
 </section>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.6.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.7.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
 </body></html>

@@ -849,7 +849,7 @@
 <div class="src-line" id="720"><a class="line-no" href="#720">720</a><span class="line-code"></span></div>
 <div class="src-line" id="721"><a class="line-no" href="#721">721</a><span class="line-code"><span class="comment">// Groups separated by ':' (an IPv4 tail counts as two); None if invalid.</span></span></div>
 <div class="src-line" id="722"><a class="line-no" href="#722">722</a><span class="line-code"><span class="kw">fn</span> parse_groups(s: &amp;[u8], out: &amp;<span class="kw">mut</span> Vec&lt;u16&gt;) -&gt; bool {</span></div>
-<div class="src-line" id="723"><a class="line-no" href="#723">723</a><span class="line-code">    <span class="kw">if</span> s.len() == <span class="number">0</span> {</span></div>
+<div class="src-line" id="723"><a class="line-no" href="#723">723</a><span class="line-code">    <span class="kw">if</span> s.is_empty() {</span></div>
 <div class="src-line" id="724"><a class="line-no" href="#724">724</a><span class="line-code">        <span class="kw">return</span> <span class="kw-2">true</span>;</span></div>
 <div class="src-line" id="725"><a class="line-no" href="#725">725</a><span class="line-code">    }</span></div>
 <div class="src-line" id="726"><a class="line-no" href="#726">726</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> i = <span class="number">0</span>;</span></div>
@@ -1534,8 +1534,8 @@
 <div class="src-line" id="1405"><a class="line-no" href="#1405">1405</a><span class="line-code">    <span class="doccomment">/// ```</span></span></div>
 <div class="src-line" id="1406"><a class="line-no" href="#1406">1406</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> ip(&amp;<span class="kw-2">self</span>) -&gt; IpAddr {</span></div>
 <div class="src-line" id="1407"><a class="line-no" href="#1407">1407</a><span class="line-code">        <span class="kw">match</span> <span class="kw-2">self</span> {</span></div>
-<div class="src-line" id="1408"><a class="line-no" href="#1408">1408</a><span class="line-code">            SocketAddr::V4(a) =&gt; IpAddr::V4(a.ip.clone()),</span></div>
-<div class="src-line" id="1409"><a class="line-no" href="#1409">1409</a><span class="line-code">            SocketAddr::V6(a) =&gt; IpAddr::V6(a.ip.clone()),</span></div>
+<div class="src-line" id="1408"><a class="line-no" href="#1408">1408</a><span class="line-code">            SocketAddr::V4(a) =&gt; IpAddr::V4(a.ip),</span></div>
+<div class="src-line" id="1409"><a class="line-no" href="#1409">1409</a><span class="line-code">            SocketAddr::V6(a) =&gt; IpAddr::V6(a.ip),</span></div>
 <div class="src-line" id="1410"><a class="line-no" href="#1410">1410</a><span class="line-code">        }</span></div>
 <div class="src-line" id="1411"><a class="line-no" href="#1411">1411</a><span class="line-code">    }</span></div>
 <div class="src-line" id="1412"><a class="line-no" href="#1412">1412</a><span class="line-code"></span></div>
@@ -1649,7 +1649,7 @@
 <div class="src-line" id="1520"><a class="line-no" href="#1520">1520</a><span class="line-code">}</span></div>
 <div class="src-line" id="1521"><a class="line-no" href="#1521">1521</a><span class="line-code"></span></div>
 <div class="src-line" id="1522"><a class="line-no" href="#1522">1522</a><span class="line-code"><span class="kw">fn</span> parse_port(s: &amp;[u8]) -&gt; Option&lt;u16&gt; {</span></div>
-<div class="src-line" id="1523"><a class="line-no" href="#1523">1523</a><span class="line-code">    <span class="kw">if</span> s.len() == <span class="number">0</span> || s.len() &gt; <span class="number">5</span> {</span></div>
+<div class="src-line" id="1523"><a class="line-no" href="#1523">1523</a><span class="line-code">    <span class="kw">if</span> s.is_empty() || s.len() &gt; <span class="number">5</span> {</span></div>
 <div class="src-line" id="1524"><a class="line-no" href="#1524">1524</a><span class="line-code">        <span class="kw">return</span> None;</span></div>
 <div class="src-line" id="1525"><a class="line-no" href="#1525">1525</a><span class="line-code">    }</span></div>
 <div class="src-line" id="1526"><a class="line-no" href="#1526">1526</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> v = <span class="number">0u32</span>;</span></div>
@@ -1664,7 +1664,7 @@
 <div class="src-line" id="1535"><a class="line-no" href="#1535">1535</a><span class="line-code"></span></div>
 <div class="src-line" id="1536"><a class="line-no" href="#1536">1536</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> parse_socket_addr(s: &amp;str) -&gt; Option&lt;SocketAddr&gt; {</span></div>
 <div class="src-line" id="1537"><a class="line-no" href="#1537">1537</a><span class="line-code">    <span class="kw">let</span> b = s.as_bytes();</span></div>
-<div class="src-line" id="1538"><a class="line-no" href="#1538">1538</a><span class="line-code">    <span class="kw">if</span> b.len() &gt; <span class="number">0</span> &amp;&amp; b[<span class="number">0</span>] == b<span class="string">'['</span> {</span></div>
+<div class="src-line" id="1538"><a class="line-no" href="#1538">1538</a><span class="line-code">    <span class="kw">if</span> !b.is_empty() &amp;&amp; b[<span class="number">0</span>] == b<span class="string">'['</span> {</span></div>
 <div class="src-line" id="1539"><a class="line-no" href="#1539">1539</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> close = <span class="number">0</span>;</span></div>
 <div class="src-line" id="1540"><a class="line-no" href="#1540">1540</a><span class="line-code">        <span class="kw">while</span> close &lt; b.len() &amp;&amp; b[close] != b<span class="string">']'</span> {</span></div>
 <div class="src-line" id="1541"><a class="line-no" href="#1541">1541</a><span class="line-code">            close += <span class="number">1</span>;</span></div>
@@ -1758,5 +1758,5 @@
 </div>
 </section>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.6.0" data-fero-registry-depth="3" src="../../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.7.0" data-fero-registry-depth="3" src="../../../../versions.js"></script>
 </body></html>

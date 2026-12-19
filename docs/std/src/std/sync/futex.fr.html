@@ -132,7 +132,7 @@
 <div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"><span class="doccomment">//! one or two `u32` words with `sys::futex_wait`.</span></span></div>
 <div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code"></span></div>
 <div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code"><span class="kw">use</span> <span class="kw">crate</span>::{</span></div>
-<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code">    option::Option::{<span class="kw-2">self</span>, None, Some},</span></div>
+<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code">    option::Option::{<span class="kw-2">self</span>, None},</span></div>
 <div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code">    sync::atomic::{AtomicU32, Ordering},</span></div>
 <div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code">    sys::{futex_wait, futex_wake, futex_wake_all},</span></div>
 <div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code">    time::Duration,</span></div>
@@ -289,137 +289,135 @@
 <div class="src-line" id="160"><a class="line-no" href="#160">160</a><span class="line-code">                }</span></div>
 <div class="src-line" id="161"><a class="line-no" href="#161">161</a><span class="line-code">                <span class="kw">continue</span>;</span></div>
 <div class="src-line" id="162"><a class="line-no" href="#162">162</a><span class="line-code">            }</span></div>
-<div class="src-line" id="163"><a class="line-no" href="#163">163</a><span class="line-code">            <span class="kw">if</span> s &amp; READERS_WAITING == <span class="number">0</span> {</span></div>
-<div class="src-line" id="164"><a class="line-no" href="#164">164</a><span class="line-code">                <span class="kw">if</span> <span class="kw-2">self</span></span></div>
+<div class="src-line" id="163"><a class="line-no" href="#163">163</a><span class="line-code">            <span class="kw">if</span> s &amp; READERS_WAITING == <span class="number">0</span></span></div>
+<div class="src-line" id="164"><a class="line-no" href="#164">164</a><span class="line-code">                &amp;&amp; <span class="kw-2">self</span></span></div>
 <div class="src-line" id="165"><a class="line-no" href="#165">165</a><span class="line-code">                    .state</span></div>
 <div class="src-line" id="166"><a class="line-no" href="#166">166</a><span class="line-code">                    .compare_exchange(s, s | READERS_WAITING, Ordering::Relaxed, Ordering::Relaxed)</span></div>
 <div class="src-line" id="167"><a class="line-no" href="#167">167</a><span class="line-code">                    .is_err()</span></div>
-<div class="src-line" id="168"><a class="line-no" href="#168">168</a><span class="line-code">                {</span></div>
-<div class="src-line" id="169"><a class="line-no" href="#169">169</a><span class="line-code">                    <span class="kw">continue</span>;</span></div>
-<div class="src-line" id="170"><a class="line-no" href="#170">170</a><span class="line-code">                }</span></div>
-<div class="src-line" id="171"><a class="line-no" href="#171">171</a><span class="line-code">            }</span></div>
-<div class="src-line" id="172"><a class="line-no" href="#172">172</a><span class="line-code">            futex_wait(&amp;<span class="kw-2">self</span>.state, s | READERS_WAITING, None);</span></div>
-<div class="src-line" id="173"><a class="line-no" href="#173">173</a><span class="line-code">        }</span></div>
-<div class="src-line" id="174"><a class="line-no" href="#174">174</a><span class="line-code">    }</span></div>
-<div class="src-line" id="175"><a class="line-no" href="#175">175</a><span class="line-code"></span></div>
-<div class="src-line" id="176"><a class="line-no" href="#176">176</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> read_unlock(&amp;<span class="kw-2">self</span>) {</span></div>
-<div class="src-line" id="177"><a class="line-no" href="#177">177</a><span class="line-code">        <span class="kw">let</span> s = <span class="kw-2">self</span>.state.fetch_sub(<span class="number">1</span>, Ordering::Release) - <span class="number">1</span>;</span></div>
-<div class="src-line" id="178"><a class="line-no" href="#178">178</a><span class="line-code">        <span class="kw">if</span> s &amp; MASK == <span class="number">0</span> &amp;&amp; s &amp; WRITERS_WAITING != <span class="number">0</span> {</span></div>
-<div class="src-line" id="179"><a class="line-no" href="#179">179</a><span class="line-code">            <span class="kw-2">self</span>.writer_notify.fetch_add(<span class="number">1</span>, Ordering::Release);</span></div>
-<div class="src-line" id="180"><a class="line-no" href="#180">180</a><span class="line-code">            futex_wake(&amp;<span class="kw-2">self</span>.writer_notify);</span></div>
-<div class="src-line" id="181"><a class="line-no" href="#181">181</a><span class="line-code">        }</span></div>
-<div class="src-line" id="182"><a class="line-no" href="#182">182</a><span class="line-code">    }</span></div>
-<div class="src-line" id="183"><a class="line-no" href="#183">183</a><span class="line-code"></span></div>
-<div class="src-line" id="184"><a class="line-no" href="#184">184</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> try_write(&amp;<span class="kw-2">self</span>) -&gt; bool {</span></div>
-<div class="src-line" id="185"><a class="line-no" href="#185">185</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> s = <span class="kw-2">self</span>.state.load(Ordering::Relaxed);</span></div>
-<div class="src-line" id="186"><a class="line-no" href="#186">186</a><span class="line-code">        <span class="kw">while</span> s &amp; MASK == <span class="number">0</span> {</span></div>
-<div class="src-line" id="187"><a class="line-no" href="#187">187</a><span class="line-code">            <span class="kw">match</span> <span class="kw-2">self</span>.state.compare_exchange_weak(</span></div>
-<div class="src-line" id="188"><a class="line-no" href="#188">188</a><span class="line-code">                s,</span></div>
-<div class="src-line" id="189"><a class="line-no" href="#189">189</a><span class="line-code">                s | WRITE_LOCKED,</span></div>
-<div class="src-line" id="190"><a class="line-no" href="#190">190</a><span class="line-code">                Ordering::Acquire,</span></div>
-<div class="src-line" id="191"><a class="line-no" href="#191">191</a><span class="line-code">                Ordering::Relaxed,</span></div>
-<div class="src-line" id="192"><a class="line-no" href="#192">192</a><span class="line-code">            ) {</span></div>
-<div class="src-line" id="193"><a class="line-no" href="#193">193</a><span class="line-code">                <span class="kw">crate</span>::result::Result::Ok(_) =&gt; <span class="kw">return</span> <span class="kw-2">true</span>,</span></div>
-<div class="src-line" id="194"><a class="line-no" href="#194">194</a><span class="line-code">                <span class="kw">crate</span>::result::Result::Err(x) =&gt; s = x,</span></div>
-<div class="src-line" id="195"><a class="line-no" href="#195">195</a><span class="line-code">            }</span></div>
-<div class="src-line" id="196"><a class="line-no" href="#196">196</a><span class="line-code">        }</span></div>
-<div class="src-line" id="197"><a class="line-no" href="#197">197</a><span class="line-code">        <span class="kw-2">false</span></span></div>
-<div class="src-line" id="198"><a class="line-no" href="#198">198</a><span class="line-code">    }</span></div>
-<div class="src-line" id="199"><a class="line-no" href="#199">199</a><span class="line-code"></span></div>
-<div class="src-line" id="200"><a class="line-no" href="#200">200</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> write(&amp;<span class="kw-2">self</span>) {</span></div>
-<div class="src-line" id="201"><a class="line-no" href="#201">201</a><span class="line-code">        <span class="kw">loop</span> {</span></div>
-<div class="src-line" id="202"><a class="line-no" href="#202">202</a><span class="line-code">            <span class="kw">let</span> s = <span class="kw-2">self</span>.state.load(Ordering::Relaxed);</span></div>
-<div class="src-line" id="203"><a class="line-no" href="#203">203</a><span class="line-code">            <span class="kw">if</span> s &amp; MASK == <span class="number">0</span> {</span></div>
-<div class="src-line" id="204"><a class="line-no" href="#204">204</a><span class="line-code">                <span class="kw">if</span> <span class="kw-2">self</span></span></div>
-<div class="src-line" id="205"><a class="line-no" href="#205">205</a><span class="line-code">                    .state</span></div>
-<div class="src-line" id="206"><a class="line-no" href="#206">206</a><span class="line-code">                    .compare_exchange(s, s | WRITE_LOCKED, Ordering::Acquire, Ordering::Relaxed)</span></div>
-<div class="src-line" id="207"><a class="line-no" href="#207">207</a><span class="line-code">                    .is_ok()</span></div>
-<div class="src-line" id="208"><a class="line-no" href="#208">208</a><span class="line-code">                {</span></div>
-<div class="src-line" id="209"><a class="line-no" href="#209">209</a><span class="line-code">                    <span class="kw">return</span>;</span></div>
-<div class="src-line" id="210"><a class="line-no" href="#210">210</a><span class="line-code">                }</span></div>
-<div class="src-line" id="211"><a class="line-no" href="#211">211</a><span class="line-code">                <span class="kw">continue</span>;</span></div>
-<div class="src-line" id="212"><a class="line-no" href="#212">212</a><span class="line-code">            }</span></div>
-<div class="src-line" id="213"><a class="line-no" href="#213">213</a><span class="line-code">            <span class="kw">if</span> s &amp; WRITERS_WAITING == <span class="number">0</span> {</span></div>
-<div class="src-line" id="214"><a class="line-no" href="#214">214</a><span class="line-code">                <span class="kw">if</span> <span class="kw-2">self</span></span></div>
-<div class="src-line" id="215"><a class="line-no" href="#215">215</a><span class="line-code">                    .state</span></div>
-<div class="src-line" id="216"><a class="line-no" href="#216">216</a><span class="line-code">                    .compare_exchange(s, s | WRITERS_WAITING, Ordering::Relaxed, Ordering::Relaxed)</span></div>
-<div class="src-line" id="217"><a class="line-no" href="#217">217</a><span class="line-code">                    .is_err()</span></div>
-<div class="src-line" id="218"><a class="line-no" href="#218">218</a><span class="line-code">                {</span></div>
-<div class="src-line" id="219"><a class="line-no" href="#219">219</a><span class="line-code">                    <span class="kw">continue</span>;</span></div>
-<div class="src-line" id="220"><a class="line-no" href="#220">220</a><span class="line-code">                }</span></div>
-<div class="src-line" id="221"><a class="line-no" href="#221">221</a><span class="line-code">            }</span></div>
-<div class="src-line" id="222"><a class="line-no" href="#222">222</a><span class="line-code">            <span class="kw">let</span> seq = <span class="kw-2">self</span>.writer_notify.load(Ordering::Acquire);</span></div>
-<div class="src-line" id="223"><a class="line-no" href="#223">223</a><span class="line-code">            <span class="kw">let</span> s2 = <span class="kw-2">self</span>.state.load(Ordering::Relaxed);</span></div>
-<div class="src-line" id="224"><a class="line-no" href="#224">224</a><span class="line-code">            <span class="kw">if</span> s2 &amp; MASK != <span class="number">0</span> &amp;&amp; s2 &amp; WRITERS_WAITING != <span class="number">0</span> {</span></div>
-<div class="src-line" id="225"><a class="line-no" href="#225">225</a><span class="line-code">                futex_wait(&amp;<span class="kw-2">self</span>.writer_notify, seq, None);</span></div>
-<div class="src-line" id="226"><a class="line-no" href="#226">226</a><span class="line-code">            }</span></div>
-<div class="src-line" id="227"><a class="line-no" href="#227">227</a><span class="line-code">        }</span></div>
-<div class="src-line" id="228"><a class="line-no" href="#228">228</a><span class="line-code">    }</span></div>
-<div class="src-line" id="229"><a class="line-no" href="#229">229</a><span class="line-code"></span></div>
-<div class="src-line" id="230"><a class="line-no" href="#230">230</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> write_unlock(&amp;<span class="kw-2">self</span>) {</span></div>
-<div class="src-line" id="231"><a class="line-no" href="#231">231</a><span class="line-code">        <span class="comment">// (The waiting bits cleared: the woken set them again if they</span></span></div>
-<div class="src-line" id="232"><a class="line-no" href="#232">232</a><span class="line-code">        <span class="comment">// still wait.)</span></span></div>
-<div class="src-line" id="233"><a class="line-no" href="#233">233</a><span class="line-code">        <span class="kw">let</span> s = <span class="kw-2">self</span>.state.swap(<span class="number">0</span>, Ordering::Release);</span></div>
-<div class="src-line" id="234"><a class="line-no" href="#234">234</a><span class="line-code">        <span class="comment">// (Every waiting writer: the bit is cleared, so one woken alone</span></span></div>
-<div class="src-line" id="235"><a class="line-no" href="#235">235</a><span class="line-code">        <span class="comment">// would leave the others waiting for a wake no one sends.)</span></span></div>
-<div class="src-line" id="236"><a class="line-no" href="#236">236</a><span class="line-code">        <span class="kw">if</span> s &amp; WRITERS_WAITING != <span class="number">0</span> {</span></div>
-<div class="src-line" id="237"><a class="line-no" href="#237">237</a><span class="line-code">            <span class="kw-2">self</span>.writer_notify.fetch_add(<span class="number">1</span>, Ordering::Release);</span></div>
-<div class="src-line" id="238"><a class="line-no" href="#238">238</a><span class="line-code">            futex_wake_all(&amp;<span class="kw-2">self</span>.writer_notify);</span></div>
-<div class="src-line" id="239"><a class="line-no" href="#239">239</a><span class="line-code">        }</span></div>
-<div class="src-line" id="240"><a class="line-no" href="#240">240</a><span class="line-code">        <span class="kw">if</span> s &amp; READERS_WAITING != <span class="number">0</span> {</span></div>
-<div class="src-line" id="241"><a class="line-no" href="#241">241</a><span class="line-code">            futex_wake_all(&amp;<span class="kw-2">self</span>.state);</span></div>
-<div class="src-line" id="242"><a class="line-no" href="#242">242</a><span class="line-code">        }</span></div>
-<div class="src-line" id="243"><a class="line-no" href="#243">243</a><span class="line-code">    }</span></div>
-<div class="src-line" id="244"><a class="line-no" href="#244">244</a><span class="line-code">}</span></div>
-<div class="src-line" id="245"><a class="line-no" href="#245">245</a><span class="line-code"></span></div>
-<div class="src-line" id="246"><a class="line-no" href="#246">246</a><span class="line-code"><span class="comment">// Parker's state.</span></span></div>
-<div class="src-line" id="247"><a class="line-no" href="#247">247</a><span class="line-code"><span class="kw">const</span> EMPTY: u32 = <span class="number">0</span>;</span></div>
-<div class="src-line" id="248"><a class="line-no" href="#248">248</a><span class="line-code"><span class="kw">const</span> NOTIFIED: u32 = <span class="number">1</span>;</span></div>
-<div class="src-line" id="249"><a class="line-no" href="#249">249</a><span class="line-code"><span class="kw">const</span> PARKED: u32 = <span class="number">0xffffffff</span>;</span></div>
-<div class="src-line" id="250"><a class="line-no" href="#250">250</a><span class="line-code"></span></div>
-<div class="src-line" id="251"><a class="line-no" href="#251">251</a><span class="line-code"><span class="doccomment">/// A thread's park and unpark: unpark before park makes it return at once.</span></span></div>
-<div class="src-line" id="252"><a class="line-no" href="#252">252</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">struct</span> Parker {</span></div>
-<div class="src-line" id="253"><a class="line-no" href="#253">253</a><span class="line-code">    state: AtomicU32,</span></div>
-<div class="src-line" id="254"><a class="line-no" href="#254">254</a><span class="line-code">}</span></div>
-<div class="src-line" id="255"><a class="line-no" href="#255">255</a><span class="line-code"></span></div>
-<div class="src-line" id="256"><a class="line-no" href="#256">256</a><span class="line-code"><span class="kw">impl</span> Parker {</span></div>
-<div class="src-line" id="257"><a class="line-no" href="#257">257</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">const</span> <span class="kw">fn</span> new() -&gt; Parker {</span></div>
-<div class="src-line" id="258"><a class="line-no" href="#258">258</a><span class="line-code">        Parker {</span></div>
-<div class="src-line" id="259"><a class="line-no" href="#259">259</a><span class="line-code">            state: AtomicU32::new(EMPTY),</span></div>
-<div class="src-line" id="260"><a class="line-no" href="#260">260</a><span class="line-code">        }</span></div>
-<div class="src-line" id="261"><a class="line-no" href="#261">261</a><span class="line-code">    }</span></div>
-<div class="src-line" id="262"><a class="line-no" href="#262">262</a><span class="line-code"></span></div>
-<div class="src-line" id="263"><a class="line-no" href="#263">263</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> park(&amp;<span class="kw-2">self</span>, timeout: Option&lt;Duration&gt;) {</span></div>
-<div class="src-line" id="264"><a class="line-no" href="#264">264</a><span class="line-code">        <span class="comment">// NOTIFIED to EMPTY: the notification taken; EMPTY to PARKED.</span></span></div>
-<div class="src-line" id="265"><a class="line-no" href="#265">265</a><span class="line-code">        <span class="kw">if</span> <span class="kw-2">self</span>.state.fetch_sub(<span class="number">1</span>, Ordering::Acquire) == NOTIFIED {</span></div>
-<div class="src-line" id="266"><a class="line-no" href="#266">266</a><span class="line-code">            <span class="kw">return</span>;</span></div>
-<div class="src-line" id="267"><a class="line-no" href="#267">267</a><span class="line-code">        }</span></div>
-<div class="src-line" id="268"><a class="line-no" href="#268">268</a><span class="line-code">        <span class="kw">loop</span> {</span></div>
-<div class="src-line" id="269"><a class="line-no" href="#269">269</a><span class="line-code">            <span class="kw">let</span> in_time = futex_wait(&amp;<span class="kw-2">self</span>.state, PARKED, timeout);</span></div>
-<div class="src-line" id="270"><a class="line-no" href="#270">270</a><span class="line-code">            <span class="kw">if</span> <span class="kw-2">self</span></span></div>
-<div class="src-line" id="271"><a class="line-no" href="#271">271</a><span class="line-code">                .state</span></div>
-<div class="src-line" id="272"><a class="line-no" href="#272">272</a><span class="line-code">                .compare_exchange(NOTIFIED, EMPTY, Ordering::Acquire, Ordering::Acquire)</span></div>
-<div class="src-line" id="273"><a class="line-no" href="#273">273</a><span class="line-code">                .is_ok()</span></div>
-<div class="src-line" id="274"><a class="line-no" href="#274">274</a><span class="line-code">            {</span></div>
-<div class="src-line" id="275"><a class="line-no" href="#275">275</a><span class="line-code">                <span class="kw">return</span>;</span></div>
-<div class="src-line" id="276"><a class="line-no" href="#276">276</a><span class="line-code">            }</span></div>
-<div class="src-line" id="277"><a class="line-no" href="#277">277</a><span class="line-code">            <span class="kw">if</span> !in_time || timeout.is_some() {</span></div>
-<div class="src-line" id="278"><a class="line-no" href="#278">278</a><span class="line-code">                <span class="comment">// (Timed out, or a timed park woken for no reason: as</span></span></div>
-<div class="src-line" id="279"><a class="line-no" href="#279">279</a><span class="line-code">                <span class="comment">// Rust's, it returns.)</span></span></div>
-<div class="src-line" id="280"><a class="line-no" href="#280">280</a><span class="line-code">                <span class="kw-2">self</span>.state.swap(EMPTY, Ordering::Acquire);</span></div>
-<div class="src-line" id="281"><a class="line-no" href="#281">281</a><span class="line-code">                <span class="kw">return</span>;</span></div>
-<div class="src-line" id="282"><a class="line-no" href="#282">282</a><span class="line-code">            }</span></div>
-<div class="src-line" id="283"><a class="line-no" href="#283">283</a><span class="line-code">        }</span></div>
-<div class="src-line" id="284"><a class="line-no" href="#284">284</a><span class="line-code">    }</span></div>
-<div class="src-line" id="285"><a class="line-no" href="#285">285</a><span class="line-code"></span></div>
-<div class="src-line" id="286"><a class="line-no" href="#286">286</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> unpark(&amp;<span class="kw-2">self</span>) {</span></div>
-<div class="src-line" id="287"><a class="line-no" href="#287">287</a><span class="line-code">        <span class="kw">if</span> <span class="kw-2">self</span>.state.swap(NOTIFIED, Ordering::Release) == PARKED {</span></div>
-<div class="src-line" id="288"><a class="line-no" href="#288">288</a><span class="line-code">            futex_wake(&amp;<span class="kw-2">self</span>.state);</span></div>
-<div class="src-line" id="289"><a class="line-no" href="#289">289</a><span class="line-code">        }</span></div>
-<div class="src-line" id="290"><a class="line-no" href="#290">290</a><span class="line-code">    }</span></div>
-<div class="src-line" id="291"><a class="line-no" href="#291">291</a><span class="line-code">}</span></div>
+<div class="src-line" id="168"><a class="line-no" href="#168">168</a><span class="line-code">            {</span></div>
+<div class="src-line" id="169"><a class="line-no" href="#169">169</a><span class="line-code">                <span class="kw">continue</span>;</span></div>
+<div class="src-line" id="170"><a class="line-no" href="#170">170</a><span class="line-code">            }</span></div>
+<div class="src-line" id="171"><a class="line-no" href="#171">171</a><span class="line-code">            futex_wait(&amp;<span class="kw-2">self</span>.state, s | READERS_WAITING, None);</span></div>
+<div class="src-line" id="172"><a class="line-no" href="#172">172</a><span class="line-code">        }</span></div>
+<div class="src-line" id="173"><a class="line-no" href="#173">173</a><span class="line-code">    }</span></div>
+<div class="src-line" id="174"><a class="line-no" href="#174">174</a><span class="line-code"></span></div>
+<div class="src-line" id="175"><a class="line-no" href="#175">175</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> read_unlock(&amp;<span class="kw-2">self</span>) {</span></div>
+<div class="src-line" id="176"><a class="line-no" href="#176">176</a><span class="line-code">        <span class="kw">let</span> s = <span class="kw-2">self</span>.state.fetch_sub(<span class="number">1</span>, Ordering::Release) - <span class="number">1</span>;</span></div>
+<div class="src-line" id="177"><a class="line-no" href="#177">177</a><span class="line-code">        <span class="kw">if</span> s &amp; MASK == <span class="number">0</span> &amp;&amp; s &amp; WRITERS_WAITING != <span class="number">0</span> {</span></div>
+<div class="src-line" id="178"><a class="line-no" href="#178">178</a><span class="line-code">            <span class="kw-2">self</span>.writer_notify.fetch_add(<span class="number">1</span>, Ordering::Release);</span></div>
+<div class="src-line" id="179"><a class="line-no" href="#179">179</a><span class="line-code">            futex_wake(&amp;<span class="kw-2">self</span>.writer_notify);</span></div>
+<div class="src-line" id="180"><a class="line-no" href="#180">180</a><span class="line-code">        }</span></div>
+<div class="src-line" id="181"><a class="line-no" href="#181">181</a><span class="line-code">    }</span></div>
+<div class="src-line" id="182"><a class="line-no" href="#182">182</a><span class="line-code"></span></div>
+<div class="src-line" id="183"><a class="line-no" href="#183">183</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> try_write(&amp;<span class="kw-2">self</span>) -&gt; bool {</span></div>
+<div class="src-line" id="184"><a class="line-no" href="#184">184</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> s = <span class="kw-2">self</span>.state.load(Ordering::Relaxed);</span></div>
+<div class="src-line" id="185"><a class="line-no" href="#185">185</a><span class="line-code">        <span class="kw">while</span> s &amp; MASK == <span class="number">0</span> {</span></div>
+<div class="src-line" id="186"><a class="line-no" href="#186">186</a><span class="line-code">            <span class="kw">match</span> <span class="kw-2">self</span>.state.compare_exchange_weak(</span></div>
+<div class="src-line" id="187"><a class="line-no" href="#187">187</a><span class="line-code">                s,</span></div>
+<div class="src-line" id="188"><a class="line-no" href="#188">188</a><span class="line-code">                s | WRITE_LOCKED,</span></div>
+<div class="src-line" id="189"><a class="line-no" href="#189">189</a><span class="line-code">                Ordering::Acquire,</span></div>
+<div class="src-line" id="190"><a class="line-no" href="#190">190</a><span class="line-code">                Ordering::Relaxed,</span></div>
+<div class="src-line" id="191"><a class="line-no" href="#191">191</a><span class="line-code">            ) {</span></div>
+<div class="src-line" id="192"><a class="line-no" href="#192">192</a><span class="line-code">                <span class="kw">crate</span>::result::Result::Ok(_) =&gt; <span class="kw">return</span> <span class="kw-2">true</span>,</span></div>
+<div class="src-line" id="193"><a class="line-no" href="#193">193</a><span class="line-code">                <span class="kw">crate</span>::result::Result::Err(x) =&gt; s = x,</span></div>
+<div class="src-line" id="194"><a class="line-no" href="#194">194</a><span class="line-code">            }</span></div>
+<div class="src-line" id="195"><a class="line-no" href="#195">195</a><span class="line-code">        }</span></div>
+<div class="src-line" id="196"><a class="line-no" href="#196">196</a><span class="line-code">        <span class="kw-2">false</span></span></div>
+<div class="src-line" id="197"><a class="line-no" href="#197">197</a><span class="line-code">    }</span></div>
+<div class="src-line" id="198"><a class="line-no" href="#198">198</a><span class="line-code"></span></div>
+<div class="src-line" id="199"><a class="line-no" href="#199">199</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> write(&amp;<span class="kw-2">self</span>) {</span></div>
+<div class="src-line" id="200"><a class="line-no" href="#200">200</a><span class="line-code">        <span class="kw">loop</span> {</span></div>
+<div class="src-line" id="201"><a class="line-no" href="#201">201</a><span class="line-code">            <span class="kw">let</span> s = <span class="kw-2">self</span>.state.load(Ordering::Relaxed);</span></div>
+<div class="src-line" id="202"><a class="line-no" href="#202">202</a><span class="line-code">            <span class="kw">if</span> s &amp; MASK == <span class="number">0</span> {</span></div>
+<div class="src-line" id="203"><a class="line-no" href="#203">203</a><span class="line-code">                <span class="kw">if</span> <span class="kw-2">self</span></span></div>
+<div class="src-line" id="204"><a class="line-no" href="#204">204</a><span class="line-code">                    .state</span></div>
+<div class="src-line" id="205"><a class="line-no" href="#205">205</a><span class="line-code">                    .compare_exchange(s, s | WRITE_LOCKED, Ordering::Acquire, Ordering::Relaxed)</span></div>
+<div class="src-line" id="206"><a class="line-no" href="#206">206</a><span class="line-code">                    .is_ok()</span></div>
+<div class="src-line" id="207"><a class="line-no" href="#207">207</a><span class="line-code">                {</span></div>
+<div class="src-line" id="208"><a class="line-no" href="#208">208</a><span class="line-code">                    <span class="kw">return</span>;</span></div>
+<div class="src-line" id="209"><a class="line-no" href="#209">209</a><span class="line-code">                }</span></div>
+<div class="src-line" id="210"><a class="line-no" href="#210">210</a><span class="line-code">                <span class="kw">continue</span>;</span></div>
+<div class="src-line" id="211"><a class="line-no" href="#211">211</a><span class="line-code">            }</span></div>
+<div class="src-line" id="212"><a class="line-no" href="#212">212</a><span class="line-code">            <span class="kw">if</span> s &amp; WRITERS_WAITING == <span class="number">0</span></span></div>
+<div class="src-line" id="213"><a class="line-no" href="#213">213</a><span class="line-code">                &amp;&amp; <span class="kw-2">self</span></span></div>
+<div class="src-line" id="214"><a class="line-no" href="#214">214</a><span class="line-code">                    .state</span></div>
+<div class="src-line" id="215"><a class="line-no" href="#215">215</a><span class="line-code">                    .compare_exchange(s, s | WRITERS_WAITING, Ordering::Relaxed, Ordering::Relaxed)</span></div>
+<div class="src-line" id="216"><a class="line-no" href="#216">216</a><span class="line-code">                    .is_err()</span></div>
+<div class="src-line" id="217"><a class="line-no" href="#217">217</a><span class="line-code">            {</span></div>
+<div class="src-line" id="218"><a class="line-no" href="#218">218</a><span class="line-code">                <span class="kw">continue</span>;</span></div>
+<div class="src-line" id="219"><a class="line-no" href="#219">219</a><span class="line-code">            }</span></div>
+<div class="src-line" id="220"><a class="line-no" href="#220">220</a><span class="line-code">            <span class="kw">let</span> seq = <span class="kw-2">self</span>.writer_notify.load(Ordering::Acquire);</span></div>
+<div class="src-line" id="221"><a class="line-no" href="#221">221</a><span class="line-code">            <span class="kw">let</span> s2 = <span class="kw-2">self</span>.state.load(Ordering::Relaxed);</span></div>
+<div class="src-line" id="222"><a class="line-no" href="#222">222</a><span class="line-code">            <span class="kw">if</span> s2 &amp; MASK != <span class="number">0</span> &amp;&amp; s2 &amp; WRITERS_WAITING != <span class="number">0</span> {</span></div>
+<div class="src-line" id="223"><a class="line-no" href="#223">223</a><span class="line-code">                futex_wait(&amp;<span class="kw-2">self</span>.writer_notify, seq, None);</span></div>
+<div class="src-line" id="224"><a class="line-no" href="#224">224</a><span class="line-code">            }</span></div>
+<div class="src-line" id="225"><a class="line-no" href="#225">225</a><span class="line-code">        }</span></div>
+<div class="src-line" id="226"><a class="line-no" href="#226">226</a><span class="line-code">    }</span></div>
+<div class="src-line" id="227"><a class="line-no" href="#227">227</a><span class="line-code"></span></div>
+<div class="src-line" id="228"><a class="line-no" href="#228">228</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> write_unlock(&amp;<span class="kw-2">self</span>) {</span></div>
+<div class="src-line" id="229"><a class="line-no" href="#229">229</a><span class="line-code">        <span class="comment">// (The waiting bits cleared: the woken set them again if they</span></span></div>
+<div class="src-line" id="230"><a class="line-no" href="#230">230</a><span class="line-code">        <span class="comment">// still wait.)</span></span></div>
+<div class="src-line" id="231"><a class="line-no" href="#231">231</a><span class="line-code">        <span class="kw">let</span> s = <span class="kw-2">self</span>.state.swap(<span class="number">0</span>, Ordering::Release);</span></div>
+<div class="src-line" id="232"><a class="line-no" href="#232">232</a><span class="line-code">        <span class="comment">// (Every waiting writer: the bit is cleared, so one woken alone</span></span></div>
+<div class="src-line" id="233"><a class="line-no" href="#233">233</a><span class="line-code">        <span class="comment">// would leave the others waiting for a wake no one sends.)</span></span></div>
+<div class="src-line" id="234"><a class="line-no" href="#234">234</a><span class="line-code">        <span class="kw">if</span> s &amp; WRITERS_WAITING != <span class="number">0</span> {</span></div>
+<div class="src-line" id="235"><a class="line-no" href="#235">235</a><span class="line-code">            <span class="kw-2">self</span>.writer_notify.fetch_add(<span class="number">1</span>, Ordering::Release);</span></div>
+<div class="src-line" id="236"><a class="line-no" href="#236">236</a><span class="line-code">            futex_wake_all(&amp;<span class="kw-2">self</span>.writer_notify);</span></div>
+<div class="src-line" id="237"><a class="line-no" href="#237">237</a><span class="line-code">        }</span></div>
+<div class="src-line" id="238"><a class="line-no" href="#238">238</a><span class="line-code">        <span class="kw">if</span> s &amp; READERS_WAITING != <span class="number">0</span> {</span></div>
+<div class="src-line" id="239"><a class="line-no" href="#239">239</a><span class="line-code">            futex_wake_all(&amp;<span class="kw-2">self</span>.state);</span></div>
+<div class="src-line" id="240"><a class="line-no" href="#240">240</a><span class="line-code">        }</span></div>
+<div class="src-line" id="241"><a class="line-no" href="#241">241</a><span class="line-code">    }</span></div>
+<div class="src-line" id="242"><a class="line-no" href="#242">242</a><span class="line-code">}</span></div>
+<div class="src-line" id="243"><a class="line-no" href="#243">243</a><span class="line-code"></span></div>
+<div class="src-line" id="244"><a class="line-no" href="#244">244</a><span class="line-code"><span class="comment">// Parker's state.</span></span></div>
+<div class="src-line" id="245"><a class="line-no" href="#245">245</a><span class="line-code"><span class="kw">const</span> EMPTY: u32 = <span class="number">0</span>;</span></div>
+<div class="src-line" id="246"><a class="line-no" href="#246">246</a><span class="line-code"><span class="kw">const</span> NOTIFIED: u32 = <span class="number">1</span>;</span></div>
+<div class="src-line" id="247"><a class="line-no" href="#247">247</a><span class="line-code"><span class="kw">const</span> PARKED: u32 = <span class="number">0xffffffff</span>;</span></div>
+<div class="src-line" id="248"><a class="line-no" href="#248">248</a><span class="line-code"></span></div>
+<div class="src-line" id="249"><a class="line-no" href="#249">249</a><span class="line-code"><span class="doccomment">/// A thread's park and unpark: unpark before park makes it return at once.</span></span></div>
+<div class="src-line" id="250"><a class="line-no" href="#250">250</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">struct</span> Parker {</span></div>
+<div class="src-line" id="251"><a class="line-no" href="#251">251</a><span class="line-code">    state: AtomicU32,</span></div>
+<div class="src-line" id="252"><a class="line-no" href="#252">252</a><span class="line-code">}</span></div>
+<div class="src-line" id="253"><a class="line-no" href="#253">253</a><span class="line-code"></span></div>
+<div class="src-line" id="254"><a class="line-no" href="#254">254</a><span class="line-code"><span class="kw">impl</span> Parker {</span></div>
+<div class="src-line" id="255"><a class="line-no" href="#255">255</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">const</span> <span class="kw">fn</span> new() -&gt; Parker {</span></div>
+<div class="src-line" id="256"><a class="line-no" href="#256">256</a><span class="line-code">        Parker {</span></div>
+<div class="src-line" id="257"><a class="line-no" href="#257">257</a><span class="line-code">            state: AtomicU32::new(EMPTY),</span></div>
+<div class="src-line" id="258"><a class="line-no" href="#258">258</a><span class="line-code">        }</span></div>
+<div class="src-line" id="259"><a class="line-no" href="#259">259</a><span class="line-code">    }</span></div>
+<div class="src-line" id="260"><a class="line-no" href="#260">260</a><span class="line-code"></span></div>
+<div class="src-line" id="261"><a class="line-no" href="#261">261</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> park(&amp;<span class="kw-2">self</span>, timeout: Option&lt;Duration&gt;) {</span></div>
+<div class="src-line" id="262"><a class="line-no" href="#262">262</a><span class="line-code">        <span class="comment">// NOTIFIED to EMPTY: the notification taken; EMPTY to PARKED.</span></span></div>
+<div class="src-line" id="263"><a class="line-no" href="#263">263</a><span class="line-code">        <span class="kw">if</span> <span class="kw-2">self</span>.state.fetch_sub(<span class="number">1</span>, Ordering::Acquire) == NOTIFIED {</span></div>
+<div class="src-line" id="264"><a class="line-no" href="#264">264</a><span class="line-code">            <span class="kw">return</span>;</span></div>
+<div class="src-line" id="265"><a class="line-no" href="#265">265</a><span class="line-code">        }</span></div>
+<div class="src-line" id="266"><a class="line-no" href="#266">266</a><span class="line-code">        <span class="kw">loop</span> {</span></div>
+<div class="src-line" id="267"><a class="line-no" href="#267">267</a><span class="line-code">            <span class="kw">let</span> in_time = futex_wait(&amp;<span class="kw-2">self</span>.state, PARKED, timeout);</span></div>
+<div class="src-line" id="268"><a class="line-no" href="#268">268</a><span class="line-code">            <span class="kw">if</span> <span class="kw-2">self</span></span></div>
+<div class="src-line" id="269"><a class="line-no" href="#269">269</a><span class="line-code">                .state</span></div>
+<div class="src-line" id="270"><a class="line-no" href="#270">270</a><span class="line-code">                .compare_exchange(NOTIFIED, EMPTY, Ordering::Acquire, Ordering::Acquire)</span></div>
+<div class="src-line" id="271"><a class="line-no" href="#271">271</a><span class="line-code">                .is_ok()</span></div>
+<div class="src-line" id="272"><a class="line-no" href="#272">272</a><span class="line-code">            {</span></div>
+<div class="src-line" id="273"><a class="line-no" href="#273">273</a><span class="line-code">                <span class="kw">return</span>;</span></div>
+<div class="src-line" id="274"><a class="line-no" href="#274">274</a><span class="line-code">            }</span></div>
+<div class="src-line" id="275"><a class="line-no" href="#275">275</a><span class="line-code">            <span class="kw">if</span> !in_time || timeout.is_some() {</span></div>
+<div class="src-line" id="276"><a class="line-no" href="#276">276</a><span class="line-code">                <span class="comment">// (Timed out, or a timed park woken for no reason: as</span></span></div>
+<div class="src-line" id="277"><a class="line-no" href="#277">277</a><span class="line-code">                <span class="comment">// Rust's, it returns.)</span></span></div>
+<div class="src-line" id="278"><a class="line-no" href="#278">278</a><span class="line-code">                <span class="kw-2">self</span>.state.swap(EMPTY, Ordering::Acquire);</span></div>
+<div class="src-line" id="279"><a class="line-no" href="#279">279</a><span class="line-code">                <span class="kw">return</span>;</span></div>
+<div class="src-line" id="280"><a class="line-no" href="#280">280</a><span class="line-code">            }</span></div>
+<div class="src-line" id="281"><a class="line-no" href="#281">281</a><span class="line-code">        }</span></div>
+<div class="src-line" id="282"><a class="line-no" href="#282">282</a><span class="line-code">    }</span></div>
+<div class="src-line" id="283"><a class="line-no" href="#283">283</a><span class="line-code"></span></div>
+<div class="src-line" id="284"><a class="line-no" href="#284">284</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> unpark(&amp;<span class="kw-2">self</span>) {</span></div>
+<div class="src-line" id="285"><a class="line-no" href="#285">285</a><span class="line-code">        <span class="kw">if</span> <span class="kw-2">self</span>.state.swap(NOTIFIED, Ordering::Release) == PARKED {</span></div>
+<div class="src-line" id="286"><a class="line-no" href="#286">286</a><span class="line-code">            futex_wake(&amp;<span class="kw-2">self</span>.state);</span></div>
+<div class="src-line" id="287"><a class="line-no" href="#287">287</a><span class="line-code">        }</span></div>
+<div class="src-line" id="288"><a class="line-no" href="#288">288</a><span class="line-code">    }</span></div>
+<div class="src-line" id="289"><a class="line-no" href="#289">289</a><span class="line-code">}</span></div>
 </div>
 </section>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.6.0" data-fero-registry-depth="3" src="../../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.7.0" data-fero-registry-depth="3" src="../../../../versions.js"></script>
 </body></html>

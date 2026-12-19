@@ -172,7 +172,7 @@
 <div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code">    <span class="kw">let</span> b = s.as_bytes();</span></div>
 <div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> i = <span class="number">0</span>;</span></div>
 <div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> total = <span class="number">0u64</span>;</span></div>
-<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code">    <span class="kw">if</span> b.len() == <span class="number">0</span> {</span></div>
+<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code">    <span class="kw">if</span> b.is_empty() {</span></div>
 <div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code">        <span class="kw">return</span> None;</span></div>
 <div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code">    }</span></div>
 <div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code">    <span class="kw">while</span> i &lt; b.len() {</span></div>
@@ -393,137 +393,156 @@
 <div class="src-line" id="264"><a class="line-no" href="#264">264</a><span class="line-code">    <span class="kw">if</span> o.timeout &gt; <span class="number">0</span> {</span></div>
 <div class="src-line" id="265"><a class="line-no" href="#265">265</a><span class="line-code">        watchdog(o.timeout, names, &amp;sel, &amp;caps, running.clone());</span></div>
 <div class="src-line" id="266"><a class="line-no" href="#266">266</a><span class="line-code">    }</span></div>
-<div class="src-line" id="267"><a class="line-no" href="#267">267</a><span class="line-code">    <span class="kw">let</span> (done_tx, done_rx) = mpsc::channel::&lt;(usize, Option&lt;String&gt;, Vec&lt;u8&gt;)&gt;();</span></div>
-<div class="src-line" id="268"><a class="line-no" href="#268">268</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> results: Vec&lt;Option&lt;(Option&lt;String&gt;, Vec&lt;u8&gt;)&gt;&gt; = Vec::new();</span></div>
-<div class="src-line" id="269"><a class="line-no" href="#269">269</a><span class="line-code">    <span class="kw">for</span> _ <span class="kw">in</span> <span class="number">0</span>..sel.len() {</span></div>
-<div class="src-line" id="270"><a class="line-no" href="#270">270</a><span class="line-code">        results.push(None);</span></div>
-<div class="src-line" id="271"><a class="line-no" href="#271">271</a><span class="line-code">    }</span></div>
-<div class="src-line" id="272"><a class="line-no" href="#272">272</a><span class="line-code">    <span class="kw">let</span> (<span class="kw">mut</span> next, <span class="kw">mut</span> active, <span class="kw">mut</span> received) = (<span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>);</span></div>
-<div class="src-line" id="273"><a class="line-no" href="#273">273</a><span class="line-code">    <span class="kw">let</span> (<span class="kw">mut</span> shown, <span class="kw">mut</span> passed, <span class="kw">mut</span> failed, <span class="kw">mut</span> ignored) = (<span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>);</span></div>
-<div class="src-line" id="274"><a class="line-no" href="#274">274</a><span class="line-code">    <span class="kw">loop</span> {</span></div>
-<div class="src-line" id="275"><a class="line-no" href="#275">275</a><span class="line-code">        <span class="kw">while</span> active &lt; o.threads &amp;&amp; next &lt; queue.len() {</span></div>
-<div class="src-line" id="276"><a class="line-no" href="#276">276</a><span class="line-code">            <span class="kw">let</span> k = queue[next];</span></div>
-<div class="src-line" id="277"><a class="line-no" href="#277">277</a><span class="line-code">            <span class="kw">let</span> i = sel[k];</span></div>
-<div class="src-line" id="278"><a class="line-no" href="#278">278</a><span class="line-code">            running.lock().unwrap()[k] = <span class="kw-2">true</span>;</span></div>
-<div class="src-line" id="279"><a class="line-no" href="#279">279</a><span class="line-code">            start(</span></div>
-<div class="src-line" id="280"><a class="line-no" href="#280">280</a><span class="line-code">                k,</span></div>
-<div class="src-line" id="281"><a class="line-no" href="#281">281</a><span class="line-code">                names[i],</span></div>
-<div class="src-line" id="282"><a class="line-no" href="#282">282</a><span class="line-code">                tests[i],</span></div>
-<div class="src-line" id="283"><a class="line-no" href="#283">283</a><span class="line-code">                ignored_spec(specs[i]).<span class="number">1</span>,</span></div>
-<div class="src-line" id="284"><a class="line-no" href="#284">284</a><span class="line-code">                caps[k].clone(),</span></div>
-<div class="src-line" id="285"><a class="line-no" href="#285">285</a><span class="line-code">                done_tx.clone(),</span></div>
-<div class="src-line" id="286"><a class="line-no" href="#286">286</a><span class="line-code">            );</span></div>
-<div class="src-line" id="287"><a class="line-no" href="#287">287</a><span class="line-code">            next += <span class="number">1</span>;</span></div>
-<div class="src-line" id="288"><a class="line-no" href="#288">288</a><span class="line-code">            active += <span class="number">1</span>;</span></div>
+<div class="src-line" id="267"><a class="line-no" href="#267">267</a><span class="line-code">    <span class="kw">let</span> color = stdout_color();</span></div>
+<div class="src-line" id="268"><a class="line-no" href="#268">268</a><span class="line-code">    <span class="kw">let</span> (done_tx, done_rx) = mpsc::channel::&lt;(usize, Option&lt;String&gt;, Vec&lt;u8&gt;)&gt;();</span></div>
+<div class="src-line" id="269"><a class="line-no" href="#269">269</a><span class="line-code">    <span class="kw">let</span> (<span class="kw">mut</span> next, <span class="kw">mut</span> active, <span class="kw">mut</span> received) = (<span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>);</span></div>
+<div class="src-line" id="270"><a class="line-no" href="#270">270</a><span class="line-code">    <span class="kw">let</span> (<span class="kw">mut</span> passed, <span class="kw">mut</span> failed, <span class="kw">mut</span> ignored) = (<span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>);</span></div>
+<div class="src-line" id="271"><a class="line-no" href="#271">271</a><span class="line-code">    <span class="kw">loop</span> {</span></div>
+<div class="src-line" id="272"><a class="line-no" href="#272">272</a><span class="line-code">        <span class="kw">while</span> active &lt; o.threads &amp;&amp; next &lt; queue.len() {</span></div>
+<div class="src-line" id="273"><a class="line-no" href="#273">273</a><span class="line-code">            <span class="kw">let</span> k = queue[next];</span></div>
+<div class="src-line" id="274"><a class="line-no" href="#274">274</a><span class="line-code">            <span class="kw">let</span> i = sel[k];</span></div>
+<div class="src-line" id="275"><a class="line-no" href="#275">275</a><span class="line-code">            running.lock().unwrap()[k] = <span class="kw-2">true</span>;</span></div>
+<div class="src-line" id="276"><a class="line-no" href="#276">276</a><span class="line-code">            start(</span></div>
+<div class="src-line" id="277"><a class="line-no" href="#277">277</a><span class="line-code">                k,</span></div>
+<div class="src-line" id="278"><a class="line-no" href="#278">278</a><span class="line-code">                names[i],</span></div>
+<div class="src-line" id="279"><a class="line-no" href="#279">279</a><span class="line-code">                tests[i],</span></div>
+<div class="src-line" id="280"><a class="line-no" href="#280">280</a><span class="line-code">                ignored_spec(specs[i]).<span class="number">1</span>,</span></div>
+<div class="src-line" id="281"><a class="line-no" href="#281">281</a><span class="line-code">                caps[k].clone(),</span></div>
+<div class="src-line" id="282"><a class="line-no" href="#282">282</a><span class="line-code">                done_tx.clone(),</span></div>
+<div class="src-line" id="283"><a class="line-no" href="#283">283</a><span class="line-code">            );</span></div>
+<div class="src-line" id="284"><a class="line-no" href="#284">284</a><span class="line-code">            next += <span class="number">1</span>;</span></div>
+<div class="src-line" id="285"><a class="line-no" href="#285">285</a><span class="line-code">            active += <span class="number">1</span>;</span></div>
+<div class="src-line" id="286"><a class="line-no" href="#286">286</a><span class="line-code">        }</span></div>
+<div class="src-line" id="287"><a class="line-no" href="#287">287</a><span class="line-code">        <span class="kw">if</span> received == queue.len() {</span></div>
+<div class="src-line" id="288"><a class="line-no" href="#288">288</a><span class="line-code">            <span class="kw">break</span>;</span></div>
 <div class="src-line" id="289"><a class="line-no" href="#289">289</a><span class="line-code">        }</span></div>
-<div class="src-line" id="290"><a class="line-no" href="#290">290</a><span class="line-code">        <span class="comment">// The results in the tests' order, each once it and those before</span></span></div>
-<div class="src-line" id="291"><a class="line-no" href="#291">291</a><span class="line-code">        <span class="comment">// it have ended.</span></span></div>
-<div class="src-line" id="292"><a class="line-no" href="#292">292</a><span class="line-code">        <span class="kw">while</span> shown &lt; sel.len() {</span></div>
-<div class="src-line" id="293"><a class="line-no" href="#293">293</a><span class="line-code">            <span class="kw">let</span> name = names[sel[shown]];</span></div>
-<div class="src-line" id="294"><a class="line-no" href="#294">294</a><span class="line-code">            <span class="kw">if</span> <span class="kw">let</span> Some(r) = &amp;skip[shown] {</span></div>
-<div class="src-line" id="295"><a class="line-no" href="#295">295</a><span class="line-code">                <span class="kw">if</span> r.len() &gt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="296"><a class="line-no" href="#296">296</a><span class="line-code">                    <span class="kw">crate</span>::<span class="macro">println</span>!(<span class="string">&quot;ignored {}, {}&quot;</span>, name, r);</span></div>
-<div class="src-line" id="297"><a class="line-no" href="#297">297</a><span class="line-code">                } <span class="kw">else</span> {</span></div>
-<div class="src-line" id="298"><a class="line-no" href="#298">298</a><span class="line-code">                    <span class="kw">crate</span>::<span class="macro">println</span>!(<span class="string">&quot;ignored {}&quot;</span>, name);</span></div>
-<div class="src-line" id="299"><a class="line-no" href="#299">299</a><span class="line-code">                }</span></div>
-<div class="src-line" id="300"><a class="line-no" href="#300">300</a><span class="line-code">                ignored += <span class="number">1</span>;</span></div>
-<div class="src-line" id="301"><a class="line-no" href="#301">301</a><span class="line-code">                shown += <span class="number">1</span>;</span></div>
-<div class="src-line" id="302"><a class="line-no" href="#302">302</a><span class="line-code">                <span class="kw">continue</span>;</span></div>
-<div class="src-line" id="303"><a class="line-no" href="#303">303</a><span class="line-code">            }</span></div>
-<div class="src-line" id="304"><a class="line-no" href="#304">304</a><span class="line-code">            <span class="kw">let</span> (why, out) = <span class="kw">match</span> results[shown].take() {</span></div>
-<div class="src-line" id="305"><a class="line-no" href="#305">305</a><span class="line-code">                Some(r) =&gt; r,</span></div>
-<div class="src-line" id="306"><a class="line-no" href="#306">306</a><span class="line-code">                None =&gt; <span class="kw">break</span>,</span></div>
-<div class="src-line" id="307"><a class="line-no" href="#307">307</a><span class="line-code">            };</span></div>
-<div class="src-line" id="308"><a class="line-no" href="#308">308</a><span class="line-code">            <span class="kw">match</span> why {</span></div>
-<div class="src-line" id="309"><a class="line-no" href="#309">309</a><span class="line-code">                None =&gt; {</span></div>
-<div class="src-line" id="310"><a class="line-no" href="#310">310</a><span class="line-code">                    <span class="kw">crate</span>::<span class="macro">println</span>!(<span class="string">&quot;ok   {}&quot;</span>, name);</span></div>
-<div class="src-line" id="311"><a class="line-no" href="#311">311</a><span class="line-code">                    passed += <span class="number">1</span>;</span></div>
+<div class="src-line" id="290"><a class="line-no" href="#290">290</a><span class="line-code">        <span class="kw">let</span> (k, why, out) = <span class="kw">match</span> done_rx.recv() {</span></div>
+<div class="src-line" id="291"><a class="line-no" href="#291">291</a><span class="line-code">            Ok(r) =&gt; r,</span></div>
+<div class="src-line" id="292"><a class="line-no" href="#292">292</a><span class="line-code">            Err(_) =&gt; <span class="kw">break</span>,</span></div>
+<div class="src-line" id="293"><a class="line-no" href="#293">293</a><span class="line-code">        };</span></div>
+<div class="src-line" id="294"><a class="line-no" href="#294">294</a><span class="line-code">        running.lock().unwrap()[k] = <span class="kw-2">false</span>;</span></div>
+<div class="src-line" id="295"><a class="line-no" href="#295">295</a><span class="line-code">        received += <span class="number">1</span>;</span></div>
+<div class="src-line" id="296"><a class="line-no" href="#296">296</a><span class="line-code">        active -= <span class="number">1</span>;</span></div>
+<div class="src-line" id="297"><a class="line-no" href="#297">297</a><span class="line-code">        <span class="kw">let</span> name = names[sel[k]];</span></div>
+<div class="src-line" id="298"><a class="line-no" href="#298">298</a><span class="line-code">        <span class="kw">match</span> why {</span></div>
+<div class="src-line" id="299"><a class="line-no" href="#299">299</a><span class="line-code">            None =&gt; {</span></div>
+<div class="src-line" id="300"><a class="line-no" href="#300">300</a><span class="line-code">                <span class="kw">if</span> color {</span></div>
+<div class="src-line" id="301"><a class="line-no" href="#301">301</a><span class="line-code">                    <span class="kw">crate</span>::<span class="macro">println</span>!(<span class="string">&quot;\x1b[1;32mok\x1b[0m   {}&quot;</span>, name);</span></div>
+<div class="src-line" id="302"><a class="line-no" href="#302">302</a><span class="line-code">                } <span class="kw">else</span> {</span></div>
+<div class="src-line" id="303"><a class="line-no" href="#303">303</a><span class="line-code">                    <span class="kw">crate</span>::<span class="macro">println</span>!(<span class="string">&quot;ok   {}&quot;</span>, name);</span></div>
+<div class="src-line" id="304"><a class="line-no" href="#304">304</a><span class="line-code">                }</span></div>
+<div class="src-line" id="305"><a class="line-no" href="#305">305</a><span class="line-code">                passed += <span class="number">1</span>;</span></div>
+<div class="src-line" id="306"><a class="line-no" href="#306">306</a><span class="line-code">            }</span></div>
+<div class="src-line" id="307"><a class="line-no" href="#307">307</a><span class="line-code">            Some(w) =&gt; {</span></div>
+<div class="src-line" id="308"><a class="line-no" href="#308">308</a><span class="line-code">                <span class="kw">if</span> color {</span></div>
+<div class="src-line" id="309"><a class="line-no" href="#309">309</a><span class="line-code">                    <span class="kw">crate</span>::<span class="macro">println</span>!(<span class="string">&quot;\x1b[1;31m--- FAIL:\x1b[0m {}&quot;</span>, name);</span></div>
+<div class="src-line" id="310"><a class="line-no" href="#310">310</a><span class="line-code">                } <span class="kw">else</span> {</span></div>
+<div class="src-line" id="311"><a class="line-no" href="#311">311</a><span class="line-code">                    <span class="kw">crate</span>::<span class="macro">println</span>!(<span class="string">&quot;--- FAIL: {}&quot;</span>, name);</span></div>
 <div class="src-line" id="312"><a class="line-no" href="#312">312</a><span class="line-code">                }</span></div>
-<div class="src-line" id="313"><a class="line-no" href="#313">313</a><span class="line-code">                Some(w) =&gt; {</span></div>
-<div class="src-line" id="314"><a class="line-no" href="#314">314</a><span class="line-code">                    <span class="comment">// (Its output indented, as go test prints a failed</span></span></div>
-<div class="src-line" id="315"><a class="line-no" href="#315">315</a><span class="line-code">                    <span class="comment">// test's log.)</span></span></div>
-<div class="src-line" id="316"><a class="line-no" href="#316">316</a><span class="line-code">                    <span class="kw">crate</span>::<span class="macro">println</span>!(<span class="string">&quot;--- FAIL: {}&quot;</span>, name);</span></div>
-<div class="src-line" id="317"><a class="line-no" href="#317">317</a><span class="line-code">                    <span class="kw">for</span> line <span class="kw">in</span> String::from_utf8_lossy(&amp;out).lines() {</span></div>
-<div class="src-line" id="318"><a class="line-no" href="#318">318</a><span class="line-code">                        <span class="kw">crate</span>::<span class="macro">println</span>!(<span class="string">&quot;    {}&quot;</span>, line);</span></div>
-<div class="src-line" id="319"><a class="line-no" href="#319">319</a><span class="line-code">                    }</span></div>
-<div class="src-line" id="320"><a class="line-no" href="#320">320</a><span class="line-code">                    <span class="kw">if</span> w.len() &gt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="321"><a class="line-no" href="#321">321</a><span class="line-code">                        <span class="kw">crate</span>::<span class="macro">println</span>!(<span class="string">&quot;    note: {}&quot;</span>, w);</span></div>
-<div class="src-line" id="322"><a class="line-no" href="#322">322</a><span class="line-code">                    }</span></div>
-<div class="src-line" id="323"><a class="line-no" href="#323">323</a><span class="line-code">                    failed += <span class="number">1</span>;</span></div>
-<div class="src-line" id="324"><a class="line-no" href="#324">324</a><span class="line-code">                }</span></div>
-<div class="src-line" id="325"><a class="line-no" href="#325">325</a><span class="line-code">            }</span></div>
-<div class="src-line" id="326"><a class="line-no" href="#326">326</a><span class="line-code">            shown += <span class="number">1</span>;</span></div>
-<div class="src-line" id="327"><a class="line-no" href="#327">327</a><span class="line-code">        }</span></div>
-<div class="src-line" id="328"><a class="line-no" href="#328">328</a><span class="line-code">        <span class="kw">if</span> received == queue.len() {</span></div>
-<div class="src-line" id="329"><a class="line-no" href="#329">329</a><span class="line-code">            <span class="kw">break</span>;</span></div>
-<div class="src-line" id="330"><a class="line-no" href="#330">330</a><span class="line-code">        }</span></div>
-<div class="src-line" id="331"><a class="line-no" href="#331">331</a><span class="line-code">        <span class="kw">let</span> (k, why, out) = <span class="kw">match</span> done_rx.recv() {</span></div>
-<div class="src-line" id="332"><a class="line-no" href="#332">332</a><span class="line-code">            Ok(r) =&gt; r,</span></div>
-<div class="src-line" id="333"><a class="line-no" href="#333">333</a><span class="line-code">            Err(_) =&gt; <span class="kw">break</span>,</span></div>
-<div class="src-line" id="334"><a class="line-no" href="#334">334</a><span class="line-code">        };</span></div>
-<div class="src-line" id="335"><a class="line-no" href="#335">335</a><span class="line-code">        running.lock().unwrap()[k] = <span class="kw-2">false</span>;</span></div>
-<div class="src-line" id="336"><a class="line-no" href="#336">336</a><span class="line-code">        results[k] = Some((why, out));</span></div>
-<div class="src-line" id="337"><a class="line-no" href="#337">337</a><span class="line-code">        received += <span class="number">1</span>;</span></div>
-<div class="src-line" id="338"><a class="line-no" href="#338">338</a><span class="line-code">        active -= <span class="number">1</span>;</span></div>
-<div class="src-line" id="339"><a class="line-no" href="#339">339</a><span class="line-code">    }</span></div>
-<div class="src-line" id="340"><a class="line-no" href="#340">340</a><span class="line-code">    <span class="kw">if</span> ignored &gt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="341"><a class="line-no" href="#341">341</a><span class="line-code">        <span class="kw">crate</span>::<span class="macro">println</span>!(<span class="string">&quot;{} passed, {} failed, {} ignored&quot;</span>, passed, failed, ignored);</span></div>
-<div class="src-line" id="342"><a class="line-no" href="#342">342</a><span class="line-code">    } <span class="kw">else</span> {</span></div>
-<div class="src-line" id="343"><a class="line-no" href="#343">343</a><span class="line-code">        <span class="kw">crate</span>::<span class="macro">println</span>!(<span class="string">&quot;{} passed, {} failed&quot;</span>, passed, failed);</span></div>
-<div class="src-line" id="344"><a class="line-no" href="#344">344</a><span class="line-code">    }</span></div>
-<div class="src-line" id="345"><a class="line-no" href="#345">345</a><span class="line-code">    <span class="kw">crate</span>::io::flush_stdout();</span></div>
-<div class="src-line" id="346"><a class="line-no" href="#346">346</a><span class="line-code">    <span class="kw">if</span> failed &gt; <span class="number">0</span> { <span class="number">1</span> } <span class="kw">else</span> { <span class="number">0</span> }</span></div>
-<div class="src-line" id="347"><a class="line-no" href="#347">347</a><span class="line-code">}</span></div>
-<div class="src-line" id="348"><a class="line-no" href="#348">348</a><span class="line-code"></span></div>
-<div class="src-line" id="349"><a class="line-no" href="#349">349</a><span class="line-code"><span class="comment">// After ns: the tests running and their output so far; exits with 2 (as</span></span></div>
-<div class="src-line" id="350"><a class="line-no" href="#350">350</a><span class="line-code"><span class="comment">// go test's -test.timeout).</span></span></div>
-<div class="src-line" id="351"><a class="line-no" href="#351">351</a><span class="line-code"><span class="attr">#[cfg(target_os = &quot;js&quot;)]</span></span></div>
-<div class="src-line" id="352"><a class="line-no" href="#352">352</a><span class="line-code"><span class="kw">fn</span> watchdog(</span></div>
-<div class="src-line" id="353"><a class="line-no" href="#353">353</a><span class="line-code">    _ns: u64,</span></div>
-<div class="src-line" id="354"><a class="line-no" href="#354">354</a><span class="line-code">    _names: &amp;[&amp;str],</span></div>
-<div class="src-line" id="355"><a class="line-no" href="#355">355</a><span class="line-code">    _sel: &amp;Vec&lt;usize&gt;,</span></div>
-<div class="src-line" id="356"><a class="line-no" href="#356">356</a><span class="line-code">    _caps: &amp;Vec&lt;Option&lt;Capture&gt;&gt;,</span></div>
-<div class="src-line" id="357"><a class="line-no" href="#357">357</a><span class="line-code">    _running: Arc&lt;Mutex&lt;Vec&lt;bool&gt;&gt;&gt;,</span></div>
-<div class="src-line" id="358"><a class="line-no" href="#358">358</a><span class="line-code">) {</span></div>
-<div class="src-line" id="359"><a class="line-no" href="#359">359</a><span class="line-code">}</span></div>
-<div class="src-line" id="360"><a class="line-no" href="#360">360</a><span class="line-code"></span></div>
-<div class="src-line" id="361"><a class="line-no" href="#361">361</a><span class="line-code"><span class="attr">#[cfg(not(target_os = &quot;js&quot;))]</span></span></div>
-<div class="src-line" id="362"><a class="line-no" href="#362">362</a><span class="line-code"><span class="kw">fn</span> watchdog(</span></div>
-<div class="src-line" id="363"><a class="line-no" href="#363">363</a><span class="line-code">    ns: u64,</span></div>
-<div class="src-line" id="364"><a class="line-no" href="#364">364</a><span class="line-code">    names: &amp;[&amp;str],</span></div>
-<div class="src-line" id="365"><a class="line-no" href="#365">365</a><span class="line-code">    sel: &amp;Vec&lt;usize&gt;,</span></div>
-<div class="src-line" id="366"><a class="line-no" href="#366">366</a><span class="line-code">    caps: &amp;Vec&lt;Option&lt;Capture&gt;&gt;,</span></div>
-<div class="src-line" id="367"><a class="line-no" href="#367">367</a><span class="line-code">    running: Arc&lt;Mutex&lt;Vec&lt;bool&gt;&gt;&gt;,</span></div>
-<div class="src-line" id="368"><a class="line-no" href="#368">368</a><span class="line-code">) {</span></div>
-<div class="src-line" id="369"><a class="line-no" href="#369">369</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> all: Vec&lt;(String, Option&lt;Capture&gt;)&gt; = Vec::new();</span></div>
-<div class="src-line" id="370"><a class="line-no" href="#370">370</a><span class="line-code">    <span class="kw">for</span> k <span class="kw">in</span> <span class="number">0</span>..sel.len() {</span></div>
-<div class="src-line" id="371"><a class="line-no" href="#371">371</a><span class="line-code">        all.push((String::from(names[sel[k]]), caps[k].clone()));</span></div>
-<div class="src-line" id="372"><a class="line-no" href="#372">372</a><span class="line-code">    }</span></div>
-<div class="src-line" id="373"><a class="line-no" href="#373">373</a><span class="line-code">    <span class="kw">let</span> _ = <span class="kw">crate</span>::thread::spawn(<span class="kw">move</span> || {</span></div>
-<div class="src-line" id="374"><a class="line-no" href="#374">374</a><span class="line-code">        <span class="kw">crate</span>::thread::sleep(<span class="kw">crate</span>::time::Duration::from_nanos(ns));</span></div>
-<div class="src-line" id="375"><a class="line-no" href="#375">375</a><span class="line-code">        <span class="kw">let</span> run = running.lock().unwrap().clone();</span></div>
-<div class="src-line" id="376"><a class="line-no" href="#376">376</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> text =</span></div>
-<div class="src-line" id="377"><a class="line-no" href="#377">377</a><span class="line-code">            <span class="kw">crate</span>::<span class="macro">format</span>!(<span class="string">&quot;panic: test timed out after {}s\nrunning tests:\n&quot;</span>, ns / <span class="number">1000000000</span>);</span></div>
-<div class="src-line" id="378"><a class="line-no" href="#378">378</a><span class="line-code">        <span class="kw">for</span> k <span class="kw">in</span> <span class="number">0</span>..all.len() {</span></div>
-<div class="src-line" id="379"><a class="line-no" href="#379">379</a><span class="line-code">            <span class="kw">if</span> run[k] {</span></div>
-<div class="src-line" id="380"><a class="line-no" href="#380">380</a><span class="line-code">                text.push_str(&amp;<span class="kw">crate</span>::<span class="macro">format</span>!(<span class="string">&quot;\t{}\n&quot;</span>, all[k].<span class="number">0</span>));</span></div>
-<div class="src-line" id="381"><a class="line-no" href="#381">381</a><span class="line-code">            }</span></div>
-<div class="src-line" id="382"><a class="line-no" href="#382">382</a><span class="line-code">        }</span></div>
-<div class="src-line" id="383"><a class="line-no" href="#383">383</a><span class="line-code">        <span class="kw">for</span> k <span class="kw">in</span> <span class="number">0</span>..all.len() {</span></div>
-<div class="src-line" id="384"><a class="line-no" href="#384">384</a><span class="line-code">            <span class="kw">if</span> run[k] &amp;&amp; all[k].<span class="number">1</span>.is_some() {</span></div>
-<div class="src-line" id="385"><a class="line-no" href="#385">385</a><span class="line-code">                text.push_str(&amp;<span class="kw">crate</span>::<span class="macro">format</span>!(<span class="string">&quot;--- output of {}:\n&quot;</span>, all[k].<span class="number">0</span>));</span></div>
-<div class="src-line" id="386"><a class="line-no" href="#386">386</a><span class="line-code">                <span class="kw">let</span> out = taken(&amp;all[k].<span class="number">1</span>);</span></div>
-<div class="src-line" id="387"><a class="line-no" href="#387">387</a><span class="line-code">                <span class="kw">for</span> line <span class="kw">in</span> String::from_utf8_lossy(&amp;out).lines() {</span></div>
-<div class="src-line" id="388"><a class="line-no" href="#388">388</a><span class="line-code">                    text.push_str(&amp;<span class="kw">crate</span>::<span class="macro">format</span>!(<span class="string">&quot;    {}\n&quot;</span>, line));</span></div>
-<div class="src-line" id="389"><a class="line-no" href="#389">389</a><span class="line-code">                }</span></div>
-<div class="src-line" id="390"><a class="line-no" href="#390">390</a><span class="line-code">            }</span></div>
-<div class="src-line" id="391"><a class="line-no" href="#391">391</a><span class="line-code">        }</span></div>
-<div class="src-line" id="392"><a class="line-no" href="#392">392</a><span class="line-code">        <span class="kw">crate</span>::<span class="macro">eprint</span>!(<span class="string">&quot;{}&quot;</span>, text);</span></div>
-<div class="src-line" id="393"><a class="line-no" href="#393">393</a><span class="line-code">        <span class="kw">crate</span>::process::exit(<span class="number">2</span>);</span></div>
-<div class="src-line" id="394"><a class="line-no" href="#394">394</a><span class="line-code">    });</span></div>
-<div class="src-line" id="395"><a class="line-no" href="#395">395</a><span class="line-code">}</span></div>
+<div class="src-line" id="313"><a class="line-no" href="#313">313</a><span class="line-code">                <span class="kw">for</span> line <span class="kw">in</span> String::from_utf8_lossy(&amp;out).lines() {</span></div>
+<div class="src-line" id="314"><a class="line-no" href="#314">314</a><span class="line-code">                    <span class="kw">crate</span>::<span class="macro">println</span>!(<span class="string">&quot;    {}&quot;</span>, line);</span></div>
+<div class="src-line" id="315"><a class="line-no" href="#315">315</a><span class="line-code">                }</span></div>
+<div class="src-line" id="316"><a class="line-no" href="#316">316</a><span class="line-code">                <span class="kw">if</span> !w.is_empty() {</span></div>
+<div class="src-line" id="317"><a class="line-no" href="#317">317</a><span class="line-code">                    <span class="kw">crate</span>::<span class="macro">println</span>!(<span class="string">&quot;    note: {}&quot;</span>, w);</span></div>
+<div class="src-line" id="318"><a class="line-no" href="#318">318</a><span class="line-code">                }</span></div>
+<div class="src-line" id="319"><a class="line-no" href="#319">319</a><span class="line-code">                failed += <span class="number">1</span>;</span></div>
+<div class="src-line" id="320"><a class="line-no" href="#320">320</a><span class="line-code">            }</span></div>
+<div class="src-line" id="321"><a class="line-no" href="#321">321</a><span class="line-code">        }</span></div>
+<div class="src-line" id="322"><a class="line-no" href="#322">322</a><span class="line-code">        <span class="kw">crate</span>::io::flush_stdout();</span></div>
+<div class="src-line" id="323"><a class="line-no" href="#323">323</a><span class="line-code">    }</span></div>
+<div class="src-line" id="324"><a class="line-no" href="#324">324</a><span class="line-code">    <span class="kw">for</span> k <span class="kw">in</span> <span class="number">0</span>..sel.len() {</span></div>
+<div class="src-line" id="325"><a class="line-no" href="#325">325</a><span class="line-code">        <span class="kw">if</span> <span class="kw">let</span> Some(r) = &amp;skip[k] {</span></div>
+<div class="src-line" id="326"><a class="line-no" href="#326">326</a><span class="line-code">            <span class="kw">let</span> name = names[sel[k]];</span></div>
+<div class="src-line" id="327"><a class="line-no" href="#327">327</a><span class="line-code">            <span class="kw">let</span> tag = <span class="kw">if</span> color {</span></div>
+<div class="src-line" id="328"><a class="line-no" href="#328">328</a><span class="line-code">                <span class="string">&quot;\x1b[1;33mignored\x1b[0m&quot;</span></span></div>
+<div class="src-line" id="329"><a class="line-no" href="#329">329</a><span class="line-code">            } <span class="kw">else</span> {</span></div>
+<div class="src-line" id="330"><a class="line-no" href="#330">330</a><span class="line-code">                <span class="string">&quot;ignored&quot;</span></span></div>
+<div class="src-line" id="331"><a class="line-no" href="#331">331</a><span class="line-code">            };</span></div>
+<div class="src-line" id="332"><a class="line-no" href="#332">332</a><span class="line-code">            <span class="kw">if</span> !r.is_empty() {</span></div>
+<div class="src-line" id="333"><a class="line-no" href="#333">333</a><span class="line-code">                <span class="kw">crate</span>::<span class="macro">println</span>!(<span class="string">&quot;{} {}, {}&quot;</span>, tag, name, r);</span></div>
+<div class="src-line" id="334"><a class="line-no" href="#334">334</a><span class="line-code">            } <span class="kw">else</span> {</span></div>
+<div class="src-line" id="335"><a class="line-no" href="#335">335</a><span class="line-code">                <span class="kw">crate</span>::<span class="macro">println</span>!(<span class="string">&quot;{} {}&quot;</span>, tag, name);</span></div>
+<div class="src-line" id="336"><a class="line-no" href="#336">336</a><span class="line-code">            }</span></div>
+<div class="src-line" id="337"><a class="line-no" href="#337">337</a><span class="line-code">            <span class="kw">crate</span>::io::flush_stdout();</span></div>
+<div class="src-line" id="338"><a class="line-no" href="#338">338</a><span class="line-code">            ignored += <span class="number">1</span>;</span></div>
+<div class="src-line" id="339"><a class="line-no" href="#339">339</a><span class="line-code">        }</span></div>
+<div class="src-line" id="340"><a class="line-no" href="#340">340</a><span class="line-code">    }</span></div>
+<div class="src-line" id="341"><a class="line-no" href="#341">341</a><span class="line-code">    <span class="kw">if</span> ignored &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="342"><a class="line-no" href="#342">342</a><span class="line-code">        <span class="kw">crate</span>::<span class="macro">println</span>!(<span class="string">&quot;{} passed, {} failed, {} ignored&quot;</span>, passed, failed, ignored);</span></div>
+<div class="src-line" id="343"><a class="line-no" href="#343">343</a><span class="line-code">    } <span class="kw">else</span> {</span></div>
+<div class="src-line" id="344"><a class="line-no" href="#344">344</a><span class="line-code">        <span class="kw">crate</span>::<span class="macro">println</span>!(<span class="string">&quot;{} passed, {} failed&quot;</span>, passed, failed);</span></div>
+<div class="src-line" id="345"><a class="line-no" href="#345">345</a><span class="line-code">    }</span></div>
+<div class="src-line" id="346"><a class="line-no" href="#346">346</a><span class="line-code">    <span class="kw">crate</span>::io::flush_stdout();</span></div>
+<div class="src-line" id="347"><a class="line-no" href="#347">347</a><span class="line-code">    <span class="kw">if</span> failed &gt; <span class="number">0</span> { <span class="number">1</span> } <span class="kw">else</span> { <span class="number">0</span> }</span></div>
+<div class="src-line" id="348"><a class="line-no" href="#348">348</a><span class="line-code">}</span></div>
+<div class="src-line" id="349"><a class="line-no" href="#349">349</a><span class="line-code"></span></div>
+<div class="src-line" id="350"><a class="line-no" href="#350">350</a><span class="line-code"><span class="kw">fn</span> stdout_color() -&gt; bool {</span></div>
+<div class="src-line" id="351"><a class="line-no" href="#351">351</a><span class="line-code">    <span class="kw">if</span> <span class="kw">crate</span>::env::var_os(<span class="string">&quot;NO_COLOR&quot;</span>).is_some() {</span></div>
+<div class="src-line" id="352"><a class="line-no" href="#352">352</a><span class="line-code">        <span class="kw">return</span> <span class="kw-2">false</span>;</span></div>
+<div class="src-line" id="353"><a class="line-no" href="#353">353</a><span class="line-code">    }</span></div>
+<div class="src-line" id="354"><a class="line-no" href="#354">354</a><span class="line-code">    <span class="kw">if</span> <span class="kw">let</span> Some(t) = <span class="kw">crate</span>::env::var_os(<span class="string">&quot;TERM&quot;</span>) {</span></div>
+<div class="src-line" id="355"><a class="line-no" href="#355">355</a><span class="line-code">        <span class="kw">if</span> t.to_str() == Some(<span class="string">&quot;dumb&quot;</span>) {</span></div>
+<div class="src-line" id="356"><a class="line-no" href="#356">356</a><span class="line-code">            <span class="kw">return</span> <span class="kw-2">false</span>;</span></div>
+<div class="src-line" id="357"><a class="line-no" href="#357">357</a><span class="line-code">        }</span></div>
+<div class="src-line" id="358"><a class="line-no" href="#358">358</a><span class="line-code">    }</span></div>
+<div class="src-line" id="359"><a class="line-no" href="#359">359</a><span class="line-code">    <span class="kw">crate</span>::io::IsTerminal::is_terminal(&amp;<span class="kw">crate</span>::io::stdout())</span></div>
+<div class="src-line" id="360"><a class="line-no" href="#360">360</a><span class="line-code">}</span></div>
+<div class="src-line" id="361"><a class="line-no" href="#361">361</a><span class="line-code"></span></div>
+<div class="src-line" id="362"><a class="line-no" href="#362">362</a><span class="line-code"><span class="comment">// After ns: the tests running and their output so far; exits with 2 (as</span></span></div>
+<div class="src-line" id="363"><a class="line-no" href="#363">363</a><span class="line-code"><span class="comment">// go test's -test.timeout).</span></span></div>
+<div class="src-line" id="364"><a class="line-no" href="#364">364</a><span class="line-code"><span class="attr">#[cfg(target_os = &quot;js&quot;)]</span></span></div>
+<div class="src-line" id="365"><a class="line-no" href="#365">365</a><span class="line-code"><span class="kw">fn</span> watchdog(</span></div>
+<div class="src-line" id="366"><a class="line-no" href="#366">366</a><span class="line-code">    _ns: u64,</span></div>
+<div class="src-line" id="367"><a class="line-no" href="#367">367</a><span class="line-code">    _names: &amp;[&amp;str],</span></div>
+<div class="src-line" id="368"><a class="line-no" href="#368">368</a><span class="line-code">    _sel: &amp;[usize],</span></div>
+<div class="src-line" id="369"><a class="line-no" href="#369">369</a><span class="line-code">    _caps: &amp;[Option&lt;Capture&gt;],</span></div>
+<div class="src-line" id="370"><a class="line-no" href="#370">370</a><span class="line-code">    _running: Arc&lt;Mutex&lt;Vec&lt;bool&gt;&gt;&gt;,</span></div>
+<div class="src-line" id="371"><a class="line-no" href="#371">371</a><span class="line-code">) {</span></div>
+<div class="src-line" id="372"><a class="line-no" href="#372">372</a><span class="line-code">}</span></div>
+<div class="src-line" id="373"><a class="line-no" href="#373">373</a><span class="line-code"></span></div>
+<div class="src-line" id="374"><a class="line-no" href="#374">374</a><span class="line-code"><span class="attr">#[cfg(not(target_os = &quot;js&quot;))]</span></span></div>
+<div class="src-line" id="375"><a class="line-no" href="#375">375</a><span class="line-code"><span class="kw">fn</span> watchdog(</span></div>
+<div class="src-line" id="376"><a class="line-no" href="#376">376</a><span class="line-code">    ns: u64,</span></div>
+<div class="src-line" id="377"><a class="line-no" href="#377">377</a><span class="line-code">    names: &amp;[&amp;str],</span></div>
+<div class="src-line" id="378"><a class="line-no" href="#378">378</a><span class="line-code">    sel: &amp;[usize],</span></div>
+<div class="src-line" id="379"><a class="line-no" href="#379">379</a><span class="line-code">    caps: &amp;[Option&lt;Capture&gt;],</span></div>
+<div class="src-line" id="380"><a class="line-no" href="#380">380</a><span class="line-code">    running: Arc&lt;Mutex&lt;Vec&lt;bool&gt;&gt;&gt;,</span></div>
+<div class="src-line" id="381"><a class="line-no" href="#381">381</a><span class="line-code">) {</span></div>
+<div class="src-line" id="382"><a class="line-no" href="#382">382</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> all: Vec&lt;(String, Option&lt;Capture&gt;)&gt; = Vec::new();</span></div>
+<div class="src-line" id="383"><a class="line-no" href="#383">383</a><span class="line-code">    <span class="kw">for</span> k <span class="kw">in</span> <span class="number">0</span>..sel.len() {</span></div>
+<div class="src-line" id="384"><a class="line-no" href="#384">384</a><span class="line-code">        all.push((String::from(names[sel[k]]), caps[k].clone()));</span></div>
+<div class="src-line" id="385"><a class="line-no" href="#385">385</a><span class="line-code">    }</span></div>
+<div class="src-line" id="386"><a class="line-no" href="#386">386</a><span class="line-code">    <span class="kw">let</span> _ = <span class="kw">crate</span>::thread::spawn(<span class="kw">move</span> || {</span></div>
+<div class="src-line" id="387"><a class="line-no" href="#387">387</a><span class="line-code">        <span class="kw">crate</span>::thread::sleep(<span class="kw">crate</span>::time::Duration::from_nanos(ns));</span></div>
+<div class="src-line" id="388"><a class="line-no" href="#388">388</a><span class="line-code">        <span class="kw">let</span> run = running.lock().unwrap().clone();</span></div>
+<div class="src-line" id="389"><a class="line-no" href="#389">389</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> text =</span></div>
+<div class="src-line" id="390"><a class="line-no" href="#390">390</a><span class="line-code">            <span class="kw">crate</span>::<span class="macro">format</span>!(<span class="string">&quot;panic: test timed out after {}s\nrunning tests:\n&quot;</span>, ns / <span class="number">1000000000</span>);</span></div>
+<div class="src-line" id="391"><a class="line-no" href="#391">391</a><span class="line-code">        <span class="kw">for</span> k <span class="kw">in</span> <span class="number">0</span>..all.len() {</span></div>
+<div class="src-line" id="392"><a class="line-no" href="#392">392</a><span class="line-code">            <span class="kw">if</span> run[k] {</span></div>
+<div class="src-line" id="393"><a class="line-no" href="#393">393</a><span class="line-code">                text.push(<span class="string">'\t'</span>);</span></div>
+<div class="src-line" id="394"><a class="line-no" href="#394">394</a><span class="line-code">                text.push_str(&amp;all[k].<span class="number">0</span>);</span></div>
+<div class="src-line" id="395"><a class="line-no" href="#395">395</a><span class="line-code">                text.push(<span class="string">'\n'</span>);</span></div>
+<div class="src-line" id="396"><a class="line-no" href="#396">396</a><span class="line-code">            }</span></div>
+<div class="src-line" id="397"><a class="line-no" href="#397">397</a><span class="line-code">        }</span></div>
+<div class="src-line" id="398"><a class="line-no" href="#398">398</a><span class="line-code">        <span class="kw">for</span> k <span class="kw">in</span> <span class="number">0</span>..all.len() {</span></div>
+<div class="src-line" id="399"><a class="line-no" href="#399">399</a><span class="line-code">            <span class="kw">if</span> run[k] &amp;&amp; all[k].<span class="number">1</span>.is_some() {</span></div>
+<div class="src-line" id="400"><a class="line-no" href="#400">400</a><span class="line-code">                text.push_str(<span class="string">&quot;--- output of &quot;</span>);</span></div>
+<div class="src-line" id="401"><a class="line-no" href="#401">401</a><span class="line-code">                text.push_str(&amp;all[k].<span class="number">0</span>);</span></div>
+<div class="src-line" id="402"><a class="line-no" href="#402">402</a><span class="line-code">                text.push_str(<span class="string">&quot;:\n&quot;</span>);</span></div>
+<div class="src-line" id="403"><a class="line-no" href="#403">403</a><span class="line-code">                <span class="kw">let</span> out = taken(&amp;all[k].<span class="number">1</span>);</span></div>
+<div class="src-line" id="404"><a class="line-no" href="#404">404</a><span class="line-code">                <span class="kw">for</span> line <span class="kw">in</span> String::from_utf8_lossy(&amp;out).lines() {</span></div>
+<div class="src-line" id="405"><a class="line-no" href="#405">405</a><span class="line-code">                    text.push_str(<span class="string">&quot;    &quot;</span>);</span></div>
+<div class="src-line" id="406"><a class="line-no" href="#406">406</a><span class="line-code">                    text.push_str(line);</span></div>
+<div class="src-line" id="407"><a class="line-no" href="#407">407</a><span class="line-code">                    text.push(<span class="string">'\n'</span>);</span></div>
+<div class="src-line" id="408"><a class="line-no" href="#408">408</a><span class="line-code">                }</span></div>
+<div class="src-line" id="409"><a class="line-no" href="#409">409</a><span class="line-code">            }</span></div>
+<div class="src-line" id="410"><a class="line-no" href="#410">410</a><span class="line-code">        }</span></div>
+<div class="src-line" id="411"><a class="line-no" href="#411">411</a><span class="line-code">        <span class="kw">crate</span>::<span class="macro">eprint</span>!(<span class="string">&quot;{}&quot;</span>, text);</span></div>
+<div class="src-line" id="412"><a class="line-no" href="#412">412</a><span class="line-code">        <span class="kw">crate</span>::process::exit(<span class="number">2</span>);</span></div>
+<div class="src-line" id="413"><a class="line-no" href="#413">413</a><span class="line-code">    });</span></div>
+<div class="src-line" id="414"><a class="line-no" href="#414">414</a><span class="line-code">}</span></div>
 </div>
 </section>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.6.0" data-fero-registry-depth="3" src="../../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.7.0" data-fero-registry-depth="3" src="../../../../versions.js"></script>
 </body></html>

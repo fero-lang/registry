@@ -605,545 +605,548 @@
 <div class="src-line" id="476"><a class="line-no" href="#476">476</a><span class="line-code">}</span></div>
 <div class="src-line" id="477"><a class="line-no" href="#477">477</a><span class="line-code"></span></div>
 <div class="src-line" id="478"><a class="line-no" href="#478">478</a><span class="line-code"><span class="kw">static</span> RUNTIME: OnceLock&lt;Runtime&gt; = OnceLock::new();</span></div>
-<div class="src-line" id="479"><a class="line-no" href="#479">479</a><span class="line-code"><span class="kw">static</span> STARTED: AtomicBool = AtomicBool::new(<span class="kw-2">false</span>);</span></div>
-<div class="src-line" id="480"><a class="line-no" href="#480">480</a><span class="line-code"></span></div>
-<div class="src-line" id="481"><a class="line-no" href="#481">481</a><span class="line-code"><span class="comment">// This thread's worker (its index + 1; 0: not a worker), the task its</span></span></div>
-<div class="src-line" id="482"><a class="line-no" href="#482">482</a><span class="line-code"><span class="comment">// running task woke last (run next), and how many times in a row that</span></span></div>
-<div class="src-line" id="483"><a class="line-no" href="#483">483</a><span class="line-code"><span class="comment">// slot was used.</span></span></div>
-<div class="src-line" id="484"><a class="line-no" href="#484">484</a><span class="line-code"><span class="attr">#[thread_local]</span></span></div>
-<div class="src-line" id="485"><a class="line-no" href="#485">485</a><span class="line-code"><span class="kw">static</span> WORKER: Cell&lt;usize&gt; = Cell::new(<span class="number">0</span>);</span></div>
-<div class="src-line" id="486"><a class="line-no" href="#486">486</a><span class="line-code"><span class="attr">#[thread_local]</span></span></div>
-<div class="src-line" id="487"><a class="line-no" href="#487">487</a><span class="line-code"><span class="kw">static</span> LIFO: Cell&lt;Option&lt;Arc&lt;Task&gt;&gt;&gt; = Cell::new(None);</span></div>
-<div class="src-line" id="488"><a class="line-no" href="#488">488</a><span class="line-code"><span class="attr">#[thread_local]</span></span></div>
-<div class="src-line" id="489"><a class="line-no" href="#489">489</a><span class="line-code"><span class="kw">static</span> LIFO_RUNS: Cell&lt;usize&gt; = Cell::new(<span class="number">0</span>);</span></div>
-<div class="src-line" id="490"><a class="line-no" href="#490">490</a><span class="line-code"></span></div>
-<div class="src-line" id="491"><a class="line-no" href="#491">491</a><span class="line-code"><span class="comment">// How many times in a row the LIFO slot is run before the queue (tokio's</span></span></div>
-<div class="src-line" id="492"><a class="line-no" href="#492">492</a><span class="line-code"><span class="comment">// MAX_LIFO_POLLS_PER_TICK).</span></span></div>
-<div class="src-line" id="493"><a class="line-no" href="#493">493</a><span class="line-code"><span class="kw">const</span> LIFO_LIMIT: usize = <span class="number">3</span>;</span></div>
-<div class="src-line" id="494"><a class="line-no" href="#494">494</a><span class="line-code"><span class="comment">// Every this many tasks a worker looks at the shared queue and the timers</span></span></div>
-<div class="src-line" id="495"><a class="line-no" href="#495">495</a><span class="line-code"><span class="comment">// first (Go's and tokio's 61).</span></span></div>
-<div class="src-line" id="496"><a class="line-no" href="#496">496</a><span class="line-code"><span class="kw">const</span> FAIRNESS: usize = <span class="number">61</span>;</span></div>
-<div class="src-line" id="497"><a class="line-no" href="#497">497</a><span class="line-code"></span></div>
-<div class="src-line" id="498"><a class="line-no" href="#498">498</a><span class="line-code"><span class="doccomment">/// The runtime (made, and its workers started, on first use).</span></span></div>
-<div class="src-line" id="499"><a class="line-no" href="#499">499</a><span class="line-code"><span class="attr">#[cfg(not(target_os = &quot;js&quot;))]</span></span></div>
-<div class="src-line" id="500"><a class="line-no" href="#500">500</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> runtime() -&gt; &amp;<span class="lifetime">'static</span> Runtime {</span></div>
-<div class="src-line" id="501"><a class="line-no" href="#501">501</a><span class="line-code">    <span class="kw">let</span> rt = RUNTIME.get_or_init(Runtime::new);</span></div>
-<div class="src-line" id="502"><a class="line-no" href="#502">502</a><span class="line-code">    <span class="kw">if</span> !STARTED.load(Ordering::Acquire) &amp;&amp; !STARTED.swap(<span class="kw-2">true</span>, Ordering::AcqRel) {</span></div>
-<div class="src-line" id="503"><a class="line-no" href="#503">503</a><span class="line-code">        <span class="kw">for</span> i <span class="kw">in</span> <span class="number">0</span>..rt.locals.len() {</span></div>
-<div class="src-line" id="504"><a class="line-no" href="#504">504</a><span class="line-code">            <span class="kw">let</span> k = i;</span></div>
-<div class="src-line" id="505"><a class="line-no" href="#505">505</a><span class="line-code">            <span class="kw">let</span> r = <span class="kw">crate</span>::thread::Builder::new()</span></div>
-<div class="src-line" id="506"><a class="line-no" href="#506">506</a><span class="line-code">                .name(String::from(<span class="string">&quot;async-worker&quot;</span>))</span></div>
-<div class="src-line" id="507"><a class="line-no" href="#507">507</a><span class="line-code">                .spawn(<span class="kw">move</span> || worker(rt, k));</span></div>
-<div class="src-line" id="508"><a class="line-no" href="#508">508</a><span class="line-code">            <span class="kw">if</span> <span class="kw">let</span> Err(e) = r {</span></div>
-<div class="src-line" id="509"><a class="line-no" href="#509">509</a><span class="line-code">                <span class="kw">crate</span>::panic::<span class="macro">panic</span>!(<span class="string">&quot;failed to start an async worker thread: {}&quot;</span>, e);</span></div>
-<div class="src-line" id="510"><a class="line-no" href="#510">510</a><span class="line-code">            }</span></div>
-<div class="src-line" id="511"><a class="line-no" href="#511">511</a><span class="line-code">        }</span></div>
-<div class="src-line" id="512"><a class="line-no" href="#512">512</a><span class="line-code">    }</span></div>
-<div class="src-line" id="513"><a class="line-no" href="#513">513</a><span class="line-code">    rt</span></div>
-<div class="src-line" id="514"><a class="line-no" href="#514">514</a><span class="line-code">}</span></div>
-<div class="src-line" id="515"><a class="line-no" href="#515">515</a><span class="line-code"></span></div>
-<div class="src-line" id="516"><a class="line-no" href="#516">516</a><span class="line-code"><span class="doccomment">/// On js-wasm32 (single-threaded): no worker threads; block_on and</span></span></div>
-<div class="src-line" id="517"><a class="line-no" href="#517">517</a><span class="line-code"><span class="doccomment">/// std::js::lib_main drive ready tasks and timers directly via step_js.</span></span></div>
-<div class="src-line" id="518"><a class="line-no" href="#518">518</a><span class="line-code"><span class="attr">#[cfg(target_os = &quot;js&quot;)]</span></span></div>
-<div class="src-line" id="519"><a class="line-no" href="#519">519</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> runtime() -&gt; &amp;<span class="lifetime">'static</span> Runtime {</span></div>
-<div class="src-line" id="520"><a class="line-no" href="#520">520</a><span class="line-code">    RUNTIME.get_or_init(Runtime::new)</span></div>
-<div class="src-line" id="521"><a class="line-no" href="#521">521</a><span class="line-code">}</span></div>
-<div class="src-line" id="522"><a class="line-no" href="#522">522</a><span class="line-code"></span></div>
-<div class="src-line" id="523"><a class="line-no" href="#523">523</a><span class="line-code"><span class="attr">#[cfg(target_os = &quot;js&quot;)]</span></span></div>
-<div class="src-line" id="524"><a class="line-no" href="#524">524</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> step_js() -&gt; bool {</span></div>
-<div class="src-line" id="525"><a class="line-no" href="#525">525</a><span class="line-code">    <span class="kw">let</span> rt = runtime();</span></div>
-<div class="src-line" id="526"><a class="line-no" href="#526">526</a><span class="line-code">    rt.fire_timers();</span></div>
-<div class="src-line" id="527"><a class="line-no" href="#527">527</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> ran = <span class="kw-2">false</span>;</span></div>
-<div class="src-line" id="528"><a class="line-no" href="#528">528</a><span class="line-code">    <span class="kw">for</span> _ <span class="kw">in</span> <span class="number">0</span>..<span class="number">64</span> {</span></div>
-<div class="src-line" id="529"><a class="line-no" href="#529">529</a><span class="line-code">        <span class="kw">let</span> next = <span class="kw">if</span> <span class="kw">let</span> Some(t) = LIFO.take() {</span></div>
-<div class="src-line" id="530"><a class="line-no" href="#530">530</a><span class="line-code">            Some(t)</span></div>
-<div class="src-line" id="531"><a class="line-no" href="#531">531</a><span class="line-code">        } <span class="kw">else</span> <span class="kw">if</span> <span class="kw">let</span> Some(t) = rt.inject.lock().unwrap().pop_front() {</span></div>
-<div class="src-line" id="532"><a class="line-no" href="#532">532</a><span class="line-code">            Some(t)</span></div>
-<div class="src-line" id="533"><a class="line-no" href="#533">533</a><span class="line-code">        } <span class="kw">else</span> {</span></div>
-<div class="src-line" id="534"><a class="line-no" href="#534">534</a><span class="line-code">            rt.locals[<span class="number">0</span>].lock().unwrap().pop_front()</span></div>
-<div class="src-line" id="535"><a class="line-no" href="#535">535</a><span class="line-code">        };</span></div>
-<div class="src-line" id="536"><a class="line-no" href="#536">536</a><span class="line-code">        <span class="kw">match</span> next {</span></div>
-<div class="src-line" id="537"><a class="line-no" href="#537">537</a><span class="line-code">            Some(t) =&gt; {</span></div>
-<div class="src-line" id="538"><a class="line-no" href="#538">538</a><span class="line-code">                ran = <span class="kw-2">true</span>;</span></div>
-<div class="src-line" id="539"><a class="line-no" href="#539">539</a><span class="line-code">                run(t);</span></div>
-<div class="src-line" id="540"><a class="line-no" href="#540">540</a><span class="line-code">                rt.fire_timers();</span></div>
-<div class="src-line" id="541"><a class="line-no" href="#541">541</a><span class="line-code">            }</span></div>
-<div class="src-line" id="542"><a class="line-no" href="#542">542</a><span class="line-code">            None =&gt; <span class="kw">break</span>,</span></div>
-<div class="src-line" id="543"><a class="line-no" href="#543">543</a><span class="line-code">        }</span></div>
-<div class="src-line" id="544"><a class="line-no" href="#544">544</a><span class="line-code">    }</span></div>
-<div class="src-line" id="545"><a class="line-no" href="#545">545</a><span class="line-code">    ran</span></div>
-<div class="src-line" id="546"><a class="line-no" href="#546">546</a><span class="line-code">}</span></div>
-<div class="src-line" id="547"><a class="line-no" href="#547">547</a><span class="line-code"></span></div>
-<div class="src-line" id="548"><a class="line-no" href="#548">548</a><span class="line-code"><span class="attr">#[cfg(target_os = &quot;js&quot;)]</span></span></div>
-<div class="src-line" id="549"><a class="line-no" href="#549">549</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> next_timer_ms() -&gt; i64 {</span></div>
-<div class="src-line" id="550"><a class="line-no" href="#550">550</a><span class="line-code">    <span class="kw">let</span> rt = runtime();</span></div>
-<div class="src-line" id="551"><a class="line-no" href="#551">551</a><span class="line-code">    <span class="kw">match</span> rt.timer_timeout() {</span></div>
-<div class="src-line" id="552"><a class="line-no" href="#552">552</a><span class="line-code">        Some(d) =&gt; {</span></div>
-<div class="src-line" id="553"><a class="line-no" href="#553">553</a><span class="line-code">            <span class="kw">let</span> ms = d.as_millis();</span></div>
-<div class="src-line" id="554"><a class="line-no" href="#554">554</a><span class="line-code">            <span class="kw">if</span> ms &gt; <span class="number">2147483647</span> {</span></div>
-<div class="src-line" id="555"><a class="line-no" href="#555">555</a><span class="line-code">                <span class="number">2147483647</span></span></div>
-<div class="src-line" id="556"><a class="line-no" href="#556">556</a><span class="line-code">            } <span class="kw">else</span> {</span></div>
-<div class="src-line" id="557"><a class="line-no" href="#557">557</a><span class="line-code">                ms <span class="kw">as</span> i64</span></div>
-<div class="src-line" id="558"><a class="line-no" href="#558">558</a><span class="line-code">            }</span></div>
-<div class="src-line" id="559"><a class="line-no" href="#559">559</a><span class="line-code">        }</span></div>
-<div class="src-line" id="560"><a class="line-no" href="#560">560</a><span class="line-code">        None =&gt; -<span class="number">1</span>,</span></div>
-<div class="src-line" id="561"><a class="line-no" href="#561">561</a><span class="line-code">    }</span></div>
-<div class="src-line" id="562"><a class="line-no" href="#562">562</a><span class="line-code">}</span></div>
-<div class="src-line" id="563"><a class="line-no" href="#563">563</a><span class="line-code"></span></div>
-<div class="src-line" id="564"><a class="line-no" href="#564">564</a><span class="line-code"><span class="doccomment">/// Whether this thread is one of the runtime's workers.</span></span></div>
-<div class="src-line" id="565"><a class="line-no" href="#565">565</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> on_worker() -&gt; bool {</span></div>
-<div class="src-line" id="566"><a class="line-no" href="#566">566</a><span class="line-code">    WORKER.get() != <span class="number">0</span></span></div>
-<div class="src-line" id="567"><a class="line-no" href="#567">567</a><span class="line-code">}</span></div>
-<div class="src-line" id="568"><a class="line-no" href="#568">568</a><span class="line-code"></span></div>
-<div class="src-line" id="569"><a class="line-no" href="#569">569</a><span class="line-code"><span class="comment">// How many workers: FERO_WORKERS, else the machine's parallelism.</span></span></div>
-<div class="src-line" id="570"><a class="line-no" href="#570">570</a><span class="line-code"><span class="kw">fn</span> worker_count() -&gt; usize {</span></div>
-<div class="src-line" id="571"><a class="line-no" href="#571">571</a><span class="line-code">    <span class="kw">if</span> <span class="kw">let</span> Ok(v) = <span class="kw">crate</span>::env::var(<span class="string">&quot;FERO_WORKERS&quot;</span>) {</span></div>
-<div class="src-line" id="572"><a class="line-no" href="#572">572</a><span class="line-code">        <span class="kw">if</span> <span class="kw">let</span> Ok(n) = v.trim().parse::&lt;usize&gt;() {</span></div>
-<div class="src-line" id="573"><a class="line-no" href="#573">573</a><span class="line-code">            <span class="kw">if</span> n &gt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="574"><a class="line-no" href="#574">574</a><span class="line-code">                <span class="kw">return</span> n;</span></div>
-<div class="src-line" id="575"><a class="line-no" href="#575">575</a><span class="line-code">            }</span></div>
-<div class="src-line" id="576"><a class="line-no" href="#576">576</a><span class="line-code">        }</span></div>
-<div class="src-line" id="577"><a class="line-no" href="#577">577</a><span class="line-code">    }</span></div>
-<div class="src-line" id="578"><a class="line-no" href="#578">578</a><span class="line-code">    <span class="kw">match</span> <span class="kw">crate</span>::thread::available_parallelism() {</span></div>
-<div class="src-line" id="579"><a class="line-no" href="#579">579</a><span class="line-code">        Ok(n) =&gt; n.get(),</span></div>
-<div class="src-line" id="580"><a class="line-no" href="#580">580</a><span class="line-code">        Err(_) =&gt; <span class="number">1</span>,</span></div>
-<div class="src-line" id="581"><a class="line-no" href="#581">581</a><span class="line-code">    }</span></div>
-<div class="src-line" id="582"><a class="line-no" href="#582">582</a><span class="line-code">}</span></div>
-<div class="src-line" id="583"><a class="line-no" href="#583">583</a><span class="line-code"></span></div>
-<div class="src-line" id="584"><a class="line-no" href="#584">584</a><span class="line-code"><span class="kw">impl</span> Runtime {</span></div>
-<div class="src-line" id="585"><a class="line-no" href="#585">585</a><span class="line-code">    <span class="kw">fn</span> new() -&gt; Runtime {</span></div>
-<div class="src-line" id="586"><a class="line-no" href="#586">586</a><span class="line-code">        <span class="kw">let</span> n = worker_count();</span></div>
-<div class="src-line" id="587"><a class="line-no" href="#587">587</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> locals = Vec::with_capacity(n);</span></div>
-<div class="src-line" id="588"><a class="line-no" href="#588">588</a><span class="line-code">        <span class="kw">for</span> _ <span class="kw">in</span> <span class="number">0</span>..n {</span></div>
-<div class="src-line" id="589"><a class="line-no" href="#589">589</a><span class="line-code">            locals.push(Mutex::new(VecDeque::new()));</span></div>
-<div class="src-line" id="590"><a class="line-no" href="#590">590</a><span class="line-code">        }</span></div>
-<div class="src-line" id="591"><a class="line-no" href="#591">591</a><span class="line-code">        <span class="kw">let</span> poller = <span class="kw">match</span> Poller::new() {</span></div>
-<div class="src-line" id="592"><a class="line-no" href="#592">592</a><span class="line-code">            Ok(p) =&gt; p,</span></div>
-<div class="src-line" id="593"><a class="line-no" href="#593">593</a><span class="line-code">            Err(e) =&gt; <span class="kw">crate</span>::panic::<span class="macro">panic</span>!(<span class="string">&quot;failed to make the async runtime's poller: {}&quot;</span>, e),</span></div>
-<div class="src-line" id="594"><a class="line-no" href="#594">594</a><span class="line-code">        };</span></div>
-<div class="src-line" id="595"><a class="line-no" href="#595">595</a><span class="line-code">        Runtime {</span></div>
-<div class="src-line" id="596"><a class="line-no" href="#596">596</a><span class="line-code">            inject: Mutex::new(VecDeque::new()),</span></div>
-<div class="src-line" id="597"><a class="line-no" href="#597">597</a><span class="line-code">            locals,</span></div>
-<div class="src-line" id="598"><a class="line-no" href="#598">598</a><span class="line-code">            idle: Mutex::new(Idle {</span></div>
-<div class="src-line" id="599"><a class="line-no" href="#599">599</a><span class="line-code">                sleepers: <span class="number">0</span>,</span></div>
-<div class="src-line" id="600"><a class="line-no" href="#600">600</a><span class="line-code">                polling: <span class="kw-2">false</span>,</span></div>
-<div class="src-line" id="601"><a class="line-no" href="#601">601</a><span class="line-code">            }),</span></div>
-<div class="src-line" id="602"><a class="line-no" href="#602">602</a><span class="line-code">            sleeping: AtomicUsize::new(<span class="number">0</span>),</span></div>
-<div class="src-line" id="603"><a class="line-no" href="#603">603</a><span class="line-code">            wake: Condvar::new(),</span></div>
-<div class="src-line" id="604"><a class="line-no" href="#604">604</a><span class="line-code">            poller,</span></div>
-<div class="src-line" id="605"><a class="line-no" href="#605">605</a><span class="line-code">            io: Mutex::new(driver::Slab::new()),</span></div>
-<div class="src-line" id="606"><a class="line-no" href="#606">606</a><span class="line-code">            origin: Instant::now(),</span></div>
-<div class="src-line" id="607"><a class="line-no" href="#607">607</a><span class="line-code">            wheel: Mutex::new(timer::Wheel::new()),</span></div>
-<div class="src-line" id="608"><a class="line-no" href="#608">608</a><span class="line-code">            poll_until: AtomicU64::new(u64::MAX),</span></div>
-<div class="src-line" id="609"><a class="line-no" href="#609">609</a><span class="line-code">            blocking: Blocking::new(),</span></div>
-<div class="src-line" id="610"><a class="line-no" href="#610">610</a><span class="line-code">            ids: AtomicU64::new(<span class="number">1</span>),</span></div>
-<div class="src-line" id="611"><a class="line-no" href="#611">611</a><span class="line-code">        }</span></div>
-<div class="src-line" id="612"><a class="line-no" href="#612">612</a><span class="line-code">    }</span></div>
-<div class="src-line" id="613"><a class="line-no" href="#613">613</a><span class="line-code"></span></div>
-<div class="src-line" id="614"><a class="line-no" href="#614">614</a><span class="line-code">    <span class="comment">// Queues t: on this worker (woken by its running task: run next), else</span></span></div>
-<div class="src-line" id="615"><a class="line-no" href="#615">615</a><span class="line-code">    <span class="comment">// for any worker, waking one.</span></span></div>
-<div class="src-line" id="616"><a class="line-no" href="#616">616</a><span class="line-code">    <span class="kw">fn</span> schedule(&amp;<span class="kw-2">self</span>, t: Arc&lt;Task&gt;, woken: bool) {</span></div>
-<div class="src-line" id="617"><a class="line-no" href="#617">617</a><span class="line-code">        <span class="kw">let</span> w = WORKER.get();</span></div>
-<div class="src-line" id="618"><a class="line-no" href="#618">618</a><span class="line-code">        <span class="kw">if</span> w != <span class="number">0</span> {</span></div>
-<div class="src-line" id="619"><a class="line-no" href="#619">619</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> pushed = <span class="kw-2">false</span>;</span></div>
-<div class="src-line" id="620"><a class="line-no" href="#620">620</a><span class="line-code">            <span class="kw">if</span> woken {</span></div>
-<div class="src-line" id="621"><a class="line-no" href="#621">621</a><span class="line-code">                <span class="kw">if</span> <span class="kw">let</span> Some(old) = LIFO.replace(Some(t)) {</span></div>
-<div class="src-line" id="622"><a class="line-no" href="#622">622</a><span class="line-code">                    <span class="kw-2">self</span>.locals[w - <span class="number">1</span>].lock().unwrap().push_back(old);</span></div>
-<div class="src-line" id="623"><a class="line-no" href="#623">623</a><span class="line-code">                    pushed = <span class="kw-2">true</span>;</span></div>
-<div class="src-line" id="624"><a class="line-no" href="#624">624</a><span class="line-code">                }</span></div>
-<div class="src-line" id="625"><a class="line-no" href="#625">625</a><span class="line-code">            } <span class="kw">else</span> {</span></div>
-<div class="src-line" id="626"><a class="line-no" href="#626">626</a><span class="line-code">                <span class="kw-2">self</span>.locals[w - <span class="number">1</span>].lock().unwrap().push_back(t);</span></div>
-<div class="src-line" id="627"><a class="line-no" href="#627">627</a><span class="line-code">                pushed = <span class="kw-2">true</span>;</span></div>
-<div class="src-line" id="628"><a class="line-no" href="#628">628</a><span class="line-code">            }</span></div>
-<div class="src-line" id="629"><a class="line-no" href="#629">629</a><span class="line-code">            <span class="comment">// Only wake another worker when something entered a stealable queue</span></span></div>
-<div class="src-line" id="630"><a class="line-no" href="#630">630</a><span class="line-code">            <span class="comment">// (a task in this worker's private LIFO slot runs next on this</span></span></div>
-<div class="src-line" id="631"><a class="line-no" href="#631">631</a><span class="line-code">            <span class="comment">// thread and cannot be stolen).</span></span></div>
-<div class="src-line" id="632"><a class="line-no" href="#632">632</a><span class="line-code">            <span class="kw">if</span> pushed &amp;&amp; <span class="kw-2">self</span>.sleeping.load(Ordering::Acquire) &gt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="633"><a class="line-no" href="#633">633</a><span class="line-code">                <span class="kw-2">self</span>.notify();</span></div>
-<div class="src-line" id="634"><a class="line-no" href="#634">634</a><span class="line-code">            }</span></div>
-<div class="src-line" id="635"><a class="line-no" href="#635">635</a><span class="line-code">            <span class="kw">return</span>;</span></div>
-<div class="src-line" id="636"><a class="line-no" href="#636">636</a><span class="line-code">        }</span></div>
-<div class="src-line" id="637"><a class="line-no" href="#637">637</a><span class="line-code">        <span class="kw-2">self</span>.inject.lock().unwrap().push_back(t);</span></div>
-<div class="src-line" id="638"><a class="line-no" href="#638">638</a><span class="line-code">        <span class="kw-2">self</span>.notify();</span></div>
-<div class="src-line" id="639"><a class="line-no" href="#639">639</a><span class="line-code">    }</span></div>
-<div class="src-line" id="640"><a class="line-no" href="#640">640</a><span class="line-code"></span></div>
-<div class="src-line" id="641"><a class="line-no" href="#641">641</a><span class="line-code">    <span class="comment">// Wakes a parked worker: one on the condition variable, else the one</span></span></div>
-<div class="src-line" id="642"><a class="line-no" href="#642">642</a><span class="line-code">    <span class="comment">// in the poller.</span></span></div>
-<div class="src-line" id="643"><a class="line-no" href="#643">643</a><span class="line-code">    <span class="kw">fn</span> notify(&amp;<span class="kw-2">self</span>) {</span></div>
-<div class="src-line" id="644"><a class="line-no" href="#644">644</a><span class="line-code">        <span class="kw">let</span> g = <span class="kw-2">self</span>.idle.lock().unwrap();</span></div>
-<div class="src-line" id="645"><a class="line-no" href="#645">645</a><span class="line-code">        <span class="kw">if</span> g.sleepers &gt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="646"><a class="line-no" href="#646">646</a><span class="line-code">            <span class="kw-2">self</span>.wake.notify_one();</span></div>
-<div class="src-line" id="647"><a class="line-no" href="#647">647</a><span class="line-code">        } <span class="kw">else</span> <span class="kw">if</span> g.polling {</span></div>
-<div class="src-line" id="648"><a class="line-no" href="#648">648</a><span class="line-code">            <span class="kw">let</span> _ = <span class="kw-2">self</span>.poller.notify();</span></div>
-<div class="src-line" id="649"><a class="line-no" href="#649">649</a><span class="line-code">        }</span></div>
-<div class="src-line" id="650"><a class="line-no" href="#650">650</a><span class="line-code">    }</span></div>
-<div class="src-line" id="651"><a class="line-no" href="#651">651</a><span class="line-code"></span></div>
-<div class="src-line" id="652"><a class="line-no" href="#652">652</a><span class="line-code">    <span class="comment">// The next task for worker i (tick: how many it ran).</span></span></div>
-<div class="src-line" id="653"><a class="line-no" href="#653">653</a><span class="line-code">    <span class="kw">fn</span> next_task(&amp;<span class="kw-2">self</span>, i: usize, tick: usize) -&gt; Option&lt;Arc&lt;Task&gt;&gt; {</span></div>
-<div class="src-line" id="654"><a class="line-no" href="#654">654</a><span class="line-code">        <span class="kw">if</span> tick % FAIRNESS == <span class="number">0</span> {</span></div>
-<div class="src-line" id="655"><a class="line-no" href="#655">655</a><span class="line-code">            <span class="kw">if</span> <span class="kw">let</span> Some(t) = <span class="kw-2">self</span>.inject.lock().unwrap().pop_front() {</span></div>
-<div class="src-line" id="656"><a class="line-no" href="#656">656</a><span class="line-code">                <span class="kw">return</span> Some(t);</span></div>
-<div class="src-line" id="657"><a class="line-no" href="#657">657</a><span class="line-code">            }</span></div>
-<div class="src-line" id="658"><a class="line-no" href="#658">658</a><span class="line-code">        }</span></div>
-<div class="src-line" id="659"><a class="line-no" href="#659">659</a><span class="line-code">        <span class="kw">if</span> LIFO_RUNS.get() &lt; LIFO_LIMIT {</span></div>
-<div class="src-line" id="660"><a class="line-no" href="#660">660</a><span class="line-code">            <span class="kw">if</span> <span class="kw">let</span> Some(t) = LIFO.take() {</span></div>
-<div class="src-line" id="661"><a class="line-no" href="#661">661</a><span class="line-code">                LIFO_RUNS.set(LIFO_RUNS.get() + <span class="number">1</span>);</span></div>
-<div class="src-line" id="662"><a class="line-no" href="#662">662</a><span class="line-code">                <span class="kw">return</span> Some(t);</span></div>
-<div class="src-line" id="663"><a class="line-no" href="#663">663</a><span class="line-code">            }</span></div>
-<div class="src-line" id="664"><a class="line-no" href="#664">664</a><span class="line-code">        } <span class="kw">else</span> <span class="kw">if</span> <span class="kw">let</span> Some(t) = LIFO.take() {</span></div>
-<div class="src-line" id="665"><a class="line-no" href="#665">665</a><span class="line-code">            <span class="comment">// (The slot's task waits its turn: the queue's go first.)</span></span></div>
-<div class="src-line" id="666"><a class="line-no" href="#666">666</a><span class="line-code">            <span class="kw-2">self</span>.locals[i].lock().unwrap().push_back(t);</span></div>
-<div class="src-line" id="667"><a class="line-no" href="#667">667</a><span class="line-code">        }</span></div>
-<div class="src-line" id="668"><a class="line-no" href="#668">668</a><span class="line-code">        LIFO_RUNS.set(<span class="number">0</span>);</span></div>
-<div class="src-line" id="669"><a class="line-no" href="#669">669</a><span class="line-code">        <span class="kw">if</span> <span class="kw">let</span> Some(t) = <span class="kw-2">self</span>.locals[i].lock().unwrap().pop_front() {</span></div>
-<div class="src-line" id="670"><a class="line-no" href="#670">670</a><span class="line-code">            <span class="kw">return</span> Some(t);</span></div>
-<div class="src-line" id="671"><a class="line-no" href="#671">671</a><span class="line-code">        }</span></div>
-<div class="src-line" id="672"><a class="line-no" href="#672">672</a><span class="line-code">        <span class="comment">// The shared queue: a batch (the rest to this worker's queue).</span></span></div>
-<div class="src-line" id="673"><a class="line-no" href="#673">673</a><span class="line-code">        {</span></div>
-<div class="src-line" id="674"><a class="line-no" href="#674">674</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> inj = <span class="kw-2">self</span>.inject.lock().unwrap();</span></div>
-<div class="src-line" id="675"><a class="line-no" href="#675">675</a><span class="line-code">            <span class="kw">if</span> <span class="kw">let</span> Some(t) = inj.pop_front() {</span></div>
-<div class="src-line" id="676"><a class="line-no" href="#676">676</a><span class="line-code">                <span class="kw">let</span> n = inj.len() / <span class="kw-2">self</span>.locals.len();</span></div>
-<div class="src-line" id="677"><a class="line-no" href="#677">677</a><span class="line-code">                <span class="kw">if</span> n &gt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="678"><a class="line-no" href="#678">678</a><span class="line-code">                    <span class="kw">let</span> <span class="kw">mut</span> mine = <span class="kw-2">self</span>.locals[i].lock().unwrap();</span></div>
-<div class="src-line" id="679"><a class="line-no" href="#679">679</a><span class="line-code">                    <span class="kw">let</span> <span class="kw">mut</span> k = <span class="number">0</span>;</span></div>
-<div class="src-line" id="680"><a class="line-no" href="#680">680</a><span class="line-code">                    <span class="kw">while</span> k &lt; n &amp;&amp; k &lt; <span class="number">128</span> {</span></div>
-<div class="src-line" id="681"><a class="line-no" href="#681">681</a><span class="line-code">                        <span class="kw">match</span> inj.pop_front() {</span></div>
-<div class="src-line" id="682"><a class="line-no" href="#682">682</a><span class="line-code">                            Some(x) =&gt; mine.push_back(x),</span></div>
-<div class="src-line" id="683"><a class="line-no" href="#683">683</a><span class="line-code">                            None =&gt; <span class="kw">break</span>,</span></div>
-<div class="src-line" id="684"><a class="line-no" href="#684">684</a><span class="line-code">                        }</span></div>
-<div class="src-line" id="685"><a class="line-no" href="#685">685</a><span class="line-code">                        k += <span class="number">1</span>;</span></div>
-<div class="src-line" id="686"><a class="line-no" href="#686">686</a><span class="line-code">                    }</span></div>
-<div class="src-line" id="687"><a class="line-no" href="#687">687</a><span class="line-code">                }</span></div>
-<div class="src-line" id="688"><a class="line-no" href="#688">688</a><span class="line-code">                <span class="kw">return</span> Some(t);</span></div>
-<div class="src-line" id="689"><a class="line-no" href="#689">689</a><span class="line-code">            }</span></div>
-<div class="src-line" id="690"><a class="line-no" href="#690">690</a><span class="line-code">        }</span></div>
-<div class="src-line" id="691"><a class="line-no" href="#691">691</a><span class="line-code">        <span class="kw-2">self</span>.steal(i)</span></div>
-<div class="src-line" id="692"><a class="line-no" href="#692">692</a><span class="line-code">    }</span></div>
-<div class="src-line" id="693"><a class="line-no" href="#693">693</a><span class="line-code"></span></div>
-<div class="src-line" id="694"><a class="line-no" href="#694">694</a><span class="line-code">    <span class="comment">// Half of another worker's queue (from its back), the first to run.</span></span></div>
-<div class="src-line" id="695"><a class="line-no" href="#695">695</a><span class="line-code">    <span class="kw">fn</span> steal(&amp;<span class="kw-2">self</span>, i: usize) -&gt; Option&lt;Arc&lt;Task&gt;&gt; {</span></div>
-<div class="src-line" id="696"><a class="line-no" href="#696">696</a><span class="line-code">        <span class="kw">let</span> n = <span class="kw-2">self</span>.locals.len();</span></div>
-<div class="src-line" id="697"><a class="line-no" href="#697">697</a><span class="line-code">        <span class="kw">for</span> k <span class="kw">in</span> <span class="number">1</span>..n {</span></div>
-<div class="src-line" id="698"><a class="line-no" href="#698">698</a><span class="line-code">            <span class="kw">let</span> j = (i + k) % n;</span></div>
-<div class="src-line" id="699"><a class="line-no" href="#699">699</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> taken: VecDeque&lt;Arc&lt;Task&gt;&gt; = VecDeque::new();</span></div>
-<div class="src-line" id="700"><a class="line-no" href="#700">700</a><span class="line-code">            {</span></div>
-<div class="src-line" id="701"><a class="line-no" href="#701">701</a><span class="line-code">                <span class="kw">let</span> <span class="kw">mut</span> other = <span class="kw-2">self</span>.locals[j].lock().unwrap();</span></div>
-<div class="src-line" id="702"><a class="line-no" href="#702">702</a><span class="line-code">                <span class="kw">let</span> half = (other.len() + <span class="number">1</span>) / <span class="number">2</span>;</span></div>
-<div class="src-line" id="703"><a class="line-no" href="#703">703</a><span class="line-code">                <span class="kw">for</span> _ <span class="kw">in</span> <span class="number">0</span>..half {</span></div>
-<div class="src-line" id="704"><a class="line-no" href="#704">704</a><span class="line-code">                    <span class="kw">match</span> other.pop_back() {</span></div>
-<div class="src-line" id="705"><a class="line-no" href="#705">705</a><span class="line-code">                        Some(t) =&gt; taken.push_front(t),</span></div>
-<div class="src-line" id="706"><a class="line-no" href="#706">706</a><span class="line-code">                        None =&gt; <span class="kw">break</span>,</span></div>
-<div class="src-line" id="707"><a class="line-no" href="#707">707</a><span class="line-code">                    }</span></div>
-<div class="src-line" id="708"><a class="line-no" href="#708">708</a><span class="line-code">                }</span></div>
-<div class="src-line" id="709"><a class="line-no" href="#709">709</a><span class="line-code">            }</span></div>
-<div class="src-line" id="710"><a class="line-no" href="#710">710</a><span class="line-code">            <span class="kw">if</span> <span class="kw">let</span> Some(first) = taken.pop_front() {</span></div>
-<div class="src-line" id="711"><a class="line-no" href="#711">711</a><span class="line-code">                <span class="kw">if</span> taken.len() &gt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="712"><a class="line-no" href="#712">712</a><span class="line-code">                    <span class="kw">let</span> <span class="kw">mut</span> mine = <span class="kw-2">self</span>.locals[i].lock().unwrap();</span></div>
-<div class="src-line" id="713"><a class="line-no" href="#713">713</a><span class="line-code">                    <span class="kw">for</span> t <span class="kw">in</span> taken {</span></div>
-<div class="src-line" id="714"><a class="line-no" href="#714">714</a><span class="line-code">                        mine.push_back(t);</span></div>
-<div class="src-line" id="715"><a class="line-no" href="#715">715</a><span class="line-code">                    }</span></div>
-<div class="src-line" id="716"><a class="line-no" href="#716">716</a><span class="line-code">                }</span></div>
-<div class="src-line" id="717"><a class="line-no" href="#717">717</a><span class="line-code">                <span class="kw">return</span> Some(first);</span></div>
-<div class="src-line" id="718"><a class="line-no" href="#718">718</a><span class="line-code">            }</span></div>
-<div class="src-line" id="719"><a class="line-no" href="#719">719</a><span class="line-code">        }</span></div>
-<div class="src-line" id="720"><a class="line-no" href="#720">720</a><span class="line-code">        None</span></div>
-<div class="src-line" id="721"><a class="line-no" href="#721">721</a><span class="line-code">    }</span></div>
-<div class="src-line" id="722"><a class="line-no" href="#722">722</a><span class="line-code"></span></div>
-<div class="src-line" id="723"><a class="line-no" href="#723">723</a><span class="line-code">    <span class="comment">// Whether worker i has, or could take, a task (its run-next slot too:</span></span></div>
-<div class="src-line" id="724"><a class="line-no" href="#724">724</a><span class="line-code">    <span class="comment">// the timers fired as it parks fill it).</span></span></div>
-<div class="src-line" id="725"><a class="line-no" href="#725">725</a><span class="line-code">    <span class="kw">fn</span> has_work(&amp;<span class="kw-2">self</span>, i: usize) -&gt; bool {</span></div>
-<div class="src-line" id="726"><a class="line-no" href="#726">726</a><span class="line-code">        <span class="kw">let</span> l = LIFO.take();</span></div>
-<div class="src-line" id="727"><a class="line-no" href="#727">727</a><span class="line-code">        <span class="kw">let</span> mine = l.is_some();</span></div>
-<div class="src-line" id="728"><a class="line-no" href="#728">728</a><span class="line-code">        LIFO.set(l);</span></div>
-<div class="src-line" id="729"><a class="line-no" href="#729">729</a><span class="line-code">        <span class="kw">if</span> mine {</span></div>
-<div class="src-line" id="730"><a class="line-no" href="#730">730</a><span class="line-code">            <span class="kw">return</span> <span class="kw-2">true</span>;</span></div>
-<div class="src-line" id="731"><a class="line-no" href="#731">731</a><span class="line-code">        }</span></div>
-<div class="src-line" id="732"><a class="line-no" href="#732">732</a><span class="line-code">        <span class="kw">if</span> <span class="kw-2">self</span>.inject.lock().unwrap().len() &gt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="733"><a class="line-no" href="#733">733</a><span class="line-code">            <span class="kw">return</span> <span class="kw-2">true</span>;</span></div>
-<div class="src-line" id="734"><a class="line-no" href="#734">734</a><span class="line-code">        }</span></div>
-<div class="src-line" id="735"><a class="line-no" href="#735">735</a><span class="line-code">        <span class="kw">for</span> j <span class="kw">in</span> <span class="number">0</span>..<span class="kw-2">self</span>.locals.len() {</span></div>
-<div class="src-line" id="736"><a class="line-no" href="#736">736</a><span class="line-code">            <span class="kw">if</span> <span class="kw-2">self</span>.locals[j].lock().unwrap().len() &gt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="737"><a class="line-no" href="#737">737</a><span class="line-code">                <span class="kw">return</span> <span class="kw-2">true</span>;</span></div>
-<div class="src-line" id="738"><a class="line-no" href="#738">738</a><span class="line-code">            }</span></div>
-<div class="src-line" id="739"><a class="line-no" href="#739">739</a><span class="line-code">        }</span></div>
-<div class="src-line" id="740"><a class="line-no" href="#740">740</a><span class="line-code">        <span class="kw">let</span> _ = i;</span></div>
-<div class="src-line" id="741"><a class="line-no" href="#741">741</a><span class="line-code">        <span class="kw-2">false</span></span></div>
-<div class="src-line" id="742"><a class="line-no" href="#742">742</a><span class="line-code">    }</span></div>
-<div class="src-line" id="743"><a class="line-no" href="#743">743</a><span class="line-code"></span></div>
-<div class="src-line" id="744"><a class="line-no" href="#744">744</a><span class="line-code">    <span class="comment">// Parks worker i: in the poller if none is (until the next timer), else</span></span></div>
-<div class="src-line" id="745"><a class="line-no" href="#745">745</a><span class="line-code">    <span class="comment">// on the condition variable; then fires the timers due.</span></span></div>
-<div class="src-line" id="746"><a class="line-no" href="#746">746</a><span class="line-code">    <span class="kw">fn</span> park(&amp;<span class="kw-2">self</span>, i: usize, events: &amp;<span class="kw">mut</span> Vec&lt;Event&gt;) {</span></div>
-<div class="src-line" id="747"><a class="line-no" href="#747">747</a><span class="line-code">        <span class="kw-2">self</span>.fire_timers();</span></div>
-<div class="src-line" id="748"><a class="line-no" href="#748">748</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> g = <span class="kw-2">self</span>.idle.lock().unwrap();</span></div>
-<div class="src-line" id="749"><a class="line-no" href="#749">749</a><span class="line-code">        <span class="kw">if</span> <span class="kw-2">self</span>.has_work(i) {</span></div>
-<div class="src-line" id="750"><a class="line-no" href="#750">750</a><span class="line-code">            <span class="kw">return</span>;</span></div>
-<div class="src-line" id="751"><a class="line-no" href="#751">751</a><span class="line-code">        }</span></div>
-<div class="src-line" id="752"><a class="line-no" href="#752">752</a><span class="line-code">        <span class="kw">if</span> !g.polling {</span></div>
-<div class="src-line" id="753"><a class="line-no" href="#753">753</a><span class="line-code">            g.polling = <span class="kw-2">true</span>;</span></div>
-<div class="src-line" id="754"><a class="line-no" href="#754">754</a><span class="line-code">            drop(g);</span></div>
-<div class="src-line" id="755"><a class="line-no" href="#755">755</a><span class="line-code">            <span class="kw">let</span> timeout = <span class="kw-2">self</span>.timer_timeout();</span></div>
-<div class="src-line" id="756"><a class="line-no" href="#756">756</a><span class="line-code">            <span class="kw">if</span> <span class="kw">let</span> Err(e) = <span class="kw-2">self</span>.poller.wait(events, timeout) {</span></div>
-<div class="src-line" id="757"><a class="line-no" href="#757">757</a><span class="line-code">                <span class="kw">crate</span>::panic::<span class="macro">panic</span>!(<span class="string">&quot;the async runtime's poller failed: {}&quot;</span>, e);</span></div>
-<div class="src-line" id="758"><a class="line-no" href="#758">758</a><span class="line-code">            }</span></div>
-<div class="src-line" id="759"><a class="line-no" href="#759">759</a><span class="line-code">            <span class="kw-2">self</span>.poll_until.store(u64::MAX, Ordering::Release);</span></div>
-<div class="src-line" id="760"><a class="line-no" href="#760">760</a><span class="line-code">            <span class="kw">if</span> events.len() &gt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="761"><a class="line-no" href="#761">761</a><span class="line-code">                driver::dispatch(&amp;<span class="kw-2">self</span>.io, events);</span></div>
-<div class="src-line" id="762"><a class="line-no" href="#762">762</a><span class="line-code">            }</span></div>
-<div class="src-line" id="763"><a class="line-no" href="#763">763</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> g = <span class="kw-2">self</span>.idle.lock().unwrap();</span></div>
-<div class="src-line" id="764"><a class="line-no" href="#764">764</a><span class="line-code">            g.polling = <span class="kw-2">false</span>;</span></div>
-<div class="src-line" id="765"><a class="line-no" href="#765">765</a><span class="line-code">            <span class="comment">// Only wake another worker to take over polling if this worker now</span></span></div>
-<div class="src-line" id="766"><a class="line-no" href="#766">766</a><span class="line-code">            <span class="comment">// has work to run; otherwise this worker immediately re-enters the</span></span></div>
-<div class="src-line" id="767"><a class="line-no" href="#767">767</a><span class="line-code">            <span class="comment">// poller itself with zero thread handoff.</span></span></div>
-<div class="src-line" id="768"><a class="line-no" href="#768">768</a><span class="line-code">            <span class="kw">if</span> g.sleepers &gt; <span class="number">0</span> &amp;&amp; <span class="kw-2">self</span>.has_work(i) {</span></div>
-<div class="src-line" id="769"><a class="line-no" href="#769">769</a><span class="line-code">                <span class="kw-2">self</span>.wake.notify_one();</span></div>
-<div class="src-line" id="770"><a class="line-no" href="#770">770</a><span class="line-code">            }</span></div>
-<div class="src-line" id="771"><a class="line-no" href="#771">771</a><span class="line-code">            drop(g);</span></div>
-<div class="src-line" id="772"><a class="line-no" href="#772">772</a><span class="line-code">            <span class="kw-2">self</span>.fire_timers();</span></div>
-<div class="src-line" id="773"><a class="line-no" href="#773">773</a><span class="line-code">            <span class="kw">return</span>;</span></div>
-<div class="src-line" id="774"><a class="line-no" href="#774">774</a><span class="line-code">        }</span></div>
-<div class="src-line" id="775"><a class="line-no" href="#775">775</a><span class="line-code">        g.sleepers += <span class="number">1</span>;</span></div>
-<div class="src-line" id="776"><a class="line-no" href="#776">776</a><span class="line-code">        <span class="kw-2">self</span>.sleeping.fetch_add(<span class="number">1</span>, Ordering::AcqRel);</span></div>
-<div class="src-line" id="777"><a class="line-no" href="#777">777</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> g = <span class="kw-2">self</span>.wake.wait(g).unwrap();</span></div>
-<div class="src-line" id="778"><a class="line-no" href="#778">778</a><span class="line-code">        g.sleepers -= <span class="number">1</span>;</span></div>
-<div class="src-line" id="779"><a class="line-no" href="#779">779</a><span class="line-code">        <span class="kw-2">self</span>.sleeping.fetch_sub(<span class="number">1</span>, Ordering::AcqRel);</span></div>
-<div class="src-line" id="780"><a class="line-no" href="#780">780</a><span class="line-code">    }</span></div>
-<div class="src-line" id="781"><a class="line-no" href="#781">781</a><span class="line-code"></span></div>
-<div class="src-line" id="782"><a class="line-no" href="#782">782</a><span class="line-code">    <span class="comment">// A look at the poller without waiting, unless a parked worker waits</span></span></div>
-<div class="src-line" id="783"><a class="line-no" href="#783">783</a><span class="line-code">    <span class="comment">// in it (busy workers would leave I/O events waiting: tokio's</span></span></div>
-<div class="src-line" id="784"><a class="line-no" href="#784">784</a><span class="line-code">    <span class="comment">// maintenance).</span></span></div>
-<div class="src-line" id="785"><a class="line-no" href="#785">785</a><span class="line-code">    <span class="kw">fn</span> poll_now(&amp;<span class="kw-2">self</span>, events: &amp;<span class="kw">mut</span> Vec&lt;Event&gt;) {</span></div>
-<div class="src-line" id="786"><a class="line-no" href="#786">786</a><span class="line-code">        {</span></div>
-<div class="src-line" id="787"><a class="line-no" href="#787">787</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> g = <span class="kw-2">self</span>.idle.lock().unwrap();</span></div>
-<div class="src-line" id="788"><a class="line-no" href="#788">788</a><span class="line-code">            <span class="kw">if</span> g.polling {</span></div>
-<div class="src-line" id="789"><a class="line-no" href="#789">789</a><span class="line-code">                <span class="kw">return</span>;</span></div>
-<div class="src-line" id="790"><a class="line-no" href="#790">790</a><span class="line-code">            }</span></div>
-<div class="src-line" id="791"><a class="line-no" href="#791">791</a><span class="line-code">            g.polling = <span class="kw-2">true</span>;</span></div>
-<div class="src-line" id="792"><a class="line-no" href="#792">792</a><span class="line-code">        }</span></div>
-<div class="src-line" id="793"><a class="line-no" href="#793">793</a><span class="line-code">        <span class="kw">let</span> r = <span class="kw-2">self</span>.poller.wait(events, Some(Duration::ZERO));</span></div>
-<div class="src-line" id="794"><a class="line-no" href="#794">794</a><span class="line-code">        <span class="kw-2">self</span>.idle.lock().unwrap().polling = <span class="kw-2">false</span>;</span></div>
-<div class="src-line" id="795"><a class="line-no" href="#795">795</a><span class="line-code">        <span class="kw">if</span> r.is_ok() &amp;&amp; events.len() &gt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="796"><a class="line-no" href="#796">796</a><span class="line-code">            driver::dispatch(&amp;<span class="kw-2">self</span>.io, events);</span></div>
-<div class="src-line" id="797"><a class="line-no" href="#797">797</a><span class="line-code">        }</span></div>
-<div class="src-line" id="798"><a class="line-no" href="#798">798</a><span class="line-code">    }</span></div>
-<div class="src-line" id="799"><a class="line-no" href="#799">799</a><span class="line-code"></span></div>
-<div class="src-line" id="800"><a class="line-no" href="#800">800</a><span class="line-code">    <span class="comment">// --- Timers --------------------------------------------------------------</span></span></div>
-<div class="src-line" id="801"><a class="line-no" href="#801">801</a><span class="line-code"></span></div>
-<div class="src-line" id="802"><a class="line-no" href="#802">802</a><span class="line-code">    <span class="comment">// The tick of instant t (rounded up: a timer is never early).</span></span></div>
-<div class="src-line" id="803"><a class="line-no" href="#803">803</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> tick_of(&amp;<span class="kw-2">self</span>, t: Instant) -&gt; u64 {</span></div>
-<div class="src-line" id="804"><a class="line-no" href="#804">804</a><span class="line-code">        <span class="kw">match</span> t.checked_duration_since(<span class="kw-2">self</span>.origin) {</span></div>
-<div class="src-line" id="805"><a class="line-no" href="#805">805</a><span class="line-code">            Some(d) =&gt; {</span></div>
-<div class="src-line" id="806"><a class="line-no" href="#806">806</a><span class="line-code">                <span class="kw">let</span> ns = d.as_nanos();</span></div>
-<div class="src-line" id="807"><a class="line-no" href="#807">807</a><span class="line-code">                ((ns + <span class="number">999_999</span>) / <span class="number">1_000_000</span>) <span class="kw">as</span> u64</span></div>
-<div class="src-line" id="808"><a class="line-no" href="#808">808</a><span class="line-code">            }</span></div>
-<div class="src-line" id="809"><a class="line-no" href="#809">809</a><span class="line-code">            None =&gt; <span class="number">0</span>,</span></div>
-<div class="src-line" id="810"><a class="line-no" href="#810">810</a><span class="line-code">        }</span></div>
-<div class="src-line" id="811"><a class="line-no" href="#811">811</a><span class="line-code">    }</span></div>
-<div class="src-line" id="812"><a class="line-no" href="#812">812</a><span class="line-code"></span></div>
-<div class="src-line" id="813"><a class="line-no" href="#813">813</a><span class="line-code">    <span class="kw">fn</span> now_tick(&amp;<span class="kw-2">self</span>) -&gt; u64 {</span></div>
-<div class="src-line" id="814"><a class="line-no" href="#814">814</a><span class="line-code">        (Instant::now().duration_since(<span class="kw-2">self</span>.origin).as_nanos() / <span class="number">1_000_000</span>) <span class="kw">as</span> u64</span></div>
-<div class="src-line" id="815"><a class="line-no" href="#815">815</a><span class="line-code">    }</span></div>
-<div class="src-line" id="816"><a class="line-no" href="#816">816</a><span class="line-code"></span></div>
-<div class="src-line" id="817"><a class="line-no" href="#817">817</a><span class="line-code">    <span class="doccomment">/// Registers e: false if it is due already.</span></span></div>
-<div class="src-line" id="818"><a class="line-no" href="#818">818</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> add_timer(&amp;<span class="kw-2">self</span>, e: Arc&lt;timer::Entry&gt;) -&gt; bool {</span></div>
-<div class="src-line" id="819"><a class="line-no" href="#819">819</a><span class="line-code">        <span class="kw">let</span> when = e.when.load(Ordering::Relaxed);</span></div>
-<div class="src-line" id="820"><a class="line-no" href="#820">820</a><span class="line-code">        <span class="kw">if</span> when &lt;= <span class="kw-2">self</span>.now_tick() {</span></div>
-<div class="src-line" id="821"><a class="line-no" href="#821">821</a><span class="line-code">            <span class="kw">return</span> <span class="kw-2">false</span>;</span></div>
-<div class="src-line" id="822"><a class="line-no" href="#822">822</a><span class="line-code">        }</span></div>
-<div class="src-line" id="823"><a class="line-no" href="#823">823</a><span class="line-code">        <span class="kw">if</span> !<span class="kw-2">self</span>.wheel.lock().unwrap().insert(e) {</span></div>
-<div class="src-line" id="824"><a class="line-no" href="#824">824</a><span class="line-code">            <span class="kw">return</span> <span class="kw-2">false</span>;</span></div>
-<div class="src-line" id="825"><a class="line-no" href="#825">825</a><span class="line-code">        }</span></div>
-<div class="src-line" id="826"><a class="line-no" href="#826">826</a><span class="line-code">        <span class="comment">// (Before the poller's wake: it wakes earlier.)</span></span></div>
-<div class="src-line" id="827"><a class="line-no" href="#827">827</a><span class="line-code">        <span class="kw">if</span> when &lt; <span class="kw-2">self</span>.poll_until.load(Ordering::Acquire) {</span></div>
-<div class="src-line" id="828"><a class="line-no" href="#828">828</a><span class="line-code">            <span class="kw">let</span> _ = <span class="kw-2">self</span>.poller.notify();</span></div>
-<div class="src-line" id="829"><a class="line-no" href="#829">829</a><span class="line-code">        }</span></div>
-<div class="src-line" id="830"><a class="line-no" href="#830">830</a><span class="line-code">        <span class="kw-2">true</span></span></div>
-<div class="src-line" id="831"><a class="line-no" href="#831">831</a><span class="line-code">    }</span></div>
-<div class="src-line" id="832"><a class="line-no" href="#832">832</a><span class="line-code"></span></div>
-<div class="src-line" id="833"><a class="line-no" href="#833">833</a><span class="line-code">    <span class="comment">// How long the poller may wait: until the next timer (None: none).</span></span></div>
-<div class="src-line" id="834"><a class="line-no" href="#834">834</a><span class="line-code">    <span class="kw">fn</span> timer_timeout(&amp;<span class="kw-2">self</span>) -&gt; Option&lt;Duration&gt; {</span></div>
-<div class="src-line" id="835"><a class="line-no" href="#835">835</a><span class="line-code">        <span class="kw">let</span> next = <span class="kw-2">self</span>.wheel.lock().unwrap().next_deadline();</span></div>
-<div class="src-line" id="836"><a class="line-no" href="#836">836</a><span class="line-code">        <span class="kw">match</span> next {</span></div>
-<div class="src-line" id="837"><a class="line-no" href="#837">837</a><span class="line-code">            Some(t) =&gt; {</span></div>
-<div class="src-line" id="838"><a class="line-no" href="#838">838</a><span class="line-code">                <span class="kw-2">self</span>.poll_until.store(t, Ordering::Release);</span></div>
-<div class="src-line" id="839"><a class="line-no" href="#839">839</a><span class="line-code">                <span class="kw">let</span> now = <span class="kw-2">self</span>.now_tick();</span></div>
-<div class="src-line" id="840"><a class="line-no" href="#840">840</a><span class="line-code">                Some(Duration::from_millis(<span class="kw">if</span> t &gt; now { t - now } <span class="kw">else</span> { <span class="number">0</span> }))</span></div>
-<div class="src-line" id="841"><a class="line-no" href="#841">841</a><span class="line-code">            }</span></div>
-<div class="src-line" id="842"><a class="line-no" href="#842">842</a><span class="line-code">            None =&gt; {</span></div>
-<div class="src-line" id="843"><a class="line-no" href="#843">843</a><span class="line-code">                <span class="kw-2">self</span>.poll_until.store(u64::MAX - <span class="number">1</span>, Ordering::Release);</span></div>
-<div class="src-line" id="844"><a class="line-no" href="#844">844</a><span class="line-code">                None</span></div>
-<div class="src-line" id="845"><a class="line-no" href="#845">845</a><span class="line-code">            }</span></div>
-<div class="src-line" id="846"><a class="line-no" href="#846">846</a><span class="line-code">        }</span></div>
-<div class="src-line" id="847"><a class="line-no" href="#847">847</a><span class="line-code">    }</span></div>
-<div class="src-line" id="848"><a class="line-no" href="#848">848</a><span class="line-code"></span></div>
-<div class="src-line" id="849"><a class="line-no" href="#849">849</a><span class="line-code">    <span class="comment">// Fires the timers due.</span></span></div>
-<div class="src-line" id="850"><a class="line-no" href="#850">850</a><span class="line-code">    <span class="kw">fn</span> fire_timers(&amp;<span class="kw-2">self</span>) {</span></div>
-<div class="src-line" id="851"><a class="line-no" href="#851">851</a><span class="line-code">        <span class="kw">let</span> now = <span class="kw-2">self</span>.now_tick();</span></div>
-<div class="src-line" id="852"><a class="line-no" href="#852">852</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> wake: Vec&lt;Waker&gt; = Vec::new();</span></div>
-<div class="src-line" id="853"><a class="line-no" href="#853">853</a><span class="line-code">        <span class="kw-2">self</span>.wheel.lock().unwrap().advance(now, &amp;<span class="kw">mut</span> wake);</span></div>
-<div class="src-line" id="854"><a class="line-no" href="#854">854</a><span class="line-code">        <span class="kw">for</span> w <span class="kw">in</span> wake {</span></div>
-<div class="src-line" id="855"><a class="line-no" href="#855">855</a><span class="line-code">            w.wake();</span></div>
-<div class="src-line" id="856"><a class="line-no" href="#856">856</a><span class="line-code">        }</span></div>
-<div class="src-line" id="857"><a class="line-no" href="#857">857</a><span class="line-code">    }</span></div>
-<div class="src-line" id="858"><a class="line-no" href="#858">858</a><span class="line-code">}</span></div>
-<div class="src-line" id="859"><a class="line-no" href="#859">859</a><span class="line-code"></span></div>
-<div class="src-line" id="860"><a class="line-no" href="#860">860</a><span class="line-code"><span class="comment">// Runs task t (it is scheduled).</span></span></div>
-<div class="src-line" id="861"><a class="line-no" href="#861">861</a><span class="line-code"><span class="kw">fn</span> run(t: Arc&lt;Task&gt;) {</span></div>
-<div class="src-line" id="862"><a class="line-no" href="#862">862</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> s = t.state.load(Ordering::Acquire);</span></div>
-<div class="src-line" id="863"><a class="line-no" href="#863">863</a><span class="line-code">    <span class="kw">loop</span> {</span></div>
-<div class="src-line" id="864"><a class="line-no" href="#864">864</a><span class="line-code">        <span class="kw">let</span> new = (s &amp; !SCHEDULED) | RUNNING;</span></div>
-<div class="src-line" id="865"><a class="line-no" href="#865">865</a><span class="line-code">        <span class="kw">match</span> t</span></div>
-<div class="src-line" id="866"><a class="line-no" href="#866">866</a><span class="line-code">            .state</span></div>
-<div class="src-line" id="867"><a class="line-no" href="#867">867</a><span class="line-code">            .compare_exchange(s, new, Ordering::AcqRel, Ordering::Acquire)</span></div>
-<div class="src-line" id="868"><a class="line-no" href="#868">868</a><span class="line-code">        {</span></div>
-<div class="src-line" id="869"><a class="line-no" href="#869">869</a><span class="line-code">            Ok(_) =&gt; <span class="kw">break</span>,</span></div>
-<div class="src-line" id="870"><a class="line-no" href="#870">870</a><span class="line-code">            Err(x) =&gt; s = x,</span></div>
-<div class="src-line" id="871"><a class="line-no" href="#871">871</a><span class="line-code">        }</span></div>
-<div class="src-line" id="872"><a class="line-no" href="#872">872</a><span class="line-code">    }</span></div>
-<div class="src-line" id="873"><a class="line-no" href="#873">873</a><span class="line-code">    <span class="kw">let</span> slot = <span class="kw">unsafe</span> { &amp;<span class="kw">mut</span> *t.future.get() };</span></div>
-<div class="src-line" id="874"><a class="line-no" href="#874">874</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> done = s &amp; CANCELLED != <span class="number">0</span>;</span></div>
-<div class="src-line" id="875"><a class="line-no" href="#875">875</a><span class="line-code">    <span class="kw">if</span> !done {</span></div>
-<div class="src-line" id="876"><a class="line-no" href="#876">876</a><span class="line-code">        <span class="kw">let</span> waker = Waker::from(t.clone());</span></div>
-<div class="src-line" id="877"><a class="line-no" href="#877">877</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> cx = Context::from_waker(&amp;waker);</span></div>
-<div class="src-line" id="878"><a class="line-no" href="#878">878</a><span class="line-code">        done = <span class="kw">match</span> slot {</span></div>
-<div class="src-line" id="879"><a class="line-no" href="#879">879</a><span class="line-code">            Some(f) =&gt; f.as_mut().poll(&amp;<span class="kw">mut</span> cx).is_ready(),</span></div>
-<div class="src-line" id="880"><a class="line-no" href="#880">880</a><span class="line-code">            None =&gt; <span class="kw-2">true</span>,</span></div>
-<div class="src-line" id="881"><a class="line-no" href="#881">881</a><span class="line-code">        };</span></div>
-<div class="src-line" id="882"><a class="line-no" href="#882">882</a><span class="line-code">    }</span></div>
-<div class="src-line" id="883"><a class="line-no" href="#883">883</a><span class="line-code">    <span class="kw">loop</span> {</span></div>
-<div class="src-line" id="884"><a class="line-no" href="#884">884</a><span class="line-code">        <span class="kw">let</span> s = t.state.load(Ordering::Acquire);</span></div>
-<div class="src-line" id="885"><a class="line-no" href="#885">885</a><span class="line-code">        <span class="kw">if</span> done || s &amp; CANCELLED != <span class="number">0</span> {</span></div>
-<div class="src-line" id="886"><a class="line-no" href="#886">886</a><span class="line-code">            <span class="comment">// (Dropping the future: its JoinHandle's result, if none.)</span></span></div>
-<div class="src-line" id="887"><a class="line-no" href="#887">887</a><span class="line-code">            *slot = None;</span></div>
-<div class="src-line" id="888"><a class="line-no" href="#888">888</a><span class="line-code">            t.state.store(DONE, Ordering::Release);</span></div>
-<div class="src-line" id="889"><a class="line-no" href="#889">889</a><span class="line-code">            <span class="kw">return</span>;</span></div>
-<div class="src-line" id="890"><a class="line-no" href="#890">890</a><span class="line-code">        }</span></div>
-<div class="src-line" id="891"><a class="line-no" href="#891">891</a><span class="line-code">        <span class="kw">if</span> s &amp; NOTIFIED != <span class="number">0</span> {</span></div>
-<div class="src-line" id="892"><a class="line-no" href="#892">892</a><span class="line-code">            <span class="kw">let</span> new = (s &amp; !(NOTIFIED | RUNNING)) | SCHEDULED;</span></div>
-<div class="src-line" id="893"><a class="line-no" href="#893">893</a><span class="line-code">            <span class="kw">if</span> t.state</span></div>
-<div class="src-line" id="894"><a class="line-no" href="#894">894</a><span class="line-code">                .compare_exchange(s, new, Ordering::AcqRel, Ordering::Acquire)</span></div>
-<div class="src-line" id="895"><a class="line-no" href="#895">895</a><span class="line-code">                .is_ok()</span></div>
-<div class="src-line" id="896"><a class="line-no" href="#896">896</a><span class="line-code">            {</span></div>
-<div class="src-line" id="897"><a class="line-no" href="#897">897</a><span class="line-code">                <span class="comment">// (After what is queued: it yielded.)</span></span></div>
-<div class="src-line" id="898"><a class="line-no" href="#898">898</a><span class="line-code">                <span class="kw">let</span> w = WORKER.get();</span></div>
-<div class="src-line" id="899"><a class="line-no" href="#899">899</a><span class="line-code">                <span class="kw">if</span> w != <span class="number">0</span> {</span></div>
-<div class="src-line" id="900"><a class="line-no" href="#900">900</a><span class="line-code">                    runtime().locals[w - <span class="number">1</span>].lock().unwrap().push_back(t);</span></div>
-<div class="src-line" id="901"><a class="line-no" href="#901">901</a><span class="line-code">                } <span class="kw">else</span> {</span></div>
-<div class="src-line" id="902"><a class="line-no" href="#902">902</a><span class="line-code">                    runtime().inject.lock().unwrap().push_back(t);</span></div>
-<div class="src-line" id="903"><a class="line-no" href="#903">903</a><span class="line-code">                }</span></div>
-<div class="src-line" id="904"><a class="line-no" href="#904">904</a><span class="line-code">                <span class="kw">return</span>;</span></div>
-<div class="src-line" id="905"><a class="line-no" href="#905">905</a><span class="line-code">            }</span></div>
-<div class="src-line" id="906"><a class="line-no" href="#906">906</a><span class="line-code">        } <span class="kw">else</span> <span class="kw">if</span> t</span></div>
-<div class="src-line" id="907"><a class="line-no" href="#907">907</a><span class="line-code">            .state</span></div>
-<div class="src-line" id="908"><a class="line-no" href="#908">908</a><span class="line-code">            .compare_exchange(s, s &amp; !RUNNING, Ordering::AcqRel, Ordering::Acquire)</span></div>
-<div class="src-line" id="909"><a class="line-no" href="#909">909</a><span class="line-code">            .is_ok()</span></div>
-<div class="src-line" id="910"><a class="line-no" href="#910">910</a><span class="line-code">        {</span></div>
-<div class="src-line" id="911"><a class="line-no" href="#911">911</a><span class="line-code">            <span class="kw">return</span>;</span></div>
-<div class="src-line" id="912"><a class="line-no" href="#912">912</a><span class="line-code">        }</span></div>
-<div class="src-line" id="913"><a class="line-no" href="#913">913</a><span class="line-code">    }</span></div>
-<div class="src-line" id="914"><a class="line-no" href="#914">914</a><span class="line-code">}</span></div>
-<div class="src-line" id="915"><a class="line-no" href="#915">915</a><span class="line-code"></span></div>
-<div class="src-line" id="916"><a class="line-no" href="#916">916</a><span class="line-code"><span class="comment">// A worker's loop.</span></span></div>
-<div class="src-line" id="917"><a class="line-no" href="#917">917</a><span class="line-code"><span class="kw">fn</span> worker(rt: &amp;<span class="lifetime">'static</span> Runtime, i: usize) {</span></div>
-<div class="src-line" id="918"><a class="line-no" href="#918">918</a><span class="line-code">    WORKER.set(i + <span class="number">1</span>);</span></div>
-<div class="src-line" id="919"><a class="line-no" href="#919">919</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> events: Vec&lt;Event&gt; = Vec::new();</span></div>
-<div class="src-line" id="920"><a class="line-no" href="#920">920</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> tick = <span class="number">0</span>;</span></div>
-<div class="src-line" id="921"><a class="line-no" href="#921">921</a><span class="line-code">    <span class="kw">loop</span> {</span></div>
-<div class="src-line" id="922"><a class="line-no" href="#922">922</a><span class="line-code">        tick += <span class="number">1</span>;</span></div>
-<div class="src-line" id="923"><a class="line-no" href="#923">923</a><span class="line-code">        <span class="kw">if</span> tick % FAIRNESS == <span class="number">0</span> {</span></div>
-<div class="src-line" id="924"><a class="line-no" href="#924">924</a><span class="line-code">            rt.fire_timers();</span></div>
-<div class="src-line" id="925"><a class="line-no" href="#925">925</a><span class="line-code">            rt.poll_now(&amp;<span class="kw">mut</span> events);</span></div>
-<div class="src-line" id="926"><a class="line-no" href="#926">926</a><span class="line-code">        }</span></div>
-<div class="src-line" id="927"><a class="line-no" href="#927">927</a><span class="line-code">        <span class="kw">match</span> rt.next_task(i, tick) {</span></div>
-<div class="src-line" id="928"><a class="line-no" href="#928">928</a><span class="line-code">            Some(t) =&gt; run(t),</span></div>
-<div class="src-line" id="929"><a class="line-no" href="#929">929</a><span class="line-code">            None =&gt; rt.park(i, &amp;<span class="kw">mut</span> events),</span></div>
-<div class="src-line" id="930"><a class="line-no" href="#930">930</a><span class="line-code">        }</span></div>
-<div class="src-line" id="931"><a class="line-no" href="#931">931</a><span class="line-code">    }</span></div>
-<div class="src-line" id="932"><a class="line-no" href="#932">932</a><span class="line-code">}</span></div>
-<div class="src-line" id="933"><a class="line-no" href="#933">933</a><span class="line-code"></span></div>
-<div class="src-line" id="934"><a class="line-no" href="#934">934</a><span class="line-code"><span class="comment">// --- The blocking pool ------------------------------------------------------</span></span></div>
+<div class="src-line" id="479"><a class="line-no" href="#479">479</a><span class="line-code"><span class="attr">#[cfg(not(target_os = &quot;js&quot;))]</span></span></div>
+<div class="src-line" id="480"><a class="line-no" href="#480">480</a><span class="line-code"><span class="kw">static</span> STARTED: AtomicBool = AtomicBool::new(<span class="kw-2">false</span>);</span></div>
+<div class="src-line" id="481"><a class="line-no" href="#481">481</a><span class="line-code"></span></div>
+<div class="src-line" id="482"><a class="line-no" href="#482">482</a><span class="line-code"><span class="comment">// This thread's worker (its index + 1; 0: not a worker), the task its</span></span></div>
+<div class="src-line" id="483"><a class="line-no" href="#483">483</a><span class="line-code"><span class="comment">// running task woke last (run next), and how many times in a row that</span></span></div>
+<div class="src-line" id="484"><a class="line-no" href="#484">484</a><span class="line-code"><span class="comment">// slot was used.</span></span></div>
+<div class="src-line" id="485"><a class="line-no" href="#485">485</a><span class="line-code"><span class="attr">#[thread_local]</span></span></div>
+<div class="src-line" id="486"><a class="line-no" href="#486">486</a><span class="line-code"><span class="kw">static</span> WORKER: Cell&lt;usize&gt; = Cell::new(<span class="number">0</span>);</span></div>
+<div class="src-line" id="487"><a class="line-no" href="#487">487</a><span class="line-code"><span class="attr">#[thread_local]</span></span></div>
+<div class="src-line" id="488"><a class="line-no" href="#488">488</a><span class="line-code"><span class="kw">static</span> LIFO: Cell&lt;Option&lt;Arc&lt;Task&gt;&gt;&gt; = Cell::new(None);</span></div>
+<div class="src-line" id="489"><a class="line-no" href="#489">489</a><span class="line-code"><span class="attr">#[thread_local]</span></span></div>
+<div class="src-line" id="490"><a class="line-no" href="#490">490</a><span class="line-code"><span class="kw">static</span> LIFO_RUNS: Cell&lt;usize&gt; = Cell::new(<span class="number">0</span>);</span></div>
+<div class="src-line" id="491"><a class="line-no" href="#491">491</a><span class="line-code"></span></div>
+<div class="src-line" id="492"><a class="line-no" href="#492">492</a><span class="line-code"><span class="comment">// How many times in a row the LIFO slot is run before the queue (tokio's</span></span></div>
+<div class="src-line" id="493"><a class="line-no" href="#493">493</a><span class="line-code"><span class="comment">// MAX_LIFO_POLLS_PER_TICK).</span></span></div>
+<div class="src-line" id="494"><a class="line-no" href="#494">494</a><span class="line-code"><span class="kw">const</span> LIFO_LIMIT: usize = <span class="number">3</span>;</span></div>
+<div class="src-line" id="495"><a class="line-no" href="#495">495</a><span class="line-code"><span class="comment">// Every this many tasks a worker looks at the shared queue and the timers</span></span></div>
+<div class="src-line" id="496"><a class="line-no" href="#496">496</a><span class="line-code"><span class="comment">// first (Go's and tokio's 61).</span></span></div>
+<div class="src-line" id="497"><a class="line-no" href="#497">497</a><span class="line-code"><span class="kw">const</span> FAIRNESS: usize = <span class="number">61</span>;</span></div>
+<div class="src-line" id="498"><a class="line-no" href="#498">498</a><span class="line-code"></span></div>
+<div class="src-line" id="499"><a class="line-no" href="#499">499</a><span class="line-code"><span class="doccomment">/// The runtime (made, and its workers started, on first use).</span></span></div>
+<div class="src-line" id="500"><a class="line-no" href="#500">500</a><span class="line-code"><span class="attr">#[cfg(not(target_os = &quot;js&quot;))]</span></span></div>
+<div class="src-line" id="501"><a class="line-no" href="#501">501</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> runtime() -&gt; &amp;<span class="lifetime">'static</span> Runtime {</span></div>
+<div class="src-line" id="502"><a class="line-no" href="#502">502</a><span class="line-code">    <span class="kw">let</span> rt = RUNTIME.get_or_init(Runtime::new);</span></div>
+<div class="src-line" id="503"><a class="line-no" href="#503">503</a><span class="line-code">    <span class="kw">if</span> !STARTED.load(Ordering::Acquire) &amp;&amp; !STARTED.swap(<span class="kw-2">true</span>, Ordering::AcqRel) {</span></div>
+<div class="src-line" id="504"><a class="line-no" href="#504">504</a><span class="line-code">        <span class="kw">for</span> i <span class="kw">in</span> <span class="number">0</span>..rt.locals.len() {</span></div>
+<div class="src-line" id="505"><a class="line-no" href="#505">505</a><span class="line-code">            <span class="kw">let</span> k = i;</span></div>
+<div class="src-line" id="506"><a class="line-no" href="#506">506</a><span class="line-code">            <span class="kw">let</span> r = <span class="kw">crate</span>::thread::Builder::new()</span></div>
+<div class="src-line" id="507"><a class="line-no" href="#507">507</a><span class="line-code">                .name(String::from(<span class="string">&quot;async-worker&quot;</span>))</span></div>
+<div class="src-line" id="508"><a class="line-no" href="#508">508</a><span class="line-code">                .spawn(<span class="kw">move</span> || worker(rt, k));</span></div>
+<div class="src-line" id="509"><a class="line-no" href="#509">509</a><span class="line-code">            <span class="kw">if</span> <span class="kw">let</span> Err(e) = r {</span></div>
+<div class="src-line" id="510"><a class="line-no" href="#510">510</a><span class="line-code">                <span class="kw">crate</span>::panic::<span class="macro">panic</span>!(<span class="string">&quot;failed to start an async worker thread: {}&quot;</span>, e);</span></div>
+<div class="src-line" id="511"><a class="line-no" href="#511">511</a><span class="line-code">            }</span></div>
+<div class="src-line" id="512"><a class="line-no" href="#512">512</a><span class="line-code">        }</span></div>
+<div class="src-line" id="513"><a class="line-no" href="#513">513</a><span class="line-code">    }</span></div>
+<div class="src-line" id="514"><a class="line-no" href="#514">514</a><span class="line-code">    rt</span></div>
+<div class="src-line" id="515"><a class="line-no" href="#515">515</a><span class="line-code">}</span></div>
+<div class="src-line" id="516"><a class="line-no" href="#516">516</a><span class="line-code"></span></div>
+<div class="src-line" id="517"><a class="line-no" href="#517">517</a><span class="line-code"><span class="doccomment">/// On js-wasm32 (single-threaded): no worker threads; block_on and</span></span></div>
+<div class="src-line" id="518"><a class="line-no" href="#518">518</a><span class="line-code"><span class="doccomment">/// std::js::lib_main drive ready tasks and timers directly via step_js.</span></span></div>
+<div class="src-line" id="519"><a class="line-no" href="#519">519</a><span class="line-code"><span class="attr">#[cfg(target_os = &quot;js&quot;)]</span></span></div>
+<div class="src-line" id="520"><a class="line-no" href="#520">520</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> runtime() -&gt; &amp;<span class="lifetime">'static</span> Runtime {</span></div>
+<div class="src-line" id="521"><a class="line-no" href="#521">521</a><span class="line-code">    RUNTIME.get_or_init(Runtime::new)</span></div>
+<div class="src-line" id="522"><a class="line-no" href="#522">522</a><span class="line-code">}</span></div>
+<div class="src-line" id="523"><a class="line-no" href="#523">523</a><span class="line-code"></span></div>
+<div class="src-line" id="524"><a class="line-no" href="#524">524</a><span class="line-code"><span class="attr">#[cfg(target_os = &quot;js&quot;)]</span></span></div>
+<div class="src-line" id="525"><a class="line-no" href="#525">525</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> step_js() -&gt; bool {</span></div>
+<div class="src-line" id="526"><a class="line-no" href="#526">526</a><span class="line-code">    <span class="kw">let</span> rt = runtime();</span></div>
+<div class="src-line" id="527"><a class="line-no" href="#527">527</a><span class="line-code">    rt.fire_timers();</span></div>
+<div class="src-line" id="528"><a class="line-no" href="#528">528</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> ran = <span class="kw-2">false</span>;</span></div>
+<div class="src-line" id="529"><a class="line-no" href="#529">529</a><span class="line-code">    <span class="kw">for</span> _ <span class="kw">in</span> <span class="number">0</span>..<span class="number">64</span> {</span></div>
+<div class="src-line" id="530"><a class="line-no" href="#530">530</a><span class="line-code">        <span class="kw">let</span> next = <span class="kw">if</span> <span class="kw">let</span> Some(t) = LIFO.take() {</span></div>
+<div class="src-line" id="531"><a class="line-no" href="#531">531</a><span class="line-code">            Some(t)</span></div>
+<div class="src-line" id="532"><a class="line-no" href="#532">532</a><span class="line-code">        } <span class="kw">else</span> <span class="kw">if</span> <span class="kw">let</span> Some(t) = rt.inject.lock().unwrap().pop_front() {</span></div>
+<div class="src-line" id="533"><a class="line-no" href="#533">533</a><span class="line-code">            Some(t)</span></div>
+<div class="src-line" id="534"><a class="line-no" href="#534">534</a><span class="line-code">        } <span class="kw">else</span> {</span></div>
+<div class="src-line" id="535"><a class="line-no" href="#535">535</a><span class="line-code">            rt.locals[<span class="number">0</span>].lock().unwrap().pop_front()</span></div>
+<div class="src-line" id="536"><a class="line-no" href="#536">536</a><span class="line-code">        };</span></div>
+<div class="src-line" id="537"><a class="line-no" href="#537">537</a><span class="line-code">        <span class="kw">match</span> next {</span></div>
+<div class="src-line" id="538"><a class="line-no" href="#538">538</a><span class="line-code">            Some(t) =&gt; {</span></div>
+<div class="src-line" id="539"><a class="line-no" href="#539">539</a><span class="line-code">                ran = <span class="kw-2">true</span>;</span></div>
+<div class="src-line" id="540"><a class="line-no" href="#540">540</a><span class="line-code">                run(t);</span></div>
+<div class="src-line" id="541"><a class="line-no" href="#541">541</a><span class="line-code">                rt.fire_timers();</span></div>
+<div class="src-line" id="542"><a class="line-no" href="#542">542</a><span class="line-code">            }</span></div>
+<div class="src-line" id="543"><a class="line-no" href="#543">543</a><span class="line-code">            None =&gt; <span class="kw">break</span>,</span></div>
+<div class="src-line" id="544"><a class="line-no" href="#544">544</a><span class="line-code">        }</span></div>
+<div class="src-line" id="545"><a class="line-no" href="#545">545</a><span class="line-code">    }</span></div>
+<div class="src-line" id="546"><a class="line-no" href="#546">546</a><span class="line-code">    ran</span></div>
+<div class="src-line" id="547"><a class="line-no" href="#547">547</a><span class="line-code">}</span></div>
+<div class="src-line" id="548"><a class="line-no" href="#548">548</a><span class="line-code"></span></div>
+<div class="src-line" id="549"><a class="line-no" href="#549">549</a><span class="line-code"><span class="attr">#[cfg(target_os = &quot;js&quot;)]</span></span></div>
+<div class="src-line" id="550"><a class="line-no" href="#550">550</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> next_timer_ms() -&gt; i64 {</span></div>
+<div class="src-line" id="551"><a class="line-no" href="#551">551</a><span class="line-code">    <span class="kw">let</span> rt = runtime();</span></div>
+<div class="src-line" id="552"><a class="line-no" href="#552">552</a><span class="line-code">    <span class="kw">match</span> rt.timer_timeout() {</span></div>
+<div class="src-line" id="553"><a class="line-no" href="#553">553</a><span class="line-code">        Some(d) =&gt; {</span></div>
+<div class="src-line" id="554"><a class="line-no" href="#554">554</a><span class="line-code">            <span class="kw">let</span> ms = d.as_millis();</span></div>
+<div class="src-line" id="555"><a class="line-no" href="#555">555</a><span class="line-code">            <span class="kw">if</span> ms &gt; <span class="number">2147483647</span> {</span></div>
+<div class="src-line" id="556"><a class="line-no" href="#556">556</a><span class="line-code">                <span class="number">2147483647</span></span></div>
+<div class="src-line" id="557"><a class="line-no" href="#557">557</a><span class="line-code">            } <span class="kw">else</span> {</span></div>
+<div class="src-line" id="558"><a class="line-no" href="#558">558</a><span class="line-code">                ms <span class="kw">as</span> i64</span></div>
+<div class="src-line" id="559"><a class="line-no" href="#559">559</a><span class="line-code">            }</span></div>
+<div class="src-line" id="560"><a class="line-no" href="#560">560</a><span class="line-code">        }</span></div>
+<div class="src-line" id="561"><a class="line-no" href="#561">561</a><span class="line-code">        None =&gt; -<span class="number">1</span>,</span></div>
+<div class="src-line" id="562"><a class="line-no" href="#562">562</a><span class="line-code">    }</span></div>
+<div class="src-line" id="563"><a class="line-no" href="#563">563</a><span class="line-code">}</span></div>
+<div class="src-line" id="564"><a class="line-no" href="#564">564</a><span class="line-code"></span></div>
+<div class="src-line" id="565"><a class="line-no" href="#565">565</a><span class="line-code"><span class="doccomment">/// Whether this thread is one of the runtime's workers.</span></span></div>
+<div class="src-line" id="566"><a class="line-no" href="#566">566</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> on_worker() -&gt; bool {</span></div>
+<div class="src-line" id="567"><a class="line-no" href="#567">567</a><span class="line-code">    WORKER.get() != <span class="number">0</span></span></div>
+<div class="src-line" id="568"><a class="line-no" href="#568">568</a><span class="line-code">}</span></div>
+<div class="src-line" id="569"><a class="line-no" href="#569">569</a><span class="line-code"></span></div>
+<div class="src-line" id="570"><a class="line-no" href="#570">570</a><span class="line-code"><span class="comment">// How many workers: FERO_WORKERS, else the machine's parallelism.</span></span></div>
+<div class="src-line" id="571"><a class="line-no" href="#571">571</a><span class="line-code"><span class="kw">fn</span> worker_count() -&gt; usize {</span></div>
+<div class="src-line" id="572"><a class="line-no" href="#572">572</a><span class="line-code">    <span class="kw">if</span> <span class="kw">let</span> Ok(v) = <span class="kw">crate</span>::env::var(<span class="string">&quot;FERO_WORKERS&quot;</span>) {</span></div>
+<div class="src-line" id="573"><a class="line-no" href="#573">573</a><span class="line-code">        <span class="kw">if</span> <span class="kw">let</span> Ok(n) = v.trim().parse::&lt;usize&gt;() {</span></div>
+<div class="src-line" id="574"><a class="line-no" href="#574">574</a><span class="line-code">            <span class="kw">if</span> n &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="575"><a class="line-no" href="#575">575</a><span class="line-code">                <span class="kw">return</span> n;</span></div>
+<div class="src-line" id="576"><a class="line-no" href="#576">576</a><span class="line-code">            }</span></div>
+<div class="src-line" id="577"><a class="line-no" href="#577">577</a><span class="line-code">        }</span></div>
+<div class="src-line" id="578"><a class="line-no" href="#578">578</a><span class="line-code">    }</span></div>
+<div class="src-line" id="579"><a class="line-no" href="#579">579</a><span class="line-code">    <span class="kw">match</span> <span class="kw">crate</span>::thread::available_parallelism() {</span></div>
+<div class="src-line" id="580"><a class="line-no" href="#580">580</a><span class="line-code">        Ok(n) =&gt; n.get(),</span></div>
+<div class="src-line" id="581"><a class="line-no" href="#581">581</a><span class="line-code">        Err(_) =&gt; <span class="number">1</span>,</span></div>
+<div class="src-line" id="582"><a class="line-no" href="#582">582</a><span class="line-code">    }</span></div>
+<div class="src-line" id="583"><a class="line-no" href="#583">583</a><span class="line-code">}</span></div>
+<div class="src-line" id="584"><a class="line-no" href="#584">584</a><span class="line-code"></span></div>
+<div class="src-line" id="585"><a class="line-no" href="#585">585</a><span class="line-code"><span class="kw">impl</span> Runtime {</span></div>
+<div class="src-line" id="586"><a class="line-no" href="#586">586</a><span class="line-code">    <span class="kw">fn</span> new() -&gt; Runtime {</span></div>
+<div class="src-line" id="587"><a class="line-no" href="#587">587</a><span class="line-code">        <span class="kw">let</span> n = worker_count();</span></div>
+<div class="src-line" id="588"><a class="line-no" href="#588">588</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> locals = Vec::with_capacity(n);</span></div>
+<div class="src-line" id="589"><a class="line-no" href="#589">589</a><span class="line-code">        <span class="kw">for</span> _ <span class="kw">in</span> <span class="number">0</span>..n {</span></div>
+<div class="src-line" id="590"><a class="line-no" href="#590">590</a><span class="line-code">            locals.push(Mutex::new(VecDeque::new()));</span></div>
+<div class="src-line" id="591"><a class="line-no" href="#591">591</a><span class="line-code">        }</span></div>
+<div class="src-line" id="592"><a class="line-no" href="#592">592</a><span class="line-code">        <span class="kw">let</span> poller = <span class="kw">match</span> Poller::new() {</span></div>
+<div class="src-line" id="593"><a class="line-no" href="#593">593</a><span class="line-code">            Ok(p) =&gt; p,</span></div>
+<div class="src-line" id="594"><a class="line-no" href="#594">594</a><span class="line-code">            Err(e) =&gt; <span class="kw">crate</span>::panic::<span class="macro">panic</span>!(<span class="string">&quot;failed to make the async runtime's poller: {}&quot;</span>, e),</span></div>
+<div class="src-line" id="595"><a class="line-no" href="#595">595</a><span class="line-code">        };</span></div>
+<div class="src-line" id="596"><a class="line-no" href="#596">596</a><span class="line-code">        Runtime {</span></div>
+<div class="src-line" id="597"><a class="line-no" href="#597">597</a><span class="line-code">            inject: Mutex::new(VecDeque::new()),</span></div>
+<div class="src-line" id="598"><a class="line-no" href="#598">598</a><span class="line-code">            locals,</span></div>
+<div class="src-line" id="599"><a class="line-no" href="#599">599</a><span class="line-code">            idle: Mutex::new(Idle {</span></div>
+<div class="src-line" id="600"><a class="line-no" href="#600">600</a><span class="line-code">                sleepers: <span class="number">0</span>,</span></div>
+<div class="src-line" id="601"><a class="line-no" href="#601">601</a><span class="line-code">                polling: <span class="kw-2">false</span>,</span></div>
+<div class="src-line" id="602"><a class="line-no" href="#602">602</a><span class="line-code">            }),</span></div>
+<div class="src-line" id="603"><a class="line-no" href="#603">603</a><span class="line-code">            sleeping: AtomicUsize::new(<span class="number">0</span>),</span></div>
+<div class="src-line" id="604"><a class="line-no" href="#604">604</a><span class="line-code">            wake: Condvar::new(),</span></div>
+<div class="src-line" id="605"><a class="line-no" href="#605">605</a><span class="line-code">            poller,</span></div>
+<div class="src-line" id="606"><a class="line-no" href="#606">606</a><span class="line-code">            io: Mutex::new(driver::Slab::new()),</span></div>
+<div class="src-line" id="607"><a class="line-no" href="#607">607</a><span class="line-code">            origin: Instant::now(),</span></div>
+<div class="src-line" id="608"><a class="line-no" href="#608">608</a><span class="line-code">            wheel: Mutex::new(timer::Wheel::new()),</span></div>
+<div class="src-line" id="609"><a class="line-no" href="#609">609</a><span class="line-code">            poll_until: AtomicU64::new(u64::MAX),</span></div>
+<div class="src-line" id="610"><a class="line-no" href="#610">610</a><span class="line-code">            blocking: Blocking::new(),</span></div>
+<div class="src-line" id="611"><a class="line-no" href="#611">611</a><span class="line-code">            ids: AtomicU64::new(<span class="number">1</span>),</span></div>
+<div class="src-line" id="612"><a class="line-no" href="#612">612</a><span class="line-code">        }</span></div>
+<div class="src-line" id="613"><a class="line-no" href="#613">613</a><span class="line-code">    }</span></div>
+<div class="src-line" id="614"><a class="line-no" href="#614">614</a><span class="line-code"></span></div>
+<div class="src-line" id="615"><a class="line-no" href="#615">615</a><span class="line-code">    <span class="comment">// Queues t: on this worker (woken by its running task: run next), else</span></span></div>
+<div class="src-line" id="616"><a class="line-no" href="#616">616</a><span class="line-code">    <span class="comment">// for any worker, waking one.</span></span></div>
+<div class="src-line" id="617"><a class="line-no" href="#617">617</a><span class="line-code">    <span class="kw">fn</span> schedule(&amp;<span class="kw-2">self</span>, t: Arc&lt;Task&gt;, woken: bool) {</span></div>
+<div class="src-line" id="618"><a class="line-no" href="#618">618</a><span class="line-code">        <span class="kw">let</span> w = WORKER.get();</span></div>
+<div class="src-line" id="619"><a class="line-no" href="#619">619</a><span class="line-code">        <span class="kw">if</span> w != <span class="number">0</span> {</span></div>
+<div class="src-line" id="620"><a class="line-no" href="#620">620</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> pushed = <span class="kw-2">false</span>;</span></div>
+<div class="src-line" id="621"><a class="line-no" href="#621">621</a><span class="line-code">            <span class="kw">if</span> woken {</span></div>
+<div class="src-line" id="622"><a class="line-no" href="#622">622</a><span class="line-code">                <span class="kw">if</span> <span class="kw">let</span> Some(old) = LIFO.replace(Some(t)) {</span></div>
+<div class="src-line" id="623"><a class="line-no" href="#623">623</a><span class="line-code">                    <span class="kw-2">self</span>.locals[w - <span class="number">1</span>].lock().unwrap().push_back(old);</span></div>
+<div class="src-line" id="624"><a class="line-no" href="#624">624</a><span class="line-code">                    pushed = <span class="kw-2">true</span>;</span></div>
+<div class="src-line" id="625"><a class="line-no" href="#625">625</a><span class="line-code">                }</span></div>
+<div class="src-line" id="626"><a class="line-no" href="#626">626</a><span class="line-code">            } <span class="kw">else</span> {</span></div>
+<div class="src-line" id="627"><a class="line-no" href="#627">627</a><span class="line-code">                <span class="kw-2">self</span>.locals[w - <span class="number">1</span>].lock().unwrap().push_back(t);</span></div>
+<div class="src-line" id="628"><a class="line-no" href="#628">628</a><span class="line-code">                pushed = <span class="kw-2">true</span>;</span></div>
+<div class="src-line" id="629"><a class="line-no" href="#629">629</a><span class="line-code">            }</span></div>
+<div class="src-line" id="630"><a class="line-no" href="#630">630</a><span class="line-code">            <span class="comment">// Only wake another worker when something entered a stealable queue</span></span></div>
+<div class="src-line" id="631"><a class="line-no" href="#631">631</a><span class="line-code">            <span class="comment">// (a task in this worker's private LIFO slot runs next on this</span></span></div>
+<div class="src-line" id="632"><a class="line-no" href="#632">632</a><span class="line-code">            <span class="comment">// thread and cannot be stolen).</span></span></div>
+<div class="src-line" id="633"><a class="line-no" href="#633">633</a><span class="line-code">            <span class="kw">if</span> pushed &amp;&amp; <span class="kw-2">self</span>.sleeping.load(Ordering::Acquire) &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="634"><a class="line-no" href="#634">634</a><span class="line-code">                <span class="kw-2">self</span>.notify();</span></div>
+<div class="src-line" id="635"><a class="line-no" href="#635">635</a><span class="line-code">            }</span></div>
+<div class="src-line" id="636"><a class="line-no" href="#636">636</a><span class="line-code">            <span class="kw">return</span>;</span></div>
+<div class="src-line" id="637"><a class="line-no" href="#637">637</a><span class="line-code">        }</span></div>
+<div class="src-line" id="638"><a class="line-no" href="#638">638</a><span class="line-code">        <span class="kw-2">self</span>.inject.lock().unwrap().push_back(t);</span></div>
+<div class="src-line" id="639"><a class="line-no" href="#639">639</a><span class="line-code">        <span class="kw-2">self</span>.notify();</span></div>
+<div class="src-line" id="640"><a class="line-no" href="#640">640</a><span class="line-code">    }</span></div>
+<div class="src-line" id="641"><a class="line-no" href="#641">641</a><span class="line-code"></span></div>
+<div class="src-line" id="642"><a class="line-no" href="#642">642</a><span class="line-code">    <span class="comment">// Wakes a parked worker: one on the condition variable, else the one</span></span></div>
+<div class="src-line" id="643"><a class="line-no" href="#643">643</a><span class="line-code">    <span class="comment">// in the poller.</span></span></div>
+<div class="src-line" id="644"><a class="line-no" href="#644">644</a><span class="line-code">    <span class="kw">fn</span> notify(&amp;<span class="kw-2">self</span>) {</span></div>
+<div class="src-line" id="645"><a class="line-no" href="#645">645</a><span class="line-code">        <span class="kw">let</span> g = <span class="kw-2">self</span>.idle.lock().unwrap();</span></div>
+<div class="src-line" id="646"><a class="line-no" href="#646">646</a><span class="line-code">        <span class="kw">if</span> g.sleepers &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="647"><a class="line-no" href="#647">647</a><span class="line-code">            <span class="kw-2">self</span>.wake.notify_one();</span></div>
+<div class="src-line" id="648"><a class="line-no" href="#648">648</a><span class="line-code">        } <span class="kw">else</span> <span class="kw">if</span> g.polling {</span></div>
+<div class="src-line" id="649"><a class="line-no" href="#649">649</a><span class="line-code">            <span class="kw">let</span> _ = <span class="kw-2">self</span>.poller.notify();</span></div>
+<div class="src-line" id="650"><a class="line-no" href="#650">650</a><span class="line-code">        }</span></div>
+<div class="src-line" id="651"><a class="line-no" href="#651">651</a><span class="line-code">    }</span></div>
+<div class="src-line" id="652"><a class="line-no" href="#652">652</a><span class="line-code"></span></div>
+<div class="src-line" id="653"><a class="line-no" href="#653">653</a><span class="line-code">    <span class="comment">// The next task for worker i (tick: how many it ran).</span></span></div>
+<div class="src-line" id="654"><a class="line-no" href="#654">654</a><span class="line-code">    <span class="kw">fn</span> next_task(&amp;<span class="kw-2">self</span>, i: usize, tick: usize) -&gt; Option&lt;Arc&lt;Task&gt;&gt; {</span></div>
+<div class="src-line" id="655"><a class="line-no" href="#655">655</a><span class="line-code">        <span class="kw">if</span> tick % FAIRNESS == <span class="number">0</span> {</span></div>
+<div class="src-line" id="656"><a class="line-no" href="#656">656</a><span class="line-code">            <span class="kw">if</span> <span class="kw">let</span> Some(t) = <span class="kw-2">self</span>.inject.lock().unwrap().pop_front() {</span></div>
+<div class="src-line" id="657"><a class="line-no" href="#657">657</a><span class="line-code">                <span class="kw">return</span> Some(t);</span></div>
+<div class="src-line" id="658"><a class="line-no" href="#658">658</a><span class="line-code">            }</span></div>
+<div class="src-line" id="659"><a class="line-no" href="#659">659</a><span class="line-code">        }</span></div>
+<div class="src-line" id="660"><a class="line-no" href="#660">660</a><span class="line-code">        <span class="kw">if</span> LIFO_RUNS.get() &lt; LIFO_LIMIT {</span></div>
+<div class="src-line" id="661"><a class="line-no" href="#661">661</a><span class="line-code">            <span class="kw">if</span> <span class="kw">let</span> Some(t) = LIFO.take() {</span></div>
+<div class="src-line" id="662"><a class="line-no" href="#662">662</a><span class="line-code">                LIFO_RUNS.set(LIFO_RUNS.get() + <span class="number">1</span>);</span></div>
+<div class="src-line" id="663"><a class="line-no" href="#663">663</a><span class="line-code">                <span class="kw">return</span> Some(t);</span></div>
+<div class="src-line" id="664"><a class="line-no" href="#664">664</a><span class="line-code">            }</span></div>
+<div class="src-line" id="665"><a class="line-no" href="#665">665</a><span class="line-code">        } <span class="kw">else</span> <span class="kw">if</span> <span class="kw">let</span> Some(t) = LIFO.take() {</span></div>
+<div class="src-line" id="666"><a class="line-no" href="#666">666</a><span class="line-code">            <span class="comment">// (The slot's task waits its turn: the queue's go first.)</span></span></div>
+<div class="src-line" id="667"><a class="line-no" href="#667">667</a><span class="line-code">            <span class="kw-2">self</span>.locals[i].lock().unwrap().push_back(t);</span></div>
+<div class="src-line" id="668"><a class="line-no" href="#668">668</a><span class="line-code">        }</span></div>
+<div class="src-line" id="669"><a class="line-no" href="#669">669</a><span class="line-code">        LIFO_RUNS.set(<span class="number">0</span>);</span></div>
+<div class="src-line" id="670"><a class="line-no" href="#670">670</a><span class="line-code">        <span class="kw">if</span> <span class="kw">let</span> Some(t) = <span class="kw-2">self</span>.locals[i].lock().unwrap().pop_front() {</span></div>
+<div class="src-line" id="671"><a class="line-no" href="#671">671</a><span class="line-code">            <span class="kw">return</span> Some(t);</span></div>
+<div class="src-line" id="672"><a class="line-no" href="#672">672</a><span class="line-code">        }</span></div>
+<div class="src-line" id="673"><a class="line-no" href="#673">673</a><span class="line-code">        <span class="comment">// The shared queue: a batch (the rest to this worker's queue).</span></span></div>
+<div class="src-line" id="674"><a class="line-no" href="#674">674</a><span class="line-code">        {</span></div>
+<div class="src-line" id="675"><a class="line-no" href="#675">675</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> inj = <span class="kw-2">self</span>.inject.lock().unwrap();</span></div>
+<div class="src-line" id="676"><a class="line-no" href="#676">676</a><span class="line-code">            <span class="kw">if</span> <span class="kw">let</span> Some(t) = inj.pop_front() {</span></div>
+<div class="src-line" id="677"><a class="line-no" href="#677">677</a><span class="line-code">                <span class="kw">let</span> n = inj.len() / <span class="kw-2">self</span>.locals.len();</span></div>
+<div class="src-line" id="678"><a class="line-no" href="#678">678</a><span class="line-code">                <span class="kw">if</span> n &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="679"><a class="line-no" href="#679">679</a><span class="line-code">                    <span class="kw">let</span> <span class="kw">mut</span> mine = <span class="kw-2">self</span>.locals[i].lock().unwrap();</span></div>
+<div class="src-line" id="680"><a class="line-no" href="#680">680</a><span class="line-code">                    <span class="kw">let</span> <span class="kw">mut</span> k = <span class="number">0</span>;</span></div>
+<div class="src-line" id="681"><a class="line-no" href="#681">681</a><span class="line-code">                    <span class="kw">while</span> k &lt; n &amp;&amp; k &lt; <span class="number">128</span> {</span></div>
+<div class="src-line" id="682"><a class="line-no" href="#682">682</a><span class="line-code">                        <span class="kw">match</span> inj.pop_front() {</span></div>
+<div class="src-line" id="683"><a class="line-no" href="#683">683</a><span class="line-code">                            Some(x) =&gt; mine.push_back(x),</span></div>
+<div class="src-line" id="684"><a class="line-no" href="#684">684</a><span class="line-code">                            None =&gt; <span class="kw">break</span>,</span></div>
+<div class="src-line" id="685"><a class="line-no" href="#685">685</a><span class="line-code">                        }</span></div>
+<div class="src-line" id="686"><a class="line-no" href="#686">686</a><span class="line-code">                        k += <span class="number">1</span>;</span></div>
+<div class="src-line" id="687"><a class="line-no" href="#687">687</a><span class="line-code">                    }</span></div>
+<div class="src-line" id="688"><a class="line-no" href="#688">688</a><span class="line-code">                }</span></div>
+<div class="src-line" id="689"><a class="line-no" href="#689">689</a><span class="line-code">                <span class="kw">return</span> Some(t);</span></div>
+<div class="src-line" id="690"><a class="line-no" href="#690">690</a><span class="line-code">            }</span></div>
+<div class="src-line" id="691"><a class="line-no" href="#691">691</a><span class="line-code">        }</span></div>
+<div class="src-line" id="692"><a class="line-no" href="#692">692</a><span class="line-code">        <span class="kw-2">self</span>.steal(i)</span></div>
+<div class="src-line" id="693"><a class="line-no" href="#693">693</a><span class="line-code">    }</span></div>
+<div class="src-line" id="694"><a class="line-no" href="#694">694</a><span class="line-code"></span></div>
+<div class="src-line" id="695"><a class="line-no" href="#695">695</a><span class="line-code">    <span class="comment">// Half of another worker's queue (from its back), the first to run.</span></span></div>
+<div class="src-line" id="696"><a class="line-no" href="#696">696</a><span class="line-code">    <span class="kw">fn</span> steal(&amp;<span class="kw-2">self</span>, i: usize) -&gt; Option&lt;Arc&lt;Task&gt;&gt; {</span></div>
+<div class="src-line" id="697"><a class="line-no" href="#697">697</a><span class="line-code">        <span class="kw">let</span> n = <span class="kw-2">self</span>.locals.len();</span></div>
+<div class="src-line" id="698"><a class="line-no" href="#698">698</a><span class="line-code">        <span class="kw">for</span> k <span class="kw">in</span> <span class="number">1</span>..n {</span></div>
+<div class="src-line" id="699"><a class="line-no" href="#699">699</a><span class="line-code">            <span class="kw">let</span> j = (i + k) % n;</span></div>
+<div class="src-line" id="700"><a class="line-no" href="#700">700</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> taken: VecDeque&lt;Arc&lt;Task&gt;&gt; = VecDeque::new();</span></div>
+<div class="src-line" id="701"><a class="line-no" href="#701">701</a><span class="line-code">            {</span></div>
+<div class="src-line" id="702"><a class="line-no" href="#702">702</a><span class="line-code">                <span class="kw">let</span> <span class="kw">mut</span> other = <span class="kw-2">self</span>.locals[j].lock().unwrap();</span></div>
+<div class="src-line" id="703"><a class="line-no" href="#703">703</a><span class="line-code">                <span class="kw">let</span> half = (other.len() + <span class="number">1</span>) / <span class="number">2</span>;</span></div>
+<div class="src-line" id="704"><a class="line-no" href="#704">704</a><span class="line-code">                <span class="kw">for</span> _ <span class="kw">in</span> <span class="number">0</span>..half {</span></div>
+<div class="src-line" id="705"><a class="line-no" href="#705">705</a><span class="line-code">                    <span class="kw">match</span> other.pop_back() {</span></div>
+<div class="src-line" id="706"><a class="line-no" href="#706">706</a><span class="line-code">                        Some(t) =&gt; taken.push_front(t),</span></div>
+<div class="src-line" id="707"><a class="line-no" href="#707">707</a><span class="line-code">                        None =&gt; <span class="kw">break</span>,</span></div>
+<div class="src-line" id="708"><a class="line-no" href="#708">708</a><span class="line-code">                    }</span></div>
+<div class="src-line" id="709"><a class="line-no" href="#709">709</a><span class="line-code">                }</span></div>
+<div class="src-line" id="710"><a class="line-no" href="#710">710</a><span class="line-code">            }</span></div>
+<div class="src-line" id="711"><a class="line-no" href="#711">711</a><span class="line-code">            <span class="kw">if</span> <span class="kw">let</span> Some(first) = taken.pop_front() {</span></div>
+<div class="src-line" id="712"><a class="line-no" href="#712">712</a><span class="line-code">                <span class="kw">if</span> !taken.is_empty() {</span></div>
+<div class="src-line" id="713"><a class="line-no" href="#713">713</a><span class="line-code">                    <span class="kw">let</span> <span class="kw">mut</span> mine = <span class="kw-2">self</span>.locals[i].lock().unwrap();</span></div>
+<div class="src-line" id="714"><a class="line-no" href="#714">714</a><span class="line-code">                    <span class="kw">for</span> t <span class="kw">in</span> taken {</span></div>
+<div class="src-line" id="715"><a class="line-no" href="#715">715</a><span class="line-code">                        mine.push_back(t);</span></div>
+<div class="src-line" id="716"><a class="line-no" href="#716">716</a><span class="line-code">                    }</span></div>
+<div class="src-line" id="717"><a class="line-no" href="#717">717</a><span class="line-code">                }</span></div>
+<div class="src-line" id="718"><a class="line-no" href="#718">718</a><span class="line-code">                <span class="kw">return</span> Some(first);</span></div>
+<div class="src-line" id="719"><a class="line-no" href="#719">719</a><span class="line-code">            }</span></div>
+<div class="src-line" id="720"><a class="line-no" href="#720">720</a><span class="line-code">        }</span></div>
+<div class="src-line" id="721"><a class="line-no" href="#721">721</a><span class="line-code">        None</span></div>
+<div class="src-line" id="722"><a class="line-no" href="#722">722</a><span class="line-code">    }</span></div>
+<div class="src-line" id="723"><a class="line-no" href="#723">723</a><span class="line-code"></span></div>
+<div class="src-line" id="724"><a class="line-no" href="#724">724</a><span class="line-code">    <span class="comment">// Whether worker i has, or could take, a task (its run-next slot too:</span></span></div>
+<div class="src-line" id="725"><a class="line-no" href="#725">725</a><span class="line-code">    <span class="comment">// the timers fired as it parks fill it).</span></span></div>
+<div class="src-line" id="726"><a class="line-no" href="#726">726</a><span class="line-code">    <span class="kw">fn</span> has_work(&amp;<span class="kw-2">self</span>, i: usize) -&gt; bool {</span></div>
+<div class="src-line" id="727"><a class="line-no" href="#727">727</a><span class="line-code">        <span class="kw">let</span> l = LIFO.take();</span></div>
+<div class="src-line" id="728"><a class="line-no" href="#728">728</a><span class="line-code">        <span class="kw">let</span> mine = l.is_some();</span></div>
+<div class="src-line" id="729"><a class="line-no" href="#729">729</a><span class="line-code">        LIFO.set(l);</span></div>
+<div class="src-line" id="730"><a class="line-no" href="#730">730</a><span class="line-code">        <span class="kw">if</span> mine {</span></div>
+<div class="src-line" id="731"><a class="line-no" href="#731">731</a><span class="line-code">            <span class="kw">return</span> <span class="kw-2">true</span>;</span></div>
+<div class="src-line" id="732"><a class="line-no" href="#732">732</a><span class="line-code">        }</span></div>
+<div class="src-line" id="733"><a class="line-no" href="#733">733</a><span class="line-code">        <span class="kw">if</span> <span class="kw-2">self</span>.inject.lock().unwrap().len() &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="734"><a class="line-no" href="#734">734</a><span class="line-code">            <span class="kw">return</span> <span class="kw-2">true</span>;</span></div>
+<div class="src-line" id="735"><a class="line-no" href="#735">735</a><span class="line-code">        }</span></div>
+<div class="src-line" id="736"><a class="line-no" href="#736">736</a><span class="line-code">        <span class="kw">for</span> j <span class="kw">in</span> <span class="number">0</span>..<span class="kw-2">self</span>.locals.len() {</span></div>
+<div class="src-line" id="737"><a class="line-no" href="#737">737</a><span class="line-code">            <span class="kw">if</span> <span class="kw-2">self</span>.locals[j].lock().unwrap().len() &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="738"><a class="line-no" href="#738">738</a><span class="line-code">                <span class="kw">return</span> <span class="kw-2">true</span>;</span></div>
+<div class="src-line" id="739"><a class="line-no" href="#739">739</a><span class="line-code">            }</span></div>
+<div class="src-line" id="740"><a class="line-no" href="#740">740</a><span class="line-code">        }</span></div>
+<div class="src-line" id="741"><a class="line-no" href="#741">741</a><span class="line-code">        <span class="kw">let</span> _ = i;</span></div>
+<div class="src-line" id="742"><a class="line-no" href="#742">742</a><span class="line-code">        <span class="kw-2">false</span></span></div>
+<div class="src-line" id="743"><a class="line-no" href="#743">743</a><span class="line-code">    }</span></div>
+<div class="src-line" id="744"><a class="line-no" href="#744">744</a><span class="line-code"></span></div>
+<div class="src-line" id="745"><a class="line-no" href="#745">745</a><span class="line-code">    <span class="comment">// Parks worker i: in the poller if none is (until the next timer), else</span></span></div>
+<div class="src-line" id="746"><a class="line-no" href="#746">746</a><span class="line-code">    <span class="comment">// on the condition variable; then fires the timers due.</span></span></div>
+<div class="src-line" id="747"><a class="line-no" href="#747">747</a><span class="line-code">    <span class="kw">fn</span> park(&amp;<span class="kw-2">self</span>, i: usize, events: &amp;<span class="kw">mut</span> Vec&lt;Event&gt;) {</span></div>
+<div class="src-line" id="748"><a class="line-no" href="#748">748</a><span class="line-code">        <span class="kw-2">self</span>.fire_timers();</span></div>
+<div class="src-line" id="749"><a class="line-no" href="#749">749</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> g = <span class="kw-2">self</span>.idle.lock().unwrap();</span></div>
+<div class="src-line" id="750"><a class="line-no" href="#750">750</a><span class="line-code">        <span class="kw">if</span> <span class="kw-2">self</span>.has_work(i) {</span></div>
+<div class="src-line" id="751"><a class="line-no" href="#751">751</a><span class="line-code">            <span class="kw">return</span>;</span></div>
+<div class="src-line" id="752"><a class="line-no" href="#752">752</a><span class="line-code">        }</span></div>
+<div class="src-line" id="753"><a class="line-no" href="#753">753</a><span class="line-code">        <span class="kw">if</span> !g.polling {</span></div>
+<div class="src-line" id="754"><a class="line-no" href="#754">754</a><span class="line-code">            g.polling = <span class="kw-2">true</span>;</span></div>
+<div class="src-line" id="755"><a class="line-no" href="#755">755</a><span class="line-code">            drop(g);</span></div>
+<div class="src-line" id="756"><a class="line-no" href="#756">756</a><span class="line-code">            <span class="kw">let</span> timeout = <span class="kw-2">self</span>.timer_timeout();</span></div>
+<div class="src-line" id="757"><a class="line-no" href="#757">757</a><span class="line-code">            <span class="kw">if</span> <span class="kw">let</span> Err(e) = <span class="kw-2">self</span>.poller.wait(events, timeout) {</span></div>
+<div class="src-line" id="758"><a class="line-no" href="#758">758</a><span class="line-code">                <span class="kw">crate</span>::panic::<span class="macro">panic</span>!(<span class="string">&quot;the async runtime's poller failed: {}&quot;</span>, e);</span></div>
+<div class="src-line" id="759"><a class="line-no" href="#759">759</a><span class="line-code">            }</span></div>
+<div class="src-line" id="760"><a class="line-no" href="#760">760</a><span class="line-code">            <span class="kw-2">self</span>.poll_until.store(u64::MAX, Ordering::Release);</span></div>
+<div class="src-line" id="761"><a class="line-no" href="#761">761</a><span class="line-code">            <span class="kw">if</span> !events.is_empty() {</span></div>
+<div class="src-line" id="762"><a class="line-no" href="#762">762</a><span class="line-code">                driver::dispatch(&amp;<span class="kw-2">self</span>.io, events);</span></div>
+<div class="src-line" id="763"><a class="line-no" href="#763">763</a><span class="line-code">            }</span></div>
+<div class="src-line" id="764"><a class="line-no" href="#764">764</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> g = <span class="kw-2">self</span>.idle.lock().unwrap();</span></div>
+<div class="src-line" id="765"><a class="line-no" href="#765">765</a><span class="line-code">            g.polling = <span class="kw-2">false</span>;</span></div>
+<div class="src-line" id="766"><a class="line-no" href="#766">766</a><span class="line-code">            <span class="comment">// Only wake another worker to take over polling if this worker now</span></span></div>
+<div class="src-line" id="767"><a class="line-no" href="#767">767</a><span class="line-code">            <span class="comment">// has work to run; otherwise this worker immediately re-enters the</span></span></div>
+<div class="src-line" id="768"><a class="line-no" href="#768">768</a><span class="line-code">            <span class="comment">// poller itself with zero thread handoff.</span></span></div>
+<div class="src-line" id="769"><a class="line-no" href="#769">769</a><span class="line-code">            <span class="kw">if</span> g.sleepers &gt; <span class="number">0</span> &amp;&amp; <span class="kw-2">self</span>.has_work(i) {</span></div>
+<div class="src-line" id="770"><a class="line-no" href="#770">770</a><span class="line-code">                <span class="kw-2">self</span>.wake.notify_one();</span></div>
+<div class="src-line" id="771"><a class="line-no" href="#771">771</a><span class="line-code">            }</span></div>
+<div class="src-line" id="772"><a class="line-no" href="#772">772</a><span class="line-code">            drop(g);</span></div>
+<div class="src-line" id="773"><a class="line-no" href="#773">773</a><span class="line-code">            <span class="kw-2">self</span>.fire_timers();</span></div>
+<div class="src-line" id="774"><a class="line-no" href="#774">774</a><span class="line-code">            <span class="kw">return</span>;</span></div>
+<div class="src-line" id="775"><a class="line-no" href="#775">775</a><span class="line-code">        }</span></div>
+<div class="src-line" id="776"><a class="line-no" href="#776">776</a><span class="line-code">        g.sleepers += <span class="number">1</span>;</span></div>
+<div class="src-line" id="777"><a class="line-no" href="#777">777</a><span class="line-code">        <span class="kw-2">self</span>.sleeping.fetch_add(<span class="number">1</span>, Ordering::AcqRel);</span></div>
+<div class="src-line" id="778"><a class="line-no" href="#778">778</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> g = <span class="kw-2">self</span>.wake.wait(g).unwrap();</span></div>
+<div class="src-line" id="779"><a class="line-no" href="#779">779</a><span class="line-code">        g.sleepers -= <span class="number">1</span>;</span></div>
+<div class="src-line" id="780"><a class="line-no" href="#780">780</a><span class="line-code">        <span class="kw-2">self</span>.sleeping.fetch_sub(<span class="number">1</span>, Ordering::AcqRel);</span></div>
+<div class="src-line" id="781"><a class="line-no" href="#781">781</a><span class="line-code">    }</span></div>
+<div class="src-line" id="782"><a class="line-no" href="#782">782</a><span class="line-code"></span></div>
+<div class="src-line" id="783"><a class="line-no" href="#783">783</a><span class="line-code">    <span class="comment">// A look at the poller without waiting, unless a parked worker waits</span></span></div>
+<div class="src-line" id="784"><a class="line-no" href="#784">784</a><span class="line-code">    <span class="comment">// in it (busy workers would leave I/O events waiting: tokio's</span></span></div>
+<div class="src-line" id="785"><a class="line-no" href="#785">785</a><span class="line-code">    <span class="comment">// maintenance).</span></span></div>
+<div class="src-line" id="786"><a class="line-no" href="#786">786</a><span class="line-code">    <span class="kw">fn</span> poll_now(&amp;<span class="kw-2">self</span>, events: &amp;<span class="kw">mut</span> Vec&lt;Event&gt;) {</span></div>
+<div class="src-line" id="787"><a class="line-no" href="#787">787</a><span class="line-code">        {</span></div>
+<div class="src-line" id="788"><a class="line-no" href="#788">788</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> g = <span class="kw-2">self</span>.idle.lock().unwrap();</span></div>
+<div class="src-line" id="789"><a class="line-no" href="#789">789</a><span class="line-code">            <span class="kw">if</span> g.polling {</span></div>
+<div class="src-line" id="790"><a class="line-no" href="#790">790</a><span class="line-code">                <span class="kw">return</span>;</span></div>
+<div class="src-line" id="791"><a class="line-no" href="#791">791</a><span class="line-code">            }</span></div>
+<div class="src-line" id="792"><a class="line-no" href="#792">792</a><span class="line-code">            g.polling = <span class="kw-2">true</span>;</span></div>
+<div class="src-line" id="793"><a class="line-no" href="#793">793</a><span class="line-code">        }</span></div>
+<div class="src-line" id="794"><a class="line-no" href="#794">794</a><span class="line-code">        <span class="kw">let</span> r = <span class="kw-2">self</span>.poller.wait(events, Some(Duration::ZERO));</span></div>
+<div class="src-line" id="795"><a class="line-no" href="#795">795</a><span class="line-code">        <span class="kw-2">self</span>.idle.lock().unwrap().polling = <span class="kw-2">false</span>;</span></div>
+<div class="src-line" id="796"><a class="line-no" href="#796">796</a><span class="line-code">        <span class="kw">if</span> r.is_ok() &amp;&amp; !events.is_empty() {</span></div>
+<div class="src-line" id="797"><a class="line-no" href="#797">797</a><span class="line-code">            driver::dispatch(&amp;<span class="kw-2">self</span>.io, events);</span></div>
+<div class="src-line" id="798"><a class="line-no" href="#798">798</a><span class="line-code">        }</span></div>
+<div class="src-line" id="799"><a class="line-no" href="#799">799</a><span class="line-code">    }</span></div>
+<div class="src-line" id="800"><a class="line-no" href="#800">800</a><span class="line-code"></span></div>
+<div class="src-line" id="801"><a class="line-no" href="#801">801</a><span class="line-code">    <span class="comment">// --- Timers --------------------------------------------------------------</span></span></div>
+<div class="src-line" id="802"><a class="line-no" href="#802">802</a><span class="line-code"></span></div>
+<div class="src-line" id="803"><a class="line-no" href="#803">803</a><span class="line-code">    <span class="comment">// The tick of instant t (rounded up: a timer is never early).</span></span></div>
+<div class="src-line" id="804"><a class="line-no" href="#804">804</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> tick_of(&amp;<span class="kw-2">self</span>, t: Instant) -&gt; u64 {</span></div>
+<div class="src-line" id="805"><a class="line-no" href="#805">805</a><span class="line-code">        <span class="kw">match</span> t.checked_duration_since(<span class="kw-2">self</span>.origin) {</span></div>
+<div class="src-line" id="806"><a class="line-no" href="#806">806</a><span class="line-code">            Some(d) =&gt; {</span></div>
+<div class="src-line" id="807"><a class="line-no" href="#807">807</a><span class="line-code">                <span class="kw">let</span> ns = d.as_nanos();</span></div>
+<div class="src-line" id="808"><a class="line-no" href="#808">808</a><span class="line-code">                ((ns + <span class="number">999_999</span>) / <span class="number">1_000_000</span>) <span class="kw">as</span> u64</span></div>
+<div class="src-line" id="809"><a class="line-no" href="#809">809</a><span class="line-code">            }</span></div>
+<div class="src-line" id="810"><a class="line-no" href="#810">810</a><span class="line-code">            None =&gt; <span class="number">0</span>,</span></div>
+<div class="src-line" id="811"><a class="line-no" href="#811">811</a><span class="line-code">        }</span></div>
+<div class="src-line" id="812"><a class="line-no" href="#812">812</a><span class="line-code">    }</span></div>
+<div class="src-line" id="813"><a class="line-no" href="#813">813</a><span class="line-code"></span></div>
+<div class="src-line" id="814"><a class="line-no" href="#814">814</a><span class="line-code">    <span class="kw">fn</span> now_tick(&amp;<span class="kw-2">self</span>) -&gt; u64 {</span></div>
+<div class="src-line" id="815"><a class="line-no" href="#815">815</a><span class="line-code">        (Instant::now().duration_since(<span class="kw-2">self</span>.origin).as_nanos() / <span class="number">1_000_000</span>) <span class="kw">as</span> u64</span></div>
+<div class="src-line" id="816"><a class="line-no" href="#816">816</a><span class="line-code">    }</span></div>
+<div class="src-line" id="817"><a class="line-no" href="#817">817</a><span class="line-code"></span></div>
+<div class="src-line" id="818"><a class="line-no" href="#818">818</a><span class="line-code">    <span class="doccomment">/// Registers e: false if it is due already.</span></span></div>
+<div class="src-line" id="819"><a class="line-no" href="#819">819</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> add_timer(&amp;<span class="kw-2">self</span>, e: Arc&lt;timer::Entry&gt;) -&gt; bool {</span></div>
+<div class="src-line" id="820"><a class="line-no" href="#820">820</a><span class="line-code">        <span class="kw">let</span> when = e.when.load(Ordering::Relaxed);</span></div>
+<div class="src-line" id="821"><a class="line-no" href="#821">821</a><span class="line-code">        <span class="kw">if</span> when &lt;= <span class="kw-2">self</span>.now_tick() {</span></div>
+<div class="src-line" id="822"><a class="line-no" href="#822">822</a><span class="line-code">            <span class="kw">return</span> <span class="kw-2">false</span>;</span></div>
+<div class="src-line" id="823"><a class="line-no" href="#823">823</a><span class="line-code">        }</span></div>
+<div class="src-line" id="824"><a class="line-no" href="#824">824</a><span class="line-code">        <span class="kw">if</span> !<span class="kw-2">self</span>.wheel.lock().unwrap().insert(e) {</span></div>
+<div class="src-line" id="825"><a class="line-no" href="#825">825</a><span class="line-code">            <span class="kw">return</span> <span class="kw-2">false</span>;</span></div>
+<div class="src-line" id="826"><a class="line-no" href="#826">826</a><span class="line-code">        }</span></div>
+<div class="src-line" id="827"><a class="line-no" href="#827">827</a><span class="line-code">        <span class="comment">// (Before the poller's wake: it wakes earlier.)</span></span></div>
+<div class="src-line" id="828"><a class="line-no" href="#828">828</a><span class="line-code">        <span class="kw">if</span> when &lt; <span class="kw-2">self</span>.poll_until.load(Ordering::Acquire) {</span></div>
+<div class="src-line" id="829"><a class="line-no" href="#829">829</a><span class="line-code">            <span class="kw">let</span> _ = <span class="kw-2">self</span>.poller.notify();</span></div>
+<div class="src-line" id="830"><a class="line-no" href="#830">830</a><span class="line-code">        }</span></div>
+<div class="src-line" id="831"><a class="line-no" href="#831">831</a><span class="line-code">        <span class="kw-2">true</span></span></div>
+<div class="src-line" id="832"><a class="line-no" href="#832">832</a><span class="line-code">    }</span></div>
+<div class="src-line" id="833"><a class="line-no" href="#833">833</a><span class="line-code"></span></div>
+<div class="src-line" id="834"><a class="line-no" href="#834">834</a><span class="line-code">    <span class="comment">// How long the poller may wait: until the next timer (None: none).</span></span></div>
+<div class="src-line" id="835"><a class="line-no" href="#835">835</a><span class="line-code">    <span class="kw">fn</span> timer_timeout(&amp;<span class="kw-2">self</span>) -&gt; Option&lt;Duration&gt; {</span></div>
+<div class="src-line" id="836"><a class="line-no" href="#836">836</a><span class="line-code">        <span class="kw">let</span> next = <span class="kw-2">self</span>.wheel.lock().unwrap().next_deadline();</span></div>
+<div class="src-line" id="837"><a class="line-no" href="#837">837</a><span class="line-code">        <span class="kw">match</span> next {</span></div>
+<div class="src-line" id="838"><a class="line-no" href="#838">838</a><span class="line-code">            Some(t) =&gt; {</span></div>
+<div class="src-line" id="839"><a class="line-no" href="#839">839</a><span class="line-code">                <span class="kw-2">self</span>.poll_until.store(t, Ordering::Release);</span></div>
+<div class="src-line" id="840"><a class="line-no" href="#840">840</a><span class="line-code">                <span class="kw">let</span> now = <span class="kw-2">self</span>.now_tick();</span></div>
+<div class="src-line" id="841"><a class="line-no" href="#841">841</a><span class="line-code">                Some(Duration::from_millis(<span class="kw">if</span> t &gt; now { t - now } <span class="kw">else</span> { <span class="number">0</span> }))</span></div>
+<div class="src-line" id="842"><a class="line-no" href="#842">842</a><span class="line-code">            }</span></div>
+<div class="src-line" id="843"><a class="line-no" href="#843">843</a><span class="line-code">            None =&gt; {</span></div>
+<div class="src-line" id="844"><a class="line-no" href="#844">844</a><span class="line-code">                <span class="kw-2">self</span>.poll_until.store(u64::MAX - <span class="number">1</span>, Ordering::Release);</span></div>
+<div class="src-line" id="845"><a class="line-no" href="#845">845</a><span class="line-code">                None</span></div>
+<div class="src-line" id="846"><a class="line-no" href="#846">846</a><span class="line-code">            }</span></div>
+<div class="src-line" id="847"><a class="line-no" href="#847">847</a><span class="line-code">        }</span></div>
+<div class="src-line" id="848"><a class="line-no" href="#848">848</a><span class="line-code">    }</span></div>
+<div class="src-line" id="849"><a class="line-no" href="#849">849</a><span class="line-code"></span></div>
+<div class="src-line" id="850"><a class="line-no" href="#850">850</a><span class="line-code">    <span class="comment">// Fires the timers due.</span></span></div>
+<div class="src-line" id="851"><a class="line-no" href="#851">851</a><span class="line-code">    <span class="kw">fn</span> fire_timers(&amp;<span class="kw-2">self</span>) {</span></div>
+<div class="src-line" id="852"><a class="line-no" href="#852">852</a><span class="line-code">        <span class="kw">let</span> now = <span class="kw-2">self</span>.now_tick();</span></div>
+<div class="src-line" id="853"><a class="line-no" href="#853">853</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> wake: Vec&lt;Waker&gt; = Vec::new();</span></div>
+<div class="src-line" id="854"><a class="line-no" href="#854">854</a><span class="line-code">        <span class="kw-2">self</span>.wheel.lock().unwrap().advance(now, &amp;<span class="kw">mut</span> wake);</span></div>
+<div class="src-line" id="855"><a class="line-no" href="#855">855</a><span class="line-code">        <span class="kw">for</span> w <span class="kw">in</span> wake {</span></div>
+<div class="src-line" id="856"><a class="line-no" href="#856">856</a><span class="line-code">            w.wake();</span></div>
+<div class="src-line" id="857"><a class="line-no" href="#857">857</a><span class="line-code">        }</span></div>
+<div class="src-line" id="858"><a class="line-no" href="#858">858</a><span class="line-code">    }</span></div>
+<div class="src-line" id="859"><a class="line-no" href="#859">859</a><span class="line-code">}</span></div>
+<div class="src-line" id="860"><a class="line-no" href="#860">860</a><span class="line-code"></span></div>
+<div class="src-line" id="861"><a class="line-no" href="#861">861</a><span class="line-code"><span class="comment">// Runs task t (it is scheduled).</span></span></div>
+<div class="src-line" id="862"><a class="line-no" href="#862">862</a><span class="line-code"><span class="kw">fn</span> run(t: Arc&lt;Task&gt;) {</span></div>
+<div class="src-line" id="863"><a class="line-no" href="#863">863</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> s = t.state.load(Ordering::Acquire);</span></div>
+<div class="src-line" id="864"><a class="line-no" href="#864">864</a><span class="line-code">    <span class="kw">loop</span> {</span></div>
+<div class="src-line" id="865"><a class="line-no" href="#865">865</a><span class="line-code">        <span class="kw">let</span> new = (s &amp; !SCHEDULED) | RUNNING;</span></div>
+<div class="src-line" id="866"><a class="line-no" href="#866">866</a><span class="line-code">        <span class="kw">match</span> t</span></div>
+<div class="src-line" id="867"><a class="line-no" href="#867">867</a><span class="line-code">            .state</span></div>
+<div class="src-line" id="868"><a class="line-no" href="#868">868</a><span class="line-code">            .compare_exchange(s, new, Ordering::AcqRel, Ordering::Acquire)</span></div>
+<div class="src-line" id="869"><a class="line-no" href="#869">869</a><span class="line-code">        {</span></div>
+<div class="src-line" id="870"><a class="line-no" href="#870">870</a><span class="line-code">            Ok(_) =&gt; <span class="kw">break</span>,</span></div>
+<div class="src-line" id="871"><a class="line-no" href="#871">871</a><span class="line-code">            Err(x) =&gt; s = x,</span></div>
+<div class="src-line" id="872"><a class="line-no" href="#872">872</a><span class="line-code">        }</span></div>
+<div class="src-line" id="873"><a class="line-no" href="#873">873</a><span class="line-code">    }</span></div>
+<div class="src-line" id="874"><a class="line-no" href="#874">874</a><span class="line-code">    <span class="kw">let</span> slot = <span class="kw">unsafe</span> { &amp;<span class="kw">mut</span> *t.future.get() };</span></div>
+<div class="src-line" id="875"><a class="line-no" href="#875">875</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> done = s &amp; CANCELLED != <span class="number">0</span>;</span></div>
+<div class="src-line" id="876"><a class="line-no" href="#876">876</a><span class="line-code">    <span class="kw">if</span> !done {</span></div>
+<div class="src-line" id="877"><a class="line-no" href="#877">877</a><span class="line-code">        <span class="kw">let</span> waker = Waker::from(t.clone());</span></div>
+<div class="src-line" id="878"><a class="line-no" href="#878">878</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> cx = Context::from_waker(&amp;waker);</span></div>
+<div class="src-line" id="879"><a class="line-no" href="#879">879</a><span class="line-code">        done = <span class="kw">match</span> slot {</span></div>
+<div class="src-line" id="880"><a class="line-no" href="#880">880</a><span class="line-code">            Some(f) =&gt; f.as_mut().poll(&amp;<span class="kw">mut</span> cx).is_ready(),</span></div>
+<div class="src-line" id="881"><a class="line-no" href="#881">881</a><span class="line-code">            None =&gt; <span class="kw-2">true</span>,</span></div>
+<div class="src-line" id="882"><a class="line-no" href="#882">882</a><span class="line-code">        };</span></div>
+<div class="src-line" id="883"><a class="line-no" href="#883">883</a><span class="line-code">    }</span></div>
+<div class="src-line" id="884"><a class="line-no" href="#884">884</a><span class="line-code">    <span class="kw">loop</span> {</span></div>
+<div class="src-line" id="885"><a class="line-no" href="#885">885</a><span class="line-code">        <span class="kw">let</span> s = t.state.load(Ordering::Acquire);</span></div>
+<div class="src-line" id="886"><a class="line-no" href="#886">886</a><span class="line-code">        <span class="kw">if</span> done || s &amp; CANCELLED != <span class="number">0</span> {</span></div>
+<div class="src-line" id="887"><a class="line-no" href="#887">887</a><span class="line-code">            <span class="comment">// (Dropping the future: its JoinHandle's result, if none.)</span></span></div>
+<div class="src-line" id="888"><a class="line-no" href="#888">888</a><span class="line-code">            *slot = None;</span></div>
+<div class="src-line" id="889"><a class="line-no" href="#889">889</a><span class="line-code">            t.state.store(DONE, Ordering::Release);</span></div>
+<div class="src-line" id="890"><a class="line-no" href="#890">890</a><span class="line-code">            <span class="kw">return</span>;</span></div>
+<div class="src-line" id="891"><a class="line-no" href="#891">891</a><span class="line-code">        }</span></div>
+<div class="src-line" id="892"><a class="line-no" href="#892">892</a><span class="line-code">        <span class="kw">if</span> s &amp; NOTIFIED != <span class="number">0</span> {</span></div>
+<div class="src-line" id="893"><a class="line-no" href="#893">893</a><span class="line-code">            <span class="kw">let</span> new = (s &amp; !(NOTIFIED | RUNNING)) | SCHEDULED;</span></div>
+<div class="src-line" id="894"><a class="line-no" href="#894">894</a><span class="line-code">            <span class="kw">if</span> t.state</span></div>
+<div class="src-line" id="895"><a class="line-no" href="#895">895</a><span class="line-code">                .compare_exchange(s, new, Ordering::AcqRel, Ordering::Acquire)</span></div>
+<div class="src-line" id="896"><a class="line-no" href="#896">896</a><span class="line-code">                .is_ok()</span></div>
+<div class="src-line" id="897"><a class="line-no" href="#897">897</a><span class="line-code">            {</span></div>
+<div class="src-line" id="898"><a class="line-no" href="#898">898</a><span class="line-code">                <span class="comment">// (After what is queued: it yielded.)</span></span></div>
+<div class="src-line" id="899"><a class="line-no" href="#899">899</a><span class="line-code">                <span class="kw">let</span> w = WORKER.get();</span></div>
+<div class="src-line" id="900"><a class="line-no" href="#900">900</a><span class="line-code">                <span class="kw">if</span> w != <span class="number">0</span> {</span></div>
+<div class="src-line" id="901"><a class="line-no" href="#901">901</a><span class="line-code">                    runtime().locals[w - <span class="number">1</span>].lock().unwrap().push_back(t);</span></div>
+<div class="src-line" id="902"><a class="line-no" href="#902">902</a><span class="line-code">                } <span class="kw">else</span> {</span></div>
+<div class="src-line" id="903"><a class="line-no" href="#903">903</a><span class="line-code">                    runtime().inject.lock().unwrap().push_back(t);</span></div>
+<div class="src-line" id="904"><a class="line-no" href="#904">904</a><span class="line-code">                }</span></div>
+<div class="src-line" id="905"><a class="line-no" href="#905">905</a><span class="line-code">                <span class="kw">return</span>;</span></div>
+<div class="src-line" id="906"><a class="line-no" href="#906">906</a><span class="line-code">            }</span></div>
+<div class="src-line" id="907"><a class="line-no" href="#907">907</a><span class="line-code">        } <span class="kw">else</span> <span class="kw">if</span> t</span></div>
+<div class="src-line" id="908"><a class="line-no" href="#908">908</a><span class="line-code">            .state</span></div>
+<div class="src-line" id="909"><a class="line-no" href="#909">909</a><span class="line-code">            .compare_exchange(s, s &amp; !RUNNING, Ordering::AcqRel, Ordering::Acquire)</span></div>
+<div class="src-line" id="910"><a class="line-no" href="#910">910</a><span class="line-code">            .is_ok()</span></div>
+<div class="src-line" id="911"><a class="line-no" href="#911">911</a><span class="line-code">        {</span></div>
+<div class="src-line" id="912"><a class="line-no" href="#912">912</a><span class="line-code">            <span class="kw">return</span>;</span></div>
+<div class="src-line" id="913"><a class="line-no" href="#913">913</a><span class="line-code">        }</span></div>
+<div class="src-line" id="914"><a class="line-no" href="#914">914</a><span class="line-code">    }</span></div>
+<div class="src-line" id="915"><a class="line-no" href="#915">915</a><span class="line-code">}</span></div>
+<div class="src-line" id="916"><a class="line-no" href="#916">916</a><span class="line-code"></span></div>
+<div class="src-line" id="917"><a class="line-no" href="#917">917</a><span class="line-code"><span class="comment">// A worker's loop.</span></span></div>
+<div class="src-line" id="918"><a class="line-no" href="#918">918</a><span class="line-code"><span class="attr">#[allow(dead_code)]</span></span></div>
+<div class="src-line" id="919"><a class="line-no" href="#919">919</a><span class="line-code"><span class="kw">fn</span> worker(rt: &amp;<span class="lifetime">'static</span> Runtime, i: usize) {</span></div>
+<div class="src-line" id="920"><a class="line-no" href="#920">920</a><span class="line-code">    WORKER.set(i + <span class="number">1</span>);</span></div>
+<div class="src-line" id="921"><a class="line-no" href="#921">921</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> events: Vec&lt;Event&gt; = Vec::new();</span></div>
+<div class="src-line" id="922"><a class="line-no" href="#922">922</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> tick = <span class="number">0</span>;</span></div>
+<div class="src-line" id="923"><a class="line-no" href="#923">923</a><span class="line-code">    <span class="kw">loop</span> {</span></div>
+<div class="src-line" id="924"><a class="line-no" href="#924">924</a><span class="line-code">        tick += <span class="number">1</span>;</span></div>
+<div class="src-line" id="925"><a class="line-no" href="#925">925</a><span class="line-code">        <span class="kw">if</span> tick % FAIRNESS == <span class="number">0</span> {</span></div>
+<div class="src-line" id="926"><a class="line-no" href="#926">926</a><span class="line-code">            rt.fire_timers();</span></div>
+<div class="src-line" id="927"><a class="line-no" href="#927">927</a><span class="line-code">            rt.poll_now(&amp;<span class="kw">mut</span> events);</span></div>
+<div class="src-line" id="928"><a class="line-no" href="#928">928</a><span class="line-code">        }</span></div>
+<div class="src-line" id="929"><a class="line-no" href="#929">929</a><span class="line-code">        <span class="kw">match</span> rt.next_task(i, tick) {</span></div>
+<div class="src-line" id="930"><a class="line-no" href="#930">930</a><span class="line-code">            Some(t) =&gt; run(t),</span></div>
+<div class="src-line" id="931"><a class="line-no" href="#931">931</a><span class="line-code">            None =&gt; rt.park(i, &amp;<span class="kw">mut</span> events),</span></div>
+<div class="src-line" id="932"><a class="line-no" href="#932">932</a><span class="line-code">        }</span></div>
+<div class="src-line" id="933"><a class="line-no" href="#933">933</a><span class="line-code">    }</span></div>
+<div class="src-line" id="934"><a class="line-no" href="#934">934</a><span class="line-code">}</span></div>
 <div class="src-line" id="935"><a class="line-no" href="#935">935</a><span class="line-code"></span></div>
-<div class="src-line" id="936"><a class="line-no" href="#936">936</a><span class="line-code"><span class="comment">// The most threads the pool has (tokio's).</span></span></div>
-<div class="src-line" id="937"><a class="line-no" href="#937">937</a><span class="line-code"><span class="kw">const</span> BLOCKING_MAX: usize = <span class="number">512</span>;</span></div>
-<div class="src-line" id="938"><a class="line-no" href="#938">938</a><span class="line-code"></span></div>
-<div class="src-line" id="939"><a class="line-no" href="#939">939</a><span class="line-code"><span class="comment">// A job of the pool: a closure, called once from its box.</span></span></div>
-<div class="src-line" id="940"><a class="line-no" href="#940">940</a><span class="line-code"><span class="kw">trait</span> Job {</span></div>
-<div class="src-line" id="941"><a class="line-no" href="#941">941</a><span class="line-code">    <span class="kw">fn</span> run(<span class="kw-2">self</span>: Box&lt;<span class="kw-2">Self</span>&gt;);</span></div>
-<div class="src-line" id="942"><a class="line-no" href="#942">942</a><span class="line-code">}</span></div>
-<div class="src-line" id="943"><a class="line-no" href="#943">943</a><span class="line-code"></span></div>
-<div class="src-line" id="944"><a class="line-no" href="#944">944</a><span class="line-code"><span class="kw">impl</span>&lt;F: FnOnce()&gt; Job <span class="kw">for</span> F {</span></div>
-<div class="src-line" id="945"><a class="line-no" href="#945">945</a><span class="line-code">    <span class="kw">fn</span> run(<span class="kw-2">self</span>: Box&lt;<span class="kw-2">Self</span>&gt;) {</span></div>
-<div class="src-line" id="946"><a class="line-no" href="#946">946</a><span class="line-code">        <span class="kw">let</span> f = *<span class="kw-2">self</span>;</span></div>
-<div class="src-line" id="947"><a class="line-no" href="#947">947</a><span class="line-code">        f();</span></div>
-<div class="src-line" id="948"><a class="line-no" href="#948">948</a><span class="line-code">    }</span></div>
-<div class="src-line" id="949"><a class="line-no" href="#949">949</a><span class="line-code">}</span></div>
-<div class="src-line" id="950"><a class="line-no" href="#950">950</a><span class="line-code"></span></div>
-<div class="src-line" id="951"><a class="line-no" href="#951">951</a><span class="line-code"><span class="kw">struct</span> BlockingState {</span></div>
-<div class="src-line" id="952"><a class="line-no" href="#952">952</a><span class="line-code">    queue: VecDeque&lt;Box&lt;<span class="kw">dyn</span> Job + Send&gt;&gt;,</span></div>
-<div class="src-line" id="953"><a class="line-no" href="#953">953</a><span class="line-code">    idle: usize,</span></div>
-<div class="src-line" id="954"><a class="line-no" href="#954">954</a><span class="line-code">    threads: usize,</span></div>
-<div class="src-line" id="955"><a class="line-no" href="#955">955</a><span class="line-code">}</span></div>
-<div class="src-line" id="956"><a class="line-no" href="#956">956</a><span class="line-code"></span></div>
-<div class="src-line" id="957"><a class="line-no" href="#957">957</a><span class="line-code"><span class="kw">struct</span> Blocking {</span></div>
-<div class="src-line" id="958"><a class="line-no" href="#958">958</a><span class="line-code">    state: Mutex&lt;BlockingState&gt;,</span></div>
-<div class="src-line" id="959"><a class="line-no" href="#959">959</a><span class="line-code">    cond: Condvar,</span></div>
-<div class="src-line" id="960"><a class="line-no" href="#960">960</a><span class="line-code">}</span></div>
-<div class="src-line" id="961"><a class="line-no" href="#961">961</a><span class="line-code"></span></div>
-<div class="src-line" id="962"><a class="line-no" href="#962">962</a><span class="line-code"><span class="kw">impl</span> Blocking {</span></div>
-<div class="src-line" id="963"><a class="line-no" href="#963">963</a><span class="line-code">    <span class="kw">fn</span> new() -&gt; Blocking {</span></div>
-<div class="src-line" id="964"><a class="line-no" href="#964">964</a><span class="line-code">        Blocking {</span></div>
-<div class="src-line" id="965"><a class="line-no" href="#965">965</a><span class="line-code">            state: Mutex::new(BlockingState {</span></div>
-<div class="src-line" id="966"><a class="line-no" href="#966">966</a><span class="line-code">                queue: VecDeque::new(),</span></div>
-<div class="src-line" id="967"><a class="line-no" href="#967">967</a><span class="line-code">                idle: <span class="number">0</span>,</span></div>
-<div class="src-line" id="968"><a class="line-no" href="#968">968</a><span class="line-code">                threads: <span class="number">0</span>,</span></div>
-<div class="src-line" id="969"><a class="line-no" href="#969">969</a><span class="line-code">            }),</span></div>
-<div class="src-line" id="970"><a class="line-no" href="#970">970</a><span class="line-code">            cond: Condvar::new(),</span></div>
-<div class="src-line" id="971"><a class="line-no" href="#971">971</a><span class="line-code">        }</span></div>
-<div class="src-line" id="972"><a class="line-no" href="#972">972</a><span class="line-code">    }</span></div>
-<div class="src-line" id="973"><a class="line-no" href="#973">973</a><span class="line-code"></span></div>
-<div class="src-line" id="974"><a class="line-no" href="#974">974</a><span class="line-code">    <span class="comment">// Runs job on an idle thread, else a new one (up to the most; else it</span></span></div>
-<div class="src-line" id="975"><a class="line-no" href="#975">975</a><span class="line-code">    <span class="comment">// waits for one).</span></span></div>
-<div class="src-line" id="976"><a class="line-no" href="#976">976</a><span class="line-code">    <span class="kw">fn</span> run(&amp;<span class="lifetime">'static</span> <span class="kw-2">self</span>, job: Box&lt;<span class="kw">dyn</span> Job + Send&gt;) {</span></div>
-<div class="src-line" id="977"><a class="line-no" href="#977">977</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> g = <span class="kw-2">self</span>.state.lock().unwrap();</span></div>
-<div class="src-line" id="978"><a class="line-no" href="#978">978</a><span class="line-code">        g.queue.push_back(job);</span></div>
-<div class="src-line" id="979"><a class="line-no" href="#979">979</a><span class="line-code">        <span class="kw">if</span> g.idle &gt;= g.queue.len() {</span></div>
-<div class="src-line" id="980"><a class="line-no" href="#980">980</a><span class="line-code">            <span class="kw-2">self</span>.cond.notify_one();</span></div>
-<div class="src-line" id="981"><a class="line-no" href="#981">981</a><span class="line-code">            <span class="kw">return</span>;</span></div>
-<div class="src-line" id="982"><a class="line-no" href="#982">982</a><span class="line-code">        }</span></div>
-<div class="src-line" id="983"><a class="line-no" href="#983">983</a><span class="line-code">        <span class="kw">if</span> g.threads &lt; BLOCKING_MAX {</span></div>
-<div class="src-line" id="984"><a class="line-no" href="#984">984</a><span class="line-code">            g.threads += <span class="number">1</span>;</span></div>
-<div class="src-line" id="985"><a class="line-no" href="#985">985</a><span class="line-code">            drop(g);</span></div>
-<div class="src-line" id="986"><a class="line-no" href="#986">986</a><span class="line-code">            <span class="kw">let</span> r = <span class="kw">crate</span>::thread::Builder::new()</span></div>
-<div class="src-line" id="987"><a class="line-no" href="#987">987</a><span class="line-code">                .name(String::from(<span class="string">&quot;async-blocking&quot;</span>))</span></div>
-<div class="src-line" id="988"><a class="line-no" href="#988">988</a><span class="line-code">                .spawn(<span class="kw">move</span> || <span class="kw-2">self</span>.thread());</span></div>
-<div class="src-line" id="989"><a class="line-no" href="#989">989</a><span class="line-code">            <span class="kw">if</span> <span class="kw">let</span> Err(e) = r {</span></div>
-<div class="src-line" id="990"><a class="line-no" href="#990">990</a><span class="line-code">                <span class="kw">crate</span>::panic::<span class="macro">panic</span>!(<span class="string">&quot;failed to start a blocking pool thread: {}&quot;</span>, e);</span></div>
-<div class="src-line" id="991"><a class="line-no" href="#991">991</a><span class="line-code">            }</span></div>
-<div class="src-line" id="992"><a class="line-no" href="#992">992</a><span class="line-code">        }</span></div>
-<div class="src-line" id="993"><a class="line-no" href="#993">993</a><span class="line-code">    }</span></div>
-<div class="src-line" id="994"><a class="line-no" href="#994">994</a><span class="line-code"></span></div>
-<div class="src-line" id="995"><a class="line-no" href="#995">995</a><span class="line-code">    <span class="comment">// A pool thread: jobs until none comes for 10 seconds.</span></span></div>
-<div class="src-line" id="996"><a class="line-no" href="#996">996</a><span class="line-code">    <span class="kw">fn</span> thread(&amp;<span class="kw-2">self</span>) {</span></div>
-<div class="src-line" id="997"><a class="line-no" href="#997">997</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> g = <span class="kw-2">self</span>.state.lock().unwrap();</span></div>
-<div class="src-line" id="998"><a class="line-no" href="#998">998</a><span class="line-code">        <span class="kw">loop</span> {</span></div>
-<div class="src-line" id="999"><a class="line-no" href="#999">999</a><span class="line-code">            <span class="kw">if</span> <span class="kw">let</span> Some(job) = g.queue.pop_front() {</span></div>
-<div class="src-line" id="1000"><a class="line-no" href="#1000">1000</a><span class="line-code">                drop(g);</span></div>
-<div class="src-line" id="1001"><a class="line-no" href="#1001">1001</a><span class="line-code">                job.run();</span></div>
-<div class="src-line" id="1002"><a class="line-no" href="#1002">1002</a><span class="line-code">                g = <span class="kw-2">self</span>.state.lock().unwrap();</span></div>
-<div class="src-line" id="1003"><a class="line-no" href="#1003">1003</a><span class="line-code">                <span class="kw">continue</span>;</span></div>
-<div class="src-line" id="1004"><a class="line-no" href="#1004">1004</a><span class="line-code">            }</span></div>
-<div class="src-line" id="1005"><a class="line-no" href="#1005">1005</a><span class="line-code">            g.idle += <span class="number">1</span>;</span></div>
-<div class="src-line" id="1006"><a class="line-no" href="#1006">1006</a><span class="line-code">            <span class="kw">let</span> (g2, r) = <span class="kw-2">self</span>.cond.wait_timeout(g, Duration::from_secs(<span class="number">10</span>)).unwrap();</span></div>
-<div class="src-line" id="1007"><a class="line-no" href="#1007">1007</a><span class="line-code">            g = g2;</span></div>
-<div class="src-line" id="1008"><a class="line-no" href="#1008">1008</a><span class="line-code">            g.idle -= <span class="number">1</span>;</span></div>
-<div class="src-line" id="1009"><a class="line-no" href="#1009">1009</a><span class="line-code">            <span class="kw">if</span> r.timed_out() &amp;&amp; g.queue.len() == <span class="number">0</span> {</span></div>
-<div class="src-line" id="1010"><a class="line-no" href="#1010">1010</a><span class="line-code">                g.threads -= <span class="number">1</span>;</span></div>
-<div class="src-line" id="1011"><a class="line-no" href="#1011">1011</a><span class="line-code">                <span class="kw">return</span>;</span></div>
-<div class="src-line" id="1012"><a class="line-no" href="#1012">1012</a><span class="line-code">            }</span></div>
-<div class="src-line" id="1013"><a class="line-no" href="#1013">1013</a><span class="line-code">        }</span></div>
-<div class="src-line" id="1014"><a class="line-no" href="#1014">1014</a><span class="line-code">    }</span></div>
-<div class="src-line" id="1015"><a class="line-no" href="#1015">1015</a><span class="line-code">}</span></div>
+<div class="src-line" id="936"><a class="line-no" href="#936">936</a><span class="line-code"><span class="comment">// --- The blocking pool ------------------------------------------------------</span></span></div>
+<div class="src-line" id="937"><a class="line-no" href="#937">937</a><span class="line-code"></span></div>
+<div class="src-line" id="938"><a class="line-no" href="#938">938</a><span class="line-code"><span class="comment">// The most threads the pool has (tokio's).</span></span></div>
+<div class="src-line" id="939"><a class="line-no" href="#939">939</a><span class="line-code"><span class="kw">const</span> BLOCKING_MAX: usize = <span class="number">512</span>;</span></div>
+<div class="src-line" id="940"><a class="line-no" href="#940">940</a><span class="line-code"></span></div>
+<div class="src-line" id="941"><a class="line-no" href="#941">941</a><span class="line-code"><span class="comment">// A job of the pool: a closure, called once from its box.</span></span></div>
+<div class="src-line" id="942"><a class="line-no" href="#942">942</a><span class="line-code"><span class="kw">trait</span> Job {</span></div>
+<div class="src-line" id="943"><a class="line-no" href="#943">943</a><span class="line-code">    <span class="kw">fn</span> run(<span class="kw-2">self</span>: Box&lt;<span class="kw-2">Self</span>&gt;);</span></div>
+<div class="src-line" id="944"><a class="line-no" href="#944">944</a><span class="line-code">}</span></div>
+<div class="src-line" id="945"><a class="line-no" href="#945">945</a><span class="line-code"></span></div>
+<div class="src-line" id="946"><a class="line-no" href="#946">946</a><span class="line-code"><span class="kw">impl</span>&lt;F: FnOnce()&gt; Job <span class="kw">for</span> F {</span></div>
+<div class="src-line" id="947"><a class="line-no" href="#947">947</a><span class="line-code">    <span class="kw">fn</span> run(<span class="kw-2">self</span>: Box&lt;<span class="kw-2">Self</span>&gt;) {</span></div>
+<div class="src-line" id="948"><a class="line-no" href="#948">948</a><span class="line-code">        <span class="kw">let</span> f = *<span class="kw-2">self</span>;</span></div>
+<div class="src-line" id="949"><a class="line-no" href="#949">949</a><span class="line-code">        f();</span></div>
+<div class="src-line" id="950"><a class="line-no" href="#950">950</a><span class="line-code">    }</span></div>
+<div class="src-line" id="951"><a class="line-no" href="#951">951</a><span class="line-code">}</span></div>
+<div class="src-line" id="952"><a class="line-no" href="#952">952</a><span class="line-code"></span></div>
+<div class="src-line" id="953"><a class="line-no" href="#953">953</a><span class="line-code"><span class="kw">struct</span> BlockingState {</span></div>
+<div class="src-line" id="954"><a class="line-no" href="#954">954</a><span class="line-code">    queue: VecDeque&lt;Box&lt;<span class="kw">dyn</span> Job + Send&gt;&gt;,</span></div>
+<div class="src-line" id="955"><a class="line-no" href="#955">955</a><span class="line-code">    idle: usize,</span></div>
+<div class="src-line" id="956"><a class="line-no" href="#956">956</a><span class="line-code">    threads: usize,</span></div>
+<div class="src-line" id="957"><a class="line-no" href="#957">957</a><span class="line-code">}</span></div>
+<div class="src-line" id="958"><a class="line-no" href="#958">958</a><span class="line-code"></span></div>
+<div class="src-line" id="959"><a class="line-no" href="#959">959</a><span class="line-code"><span class="kw">struct</span> Blocking {</span></div>
+<div class="src-line" id="960"><a class="line-no" href="#960">960</a><span class="line-code">    state: Mutex&lt;BlockingState&gt;,</span></div>
+<div class="src-line" id="961"><a class="line-no" href="#961">961</a><span class="line-code">    cond: Condvar,</span></div>
+<div class="src-line" id="962"><a class="line-no" href="#962">962</a><span class="line-code">}</span></div>
+<div class="src-line" id="963"><a class="line-no" href="#963">963</a><span class="line-code"></span></div>
+<div class="src-line" id="964"><a class="line-no" href="#964">964</a><span class="line-code"><span class="kw">impl</span> Blocking {</span></div>
+<div class="src-line" id="965"><a class="line-no" href="#965">965</a><span class="line-code">    <span class="kw">fn</span> new() -&gt; Blocking {</span></div>
+<div class="src-line" id="966"><a class="line-no" href="#966">966</a><span class="line-code">        Blocking {</span></div>
+<div class="src-line" id="967"><a class="line-no" href="#967">967</a><span class="line-code">            state: Mutex::new(BlockingState {</span></div>
+<div class="src-line" id="968"><a class="line-no" href="#968">968</a><span class="line-code">                queue: VecDeque::new(),</span></div>
+<div class="src-line" id="969"><a class="line-no" href="#969">969</a><span class="line-code">                idle: <span class="number">0</span>,</span></div>
+<div class="src-line" id="970"><a class="line-no" href="#970">970</a><span class="line-code">                threads: <span class="number">0</span>,</span></div>
+<div class="src-line" id="971"><a class="line-no" href="#971">971</a><span class="line-code">            }),</span></div>
+<div class="src-line" id="972"><a class="line-no" href="#972">972</a><span class="line-code">            cond: Condvar::new(),</span></div>
+<div class="src-line" id="973"><a class="line-no" href="#973">973</a><span class="line-code">        }</span></div>
+<div class="src-line" id="974"><a class="line-no" href="#974">974</a><span class="line-code">    }</span></div>
+<div class="src-line" id="975"><a class="line-no" href="#975">975</a><span class="line-code"></span></div>
+<div class="src-line" id="976"><a class="line-no" href="#976">976</a><span class="line-code">    <span class="comment">// Runs job on an idle thread, else a new one (up to the most; else it</span></span></div>
+<div class="src-line" id="977"><a class="line-no" href="#977">977</a><span class="line-code">    <span class="comment">// waits for one).</span></span></div>
+<div class="src-line" id="978"><a class="line-no" href="#978">978</a><span class="line-code">    <span class="attr">#[allow(dead_code)]</span></span></div>
+<div class="src-line" id="979"><a class="line-no" href="#979">979</a><span class="line-code">    <span class="kw">fn</span> run(&amp;<span class="lifetime">'static</span> <span class="kw-2">self</span>, job: Box&lt;<span class="kw">dyn</span> Job + Send&gt;) {</span></div>
+<div class="src-line" id="980"><a class="line-no" href="#980">980</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> g = <span class="kw-2">self</span>.state.lock().unwrap();</span></div>
+<div class="src-line" id="981"><a class="line-no" href="#981">981</a><span class="line-code">        g.queue.push_back(job);</span></div>
+<div class="src-line" id="982"><a class="line-no" href="#982">982</a><span class="line-code">        <span class="kw">if</span> g.idle &gt;= g.queue.len() {</span></div>
+<div class="src-line" id="983"><a class="line-no" href="#983">983</a><span class="line-code">            <span class="kw-2">self</span>.cond.notify_one();</span></div>
+<div class="src-line" id="984"><a class="line-no" href="#984">984</a><span class="line-code">            <span class="kw">return</span>;</span></div>
+<div class="src-line" id="985"><a class="line-no" href="#985">985</a><span class="line-code">        }</span></div>
+<div class="src-line" id="986"><a class="line-no" href="#986">986</a><span class="line-code">        <span class="kw">if</span> g.threads &lt; BLOCKING_MAX {</span></div>
+<div class="src-line" id="987"><a class="line-no" href="#987">987</a><span class="line-code">            g.threads += <span class="number">1</span>;</span></div>
+<div class="src-line" id="988"><a class="line-no" href="#988">988</a><span class="line-code">            drop(g);</span></div>
+<div class="src-line" id="989"><a class="line-no" href="#989">989</a><span class="line-code">            <span class="kw">let</span> r = <span class="kw">crate</span>::thread::Builder::new()</span></div>
+<div class="src-line" id="990"><a class="line-no" href="#990">990</a><span class="line-code">                .name(String::from(<span class="string">&quot;async-blocking&quot;</span>))</span></div>
+<div class="src-line" id="991"><a class="line-no" href="#991">991</a><span class="line-code">                .spawn(<span class="kw">move</span> || <span class="kw-2">self</span>.thread());</span></div>
+<div class="src-line" id="992"><a class="line-no" href="#992">992</a><span class="line-code">            <span class="kw">if</span> <span class="kw">let</span> Err(e) = r {</span></div>
+<div class="src-line" id="993"><a class="line-no" href="#993">993</a><span class="line-code">                <span class="kw">crate</span>::panic::<span class="macro">panic</span>!(<span class="string">&quot;failed to start a blocking pool thread: {}&quot;</span>, e);</span></div>
+<div class="src-line" id="994"><a class="line-no" href="#994">994</a><span class="line-code">            }</span></div>
+<div class="src-line" id="995"><a class="line-no" href="#995">995</a><span class="line-code">        }</span></div>
+<div class="src-line" id="996"><a class="line-no" href="#996">996</a><span class="line-code">    }</span></div>
+<div class="src-line" id="997"><a class="line-no" href="#997">997</a><span class="line-code"></span></div>
+<div class="src-line" id="998"><a class="line-no" href="#998">998</a><span class="line-code">    <span class="comment">// A pool thread: jobs until none comes for 10 seconds.</span></span></div>
+<div class="src-line" id="999"><a class="line-no" href="#999">999</a><span class="line-code">    <span class="kw">fn</span> thread(&amp;<span class="kw-2">self</span>) {</span></div>
+<div class="src-line" id="1000"><a class="line-no" href="#1000">1000</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> g = <span class="kw-2">self</span>.state.lock().unwrap();</span></div>
+<div class="src-line" id="1001"><a class="line-no" href="#1001">1001</a><span class="line-code">        <span class="kw">loop</span> {</span></div>
+<div class="src-line" id="1002"><a class="line-no" href="#1002">1002</a><span class="line-code">            <span class="kw">if</span> <span class="kw">let</span> Some(job) = g.queue.pop_front() {</span></div>
+<div class="src-line" id="1003"><a class="line-no" href="#1003">1003</a><span class="line-code">                drop(g);</span></div>
+<div class="src-line" id="1004"><a class="line-no" href="#1004">1004</a><span class="line-code">                job.run();</span></div>
+<div class="src-line" id="1005"><a class="line-no" href="#1005">1005</a><span class="line-code">                g = <span class="kw-2">self</span>.state.lock().unwrap();</span></div>
+<div class="src-line" id="1006"><a class="line-no" href="#1006">1006</a><span class="line-code">                <span class="kw">continue</span>;</span></div>
+<div class="src-line" id="1007"><a class="line-no" href="#1007">1007</a><span class="line-code">            }</span></div>
+<div class="src-line" id="1008"><a class="line-no" href="#1008">1008</a><span class="line-code">            g.idle += <span class="number">1</span>;</span></div>
+<div class="src-line" id="1009"><a class="line-no" href="#1009">1009</a><span class="line-code">            <span class="kw">let</span> (g2, r) = <span class="kw-2">self</span>.cond.wait_timeout(g, Duration::from_secs(<span class="number">10</span>)).unwrap();</span></div>
+<div class="src-line" id="1010"><a class="line-no" href="#1010">1010</a><span class="line-code">            g = g2;</span></div>
+<div class="src-line" id="1011"><a class="line-no" href="#1011">1011</a><span class="line-code">            g.idle -= <span class="number">1</span>;</span></div>
+<div class="src-line" id="1012"><a class="line-no" href="#1012">1012</a><span class="line-code">            <span class="kw">if</span> r.timed_out() &amp;&amp; g.queue.is_empty() {</span></div>
+<div class="src-line" id="1013"><a class="line-no" href="#1013">1013</a><span class="line-code">                g.threads -= <span class="number">1</span>;</span></div>
+<div class="src-line" id="1014"><a class="line-no" href="#1014">1014</a><span class="line-code">                <span class="kw">return</span>;</span></div>
+<div class="src-line" id="1015"><a class="line-no" href="#1015">1015</a><span class="line-code">            }</span></div>
+<div class="src-line" id="1016"><a class="line-no" href="#1016">1016</a><span class="line-code">        }</span></div>
+<div class="src-line" id="1017"><a class="line-no" href="#1017">1017</a><span class="line-code">    }</span></div>
+<div class="src-line" id="1018"><a class="line-no" href="#1018">1018</a><span class="line-code">}</span></div>
 </div>
 </section>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.6.0" data-fero-registry-depth="3" src="../../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.7.0" data-fero-registry-depth="3" src="../../../../versions.js"></script>
 </body></html>
