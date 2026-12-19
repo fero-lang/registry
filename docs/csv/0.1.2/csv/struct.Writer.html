@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writer in csv - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../csv/index.html">csv</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3><a href="#implementations">Methods</a></h3>
+<ul class="block"><li><a href="#method.flush">flush</a></li><li><a href="#method.from_path">from_path</a></li><li><a href="#method.from_writer">from_writer</a></li><li><a href="#method.get_mut">get_mut</a></li><li><a href="#method.get_ref">get_ref</a></li><li><a href="#method.into_inner">into_inner</a></li><li><a href="#method.serialize">serialize</a></li><li><a href="#method.write_byte_record">write_byte_record</a></li><li><a href="#method.write_field">write_field</a></li><li><a href="#method.write_record">write_record</a></li></ul>
+<h3><a href="#trait-implementations">Trait Implementations</a></h3>
+<ul class="block"><li>Drop</li></ul>
+<h3><a href="../csv/index.html">In csv</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Struct <a href="../csv/index.html">csv</a>::<span class="struct">Writer</span></h1><a class="src" href="../src/csv/lib.fr.html#3407">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">struct</span> <span class="struct">Writer</span>&lt;W: <a class="trait" href="../../../std/std/io/trait.Write.html" title="trait std::std::io::Write">Write</a>&gt; {
+    <span class="comment">/* private fields */</span>
+}</code></pre>
+<div class="docblock"><p>A CSV writer.</p>
+<p>It writes records to a <a href="../../../std/std/io/trait.Write.html"><code>Write</code></a>: lists of fields with
+<a href="../csv/struct.Writer.html#method.write_record"><code>write_record</code></a>, single fields with
+<a href="../csv/struct.Writer.html#method.write_field"><code>write_field</code></a>, or values of a type that implements
+<code>Serialize</code> with
+<a href="../csv/struct.Writer.html#method.serialize"><code>serialize</code></a>. Fields are quoted when needed.
+<a href="../csv/struct.WriterBuilder.html"><code>WriterBuilder</code></a> configures the format.</p>
+<p>The output is buffered and flushed on drop (ignoring errors); call
+<a href="../csv/struct.Writer.html#method.flush"><code>flush</code></a> or <a href="../csv/struct.Writer.html#method.into_inner"><code>into_inner</code></a> when done to
+observe any I/O errors.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> csv::Writer;
+
+<span class="kw">fn</span> main() -&gt; Result&lt;(), csv::Error&gt; {
+    <span class="kw">let</span> <span class="kw">mut</span> wtr = Writer::from_writer(Vec::new());
+    wtr.write_record(&amp;[<span class="string">&quot;city&quot;</span>, <span class="string">&quot;note&quot;</span>])?;
+    wtr.write_record(&amp;[<span class="string">&quot;Boston&quot;</span>, <span class="string">&quot;big, old&quot;</span>])?;
+    <span class="kw">let</span> out = String::from_utf8(wtr.into_inner()?).unwrap();
+    <span class="macro">assert_eq</span>!(out, <span class="string">&quot;city,note\nBoston,\&quot;big, old\&quot;\n&quot;</span>);
+    Ok(())
+}</code></pre>
+</div>
+<h2 id="implementations" class="section">Implementations</h2>
+<details class="impl" open><summary><a class="src" href="../src/csv/lib.fr.html#3424">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../csv/struct.Writer.html" title="struct csv::csv::Writer">Writer</a>&lt;<a class="struct" href="../../../std/std/fs/struct.File.html" title="struct std::std::fs::File">File</a>&gt;</h3></summary>
+<div class="impl-items">
+<section id="method.from_path" class="method"><a href="#method.from_path" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.from_path">from_path</a>&lt;P: <a class="trait" href="../../../std/std/convert/trait.AsRef.html" title="trait std::std::convert::AsRef">AsRef</a>&lt;<a class="struct" href="../../../std/std/path/struct.Path.html" title="struct std::std::path::Path">Path</a>&gt;&gt;(path: P) -&gt; <a class="type" href="../csv/type.Result.html" title="type csv::csv::Result">Result</a>&lt;<a class="struct" href="../csv/struct.Writer.html" title="struct csv::csv::Writer">Writer</a>&lt;<a class="struct" href="../../../std/std/fs/struct.File.html" title="struct std::std::fs::File">File</a>&gt;&gt;</h4><a class="src" href="../src/csv/lib.fr.html#3441">source</a></section>
+<div class="docblock"><p>Creates a writer with the default configuration that writes to the file
+at <code>path</code>, creating it or truncating it.</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p>Returns an <a href="../csv/enum.ErrorKind.html#variant.Io"><code>ErrorKind::Io</code></a> error if the file cannot be created.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> csv::Writer;
+
+<span class="kw">let</span> <span class="kw">mut</span> wtr = Writer::from_path(<span class="string">&quot;out.csv&quot;</span>).unwrap();
+wtr.write_record(&amp;[<span class="string">&quot;a&quot;</span>, <span class="string">&quot;b&quot;</span>]).unwrap();
+wtr.flush().unwrap();</code></pre>
+</div>
+</div></details>
+<details class="impl" open><summary><a class="src" href="../src/csv/lib.fr.html#3453">source</a><h3 class="code-header"><span class="kw">impl</span>&lt;W: <a class="trait" href="../../../std/std/io/trait.Write.html" title="trait std::std::io::Write">Write</a>&gt; <a class="struct" href="../csv/struct.Writer.html" title="struct csv::csv::Writer">Writer</a>&lt;W&gt;</h3></summary>
+<div class="impl-items">
+<section id="method.from_writer" class="method"><a href="#method.from_writer" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.from_writer">from_writer</a>(w: W) -&gt; <a class="struct" href="../csv/struct.Writer.html" title="struct csv::csv::Writer">Writer</a>&lt;W&gt;</h4><a class="src" href="../src/csv/lib.fr.html#3467">source</a></section>
+<div class="docblock"><p>Creates a writer with the default configuration that writes to <code>w</code>.</p>
+<p>Use <a href="../csv/struct.WriterBuilder.html"><code>WriterBuilder</code></a> for another configuration.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> csv::Writer;
+
+<span class="kw">let</span> <span class="kw">mut</span> wtr = Writer::from_writer(Vec::new());
+wtr.write_record(&amp;[<span class="string">&quot;a&quot;</span>, <span class="string">&quot;b&quot;</span>]).unwrap();
+<span class="macro">assert_eq</span>!(String::from_utf8(wtr.into_inner().unwrap()).unwrap(), <span class="string">&quot;a,b\n&quot;</span>);</code></pre>
+</div>
+<section id="method.write_field" class="method"><a href="#method.write_field" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.write_field">write_field</a>&lt;T: <a class="trait" href="../../../std/std/convert/trait.AsRef.html" title="trait std::std::convert::AsRef">AsRef</a>&lt;[<span class="primitive">u8</span>]&gt;&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, field: T) -&gt; <a class="type" href="../csv/type.Result.html" title="type csv::csv::Result">Result</a>&lt;()&gt;</h4><a class="src" href="../src/csv/lib.fr.html#3494">source</a></section>
+<div class="docblock"><p>Writes one field of the current record.</p>
+<p>End the record with <a href="../csv/struct.Writer.html#method.write_record"><code>write_record</code></a> and an empty
+iterator (the crate's <code>write_record(None::&lt;&amp;[u8]&gt;)</code>), or with more
+fields in it.</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p>The field itself cannot fail; the error is there for the crate's
+signature.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> csv::Writer;
+
+<span class="kw">let</span> <span class="kw">mut</span> wtr = Writer::from_writer(Vec::new());
+wtr.write_field(<span class="string">&quot;a&quot;</span>).unwrap();
+wtr.write_field(<span class="string">&quot;b&quot;</span>).unwrap();
+<span class="kw">let</span> end: Vec&lt;&amp;str&gt; = Vec::new();
+wtr.write_record(end).unwrap();
+<span class="macro">assert_eq</span>!(String::from_utf8(wtr.into_inner().unwrap()).unwrap(), <span class="string">&quot;a,b\n&quot;</span>);</code></pre>
+</div>
+<section id="method.write_record" class="method"><a href="#method.write_record" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.write_record">write_record</a>&lt;I, T&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, record: I) -&gt; <a class="type" href="../csv/type.Result.html" title="type csv::csv::Result">Result</a>&lt;()&gt;
+<span class="where">where
+    I: <a class="trait" href="../../../std/std/iter/trait.IntoIterator.html" title="trait std::std::iter::IntoIterator">IntoIterator</a>&lt;Item = T&gt;,
+    T: <a class="trait" href="../../../std/std/convert/trait.AsRef.html" title="trait std::std::convert::AsRef">AsRef</a>&lt;[<span class="primitive">u8</span>]&gt;</span></h4><a class="src" href="../src/csv/lib.fr.html#3591">source</a></section>
+<div class="docblock"><p>Writes a record: its fields, then the terminator.</p>
+<p>The fields are added to those written with
+<a href="../csv/struct.Writer.html#method.write_field"><code>write_field</code></a> since the last record, so an empty
+iterator ends such a record.</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p>Returns an <a href="../csv/enum.ErrorKind.html#variant.UnequalLengths"><code>ErrorKind::UnequalLengths</code></a> error if the record's length
+differs from the first record's (unless flexible; the record's fields
+have been written then, without the terminator), or an I/O error when
+the buffer is written out.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> csv::Writer;
+
+<span class="kw">let</span> <span class="kw">mut</span> wtr = Writer::from_writer(Vec::new());
+wtr.write_record(&amp;[<span class="string">&quot;a&quot;</span>, <span class="string">&quot;b&quot;</span>]).unwrap();
+wtr.write_record(<span class="macro">vec</span>![String::from(<span class="string">&quot;1&quot;</span>), String::from(<span class="string">&quot;2&quot;</span>)])
+    .unwrap();
+<span class="kw">let</span> out = String::from_utf8(wtr.into_inner().unwrap()).unwrap();
+<span class="macro">assert_eq</span>!(out, <span class="string">&quot;a,b\n1,2\n&quot;</span>);</code></pre>
+</div>
+<section id="method.write_byte_record" class="method"><a href="#method.write_byte_record" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.write_byte_record">write_byte_record</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, record: &amp;<a class="struct" href="../csv/struct.ByteRecord.html" title="struct csv::csv::ByteRecord">ByteRecord</a>) -&gt; <a class="type" href="../csv/type.Result.html" title="type csv::csv::Result">Result</a>&lt;()&gt;</h4><a class="src" href="../src/csv/lib.fr.html#3622">source</a></section>
+<div class="docblock"><p>Writes a <a href="../csv/struct.ByteRecord.html"><code>ByteRecord</code></a> as a record.</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p>As <a href="../csv/struct.Writer.html#method.write_record"><code>write_record</code></a>.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> csv::{ByteRecord, Writer};
+
+<span class="kw">let</span> <span class="kw">mut</span> record = ByteRecord::new();
+record.push_field(<span class="string">b&quot;a&quot;</span>);
+record.push_field(<span class="string">b&quot;b c&quot;</span>);
+<span class="kw">let</span> <span class="kw">mut</span> wtr = Writer::from_writer(Vec::new());
+wtr.write_byte_record(&amp;record).unwrap();
+<span class="macro">assert_eq</span>!(wtr.into_inner().unwrap(), <span class="string">b&quot;a,b c\n&quot;</span>.to_vec());</code></pre>
+</div>
+<section id="method.serialize" class="method"><a href="#method.serialize" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.serialize">serialize</a>&lt;T: Serialize + ?<a class="trait" href="../../../std/std/marker/trait.Sized.html" title="trait std::std::marker::Sized">Sized</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, x: &amp;T) -&gt; <a class="type" href="../csv/type.Result.html" title="type csv::csv::Result">Result</a>&lt;()&gt;</h4><a class="src" href="../src/csv/lib.fr.html#3678">source</a></section>
+<div class="docblock"><p>Writes a value as a record.</p>
+<p>A struct's fields are written in order, after a header row of its field
+names the first time (if <a href="../csv/struct.WriterBuilder.html#structfield.has_headers"><code>WriterBuilder::has_headers</code></a> is on, the
+default); a tuple's, array's or <code>Vec</code>'s elements are the fields; any
+other value is a record of one field. <code>None</code> is an empty field; nested
+structs, maps and enum variants with fields cannot be fields.</p>
+<p>Unlike the crate, records written before with
+<a href="../csv/struct.Writer.html#method.write_record"><code>write_record</code></a> do not stop the header row from
+being written.</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p>Returns an <a href="../csv/enum.ErrorKind.html#variant.Serialize"><code>ErrorKind::Serialize</code></a> error if the value cannot be written
+as a record, or the errors of <a href="../csv/struct.Writer.html#method.write_record"><code>write_record</code></a>.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> csv::Writer;
+<span class="kw">use</span> serde::Serialize;
+
+<span class="attr">#[derive(Serialize)]</span>
+<span class="kw">struct</span> Row {
+    city: String,
+    pop: Option&lt;u64&gt;,
+}
+
+<span class="kw">let</span> <span class="kw">mut</span> wtr = Writer::from_writer(Vec::new());
+wtr.serialize(&amp;Row {
+    city: <span class="string">&quot;Oslo&quot;</span>.to_string(),
+    pop: Some(<span class="number">700000</span>),
+})
+.unwrap();
+wtr.serialize(&amp;Row {
+    city: <span class="string">&quot;Atlantis&quot;</span>.to_string(),
+    pop: None,
+})
+.unwrap();
+<span class="kw">let</span> out = String::from_utf8(wtr.into_inner().unwrap()).unwrap();
+<span class="macro">assert_eq</span>!(out, <span class="string">&quot;city,pop\nOslo,700000\nAtlantis,\n&quot;</span>);
+
+<span class="kw">let</span> <span class="kw">mut</span> wtr = Writer::from_writer(Vec::new());
+wtr.serialize(&amp;(<span class="string">&quot;a&quot;</span>, <span class="number">1</span>, <span class="kw-2">true</span>)).unwrap();
+<span class="kw">let</span> out = String::from_utf8(wtr.into_inner().unwrap()).unwrap();
+<span class="macro">assert_eq</span>!(out, <span class="string">&quot;a,1,true\n&quot;</span>);</code></pre>
+</div>
+<section id="method.flush" class="method"><a href="#method.flush" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.flush">flush</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="type" href="../csv/type.Result.html" title="type csv::csv::Result">Result</a>&lt;()&gt;</h4><a class="src" href="../src/csv/lib.fr.html#3721">source</a></section>
+<div class="docblock"><p>Writes the buffered records to the underlying writer and flushes it.</p>
+<p>Dropping the writer also flushes, but ignores any error; call this (or
+<a href="../csv/struct.Writer.html#method.into_inner"><code>into_inner</code></a>) when done to check for errors.</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p>Returns an <a href="../csv/enum.ErrorKind.html#variant.Io"><code>ErrorKind::Io</code></a> error if writing or flushing fails.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> csv::Writer;
+
+<span class="kw">let</span> <span class="kw">mut</span> wtr = Writer::from_writer(Vec::new());
+wtr.write_record(&amp;[<span class="string">&quot;a&quot;</span>]).unwrap();
+<span class="macro">assert</span>!(wtr.get_ref().is_empty());
+wtr.flush().unwrap();
+<span class="macro">assert_eq</span>!(wtr.get_ref().clone(), <span class="string">b&quot;a\n&quot;</span>.to_vec());</code></pre>
+</div>
+<section id="method.into_inner" class="method"><a href="#method.into_inner" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.into_inner">into_inner</a>(<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="type" href="../csv/type.Result.html" title="type csv::csv::Result">Result</a>&lt;W&gt;</h4><a class="src" href="../src/csv/lib.fr.html#3743">source</a></section>
+<div class="docblock"><p>Flushes the writer and returns the underlying writer.</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p>Returns an <a href="../csv/enum.ErrorKind.html#variant.Io"><code>ErrorKind::Io</code></a> error if writing or flushing fails.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> csv::Writer;
+
+<span class="kw">let</span> <span class="kw">mut</span> wtr = Writer::from_writer(Vec::new());
+wtr.write_record(&amp;[<span class="string">&quot;a&quot;</span>, <span class="string">&quot;b&quot;</span>]).unwrap();
+<span class="kw">let</span> bytes: Vec&lt;u8&gt; = wtr.into_inner().unwrap();
+<span class="macro">assert_eq</span>!(bytes, <span class="string">b&quot;a,b\n&quot;</span>.to_vec());</code></pre>
+</div>
+<section id="method.get_ref" class="method"><a href="#method.get_ref" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_ref">get_ref</a>(&amp;<span class="kw">self</span>) -&gt; &amp;W</h4><a class="src" href="../src/csv/lib.fr.html#3750">source</a></section>
+<div class="docblock"><p>Returns a reference to the underlying writer (records still buffered are
+not in it yet).</p>
+</div>
+<section id="method.get_mut" class="method"><a href="#method.get_mut" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_mut">get_mut</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; &amp;mut W</h4><a class="src" href="../src/csv/lib.fr.html#3756">source</a></section>
+<div class="docblock"><p>Returns a mutable reference to the underlying writer (records still
+buffered are not in it yet).</p>
+</div>
+</div></details>
+<h2 id="trait-implementations" class="section">Trait Implementations</h2>
+<details class="impl"><summary><a class="src" href="../src/csv/lib.fr.html#3416">source</a><h3 class="code-header"><span class="kw">impl</span>&lt;W: <a class="trait" href="../../../std/std/io/trait.Write.html" title="trait std::std::io::Write">Write</a>&gt; <a class="trait" href="../../../std/std/ops/trait.Drop.html" title="trait std::std::ops::Drop">Drop</a> <span class="kw">for</span> <a class="struct" href="../csv/struct.Writer.html" title="struct csv::csv::Writer">Writer</a>&lt;W&gt;</h3></summary>
+<div class="impl-items">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../std/std/ops/trait.Drop.html#tymethod.drop">drop</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>)</h4><a class="src" href="../src/csv/lib.fr.html#3417">source</a></section>
+<div class="docblock">Runs the destructor (called by the compiler only; use
+<code>std::mem::drop</code> to drop early).</div>
+</div></details>
+</section>
+</main>
+<script data-fero-registry-crate="csv" data-fero-registry-vers="0.1.2" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>serde::de - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../serde/index.html">serde</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3 class="location">Module de</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#traits">Traits</a></li>
+</ul>
+<h3><a href="../../serde/index.html">In serde</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Module <a href="../../serde/index.html">serde</a>::<span class="mod">de</span></h1><a class="src" href="../../src/serde/de.fr.html#1">source</a></div>
+<div class="docblock"><p>Generic deserialization: the <a href="../../serde/de/trait.Deserialize.html"><code>Deserialize</code></a>, <a href="../../serde/de/trait.DeserializeOwned.html"><code>DeserializeOwned</code></a>,
+<a href="../../serde/de/trait.DeserializeSeed.html"><code>DeserializeSeed</code></a> and <a href="../../serde/de/trait.Deserializer.html"><code>Deserializer</code></a> traits, and the <a href="../../serde/de/trait.Visitor.html"><code>Visitor</code></a> a
+type gives a deserializer.</p>
+<p>The <code>'de</code> lifetime enables zero-copy deserialization of borrowed types
+such as <code>&amp;'de str</code> and <code>&amp;'de [u8]</code> directly from the deserializer's input
+buffer.</p>
+<p>Deserialization goes in two directions. A type that implements
+[<code>Deserialize&lt;'de&gt;</code>] asks a [<code>Deserializer&lt;'de&gt;</code>] (the data format, such
+as <code>std::json</code>) for the kind of value it expects by calling
+one of its <code>deserialize_*</code> methods, and passes a [<code>Visitor&lt;'de&gt;</code>]. The
+deserializer reads the input and calls the visitor's <code>visit_*</code> method
+for what it actually finds; the visitor builds the value, or returns an
+error if it cannot accept that kind of input. Compound inputs come to
+the visitor as a [<code>SeqAccess&lt;'de&gt;</code>], a [<code>MapAccess&lt;'de&gt;</code>] or an
+[<code>EnumAccess&lt;'de&gt;</code>], from which it pulls the elements.</p>
+<p>A self-describing format like JSON can ignore what it is asked for and
+report what the input holds; the type's visitor then decides. Every
+<code>deserialize_*</code> method has a default implementation that calls
+<a href="../../serde/de/trait.Deserializer.html#tymethod.deserialize_any"><code>Deserializer::deserialize_any</code></a>, so only that one has to be written.</p>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.IgnoredAny.html">IgnoredAny</a></dt><dd>A value of any kind, read and thrown away.</dd>
+</dl>
+<h2 id="enums" class="section">Enums</h2>
+<dl class="items">
+<dt><a class="enum" href="enum.Unexpected.html">Unexpected</a></dt><dd>What a deserializer found in the input where something else was
+expected, for the messages of <a href="../../serde/de/trait.Error.html#method.invalid_type"><code>Error::invalid_type</code></a> and
+<a href="../../serde/de/trait.Error.html#method.invalid_value"><code>Error::invalid_value</code></a>.</dd>
+</dl>
+<h2 id="traits" class="section">Traits</h2>
+<dl class="items">
+<dt><a class="trait" href="trait.Deserialize.html">Deserialize</a></dt><dd>A data structure that can be deserialized from any data format
+supported by serde.</dd>
+<dt><a class="trait" href="trait.DeserializeOwned.html">DeserializeOwned</a></dt><dd>A data structure that can be deserialized without borrowing any data
+from the deserializer.</dd>
+<dt><a class="trait" href="trait.DeserializeSeed.html">DeserializeSeed</a></dt><dd>Stateful deserialization.</dd>
+<dt><a class="trait" href="trait.Deserializer.html">Deserializer</a></dt><dd>A data format that can deserialize any data structure supported by
+serde.</dd>
+<dt><a class="trait" href="trait.EnumAccess.html">EnumAccess</a></dt><dd>Gives a <a href="../../serde/de/trait.Visitor.html"><code>Visitor</code></a> an enum variant: first which variant it is, then
+(through <a href="../../serde/de/trait.VariantAccess.html"><code>VariantAccess</code></a>) its content.</dd>
+<dt><a class="trait" href="trait.Error.html">Error</a></dt><dd>The error type a <a href="../../serde/de/trait.Deserializer.html"><code>Deserializer</code></a> returns.</dd>
+<dt><a class="trait" href="trait.Expected.html">Expected</a></dt><dd>What a deserializer expected, for the messages of <a href="../../serde/de/trait.Error.html"><code>Error</code></a>'s
+constructors.</dd>
+<dt><a class="trait" href="trait.MapAccess.html">MapAccess</a></dt><dd>Gives a <a href="../../serde/de/trait.Visitor.html"><code>Visitor</code></a> the entries of a map, each a key then its value.</dd>
+<dt><a class="trait" href="trait.SeqAccess.html">SeqAccess</a></dt><dd>Gives a <a href="../../serde/de/trait.Visitor.html"><code>Visitor</code></a> the elements of a sequence, one at a time.</dd>
+<dt><a class="trait" href="trait.VariantAccess.html">VariantAccess</a></dt><dd>Reads the content of an enum variant, as the kind of variant the
+<a href="../../serde/de/trait.Visitor.html"><code>Visitor</code></a> expects.</dd>
+<dt><a class="trait" href="trait.Visitor.html">Visitor</a></dt><dd>Builds a value from what a <a href="../../serde/de/trait.Deserializer.html"><code>Deserializer</code></a> finds in the input.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="serde" data-fero-registry-vers="0.1.2" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

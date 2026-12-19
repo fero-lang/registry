@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crypto::chacha20poly1305 - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../crypto/index.html">crypto</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3 class="location">Module chacha20poly1305</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+<h3><a href="../../crypto/index.html">In crypto</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Module <a href="../../crypto/index.html">crypto</a>::<span class="mod">chacha20poly1305</span></h1><a class="src" href="../../src/crypto/chacha20poly1305.fr.html#1">source</a></div>
+<div class="docblock"><p>ChaCha20-Poly1305 (RFC 8439) authenticated encryption:
+<a href="../../crypto/chacha20poly1305/struct.ChaCha20Poly1305.html"><code>ChaCha20Poly1305</code></a>,
+using a 32-byte key, 12-byte nonces and 16-byte tags through
+<a href="../../crypto/aead/index.html"><code>crate::aead</code></a>'s traits, along with the ChaCha20 and Poly1305
+primitives.</p>
+<p>Constant-time (additions, rotations, and xors; Poly1305 in 64-bit
+limbs); in assembly on arm64 (ChaCha20 four blocks at a time in NEON)
+and amd64 (a block at a time in SSE2).</p>
+<h2 id="security"><a class="anchor" href="#security">§</a>Security</h2>
+<p>A nonce must never be used twice with the same key.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> crypto::{
+    aead::{Aead, KeyInit, Payload},
+    chacha20poly1305::ChaCha20Poly1305,
+};
+
+<span class="kw">let</span> cipher = ChaCha20Poly1305::new_from_slice(&amp;[<span class="number">0x42u8</span>; <span class="number">32</span>]).unwrap();
+<span class="kw">let</span> nonce = [<span class="number">0u8</span>; <span class="number">12</span>];
+<span class="kw">let</span> ct = cipher
+    .encrypt(
+        &amp;nonce,
+        Payload {
+            msg: <span class="string">b&quot;attack at dawn&quot;</span>,
+            aad: <span class="string">b&quot;v1&quot;</span>,
+        },
+    )
+    .unwrap();
+<span class="kw">let</span> pt = cipher
+    .decrypt(
+        &amp;nonce,
+        Payload {
+            msg: ct.as_slice(),
+            aad: <span class="string">b&quot;v1&quot;</span>,
+        },
+    )
+    .unwrap();
+<span class="macro">assert_eq</span>!(pt, <span class="string">b&quot;attack at dawn&quot;</span>);</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.ChaCha20Poly1305.html">ChaCha20Poly1305</a></dt><dd>The ChaCha20-Poly1305 AEAD: a 32-byte key, 12-byte nonces, 16-byte
+tags.</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.chacha20_block.html">chacha20_block</a></dt><dd>Computes the ChaCha20 block (64 bytes) of a 32-byte <code>key</code>, a block
+<code>counter</code> and a 12-byte <code>nonce</code> into <code>out</code> (RFC 8439 section 2.3).</dd>
+<dt><a class="fn" href="fn.chacha20_xor.html">chacha20_xor</a></dt><dd>Xors <code>buf</code> with the ChaCha20 key stream of <code>key</code> and <code>nonce</code> from block
+<code>counter</code> on: encryption and decryption without authentication (RFC
+8439 section 2.4).</dd>
+<dt><a class="fn" href="fn.poly1305.html">poly1305</a></dt><dd>Returns the 16-byte Poly1305 tag of <code>msg</code> under a one-time 32-byte
+<code>key</code> (RFC 8439 section 2.5).</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="crypto" data-fero-registry-vers="0.1.2" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

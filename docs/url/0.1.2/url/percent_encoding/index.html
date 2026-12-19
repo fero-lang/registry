@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>url::percent_encoding - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../url/index.html">url</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3 class="location">Module percent_encoding</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#functions">Functions</a></li>
+<li><a href="#constants">Constants</a></li>
+</ul>
+<h3><a href="../../url/index.html">In url</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Module <a href="../../url/index.html">url</a>::<span class="mod">percent_encoding</span></h1><a class="src" href="../../src/url/percent_encoding.fr.html#1">source</a></div>
+<div class="docblock"><p>Percent-encoding and decoding of byte strings, as the percent-encoding
+crate.</p>
+<p>Percent-encoding replaces a byte by <code>%</code> and two hexadecimal digits, as
+URLs require. Which bytes are encoded is given by an <a href="../../url/percent_encoding/struct.AsciiSet.html"><code>AsciiSet</code></a>: the
+bytes in the set, and every non-ASCII byte. <a href="../../url/percent_encoding/constant.CONTROLS.html"><code>CONTROLS</code></a> and
+<a href="../../url/percent_encoding/constant.NON_ALPHANUMERIC.html"><code>NON_ALPHANUMERIC</code></a> are the predefined sets; more are made from them
+with <a href="../../url/percent_encoding/struct.AsciiSet.html#method.add"><code>AsciiSet::add</code></a> and <a href="../../url/percent_encoding/struct.AsciiSet.html#method.remove"><code>AsciiSet::remove</code></a>.</p>
+<p>Unlike the crate, a set is passed by value (<code>NON_ALPHANUMERIC</code>, not
+<code>&amp;NON_ALPHANUMERIC</code>).</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> url::percent_encoding::{
+    AsciiSet, CONTROLS, NON_ALPHANUMERIC, percent_decode_str, utf8_percent_encode,
+};
+
+<span class="macro">assert_eq</span>!(utf8_percent_encode(<span class="string">&quot;a b&amp;c&quot;</span>, NON_ALPHANUMERIC).to_string(), <span class="string">&quot;a%20b%26c&quot;</span>);
+<span class="macro">assert_eq</span>!(percent_decode_str(<span class="string">&quot;a%20b&quot;</span>).decode_utf8().unwrap(), <span class="string">&quot;a b&quot;</span>);
+
+<span class="comment">// The set of the URL Standard's fragment.</span>
+<span class="kw">let</span> frag: AsciiSet = CONTROLS.add(b<span class="string">' '</span>).add(b<span class="string">'&quot;'</span>).add(b<span class="string">'&lt;'</span>).add(b<span class="string">'&gt;'</span>).add(b<span class="string">'`'</span>);
+<span class="macro">assert_eq</span>!(utf8_percent_encode(<span class="string">&quot;foo &lt;bar&gt;&quot;</span>, frag).to_string(), <span class="string">&quot;foo%20%3Cbar%3E&quot;</span>);</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.AsciiSet.html">AsciiSet</a></dt><dd>A set of ASCII bytes to percent-encode.</dd>
+<dt><a class="struct" href="struct.PercentDecode.html">PercentDecode</a></dt><dd>The percent-decoding of a byte string, made by <a href="../../url/percent_encoding/fn.percent_decode.html"><code>percent_decode</code></a> and
+<a href="../../url/percent_encoding/fn.percent_decode_str.html"><code>percent_decode_str</code></a>.</dd>
+<dt><a class="struct" href="struct.PercentEncode.html">PercentEncode</a></dt><dd>The percent-encoding of a byte string, made by <a href="../../url/percent_encoding/fn.percent_encode.html"><code>percent_encode</code></a> and
+<a href="../../url/percent_encoding/fn.utf8_percent_encode.html"><code>utf8_percent_encode</code></a>.</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.percent_decode.html">percent_decode</a></dt><dd>Percent-decodes a byte string.</dd>
+<dt><a class="fn" href="fn.percent_decode_str.html">percent_decode_str</a></dt><dd>Percent-decodes a string.</dd>
+<dt><a class="fn" href="fn.percent_encode.html">percent_encode</a></dt><dd>Percent-encodes a byte string: the bytes in <code>set</code> and the non-ASCII
+bytes.</dd>
+<dt><a class="fn" href="fn.percent_encode_byte.html">percent_encode_byte</a></dt><dd>Returns the percent-encoding of a byte: <code>%</code> and two uppercase
+hexadecimal digits.</dd>
+<dt><a class="fn" href="fn.utf8_percent_encode.html">utf8_percent_encode</a></dt><dd>Percent-encodes a string's UTF-8 bytes: the bytes in <code>set</code> and the
+non-ASCII bytes.</dd>
+</dl>
+<h2 id="constants" class="section">Constants</h2>
+<dl class="items">
+<dt><a class="constant" href="constant.CONTROLS.html">CONTROLS</a></dt><dd>The set of the C0 control characters (0 to 0x1F) and DEL (0x7F).</dd>
+<dt><a class="constant" href="constant.NON_ALPHANUMERIC.html">NON_ALPHANUMERIC</a></dt><dd>The set of every ASCII byte but the letters and digits.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="url" data-fero-registry-vers="0.1.2" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

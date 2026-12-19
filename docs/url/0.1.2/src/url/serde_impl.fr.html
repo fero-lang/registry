@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>serde_impl.fr - source - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../url/index.html">url</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3>Source Files</h3>
+<ul class="block">
+<li><a href="../../src/url/form_urlencoded.fr.html">form_urlencoded.fr</a></li>
+<li><a href="../../src/url/lib.fr.html">lib.fr</a></li>
+<li><a href="../../src/url/percent_encoding.fr.html">percent_encoding.fr</a></li>
+<li><a class="current" href="../../src/url/serde_impl.fr.html">serde_impl.fr</a></li>
+</ul>
+</nav>
+<main class="src-main">
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Source url / serde_impl.fr</h1></div>
+<div class="src-view">
+<div class="src-line" id="1"><a class="line-no" href="#1">1</a><span class="line-code"><span class="doccomment">//! `serde::Serialize` and `serde::Deserialize` implementations for [`Url`].</span></span></div>
+<div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"></span></div>
+<div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"><span class="kw">use</span> std::fmt;</span></div>
+<div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code"></span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code"><span class="kw">use</span> serde::{</span></div>
+<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code">    de::{Deserialize, Deserializer, Error, Visitor},</span></div>
+<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code">    ser::{Serialize, Serializer},</span></div>
+<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code">};</span></div>
+<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code"></span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code"><span class="kw">use</span> <span class="kw">crate</span>::Url;</span></div>
+<div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code"></span></div>
+<div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code"><span class="kw">struct</span> UrlVisitor;</span></div>
+<div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code"></span></div>
+<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'de</span>&gt; Visitor&lt;<span class="lifetime">'de</span>&gt; <span class="kw">for</span> UrlVisitor {</span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code">    <span class="kw">type</span> Value = Url;</span></div>
+<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code"></span></div>
+<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code">    <span class="kw">fn</span> expecting(&amp;<span class="kw-2">self</span>, f: &amp;<span class="kw">mut</span> fmt::Formatter) -&gt; fmt::Result {</span></div>
+<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code">        f.write_str(<span class="string">&quot;a URL string&quot;</span>)</span></div>
+<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code">    }</span></div>
+<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code"></span></div>
+<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code">    <span class="kw">fn</span> visit_str&lt;E: Error&gt;(<span class="kw-2">self</span>, v: &amp;str) -&gt; Result&lt;Url, E&gt; {</span></div>
+<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code">        Url::parse(v).map_err(|e| E::custom(<span class="macro">format_args</span>!(<span class="string">&quot;invalid URL: {}&quot;</span>, e)))</span></div>
+<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code">    }</span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code">}</span></div>
+<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code"></span></div>
+<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code"><span class="kw">impl</span> Serialize <span class="kw">for</span> Url {</span></div>
+<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code">    <span class="kw">fn</span> serialize&lt;S: Serializer&gt;(&amp;<span class="kw-2">self</span>, s: S) -&gt; Result&lt;S::Ok, S::Error&gt; {</span></div>
+<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code">        s.serialize_str(<span class="kw-2">self</span>.as_str())</span></div>
+<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code">    }</span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code">}</span></div>
+<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code"></span></div>
+<div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'de</span>&gt; Deserialize&lt;<span class="lifetime">'de</span>&gt; <span class="kw">for</span> Url {</span></div>
+<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code">    <span class="kw">fn</span> deserialize&lt;D: Deserializer&lt;<span class="lifetime">'de</span>&gt;&gt;(d: D) -&gt; Result&lt;Url, D::Error&gt; {</span></div>
+<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code">        d.deserialize_str(UrlVisitor)</span></div>
+<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code">    }</span></div>
+<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code">}</span></div>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="url" data-fero-registry-vers="0.1.2" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>log - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../log/index.html">log</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#traits">Traits</a></li>
+<li><a href="#functions">Functions</a></li>
+<li><a href="#constants">Constants</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Crate <span class="mod">log</span></h1><a class="src" href="../src/log/lib.fr.html#1">source</a></div>
+<div class="docblock"><p>A lightweight logging facade and built-in configurable logger.</p>
+<p>Libraries log with the functions <a href="../log/fn.error.html"><code>error</code></a>, <a href="../log/fn.warn.html"><code>warn</code></a>, <a href="../log/fn.info.html"><code>info</code></a>,
+<a href="../log/fn.debug.html"><code>debug</code></a> and <a href="../log/fn.trace.html"><code>trace</code></a> (or the corresponding lazy macros), and programs
+choose where the records go by installing a logger. <a href="../log/fn.init.html"><code>init</code></a> installs
+the built-in logger, reading its filters from the <code>FERO_LOG</code> environment
+variable, and <a href="../log/struct.Builder.html"><code>Builder</code></a> configures it in code.</p>
+<h2 id="usage"><a class="anchor" href="#usage">§</a>Usage</h2>
+<pre class="fero"><code><span class="kw">use</span> log;
+
+<span class="kw">fn</span> main() {
+    log::init(); <span class="comment">// FERO_LOG=info, FERO_LOG=net=debug,warn, ...</span>
+
+    <span class="kw">let</span> workers = <span class="number">4</span>;
+    log::info(<span class="macro">format_args</span>!(<span class="string">&quot;starting with {} workers&quot;</span>, workers));
+    <span class="kw">if</span> log::log_enabled(log::Level::Debug) {
+        log::debug(<span class="macro">format_args</span>!(<span class="string">&quot;state: {}&quot;</span>, expensive_dump()));
+    }
+    log::log(log::Level::Warn, <span class="string">&quot;low disk space&quot;</span>);
+    log::log_target(<span class="string">&quot;net&quot;</span>, log::Level::Error, <span class="string">&quot;connection reset&quot;</span>);
+}</code></pre>
+<p>With <code>FERO_LOG=info</code>, the built-in logger writes to standard error:</p>
+<pre><code>[2024-01-02T03:04:05Z INFO  myapp] starting with 4 workers
+[2024-01-02T03:04:05Z WARN  myapp] low disk space
+[2024-01-02T03:04:05Z ERROR net] connection reset</code></pre>
+<h2 id="levels-and-laziness"><a class="anchor" href="#levels-and-laziness">§</a>Levels and laziness</h2>
+<p>The logging functions take any <code>impl Display</code>. A template string passed
+to them is a <code>fmt::Arguments</code>, formatted only if the record is logged;
+however, the expressions in its <code>${...}</code> are evaluated regardless, unlike
+the logging macros which skip evaluation when disabled. Guard expensive
+arguments with <a href="../log/fn.log_enabled.html"><code>log_enabled</code></a>.</p>
+<h2 id="installing-a-logger"><a class="anchor" href="#installing-a-logger">§</a>Installing a logger</h2>
+<p>Nothing is logged until a logger is installed: the maximum level starts
+at <a href="../log/enum.LevelFilter.html#variant.Off"><code>LevelFilter::Off</code></a> and the logger is a no-op. <a href="../log/fn.init.html"><code>init</code></a> (or
+<a href="../log/struct.Builder.html#method.init"><code>Builder::init</code></a>) installs the built-in logger; <a href="../log/fn.set_logger.html"><code>set_logger</code></a> or
+<a href="../log/fn.set_boxed_logger.html"><code>set_boxed_logger</code></a> installs any implementation of <a href="../log/trait.Log.html"><code>Log</code></a>, and
+<a href="../log/fn.set_max_level.html"><code>set_max_level</code></a> sets the level the logging functions check before
+making a record. A logger can be installed once per process.</p>
+<pre class="fero"><code><span class="kw">use</span> std::sync::Mutex;
+
+<span class="kw">use</span> log::{Level, Log, Metadata, Record};
+
+<span class="comment">// A logger that keeps the messages of Info and above.</span>
+<span class="kw">struct</span> Memory {
+    lines: Mutex&lt;Vec&lt;String&gt;&gt;,
+}
+
+<span class="kw">impl</span> Log <span class="kw">for</span> Memory {
+    <span class="kw">fn</span> enabled(&amp;<span class="kw-2">self</span>, metadata: &amp;Metadata&lt;<span class="lifetime">'_</span>&gt;) -&gt; bool {
+        metadata.level() &lt;= Level::Info
+    }
+    <span class="kw">fn</span> log(&amp;<span class="kw-2">self</span>, record: &amp;Record&lt;<span class="lifetime">'_</span>&gt;) {
+        <span class="kw">if</span> <span class="kw-2">self</span>.enabled(record.metadata()) {
+            <span class="kw-2">self</span>.lines
+                .lock()
+                .unwrap()
+                .push(<span class="macro">format</span>!(<span class="string">&quot;{}: {}&quot;</span>, record.level(), record.args()));
+        }
+    }
+    <span class="kw">fn</span> flush(&amp;<span class="kw-2">self</span>) {}
+}
+
+<span class="kw">let</span> logger = Memory {
+    lines: Mutex::new(Vec::new()),
+};
+<span class="comment">// A program installs it with</span>
+<span class="comment">//     log::set_boxed_logger(Box::new(logger)).unwrap();</span>
+<span class="comment">//     log::set_max_level(log::LevelFilter::Info);</span>
+<span class="comment">// here it is called directly.</span>
+logger.log(
+    &amp;Record::builder()
+        .level(Level::Warn)
+        .args(<span class="macro">format_args</span>!(<span class="string">&quot;disk almost full&quot;</span>))
+        .build(),
+);
+logger.log(
+    &amp;Record::builder()
+        .level(Level::Debug)
+        .args(<span class="macro">format_args</span>!(<span class="string">&quot;not kept&quot;</span>))
+        .build(),
+);
+<span class="macro">assert_eq</span>!(&amp;*logger.lines.lock().unwrap(), &amp;<span class="macro">vec</span>![<span class="string">&quot;WARN: disk almost full&quot;</span>.to_string()]);</code></pre>
+<h2 id="targets"><a class="anchor" href="#targets">§</a>Targets</h2>
+<p>A record's target defaults to the module path of the code that logged
+(the logging functions are <code>#[track_caller]</code>, and the target is derived
+from the caller's source location): <code>src/net/http.fr</code> in crate <code>app</code>
+is <code>app::net::http</code>. <a href="../log/fn.log_target.html"><code>log_target</code></a> gives a target explicitly (the log
+crate's <code>log!(target: &quot;net&quot;, ...)</code>).</p>
+<h2 id="threads"><a class="anchor" href="#threads">§</a>Threads</h2>
+<p>A logger is shared by every thread (<code>Log: Sync + Send</code>); the built-in
+one writes each record with one write under a lock.</p>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Builder.html">Builder</a></dt><dd>A builder of the built-in logger, as env_logger's <code>Builder</code>.</dd>
+<dt><a class="struct" href="struct.Formatter.html">Formatter</a></dt><dd>The buffer a record is formatted into, as env_logger's
+<code>fmt::Formatter</code>.</dd>
+<dt><a class="struct" href="struct.Logger.html">Logger</a></dt><dd>The built-in logger, as env_logger's <code>Logger</code>, made by
+<a href="../log/struct.Builder.html#method.build"><code>Builder::build</code></a>.</dd>
+<dt><a class="struct" href="struct.Metadata.html">Metadata</a></dt><dd>The metadata of a log record: its level and target, which loggers
+filter on.</dd>
+<dt><a class="struct" href="struct.MetadataBuilder.html">MetadataBuilder</a></dt><dd>A builder of <a href="../log/struct.Metadata.html"><code>Metadata</code></a>, for loggers' tests and adapters.</dd>
+<dt><a class="struct" href="struct.ParseLevelError.html">ParseLevelError</a></dt><dd>The error of parsing a string that names no level as a <a href="../log/enum.Level.html"><code>Level</code></a> or
+<a href="../log/enum.LevelFilter.html"><code>LevelFilter</code></a>.</dd>
+<dt><a class="struct" href="struct.Record.html">Record</a></dt><dd>A log record: its metadata, its message and where it was logged.</dd>
+<dt><a class="struct" href="struct.RecordBuilder.html">RecordBuilder</a></dt><dd>A builder of a <a href="../log/struct.Record.html"><code>Record</code></a>, for loggers' tests and adapters.</dd>
+<dt><a class="struct" href="struct.SetLoggerError.html">SetLoggerError</a></dt><dd>The error of <a href="../log/fn.set_logger.html"><code>set_logger</code></a> or <a href="../log/fn.set_boxed_logger.html"><code>set_boxed_logger</code></a> when a logger is
+already installed.</dd>
+<dt><a class="struct" href="struct.Timestamp.html">Timestamp</a></dt><dd>A UTC time, as the built-in logger writes it.</dd>
+</dl>
+<h2 id="enums" class="section">Enums</h2>
+<dl class="items">
+<dt><a class="enum" href="enum.Level.html">Level</a></dt><dd>The level of a log record: how important it is.</dd>
+<dt><a class="enum" href="enum.LevelFilter.html">LevelFilter</a></dt><dd>A maximum level of the records to log: <a href="../log/enum.LevelFilter.html#variant.Off"><code>Off</code></a> or a
+<a href="../log/enum.Level.html"><code>Level</code></a>.</dd>
+<dt><a class="enum" href="enum.Target.html">Target</a></dt><dd>Where the built-in logger writes, set with <a href="../log/struct.Builder.html#structfield.target"><code>Builder::target</code></a>.</dd>
+<dt><a class="enum" href="enum.TimestampPrecision.html">TimestampPrecision</a></dt><dd>How many decimals of seconds a <a href="../log/struct.Timestamp.html"><code>Timestamp</code></a> has.</dd>
+<dt><a class="enum" href="enum.WriteStyle.html">WriteStyle</a></dt><dd>Whether to write colors, as env_logger's <code>WriteStyle</code>.</dd>
+</dl>
+<h2 id="traits" class="section">Traits</h2>
+<dl class="items">
+<dt><a class="trait" href="trait.Log.html">Log</a></dt><dd>A logger: what <a href="../log/fn.set_logger.html"><code>set_logger</code></a> or <a href="../log/fn.set_boxed_logger.html"><code>set_boxed_logger</code></a> installs.</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.debug.html">debug</a></dt><dd>Logs a message at the <a href="../log/enum.Level.html#variant.Debug"><code>Level::Debug</code></a> level (the log crate's
+<code>debug!</code>).</dd>
+<dt><a class="fn" href="fn.error.html">error</a></dt><dd>Logs a message at the <a href="../log/enum.Level.html#variant.Error"><code>Level::Error</code></a> level (the log crate's
+<code>error!</code>).</dd>
+<dt><a class="fn" href="fn.info.html">info</a></dt><dd>Logs a message at the <a href="../log/enum.Level.html#variant.Info"><code>Level::Info</code></a> level (the log crate's
+<code>info!</code>).</dd>
+<dt><a class="fn" href="fn.init.html">init</a></dt><dd>Installs the built-in logger with the filters in <code>FERO_LOG</code>, as
+env_logger's <code>init</code>.</dd>
+<dt><a class="fn" href="fn.log.html">log</a></dt><dd>Logs a message at a level (the log crate's <code>log!</code>).</dd>
+<dt><a class="fn" href="fn.log_enabled.html">log_enabled</a></dt><dd>Returns <code>true</code> if a message at the level would be logged from here
+(the log crate's <code>log_enabled!</code>).</dd>
+<dt><a class="fn" href="fn.log_enabled_target.html">log_enabled_target</a></dt><dd>Returns <code>true</code> if a message at the level with the target would be
+logged (the log crate's <code>log_enabled!(target: &quot;net&quot;, level)</code>).</dd>
+<dt><a class="fn" href="fn.log_target.html">log_target</a></dt><dd>Logs a message at a level with an explicit target (the log crate's
+<code>log!(target: &quot;net&quot;, level, ...)</code>).</dd>
+<dt><a class="fn" href="fn.logger.html">logger</a></dt><dd>Returns the installed logger, or a logger that does nothing if none is
+installed.</dd>
+<dt><a class="fn" href="fn.max_level.html">max_level</a></dt><dd>Returns the global maximum level (see <a href="../log/fn.set_max_level.html"><code>set_max_level</code></a>).</dd>
+<dt><a class="fn" href="fn.set_boxed_logger.html">set_boxed_logger</a></dt><dd>Installs the global logger from a boxed <a href="../log/trait.Log.html"><code>Log</code></a>.</dd>
+<dt><a class="fn" href="fn.set_logger.html">set_logger</a></dt><dd>Installs the global logger from a <code>'static</code> reference.</dd>
+<dt><a class="fn" href="fn.set_max_level.html">set_max_level</a></dt><dd>Sets the global maximum level: the most verbose level the logging
+functions pass on to the logger.</dd>
+<dt><a class="fn" href="fn.trace.html">trace</a></dt><dd>Logs a message at the <a href="../log/enum.Level.html#variant.Trace"><code>Level::Trace</code></a> level (the log crate's
+<code>trace!</code>).</dd>
+<dt><a class="fn" href="fn.try_init.html">try_init</a></dt><dd>Installs the built-in logger with the filters in <code>FERO_LOG</code>, as
+<a href="../log/fn.init.html"><code>init</code></a>, returning an error instead of panicking.</dd>
+<dt><a class="fn" href="fn.warn.html">warn</a></dt><dd>Logs a message at the <a href="../log/enum.Level.html#variant.Warn"><code>Level::Warn</code></a> level (the log crate's
+<code>warn!</code>).</dd>
+</dl>
+<h2 id="constants" class="section">Constants</h2>
+<dl class="items">
+<dt><a class="constant" href="constant.STATIC_MAX_LEVEL.html">STATIC_MAX_LEVEL</a></dt><dd>The most verbose level compiled in.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="log" data-fero-registry-vers="0.1.2" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

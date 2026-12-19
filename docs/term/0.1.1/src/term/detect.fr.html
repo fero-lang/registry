@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>detect.fr - source - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../term/index.html">term</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3>Source Files</h3>
+<ul class="block">
+<li><a href="../../src/term/control.fr.html">control.fr</a></li>
+<li><a class="current" href="../../src/term/detect.fr.html">detect.fr</a></li>
+<li><a href="../../src/term/lib.fr.html">lib.fr</a></li>
+<li><a href="../../src/term/style.fr.html">style.fr</a></li>
+</ul>
+</nav>
+<main class="src-main">
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Source term / detect.fr</h1></div>
+<div class="src-view">
+<div class="src-line" id="1"><a class="line-no" href="#1">1</a><span class="line-code"><span class="doccomment">//! Terminal detection, color capability probing, Windows VT enabling, and</span></span></div>
+<div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"><span class="doccomment">//! window size queries.</span></span></div>
+<div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"></span></div>
+<div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code"><span class="kw">use</span> std::io::{<span class="kw-2">self</span>, IsTerminal};</span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code"></span></div>
+<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code"><span class="doccomment">/// A standard terminal stream.</span></span></div>
+<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code"><span class="attr">#[derive(Copy, Clone, Debug, PartialEq, Eq)]</span></span></div>
+<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code"><span class="kw">pub</span> <span class="kw">enum</span> Stream {</span></div>
+<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code">    Stdin,</span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code">    Stdout,</span></div>
+<div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code">    Stderr,</span></div>
+<div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code">}</span></div>
+<div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code"></span></div>
+<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code"><span class="doccomment">/// User-level preference for emitting ANSI colors (commonly bound to</span></span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code"><span class="doccomment">/// `--color`).</span></span></div>
+<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code"><span class="attr">#[derive(Copy, Clone, Debug, PartialEq, Eq)]</span></span></div>
+<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code"><span class="kw">pub</span> <span class="kw">enum</span> ColorChoice {</span></div>
+<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code">    <span class="doccomment">/// Emit colors when the target stream is a color-capable terminal (or</span></span></div>
+<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code">    <span class="doccomment">/// forced via `CLICOLOR_FORCE` / `FORCE_COLOR`), unless `NO_COLOR` is set.</span></span></div>
+<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code">    Auto,</span></div>
+<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code">    <span class="doccomment">/// Always emit ANSI colors (still enables Windows VT processing).</span></span></div>
+<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code">    Always,</span></div>
+<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code">    <span class="doccomment">/// Never emit ANSI colors.</span></span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code">    Never,</span></div>
+<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code">}</span></div>
+<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code"></span></div>
+<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code"><span class="kw">impl</span> ColorChoice {</span></div>
+<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code">    <span class="doccomment">/// Parses `&quot;auto&quot;`, `&quot;always&quot;`, or `&quot;never&quot;` (case-insensitive).</span></span></div>
+<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> parse(s: &amp;str) -&gt; Result&lt;ColorChoice, String&gt; {</span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code">        <span class="kw">match</span> s.to_ascii_lowercase().as_str() {</span></div>
+<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code">            <span class="string">&quot;auto&quot;</span> =&gt; Ok(ColorChoice::Auto),</span></div>
+<div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code">            <span class="string">&quot;always&quot;</span> =&gt; Ok(ColorChoice::Always),</span></div>
+<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code">            <span class="string">&quot;never&quot;</span> =&gt; Ok(ColorChoice::Never),</span></div>
+<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code">            _ =&gt; Err(<span class="macro">format</span>!(</span></div>
+<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code">                <span class="string">&quot;invalid color choice '{}': expected 'auto', 'always', or 'never'&quot;</span>,</span></div>
+<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code">                s</span></div>
+<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code">            )),</span></div>
+<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code">        }</span></div>
+<div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code">    }</span></div>
+<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code">}</span></div>
+<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code"></span></div>
+<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code"><span class="doccomment">/// Detected ANSI color support level for a terminal stream.</span></span></div>
+<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code"><span class="attr">#[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]</span></span></div>
+<div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code"><span class="kw">pub</span> <span class="kw">enum</span> ColorLevel {</span></div>
+<div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code">    <span class="doccomment">/// No ANSI color escape sequences should be emitted.</span></span></div>
+<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code">    None,</span></div>
+<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code">    <span class="doccomment">/// Standard 16 ANSI colors (SGR 30..37, 90..97).</span></span></div>
+<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code">    Ansi16,</span></div>
+<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code">    <span class="doccomment">/// 256-color indexed palette (SGR 38;5;n).</span></span></div>
+<div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code">    Ansi256,</span></div>
+<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code">    <span class="doccomment">/// 24-bit RGB truecolor (SGR 38;2;r;g;b).</span></span></div>
+<div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code">    TrueColor,</span></div>
+<div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code">}</span></div>
+<div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code"></span></div>
+<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code"><span class="kw">impl</span> ColorLevel {</span></div>
+<div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code">    <span class="doccomment">/// Returns `true` if at least 16-color ANSI output is supported.</span></span></div>
+<div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> has_color(<span class="kw-2">self</span>) -&gt; bool {</span></div>
+<div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code">        <span class="kw-2">self</span> != ColorLevel::None</span></div>
+<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code">    }</span></div>
+<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code"></span></div>
+<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code">    <span class="doccomment">/// Returns `true` if 256-color output is supported.</span></span></div>
+<div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> has_256(<span class="kw-2">self</span>) -&gt; bool {</span></div>
+<div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code">        <span class="kw-2">self</span> == ColorLevel::Ansi256 || <span class="kw-2">self</span> == ColorLevel::TrueColor</span></div>
+<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code">    }</span></div>
+<div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code"></span></div>
+<div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code">    <span class="doccomment">/// Returns `true` if 24-bit RGB truecolor output is supported.</span></span></div>
+<div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> has_truecolor(<span class="kw-2">self</span>) -&gt; bool {</span></div>
+<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code">        <span class="kw-2">self</span> == ColorLevel::TrueColor</span></div>
+<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code">    }</span></div>
+<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code">}</span></div>
+<div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code"></span></div>
+<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code"><span class="doccomment">/// Returns `true` if `stream` is attached to an interactive terminal (TTY).</span></span></div>
+<div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> is_terminal(stream: Stream) -&gt; bool {</span></div>
+<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code">    <span class="kw">match</span> stream {</span></div>
+<div class="src-line" id="75"><a class="line-no" href="#75">75</a><span class="line-code">        Stream::Stdin =&gt; platform::is_stdin_terminal(),</span></div>
+<div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code">        Stream::Stdout =&gt; io::stdout().is_terminal(),</span></div>
+<div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code">        Stream::Stderr =&gt; io::stderr().is_terminal(),</span></div>
+<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code">    }</span></div>
+<div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code">}</span></div>
+<div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code"></span></div>
+<div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code"><span class="doccomment">/// Enables ANSI / Virtual Terminal escape sequence processing on Windows</span></span></div>
+<div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code"><span class="doccomment">/// consoles for `stdout` and `stderr`. Returns `true` if ANSI output is</span></span></div>
+<div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code"><span class="doccomment">/// supported (always `true` on Unix; on Windows returns `true` if VT</span></span></div>
+<div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code"><span class="doccomment">/// processing is enabled on at least one output console or if running under a</span></span></div>
+<div class="src-line" id="85"><a class="line-no" href="#85">85</a><span class="line-code"><span class="doccomment">/// VT-aware terminal such as Windows Terminal / MSYS2 / ConEmu).</span></span></div>
+<div class="src-line" id="86"><a class="line-no" href="#86">86</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> enable_ansi() -&gt; bool {</span></div>
+<div class="src-line" id="87"><a class="line-no" href="#87">87</a><span class="line-code">    platform::enable_ansi()</span></div>
+<div class="src-line" id="88"><a class="line-no" href="#88">88</a><span class="line-code">}</span></div>
+<div class="src-line" id="89"><a class="line-no" href="#89">89</a><span class="line-code"></span></div>
+<div class="src-line" id="90"><a class="line-no" href="#90">90</a><span class="line-code"><span class="doccomment">/// Detects the color capability level of `stream`, honoring standard</span></span></div>
+<div class="src-line" id="91"><a class="line-no" href="#91">91</a><span class="line-code"><span class="doccomment">/// environment conventions (`NO_COLOR`, `CLICOLOR_FORCE`, `FORCE_COLOR`,</span></span></div>
+<div class="src-line" id="92"><a class="line-no" href="#92">92</a><span class="line-code"><span class="doccomment">/// `CLICOLOR`, `COLORTERM`, `TERM`, `WT_SESSION`).</span></span></div>
+<div class="src-line" id="93"><a class="line-no" href="#93">93</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> color_level(stream: Stream) -&gt; ColorLevel {</span></div>
+<div class="src-line" id="94"><a class="line-no" href="#94">94</a><span class="line-code">    <span class="kw">let</span> forced = env_is_truthy(<span class="string">&quot;CLICOLOR_FORCE&quot;</span>) || env_is_truthy(<span class="string">&quot;FORCE_COLOR&quot;</span>);</span></div>
+<div class="src-line" id="95"><a class="line-no" href="#95">95</a><span class="line-code">    <span class="kw">if</span> !forced {</span></div>
+<div class="src-line" id="96"><a class="line-no" href="#96">96</a><span class="line-code">        <span class="comment">// https://no-color.org/: when NO_COLOR is present and non-empty,</span></span></div>
+<div class="src-line" id="97"><a class="line-no" href="#97">97</a><span class="line-code">        <span class="comment">// disable color.</span></span></div>
+<div class="src-line" id="98"><a class="line-no" href="#98">98</a><span class="line-code">        <span class="kw">if</span> <span class="kw">let</span> Ok(v) = std::env::var(<span class="string">&quot;NO_COLOR&quot;</span>) {</span></div>
+<div class="src-line" id="99"><a class="line-no" href="#99">99</a><span class="line-code">            <span class="kw">if</span> !v.is_empty() {</span></div>
+<div class="src-line" id="100"><a class="line-no" href="#100">100</a><span class="line-code">                <span class="kw">return</span> ColorLevel::None;</span></div>
+<div class="src-line" id="101"><a class="line-no" href="#101">101</a><span class="line-code">            }</span></div>
+<div class="src-line" id="102"><a class="line-no" href="#102">102</a><span class="line-code">        }</span></div>
+<div class="src-line" id="103"><a class="line-no" href="#103">103</a><span class="line-code">        <span class="kw">if</span> <span class="kw">let</span> Ok(v) = std::env::var(<span class="string">&quot;CLICOLOR&quot;</span>) {</span></div>
+<div class="src-line" id="104"><a class="line-no" href="#104">104</a><span class="line-code">            <span class="kw">if</span> v == <span class="string">&quot;0&quot;</span> {</span></div>
+<div class="src-line" id="105"><a class="line-no" href="#105">105</a><span class="line-code">                <span class="kw">return</span> ColorLevel::None;</span></div>
+<div class="src-line" id="106"><a class="line-no" href="#106">106</a><span class="line-code">            }</span></div>
+<div class="src-line" id="107"><a class="line-no" href="#107">107</a><span class="line-code">        }</span></div>
+<div class="src-line" id="108"><a class="line-no" href="#108">108</a><span class="line-code">        <span class="kw">if</span> !is_terminal(stream) {</span></div>
+<div class="src-line" id="109"><a class="line-no" href="#109">109</a><span class="line-code">            <span class="kw">return</span> ColorLevel::None;</span></div>
+<div class="src-line" id="110"><a class="line-no" href="#110">110</a><span class="line-code">        }</span></div>
+<div class="src-line" id="111"><a class="line-no" href="#111">111</a><span class="line-code">    }</span></div>
+<div class="src-line" id="112"><a class="line-no" href="#112">112</a><span class="line-code"></span></div>
+<div class="src-line" id="113"><a class="line-no" href="#113">113</a><span class="line-code">    <span class="kw">if</span> <span class="kw">let</span> Ok(term) = std::env::var(<span class="string">&quot;TERM&quot;</span>) {</span></div>
+<div class="src-line" id="114"><a class="line-no" href="#114">114</a><span class="line-code">        <span class="kw">if</span> term == <span class="string">&quot;dumb&quot;</span> &amp;&amp; !forced {</span></div>
+<div class="src-line" id="115"><a class="line-no" href="#115">115</a><span class="line-code">            <span class="kw">return</span> ColorLevel::None;</span></div>
+<div class="src-line" id="116"><a class="line-no" href="#116">116</a><span class="line-code">        }</span></div>
+<div class="src-line" id="117"><a class="line-no" href="#117">117</a><span class="line-code">    }</span></div>
+<div class="src-line" id="118"><a class="line-no" href="#118">118</a><span class="line-code"></span></div>
+<div class="src-line" id="119"><a class="line-no" href="#119">119</a><span class="line-code">    <span class="comment">// Ensure Windows consoles have VT processing turned on before emitting</span></span></div>
+<div class="src-line" id="120"><a class="line-no" href="#120">120</a><span class="line-code">    <span class="comment">// ANSI codes.</span></span></div>
+<div class="src-line" id="121"><a class="line-no" href="#121">121</a><span class="line-code">    <span class="kw">if</span> !enable_ansi() &amp;&amp; !forced {</span></div>
+<div class="src-line" id="122"><a class="line-no" href="#122">122</a><span class="line-code">        <span class="kw">return</span> ColorLevel::None;</span></div>
+<div class="src-line" id="123"><a class="line-no" href="#123">123</a><span class="line-code">    }</span></div>
+<div class="src-line" id="124"><a class="line-no" href="#124">124</a><span class="line-code"></span></div>
+<div class="src-line" id="125"><a class="line-no" href="#125">125</a><span class="line-code">    detect_level_from_env()</span></div>
+<div class="src-line" id="126"><a class="line-no" href="#126">126</a><span class="line-code">}</span></div>
+<div class="src-line" id="127"><a class="line-no" href="#127">127</a><span class="line-code"></span></div>
+<div class="src-line" id="128"><a class="line-no" href="#128">128</a><span class="line-code"><span class="doccomment">/// Returns `true` if `stream` supports ANSI color output.</span></span></div>
+<div class="src-line" id="129"><a class="line-no" href="#129">129</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> supports_color(stream: Stream) -&gt; bool {</span></div>
+<div class="src-line" id="130"><a class="line-no" href="#130">130</a><span class="line-code">    color_level(stream).has_color()</span></div>
+<div class="src-line" id="131"><a class="line-no" href="#131">131</a><span class="line-code">}</span></div>
+<div class="src-line" id="132"><a class="line-no" href="#132">132</a><span class="line-code"></span></div>
+<div class="src-line" id="133"><a class="line-no" href="#133">133</a><span class="line-code"><span class="doccomment">/// Evaluates whether ANSI colors should be emitted on `stream` given a user</span></span></div>
+<div class="src-line" id="134"><a class="line-no" href="#134">134</a><span class="line-code"><span class="doccomment">/// `ColorChoice`.</span></span></div>
+<div class="src-line" id="135"><a class="line-no" href="#135">135</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> should_color(stream: Stream, choice: ColorChoice) -&gt; bool {</span></div>
+<div class="src-line" id="136"><a class="line-no" href="#136">136</a><span class="line-code">    <span class="kw">match</span> choice {</span></div>
+<div class="src-line" id="137"><a class="line-no" href="#137">137</a><span class="line-code">        ColorChoice::Never =&gt; <span class="kw-2">false</span>,</span></div>
+<div class="src-line" id="138"><a class="line-no" href="#138">138</a><span class="line-code">        ColorChoice::Always =&gt; {</span></div>
+<div class="src-line" id="139"><a class="line-no" href="#139">139</a><span class="line-code">            <span class="kw">let</span> _ = enable_ansi();</span></div>
+<div class="src-line" id="140"><a class="line-no" href="#140">140</a><span class="line-code">            <span class="kw-2">true</span></span></div>
+<div class="src-line" id="141"><a class="line-no" href="#141">141</a><span class="line-code">        }</span></div>
+<div class="src-line" id="142"><a class="line-no" href="#142">142</a><span class="line-code">        ColorChoice::Auto =&gt; supports_color(stream),</span></div>
+<div class="src-line" id="143"><a class="line-no" href="#143">143</a><span class="line-code">    }</span></div>
+<div class="src-line" id="144"><a class="line-no" href="#144">144</a><span class="line-code">}</span></div>
+<div class="src-line" id="145"><a class="line-no" href="#145">145</a><span class="line-code"></span></div>
+<div class="src-line" id="146"><a class="line-no" href="#146">146</a><span class="line-code"><span class="doccomment">/// Returns the terminal dimensions `(columns, rows)` by probing stdout, then</span></span></div>
+<div class="src-line" id="147"><a class="line-no" href="#147">147</a><span class="line-code"><span class="doccomment">/// stderr, then stdin.</span></span></div>
+<div class="src-line" id="148"><a class="line-no" href="#148">148</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> size() -&gt; Option&lt;(u16, u16)&gt; {</span></div>
+<div class="src-line" id="149"><a class="line-no" href="#149">149</a><span class="line-code">    size_for(Stream::Stdout)</span></div>
+<div class="src-line" id="150"><a class="line-no" href="#150">150</a><span class="line-code">        .or_else(|| size_for(Stream::Stderr))</span></div>
+<div class="src-line" id="151"><a class="line-no" href="#151">151</a><span class="line-code">        .or_else(|| size_for(Stream::Stdin))</span></div>
+<div class="src-line" id="152"><a class="line-no" href="#152">152</a><span class="line-code">}</span></div>
+<div class="src-line" id="153"><a class="line-no" href="#153">153</a><span class="line-code"></span></div>
+<div class="src-line" id="154"><a class="line-no" href="#154">154</a><span class="line-code"><span class="doccomment">/// Returns the terminal dimensions `(columns, rows)` for a specific stream, or</span></span></div>
+<div class="src-line" id="155"><a class="line-no" href="#155">155</a><span class="line-code"><span class="doccomment">/// `None` if it is not attached to a terminal.</span></span></div>
+<div class="src-line" id="156"><a class="line-no" href="#156">156</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> size_for(stream: Stream) -&gt; Option&lt;(u16, u16)&gt; {</span></div>
+<div class="src-line" id="157"><a class="line-no" href="#157">157</a><span class="line-code">    platform::size_for(stream)</span></div>
+<div class="src-line" id="158"><a class="line-no" href="#158">158</a><span class="line-code">}</span></div>
+<div class="src-line" id="159"><a class="line-no" href="#159">159</a><span class="line-code"></span></div>
+<div class="src-line" id="160"><a class="line-no" href="#160">160</a><span class="line-code"><span class="kw">fn</span> env_is_truthy(name: &amp;str) -&gt; bool {</span></div>
+<div class="src-line" id="161"><a class="line-no" href="#161">161</a><span class="line-code">    <span class="kw">match</span> std::env::var(name) {</span></div>
+<div class="src-line" id="162"><a class="line-no" href="#162">162</a><span class="line-code">        Ok(v) =&gt; !v.is_empty() &amp;&amp; v != <span class="string">&quot;0&quot;</span> &amp;&amp; v != <span class="string">&quot;false&quot;</span> &amp;&amp; v != <span class="string">&quot;FALSE&quot;</span>,</span></div>
+<div class="src-line" id="163"><a class="line-no" href="#163">163</a><span class="line-code">        Err(_) =&gt; <span class="kw-2">false</span>,</span></div>
+<div class="src-line" id="164"><a class="line-no" href="#164">164</a><span class="line-code">    }</span></div>
+<div class="src-line" id="165"><a class="line-no" href="#165">165</a><span class="line-code">}</span></div>
+<div class="src-line" id="166"><a class="line-no" href="#166">166</a><span class="line-code"></span></div>
+<div class="src-line" id="167"><a class="line-no" href="#167">167</a><span class="line-code"><span class="kw">fn</span> detect_level_from_env() -&gt; ColorLevel {</span></div>
+<div class="src-line" id="168"><a class="line-no" href="#168">168</a><span class="line-code">    <span class="kw">if</span> <span class="kw">let</span> Ok(ct) = std::env::var(<span class="string">&quot;COLORTERM&quot;</span>) {</span></div>
+<div class="src-line" id="169"><a class="line-no" href="#169">169</a><span class="line-code">        <span class="kw">let</span> lower = ct.to_ascii_lowercase();</span></div>
+<div class="src-line" id="170"><a class="line-no" href="#170">170</a><span class="line-code">        <span class="kw">if</span> lower.contains(<span class="string">&quot;truecolor&quot;</span>) || lower.contains(<span class="string">&quot;24bit&quot;</span>) {</span></div>
+<div class="src-line" id="171"><a class="line-no" href="#171">171</a><span class="line-code">            <span class="kw">return</span> ColorLevel::TrueColor;</span></div>
+<div class="src-line" id="172"><a class="line-no" href="#172">172</a><span class="line-code">        }</span></div>
+<div class="src-line" id="173"><a class="line-no" href="#173">173</a><span class="line-code">    }</span></div>
+<div class="src-line" id="174"><a class="line-no" href="#174">174</a><span class="line-code">    <span class="kw">if</span> std::env::var(<span class="string">&quot;WT_SESSION&quot;</span>).is_ok() {</span></div>
+<div class="src-line" id="175"><a class="line-no" href="#175">175</a><span class="line-code">        <span class="kw">return</span> ColorLevel::TrueColor;</span></div>
+<div class="src-line" id="176"><a class="line-no" href="#176">176</a><span class="line-code">    }</span></div>
+<div class="src-line" id="177"><a class="line-no" href="#177">177</a><span class="line-code">    <span class="kw">if</span> <span class="kw">let</span> Ok(tp) = std::env::var(<span class="string">&quot;TERM_PROGRAM&quot;</span>) {</span></div>
+<div class="src-line" id="178"><a class="line-no" href="#178">178</a><span class="line-code">        <span class="kw">let</span> lower = tp.to_ascii_lowercase();</span></div>
+<div class="src-line" id="179"><a class="line-no" href="#179">179</a><span class="line-code">        <span class="kw">if</span> lower == <span class="string">&quot;iterm.app&quot;</span></span></div>
+<div class="src-line" id="180"><a class="line-no" href="#180">180</a><span class="line-code">            || lower == <span class="string">&quot;wezterm&quot;</span></span></div>
+<div class="src-line" id="181"><a class="line-no" href="#181">181</a><span class="line-code">            || lower == <span class="string">&quot;vscode&quot;</span></span></div>
+<div class="src-line" id="182"><a class="line-no" href="#182">182</a><span class="line-code">            || lower == <span class="string">&quot;ghostty&quot;</span></span></div>
+<div class="src-line" id="183"><a class="line-no" href="#183">183</a><span class="line-code">            || lower == <span class="string">&quot;hyper&quot;</span></span></div>
+<div class="src-line" id="184"><a class="line-no" href="#184">184</a><span class="line-code">        {</span></div>
+<div class="src-line" id="185"><a class="line-no" href="#185">185</a><span class="line-code">            <span class="kw">return</span> ColorLevel::TrueColor;</span></div>
+<div class="src-line" id="186"><a class="line-no" href="#186">186</a><span class="line-code">        }</span></div>
+<div class="src-line" id="187"><a class="line-no" href="#187">187</a><span class="line-code">    }</span></div>
+<div class="src-line" id="188"><a class="line-no" href="#188">188</a><span class="line-code">    <span class="kw">if</span> <span class="kw">let</span> Ok(term) = std::env::var(<span class="string">&quot;TERM&quot;</span>) {</span></div>
+<div class="src-line" id="189"><a class="line-no" href="#189">189</a><span class="line-code">        <span class="kw">let</span> lower = term.to_ascii_lowercase();</span></div>
+<div class="src-line" id="190"><a class="line-no" href="#190">190</a><span class="line-code">        <span class="kw">if</span> lower.contains(<span class="string">&quot;direct&quot;</span>) || lower.contains(<span class="string">&quot;truecolor&quot;</span>) || lower.contains(<span class="string">&quot;kitty&quot;</span>) {</span></div>
+<div class="src-line" id="191"><a class="line-no" href="#191">191</a><span class="line-code">            <span class="kw">return</span> ColorLevel::TrueColor;</span></div>
+<div class="src-line" id="192"><a class="line-no" href="#192">192</a><span class="line-code">        }</span></div>
+<div class="src-line" id="193"><a class="line-no" href="#193">193</a><span class="line-code">        <span class="kw">if</span> lower.contains(<span class="string">&quot;256color&quot;</span>) || lower.contains(<span class="string">&quot;256&quot;</span>) {</span></div>
+<div class="src-line" id="194"><a class="line-no" href="#194">194</a><span class="line-code">            <span class="kw">return</span> ColorLevel::Ansi256;</span></div>
+<div class="src-line" id="195"><a class="line-no" href="#195">195</a><span class="line-code">        }</span></div>
+<div class="src-line" id="196"><a class="line-no" href="#196">196</a><span class="line-code">    }</span></div>
+<div class="src-line" id="197"><a class="line-no" href="#197">197</a><span class="line-code">    <span class="kw">if</span> platform::default_truecolor() {</span></div>
+<div class="src-line" id="198"><a class="line-no" href="#198">198</a><span class="line-code">        <span class="kw">return</span> ColorLevel::TrueColor;</span></div>
+<div class="src-line" id="199"><a class="line-no" href="#199">199</a><span class="line-code">    }</span></div>
+<div class="src-line" id="200"><a class="line-no" href="#200">200</a><span class="line-code">    ColorLevel::Ansi16</span></div>
+<div class="src-line" id="201"><a class="line-no" href="#201">201</a><span class="line-code">}</span></div>
+<div class="src-line" id="202"><a class="line-no" href="#202">202</a><span class="line-code"></span></div>
+<div class="src-line" id="203"><a class="line-no" href="#203">203</a><span class="line-code"><span class="attr">#[cfg(target_os = &quot;windows&quot;)]</span></span></div>
+<div class="src-line" id="204"><a class="line-no" href="#204">204</a><span class="line-code"><span class="kw">mod</span> platform {</span></div>
+<div class="src-line" id="205"><a class="line-no" href="#205">205</a><span class="line-code">    <span class="kw">use</span> <span class="kw">super</span>::Stream;</span></div>
+<div class="src-line" id="206"><a class="line-no" href="#206">206</a><span class="line-code"></span></div>
+<div class="src-line" id="207"><a class="line-no" href="#207">207</a><span class="line-code">    <span class="kw">const</span> STD_INPUT_HANDLE: u32 = <span class="number">0xFFFF_FFF6</span>; <span class="comment">// -10</span></span></div>
+<div class="src-line" id="208"><a class="line-no" href="#208">208</a><span class="line-code">    <span class="kw">const</span> STD_OUTPUT_HANDLE: u32 = <span class="number">0xFFFF_FFF5</span>; <span class="comment">// -11</span></span></div>
+<div class="src-line" id="209"><a class="line-no" href="#209">209</a><span class="line-code">    <span class="kw">const</span> STD_ERROR_HANDLE: u32 = <span class="number">0xFFFF_FFF4</span>; <span class="comment">// -12</span></span></div>
+<div class="src-line" id="210"><a class="line-no" href="#210">210</a><span class="line-code">    <span class="kw">const</span> INVALID_HANDLE_VALUE: usize = usize::MAX;</span></div>
+<div class="src-line" id="211"><a class="line-no" href="#211">211</a><span class="line-code">    <span class="kw">const</span> ENABLE_VIRTUAL_TERMINAL_PROCESSING: u32 = <span class="number">0x0004</span>;</span></div>
+<div class="src-line" id="212"><a class="line-no" href="#212">212</a><span class="line-code"></span></div>
+<div class="src-line" id="213"><a class="line-no" href="#213">213</a><span class="line-code">    <span class="kw">extern</span> <span class="string">&quot;C&quot;</span> {</span></div>
+<div class="src-line" id="214"><a class="line-no" href="#214">214</a><span class="line-code">        <span class="kw">fn</span> GetStdHandle(n: u32) -&gt; usize;</span></div>
+<div class="src-line" id="215"><a class="line-no" href="#215">215</a><span class="line-code">        <span class="kw">fn</span> GetConsoleMode(h: usize, mode: *<span class="kw">mut</span> u8) -&gt; i32;</span></div>
+<div class="src-line" id="216"><a class="line-no" href="#216">216</a><span class="line-code">        <span class="kw">fn</span> SetConsoleMode(h: usize, mode: u32) -&gt; i32;</span></div>
+<div class="src-line" id="217"><a class="line-no" href="#217">217</a><span class="line-code">        <span class="kw">fn</span> GetConsoleScreenBufferInfo(h: usize, info: *<span class="kw">mut</span> u8) -&gt; i32;</span></div>
+<div class="src-line" id="218"><a class="line-no" href="#218">218</a><span class="line-code">    }</span></div>
+<div class="src-line" id="219"><a class="line-no" href="#219">219</a><span class="line-code"></span></div>
+<div class="src-line" id="220"><a class="line-no" href="#220">220</a><span class="line-code">    <span class="kw">fn</span> handle_for(stream: Stream) -&gt; usize {</span></div>
+<div class="src-line" id="221"><a class="line-no" href="#221">221</a><span class="line-code">        <span class="kw">let</span> id = <span class="kw">match</span> stream {</span></div>
+<div class="src-line" id="222"><a class="line-no" href="#222">222</a><span class="line-code">            Stream::Stdin =&gt; STD_INPUT_HANDLE,</span></div>
+<div class="src-line" id="223"><a class="line-no" href="#223">223</a><span class="line-code">            Stream::Stdout =&gt; STD_OUTPUT_HANDLE,</span></div>
+<div class="src-line" id="224"><a class="line-no" href="#224">224</a><span class="line-code">            Stream::Stderr =&gt; STD_ERROR_HANDLE,</span></div>
+<div class="src-line" id="225"><a class="line-no" href="#225">225</a><span class="line-code">        };</span></div>
+<div class="src-line" id="226"><a class="line-no" href="#226">226</a><span class="line-code">        <span class="kw">unsafe</span> { GetStdHandle(id) }</span></div>
+<div class="src-line" id="227"><a class="line-no" href="#227">227</a><span class="line-code">    }</span></div>
+<div class="src-line" id="228"><a class="line-no" href="#228">228</a><span class="line-code"></span></div>
+<div class="src-line" id="229"><a class="line-no" href="#229">229</a><span class="line-code">    <span class="kw">fn</span> enable_handle(h: usize) -&gt; bool {</span></div>
+<div class="src-line" id="230"><a class="line-no" href="#230">230</a><span class="line-code">        <span class="kw">if</span> h == <span class="number">0</span> || h == INVALID_HANDLE_VALUE {</span></div>
+<div class="src-line" id="231"><a class="line-no" href="#231">231</a><span class="line-code">            <span class="kw">return</span> <span class="kw-2">false</span>;</span></div>
+<div class="src-line" id="232"><a class="line-no" href="#232">232</a><span class="line-code">        }</span></div>
+<div class="src-line" id="233"><a class="line-no" href="#233">233</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> buf: [u8; <span class="number">4</span>] = [<span class="number">0</span>; <span class="number">4</span>];</span></div>
+<div class="src-line" id="234"><a class="line-no" href="#234">234</a><span class="line-code">        <span class="kw">if</span> <span class="kw">unsafe</span> { GetConsoleMode(h, buf.as_mut_ptr()) } == <span class="number">0</span> {</span></div>
+<div class="src-line" id="235"><a class="line-no" href="#235">235</a><span class="line-code">            <span class="kw">return</span> <span class="kw-2">false</span>;</span></div>
+<div class="src-line" id="236"><a class="line-no" href="#236">236</a><span class="line-code">        }</span></div>
+<div class="src-line" id="237"><a class="line-no" href="#237">237</a><span class="line-code">        <span class="kw">let</span> mode = u32::from_le_bytes(buf);</span></div>
+<div class="src-line" id="238"><a class="line-no" href="#238">238</a><span class="line-code">        <span class="kw">if</span> (mode &amp; ENABLE_VIRTUAL_TERMINAL_PROCESSING) != <span class="number">0</span> {</span></div>
+<div class="src-line" id="239"><a class="line-no" href="#239">239</a><span class="line-code">            <span class="kw">return</span> <span class="kw-2">true</span>;</span></div>
+<div class="src-line" id="240"><a class="line-no" href="#240">240</a><span class="line-code">        }</span></div>
+<div class="src-line" id="241"><a class="line-no" href="#241">241</a><span class="line-code">        <span class="kw">unsafe</span> { SetConsoleMode(h, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING) != <span class="number">0</span> }</span></div>
+<div class="src-line" id="242"><a class="line-no" href="#242">242</a><span class="line-code">    }</span></div>
+<div class="src-line" id="243"><a class="line-no" href="#243">243</a><span class="line-code"></span></div>
+<div class="src-line" id="244"><a class="line-no" href="#244">244</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> is_stdin_terminal() -&gt; bool {</span></div>
+<div class="src-line" id="245"><a class="line-no" href="#245">245</a><span class="line-code">        <span class="kw">let</span> h = handle_for(Stream::Stdin);</span></div>
+<div class="src-line" id="246"><a class="line-no" href="#246">246</a><span class="line-code">        <span class="kw">if</span> h == <span class="number">0</span> || h == INVALID_HANDLE_VALUE {</span></div>
+<div class="src-line" id="247"><a class="line-no" href="#247">247</a><span class="line-code">            <span class="kw">return</span> <span class="kw-2">false</span>;</span></div>
+<div class="src-line" id="248"><a class="line-no" href="#248">248</a><span class="line-code">        }</span></div>
+<div class="src-line" id="249"><a class="line-no" href="#249">249</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> buf: [u8; <span class="number">4</span>] = [<span class="number">0</span>; <span class="number">4</span>];</span></div>
+<div class="src-line" id="250"><a class="line-no" href="#250">250</a><span class="line-code">        <span class="kw">unsafe</span> { GetConsoleMode(h, buf.as_mut_ptr()) != <span class="number">0</span> }</span></div>
+<div class="src-line" id="251"><a class="line-no" href="#251">251</a><span class="line-code">    }</span></div>
+<div class="src-line" id="252"><a class="line-no" href="#252">252</a><span class="line-code"></span></div>
+<div class="src-line" id="253"><a class="line-no" href="#253">253</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> enable_ansi() -&gt; bool {</span></div>
+<div class="src-line" id="254"><a class="line-no" href="#254">254</a><span class="line-code">        <span class="kw">let</span> out_ok = enable_handle(handle_for(Stream::Stdout));</span></div>
+<div class="src-line" id="255"><a class="line-no" href="#255">255</a><span class="line-code">        <span class="kw">let</span> err_ok = enable_handle(handle_for(Stream::Stderr));</span></div>
+<div class="src-line" id="256"><a class="line-no" href="#256">256</a><span class="line-code">        <span class="kw">if</span> out_ok || err_ok {</span></div>
+<div class="src-line" id="257"><a class="line-no" href="#257">257</a><span class="line-code">            <span class="kw">return</span> <span class="kw-2">true</span>;</span></div>
+<div class="src-line" id="258"><a class="line-no" href="#258">258</a><span class="line-code">        }</span></div>
+<div class="src-line" id="259"><a class="line-no" href="#259">259</a><span class="line-code">        <span class="comment">// MSYS2 / Git Bash / Windows Terminal / ConEmu may use pipes with VT</span></span></div>
+<div class="src-line" id="260"><a class="line-no" href="#260">260</a><span class="line-code">        <span class="comment">// support.</span></span></div>
+<div class="src-line" id="261"><a class="line-no" href="#261">261</a><span class="line-code">        std::env::var(<span class="string">&quot;WT_SESSION&quot;</span>).is_ok()</span></div>
+<div class="src-line" id="262"><a class="line-no" href="#262">262</a><span class="line-code">            || std::env::var(<span class="string">&quot;ANSICON&quot;</span>).is_ok()</span></div>
+<div class="src-line" id="263"><a class="line-no" href="#263">263</a><span class="line-code">            || std::env::var(<span class="string">&quot;TERM&quot;</span>).is_ok()</span></div>
+<div class="src-line" id="264"><a class="line-no" href="#264">264</a><span class="line-code">    }</span></div>
+<div class="src-line" id="265"><a class="line-no" href="#265">265</a><span class="line-code"></span></div>
+<div class="src-line" id="266"><a class="line-no" href="#266">266</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> default_truecolor() -&gt; bool {</span></div>
+<div class="src-line" id="267"><a class="line-no" href="#267">267</a><span class="line-code">        <span class="comment">// Modern Windows 10/11 ConHost and Windows Terminal support 24-bit SGR</span></span></div>
+<div class="src-line" id="268"><a class="line-no" href="#268">268</a><span class="line-code">        <span class="comment">// once VT processing is enabled.</span></span></div>
+<div class="src-line" id="269"><a class="line-no" href="#269">269</a><span class="line-code">        <span class="kw-2">true</span></span></div>
+<div class="src-line" id="270"><a class="line-no" href="#270">270</a><span class="line-code">    }</span></div>
+<div class="src-line" id="271"><a class="line-no" href="#271">271</a><span class="line-code"></span></div>
+<div class="src-line" id="272"><a class="line-no" href="#272">272</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> size_for(stream: Stream) -&gt; Option&lt;(u16, u16)&gt; {</span></div>
+<div class="src-line" id="273"><a class="line-no" href="#273">273</a><span class="line-code">        <span class="kw">let</span> h = handle_for(stream);</span></div>
+<div class="src-line" id="274"><a class="line-no" href="#274">274</a><span class="line-code">        <span class="kw">if</span> h == <span class="number">0</span> || h == INVALID_HANDLE_VALUE {</span></div>
+<div class="src-line" id="275"><a class="line-no" href="#275">275</a><span class="line-code">            <span class="kw">return</span> None;</span></div>
+<div class="src-line" id="276"><a class="line-no" href="#276">276</a><span class="line-code">        }</span></div>
+<div class="src-line" id="277"><a class="line-no" href="#277">277</a><span class="line-code">        <span class="comment">// CONSOLE_SCREEN_BUFFER_INFO is 22 bytes; srWindow is at offset 10..18</span></span></div>
+<div class="src-line" id="278"><a class="line-no" href="#278">278</a><span class="line-code">        <span class="comment">// (4 x i16: Left, Top, Right, Bottom).</span></span></div>
+<div class="src-line" id="279"><a class="line-no" href="#279">279</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> info: [u8; <span class="number">24</span>] = [<span class="number">0</span>; <span class="number">24</span>];</span></div>
+<div class="src-line" id="280"><a class="line-no" href="#280">280</a><span class="line-code">        <span class="kw">if</span> <span class="kw">unsafe</span> { GetConsoleScreenBufferInfo(h, info.as_mut_ptr()) } == <span class="number">0</span> {</span></div>
+<div class="src-line" id="281"><a class="line-no" href="#281">281</a><span class="line-code">            <span class="kw">return</span> None;</span></div>
+<div class="src-line" id="282"><a class="line-no" href="#282">282</a><span class="line-code">        }</span></div>
+<div class="src-line" id="283"><a class="line-no" href="#283">283</a><span class="line-code">        <span class="kw">let</span> left = i16::from_le_bytes([info[<span class="number">10</span>], info[<span class="number">11</span>]]);</span></div>
+<div class="src-line" id="284"><a class="line-no" href="#284">284</a><span class="line-code">        <span class="kw">let</span> top = i16::from_le_bytes([info[<span class="number">12</span>], info[<span class="number">13</span>]]);</span></div>
+<div class="src-line" id="285"><a class="line-no" href="#285">285</a><span class="line-code">        <span class="kw">let</span> right = i16::from_le_bytes([info[<span class="number">14</span>], info[<span class="number">15</span>]]);</span></div>
+<div class="src-line" id="286"><a class="line-no" href="#286">286</a><span class="line-code">        <span class="kw">let</span> bottom = i16::from_le_bytes([info[<span class="number">16</span>], info[<span class="number">17</span>]]);</span></div>
+<div class="src-line" id="287"><a class="line-no" href="#287">287</a><span class="line-code">        <span class="kw">let</span> cols = right - left + <span class="number">1</span>;</span></div>
+<div class="src-line" id="288"><a class="line-no" href="#288">288</a><span class="line-code">        <span class="kw">let</span> rows = bottom - top + <span class="number">1</span>;</span></div>
+<div class="src-line" id="289"><a class="line-no" href="#289">289</a><span class="line-code">        <span class="kw">if</span> cols &gt; <span class="number">0</span> &amp;&amp; rows &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="290"><a class="line-no" href="#290">290</a><span class="line-code">            Some((cols <span class="kw">as</span> u16, rows <span class="kw">as</span> u16))</span></div>
+<div class="src-line" id="291"><a class="line-no" href="#291">291</a><span class="line-code">        } <span class="kw">else</span> {</span></div>
+<div class="src-line" id="292"><a class="line-no" href="#292">292</a><span class="line-code">            None</span></div>
+<div class="src-line" id="293"><a class="line-no" href="#293">293</a><span class="line-code">        }</span></div>
+<div class="src-line" id="294"><a class="line-no" href="#294">294</a><span class="line-code">    }</span></div>
+<div class="src-line" id="295"><a class="line-no" href="#295">295</a><span class="line-code">}</span></div>
+<div class="src-line" id="296"><a class="line-no" href="#296">296</a><span class="line-code"></span></div>
+<div class="src-line" id="297"><a class="line-no" href="#297">297</a><span class="line-code"><span class="attr">#[cfg(any(target_os = &quot;linux&quot;, target_os = &quot;macos&quot;))]</span></span></div>
+<div class="src-line" id="298"><a class="line-no" href="#298">298</a><span class="line-code"><span class="kw">mod</span> platform {</span></div>
+<div class="src-line" id="299"><a class="line-no" href="#299">299</a><span class="line-code">    <span class="kw">use</span> <span class="kw">super</span>::Stream;</span></div>
+<div class="src-line" id="300"><a class="line-no" href="#300">300</a><span class="line-code"></span></div>
+<div class="src-line" id="301"><a class="line-no" href="#301">301</a><span class="line-code">    <span class="attr">#[cfg(target_os = &quot;macos&quot;)]</span></span></div>
+<div class="src-line" id="302"><a class="line-no" href="#302">302</a><span class="line-code">    <span class="kw">const</span> TIOCGWINSZ: usize = <span class="number">0x4008_7468</span>;</span></div>
+<div class="src-line" id="303"><a class="line-no" href="#303">303</a><span class="line-code"></span></div>
+<div class="src-line" id="304"><a class="line-no" href="#304">304</a><span class="line-code">    <span class="attr">#[cfg(not(target_os = &quot;macos&quot;))]</span></span></div>
+<div class="src-line" id="305"><a class="line-no" href="#305">305</a><span class="line-code">    <span class="kw">const</span> TIOCGWINSZ: usize = <span class="number">0x5413</span>;</span></div>
+<div class="src-line" id="306"><a class="line-no" href="#306">306</a><span class="line-code"></span></div>
+<div class="src-line" id="307"><a class="line-no" href="#307">307</a><span class="line-code">    <span class="kw">extern</span> <span class="string">&quot;C&quot;</span> {</span></div>
+<div class="src-line" id="308"><a class="line-no" href="#308">308</a><span class="line-code">        <span class="kw">fn</span> ioctl(fd: i32, request: usize, ...) -&gt; i32;</span></div>
+<div class="src-line" id="309"><a class="line-no" href="#309">309</a><span class="line-code">        <span class="kw">fn</span> isatty(fd: i32) -&gt; i32;</span></div>
+<div class="src-line" id="310"><a class="line-no" href="#310">310</a><span class="line-code">    }</span></div>
+<div class="src-line" id="311"><a class="line-no" href="#311">311</a><span class="line-code"></span></div>
+<div class="src-line" id="312"><a class="line-no" href="#312">312</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> is_stdin_terminal() -&gt; bool {</span></div>
+<div class="src-line" id="313"><a class="line-no" href="#313">313</a><span class="line-code">        <span class="kw">unsafe</span> { isatty(<span class="number">0</span>) != <span class="number">0</span> }</span></div>
+<div class="src-line" id="314"><a class="line-no" href="#314">314</a><span class="line-code">    }</span></div>
+<div class="src-line" id="315"><a class="line-no" href="#315">315</a><span class="line-code"></span></div>
+<div class="src-line" id="316"><a class="line-no" href="#316">316</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> enable_ansi() -&gt; bool {</span></div>
+<div class="src-line" id="317"><a class="line-no" href="#317">317</a><span class="line-code">        <span class="kw-2">true</span></span></div>
+<div class="src-line" id="318"><a class="line-no" href="#318">318</a><span class="line-code">    }</span></div>
+<div class="src-line" id="319"><a class="line-no" href="#319">319</a><span class="line-code"></span></div>
+<div class="src-line" id="320"><a class="line-no" href="#320">320</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> default_truecolor() -&gt; bool {</span></div>
+<div class="src-line" id="321"><a class="line-no" href="#321">321</a><span class="line-code">        <span class="kw-2">false</span></span></div>
+<div class="src-line" id="322"><a class="line-no" href="#322">322</a><span class="line-code">    }</span></div>
+<div class="src-line" id="323"><a class="line-no" href="#323">323</a><span class="line-code"></span></div>
+<div class="src-line" id="324"><a class="line-no" href="#324">324</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> size_for(stream: Stream) -&gt; Option&lt;(u16, u16)&gt; {</span></div>
+<div class="src-line" id="325"><a class="line-no" href="#325">325</a><span class="line-code">        <span class="kw">let</span> fd = <span class="kw">match</span> stream {</span></div>
+<div class="src-line" id="326"><a class="line-no" href="#326">326</a><span class="line-code">            Stream::Stdin =&gt; <span class="number">0</span>,</span></div>
+<div class="src-line" id="327"><a class="line-no" href="#327">327</a><span class="line-code">            Stream::Stdout =&gt; <span class="number">1</span>,</span></div>
+<div class="src-line" id="328"><a class="line-no" href="#328">328</a><span class="line-code">            Stream::Stderr =&gt; <span class="number">2</span>,</span></div>
+<div class="src-line" id="329"><a class="line-no" href="#329">329</a><span class="line-code">        };</span></div>
+<div class="src-line" id="330"><a class="line-no" href="#330">330</a><span class="line-code">        <span class="comment">// struct winsize { u16 ws_row, ws_col, ws_xpixel, ws_ypixel }</span></span></div>
+<div class="src-line" id="331"><a class="line-no" href="#331">331</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> ws: [u8; <span class="number">8</span>] = [<span class="number">0</span>; <span class="number">8</span>];</span></div>
+<div class="src-line" id="332"><a class="line-no" href="#332">332</a><span class="line-code">        <span class="kw">let</span> r = <span class="kw">unsafe</span> { ioctl(fd, TIOCGWINSZ, ws.as_mut_ptr()) };</span></div>
+<div class="src-line" id="333"><a class="line-no" href="#333">333</a><span class="line-code">        <span class="kw">if</span> r != <span class="number">0</span> {</span></div>
+<div class="src-line" id="334"><a class="line-no" href="#334">334</a><span class="line-code">            <span class="kw">return</span> None;</span></div>
+<div class="src-line" id="335"><a class="line-no" href="#335">335</a><span class="line-code">        }</span></div>
+<div class="src-line" id="336"><a class="line-no" href="#336">336</a><span class="line-code">        <span class="kw">let</span> rows = u16::from_ne_bytes([ws[<span class="number">0</span>], ws[<span class="number">1</span>]]);</span></div>
+<div class="src-line" id="337"><a class="line-no" href="#337">337</a><span class="line-code">        <span class="kw">let</span> cols = u16::from_ne_bytes([ws[<span class="number">2</span>], ws[<span class="number">3</span>]]);</span></div>
+<div class="src-line" id="338"><a class="line-no" href="#338">338</a><span class="line-code">        <span class="kw">if</span> cols &gt; <span class="number">0</span> &amp;&amp; rows &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="339"><a class="line-no" href="#339">339</a><span class="line-code">            Some((cols, rows))</span></div>
+<div class="src-line" id="340"><a class="line-no" href="#340">340</a><span class="line-code">        } <span class="kw">else</span> {</span></div>
+<div class="src-line" id="341"><a class="line-no" href="#341">341</a><span class="line-code">            None</span></div>
+<div class="src-line" id="342"><a class="line-no" href="#342">342</a><span class="line-code">        }</span></div>
+<div class="src-line" id="343"><a class="line-no" href="#343">343</a><span class="line-code">    }</span></div>
+<div class="src-line" id="344"><a class="line-no" href="#344">344</a><span class="line-code">}</span></div>
+<div class="src-line" id="345"><a class="line-no" href="#345">345</a><span class="line-code"></span></div>
+<div class="src-line" id="346"><a class="line-no" href="#346">346</a><span class="line-code"><span class="attr">#[cfg(not(any(target_os = &quot;windows&quot;, target_os = &quot;linux&quot;, target_os = &quot;macos&quot;)))]</span></span></div>
+<div class="src-line" id="347"><a class="line-no" href="#347">347</a><span class="line-code"><span class="kw">mod</span> platform {</span></div>
+<div class="src-line" id="348"><a class="line-no" href="#348">348</a><span class="line-code">    <span class="kw">use</span> <span class="kw">super</span>::Stream;</span></div>
+<div class="src-line" id="349"><a class="line-no" href="#349">349</a><span class="line-code"></span></div>
+<div class="src-line" id="350"><a class="line-no" href="#350">350</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> is_stdin_terminal() -&gt; bool {</span></div>
+<div class="src-line" id="351"><a class="line-no" href="#351">351</a><span class="line-code">        <span class="kw-2">false</span></span></div>
+<div class="src-line" id="352"><a class="line-no" href="#352">352</a><span class="line-code">    }</span></div>
+<div class="src-line" id="353"><a class="line-no" href="#353">353</a><span class="line-code"></span></div>
+<div class="src-line" id="354"><a class="line-no" href="#354">354</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> enable_ansi() -&gt; bool {</span></div>
+<div class="src-line" id="355"><a class="line-no" href="#355">355</a><span class="line-code">        <span class="kw-2">false</span></span></div>
+<div class="src-line" id="356"><a class="line-no" href="#356">356</a><span class="line-code">    }</span></div>
+<div class="src-line" id="357"><a class="line-no" href="#357">357</a><span class="line-code"></span></div>
+<div class="src-line" id="358"><a class="line-no" href="#358">358</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> default_truecolor() -&gt; bool {</span></div>
+<div class="src-line" id="359"><a class="line-no" href="#359">359</a><span class="line-code">        <span class="kw-2">false</span></span></div>
+<div class="src-line" id="360"><a class="line-no" href="#360">360</a><span class="line-code">    }</span></div>
+<div class="src-line" id="361"><a class="line-no" href="#361">361</a><span class="line-code"></span></div>
+<div class="src-line" id="362"><a class="line-no" href="#362">362</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> size_for(_stream: Stream) -&gt; Option&lt;(u16, u16)&gt; {</span></div>
+<div class="src-line" id="363"><a class="line-no" href="#363">363</a><span class="line-code">        None</span></div>
+<div class="src-line" id="364"><a class="line-no" href="#364">364</a><span class="line-code">    }</span></div>
+<div class="src-line" id="365"><a class="line-no" href="#365">365</a><span class="line-code">}</span></div>
+<div class="src-line" id="366"><a class="line-no" href="#366">366</a><span class="line-code"></span></div>
+<div class="src-line" id="367"><a class="line-no" href="#367">367</a><span class="line-code"><span class="attr">#[cfg(test)]</span></span></div>
+<div class="src-line" id="368"><a class="line-no" href="#368">368</a><span class="line-code"><span class="kw">mod</span> tests {</span></div>
+<div class="src-line" id="369"><a class="line-no" href="#369">369</a><span class="line-code">    <span class="kw">use</span> <span class="kw">super</span>::*;</span></div>
+<div class="src-line" id="370"><a class="line-no" href="#370">370</a><span class="line-code"></span></div>
+<div class="src-line" id="371"><a class="line-no" href="#371">371</a><span class="line-code">    <span class="attr">#[test]</span></span></div>
+<div class="src-line" id="372"><a class="line-no" href="#372">372</a><span class="line-code">    <span class="kw">fn</span> parse_color_choice() {</span></div>
+<div class="src-line" id="373"><a class="line-no" href="#373">373</a><span class="line-code">        <span class="macro">assert_eq</span>!(ColorChoice::parse(<span class="string">&quot;auto&quot;</span>).unwrap(), ColorChoice::Auto);</span></div>
+<div class="src-line" id="374"><a class="line-no" href="#374">374</a><span class="line-code">        <span class="macro">assert_eq</span>!(ColorChoice::parse(<span class="string">&quot;ALWAYS&quot;</span>).unwrap(), ColorChoice::Always);</span></div>
+<div class="src-line" id="375"><a class="line-no" href="#375">375</a><span class="line-code">        <span class="macro">assert_eq</span>!(ColorChoice::parse(<span class="string">&quot;Never&quot;</span>).unwrap(), ColorChoice::Never);</span></div>
+<div class="src-line" id="376"><a class="line-no" href="#376">376</a><span class="line-code">        <span class="macro">assert</span>!(ColorChoice::parse(<span class="string">&quot;bogus&quot;</span>).is_err());</span></div>
+<div class="src-line" id="377"><a class="line-no" href="#377">377</a><span class="line-code">    }</span></div>
+<div class="src-line" id="378"><a class="line-no" href="#378">378</a><span class="line-code"></span></div>
+<div class="src-line" id="379"><a class="line-no" href="#379">379</a><span class="line-code">    <span class="attr">#[test]</span></span></div>
+<div class="src-line" id="380"><a class="line-no" href="#380">380</a><span class="line-code">    <span class="kw">fn</span> color_level_predicates() {</span></div>
+<div class="src-line" id="381"><a class="line-no" href="#381">381</a><span class="line-code">        <span class="macro">assert</span>!(!ColorLevel::None.has_color());</span></div>
+<div class="src-line" id="382"><a class="line-no" href="#382">382</a><span class="line-code">        <span class="macro">assert</span>!(ColorLevel::Ansi16.has_color());</span></div>
+<div class="src-line" id="383"><a class="line-no" href="#383">383</a><span class="line-code">        <span class="macro">assert</span>!(!ColorLevel::Ansi16.has_256());</span></div>
+<div class="src-line" id="384"><a class="line-no" href="#384">384</a><span class="line-code">        <span class="macro">assert</span>!(ColorLevel::Ansi256.has_256());</span></div>
+<div class="src-line" id="385"><a class="line-no" href="#385">385</a><span class="line-code">        <span class="macro">assert</span>!(!ColorLevel::Ansi256.has_truecolor());</span></div>
+<div class="src-line" id="386"><a class="line-no" href="#386">386</a><span class="line-code">        <span class="macro">assert</span>!(ColorLevel::TrueColor.has_truecolor());</span></div>
+<div class="src-line" id="387"><a class="line-no" href="#387">387</a><span class="line-code">        <span class="macro">assert</span>!(ColorLevel::TrueColor &gt; ColorLevel::Ansi256);</span></div>
+<div class="src-line" id="388"><a class="line-no" href="#388">388</a><span class="line-code">    }</span></div>
+<div class="src-line" id="389"><a class="line-no" href="#389">389</a><span class="line-code"></span></div>
+<div class="src-line" id="390"><a class="line-no" href="#390">390</a><span class="line-code">    <span class="attr">#[test]</span></span></div>
+<div class="src-line" id="391"><a class="line-no" href="#391">391</a><span class="line-code">    <span class="kw">fn</span> should_color_respects_explicit_choices() {</span></div>
+<div class="src-line" id="392"><a class="line-no" href="#392">392</a><span class="line-code">        <span class="macro">assert</span>!(!should_color(Stream::Stdout, ColorChoice::Never));</span></div>
+<div class="src-line" id="393"><a class="line-no" href="#393">393</a><span class="line-code">        <span class="macro">assert</span>!(should_color(Stream::Stdout, ColorChoice::Always));</span></div>
+<div class="src-line" id="394"><a class="line-no" href="#394">394</a><span class="line-code">    }</span></div>
+<div class="src-line" id="395"><a class="line-no" href="#395">395</a><span class="line-code">}</span></div>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="term" data-fero-registry-vers="0.1.1" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

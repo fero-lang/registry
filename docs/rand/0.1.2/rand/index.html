@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rand - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../rand/index.html">rand</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<ul class="block">
+<li><a href="#reexports">Re-exports</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#traits">Traits</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Crate <span class="mod">rand</span></h1><a class="src" href="../src/rand/lib.fr.html#1">source</a></div>
+<div class="docblock"><p>Random number generation and distributions.</p>
+<ul>
+<li>Generators: <a href="../rand/fn.rng.html"><code>rng()</code></a> (the thread's generator, seeded from the
+operating system), <a href="../rand/rngs/struct.StdRng.html"><code>StdRng</code></a> and
+<a href="../rand/rngs/struct.SmallRng.html"><code>SmallRng</code></a> (seedable, reproducible),
+<a href="../rand/rngs/struct.OsRng.html"><code>OsRng</code></a> (the operating system's source).</li>
+<li>The <a href="../rand/trait.Rng.html"><code>Rng</code></a> methods draw values: <code>random</code>, <code>random_range</code>,
+<code>random_bool</code>, <code>fill</code>, <code>sample</code>...</li>
+<li><a href="../rand/distr/index.html"><code>distr</code></a> has distributions, and <a href="../rand/seq/index.html"><code>seq</code></a> picks
+from and shuffles sequences.</li>
+</ul>
+<p>Random values of a type come from the
+<a href="../rand/distr/struct.StandardUniform.html"><code>StandardUniform</code></a> distribution: every
+integer type over all its values, <code>f32</code> and <code>f64</code> in <code>[0, 1)</code>, <code>bool</code>,
+<code>char</code>, tuples of up to 6 elements, and arrays of such types.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> rand::{<span class="kw-2">self</span>, Rng};
+
+<span class="kw">let</span> x: f64 = rand::random();
+<span class="macro">assert</span>!(x &gt;= <span class="number">0.0</span> &amp;&amp; x &lt; <span class="number">1.0</span>);
+
+<span class="kw">let</span> <span class="kw">mut</span> rng = rand::rng();
+<span class="kw">let</span> die = rng.random_range(<span class="number">1</span>..=<span class="number">6</span>);
+<span class="macro">assert</span>!(die &gt;= <span class="number">1</span> &amp;&amp; die &lt;= <span class="number">6</span>);
+<span class="kw">let</span> coin: bool = rng.random_bool(<span class="number">0.5</span>);
+<span class="kw">let</span> <span class="kw">mut</span> bytes = [<span class="number">0u8</span>; <span class="number">16</span>];
+rng.fill(&amp;<span class="kw">mut</span> bytes);</code></pre>
+<p>A seeded generator is reproducible:</p>
+<pre class="fero"><code><span class="kw">use</span> rand::{
+    Rng, SeedableRng,
+    rngs::StdRng,
+    seq::{IndexedRandom, SliceRandom},
+};
+
+<span class="kw">let</span> <span class="kw">mut</span> a = StdRng::seed_from_u64(<span class="number">42</span>);
+<span class="kw">let</span> <span class="kw">mut</span> b = StdRng::seed_from_u64(<span class="number">42</span>);
+<span class="macro">assert_eq</span>!(a.random::&lt;u64&gt;(), b.random::&lt;u64&gt;());
+
+<span class="kw">let</span> <span class="kw">mut</span> v = <span class="macro">vec</span>![<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>];
+<span class="kw">let</span> <span class="kw">mut</span> w = v.clone();
+v.shuffle(&amp;<span class="kw">mut</span> a);
+w.shuffle(&amp;<span class="kw">mut</span> b);
+<span class="macro">assert_eq</span>!(&amp;v, &amp;w);
+<span class="kw">let</span> pick = v.choose(&amp;<span class="kw">mut</span> a).unwrap();
+<span class="macro">assert</span>!(*pick &gt;= <span class="number">1</span> &amp;&amp; *pick &lt;= <span class="number">5</span>);</code></pre>
+</div>
+<h2 id="reexports" class="section">Re-exports</h2>
+<ul class="reexports">
+<li><code><span class="kw">pub use</span> self::rngs::<a class="struct" href="../rand/rngs/struct.ThreadRng.html" title="struct rand::rand::rngs::ThreadRng">ThreadRng</a>;</code></li>
+</ul>
+<h2 id="modules" class="section">Modules</h2>
+<dl class="items">
+<dt><a class="mod" href="chacha/index.html">chacha</a></dt><dd>The ChaCha cryptographically secure random number generators.</dd>
+<dt><a class="mod" href="distr/index.html">distr</a></dt><dd>Probability distributions, as <code>rand::distr</code>.</dd>
+<dt><a class="mod" href="distributions/index.html">distributions</a></dt><dd>rand 0.8's name of the <a href="../rand/distr/index.html"><code>distr</code></a> module.</dd>
+<dt><a class="mod" href="prelude/index.html">prelude</a></dt><dd>The traits, generators and functions usually needed, for
+<code>use rand::prelude::*;</code>.</dd>
+<dt><a class="mod" href="rngs/index.html">rngs</a></dt><dd>The random number generators, as <code>rand::rngs</code>.</dd>
+<dt><a class="mod" href="seq/index.html">seq</a></dt><dd>Random choice and shuffling, as <code>rand::seq</code>.</dd>
+</dl>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.OsError.html">OsError</a></dt><dd>The error returned when the operating system's random source fails:
+the OS error code, if any, and a description.</dd>
+<dt><a class="struct" href="struct.RandomIter.html">RandomIter</a></dt><dd>The endless iterator returned by <a href="../rand/trait.Rng.html#method.random_iter"><code>Rng::random_iter</code></a> and
+<a href="../rand/fn.random_iter.html"><code>random_iter</code></a>.</dd>
+</dl>
+<h2 id="traits" class="section">Traits</h2>
+<dl class="items">
+<dt><a class="trait" href="trait.CryptoRng.html">CryptoRng</a></dt><dd>A marker for generators fit for cryptography: their output cannot be
+predicted from earlier output.</dd>
+<dt><a class="trait" href="trait.Fill.html">Fill</a></dt><dd>Types that <a href="../rand/trait.Rng.html#method.fill"><code>Rng::fill</code></a> can fill with random data: slices, arrays and
+<code>Vec</code>s of integers.</dd>
+<dt><a class="trait" href="trait.Rng.html">Rng</a></dt><dd>The methods to draw random values, implemented for every
+<a href="../rand/trait.RngCore.html"><code>RngCore</code></a>.</dd>
+<dt><a class="trait" href="trait.RngCore.html">RngCore</a></dt><dd>The core of a random number generator: uniformly random <code>u32</code>s,
+<code>u64</code>s and bytes.</dd>
+<dt><a class="trait" href="trait.SeedableRng.html">SeedableRng</a></dt><dd>A generator created from a seed: the same seed gives the same values.</dd>
+<dt><a class="trait" href="trait.TryRngCore.html">TryRngCore</a></dt><dd>A random number generator that may fail, such as
+<a href="../rand/rngs/struct.OsRng.html"><code>OsRng</code></a>.</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.fill.html">fill</a></dt><dd>Fills <code>dest</code> (a slice, array or <code>Vec</code> of integers) with random data
+from <a href="../rand/fn.rng.html"><code>rng()</code></a>.</dd>
+<dt><a class="fn" href="fn.random.html">random</a></dt><dd>Returns a random value of type <code>T</code> from <a href="../rand/fn.rng.html"><code>rng()</code></a>, drawn from the
+<a href="../rand/distr/struct.StandardUniform.html"><code>StandardUniform</code></a> distribution.</dd>
+<dt><a class="fn" href="fn.random_bool.html">random_bool</a></dt><dd>Returns <code>true</code> with probability <code>p</code>, using <a href="../rand/fn.rng.html"><code>rng()</code></a>.</dd>
+<dt><a class="fn" href="fn.random_iter.html">random_iter</a></dt><dd>Returns an endless iterator of random values of type <code>T</code> from
+<a href="../rand/fn.rng.html"><code>rng()</code></a>, drawn from the <a href="../rand/distr/struct.StandardUniform.html"><code>StandardUniform</code></a> distribution.</dd>
+<dt><a class="fn" href="fn.random_range.html">random_range</a></dt><dd>Returns a value drawn uniformly from <code>range</code> (<code>low..high</code> or
+<code>low..=high</code>) with <a href="../rand/fn.rng.html"><code>rng()</code></a>.</dd>
+<dt><a class="fn" href="fn.random_ratio.html">random_ratio</a></dt><dd>Returns <code>true</code> with probability <code>numerator / denominator</code>, using
+<a href="../rand/fn.rng.html"><code>rng()</code></a>.</dd>
+<dt><a class="fn" href="fn.rng.html">rng</a></dt><dd>Returns the current thread's generator, <a href="../rand/rngs/struct.ThreadRng.html"><code>ThreadRng</code></a>: fast, seeded from
+the operating system and reseeded regularly, cryptographically strong.</dd>
+<dt><a class="fn" href="fn.thread_rng.html">thread_rng</a></dt><dd>rand 0.8's name of <a href="../rand/fn.rng.html"><code>rng()</code></a>.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="rand" data-fero-registry-vers="0.1.2" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

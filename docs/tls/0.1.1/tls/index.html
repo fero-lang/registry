@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tls - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../tls/index.html">tls</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Crate <span class="mod">tls</span></h1><a class="src" href="../src/tls/lib.fr.html#1">source</a></div>
+<div class="docblock"><p>Async TLS clients and servers (TLS 1.3, RFC 8446, and TLS 1.2, RFC 5246)
+over <a href="../../../std/std/io/trait.AsyncRead.html"><code>AsyncRead</code></a> and <a href="../../../std/std/io/trait.AsyncWrite.html"><code>AsyncWrite</code></a>.</p>
+<p>A <a href="../tls/struct.TlsConnector.html"><code>TlsConnector</code></a> wraps a connected async stream
+in a <a href="../tls/struct.TlsStream.html"><code>TlsStream</code></a>, which implements <code>AsyncRead</code> and
+<code>AsyncWrite</code> for plaintext; a <a href="../tls/struct.TlsAcceptor.html"><code>TlsAcceptor</code></a> does
+the same for a server. Use <a href="../../../std/std/time/fn.timeout.html"><code>std::time::timeout</code></a> / <code>timeout_at</code> for
+handshake or I/O deadlines.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> std::{
+    io::{AsyncReadExt, AsyncWriteExt},
+    net::TcpStream,
+};
+
+<span class="kw">use</span> tls::TlsConnector;
+
+<span class="kw">async</span> <span class="kw">fn</span> fetch() -&gt; std::io::Result&lt;Vec&lt;u8&gt;&gt; {
+    <span class="kw">let</span> connector = TlsConnector::new()?;
+    <span class="kw">let</span> stream = TcpStream::connect(<span class="string">&quot;example.com:443&quot;</span>).<span class="kw">await</span>?;
+    <span class="kw">let</span> <span class="kw">mut</span> tls = connector.connect(<span class="string">&quot;example.com&quot;</span>, stream).<span class="kw">await</span>?;
+    tls.write_all(<span class="string">b&quot;GET / HTTP/1.0\r\nHost: example.com\r\n\r\n&quot;</span>)
+        .<span class="kw">await</span>?;
+    <span class="kw">let</span> <span class="kw">mut</span> page = Vec::new();
+    tls.read_to_end(&amp;<span class="kw">mut</span> page).<span class="kw">await</span>?;
+    Ok(page)
+}</code></pre>
+<p>The server's certificate is verified using <code>crypto::x509</code> (with the
+system's root certificates; on macOS and Windows using the platform's
+verifier) for the domain given to <code>connect</code>; the builder can add roots,
+disable the system roots, or (<code>danger_*</code>) skip verification checks.
+Cipher suites: <code>TLS_AES_128_GCM_SHA256</code>, <code>TLS_AES_256_GCM_SHA384</code>, and
+<code>TLS_CHACHA20_POLY1305_SHA256</code> (AES preferred when the CPU has AES
+instructions); key exchange: X25519, P-256, or P-384 (after a
+HelloRetryRequest); server signatures: ECDSA (P-256, P-384), Ed25519,
+and RSA-PSS. TLS 1.2 (when the server does not speak 1.3): ECDHE with
+AES-GCM, ChaCha20-Poly1305, or (last) AES-CBC with HMAC-SHA1, ECDSA,
+Ed25519, and RSA certificates (PKCS#1 v1.5 or PSS), and the extended
+master secret; no renegotiation. Client certificates:
+<code>TlsConnectorBuilder::identity</code> (sent when the server asks). Session
+resumption uses tickets (servers send them; clients cache them with
+<code>TlsConnectorBuilder::session_cache</code>); 0-RTT is not supported.</p>
+<p>Servers: a <code>TlsAcceptor</code> configured with an <code>Identity</code> (a certificate
+chain and its key: RSA, ECDSA P-256 or P-384, or Ed25519) accepts TLS
+1.3 and 1.2 clients (<code>client_auth</code> configures client certificate
+authentication).</p>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Certificate.html">Certificate</a></dt><dd>A parsed X.509 certificate, with its fields exposed as methods.</dd>
+<dt><a class="struct" href="struct.Error.html">Error</a></dt><dd>A TLS error: why the handshake or a record failed.</dd>
+<dt><a class="struct" href="struct.Identity.html">Identity</a></dt><dd>A certificate chain and its private key (native-tls's <code>Identity</code>): a
+server's, or a client's to send when the server asks.</dd>
+<dt><a class="struct" href="struct.TlsAcceptor.html">TlsAcceptor</a></dt><dd>Accepts TLS clients (native-tls's <code>TlsAcceptor</code>): it runs the server's
+async handshake over a connected stream.</dd>
+<dt><a class="struct" href="struct.TlsAcceptorBuilder.html">TlsAcceptorBuilder</a></dt><dd>A builder of <a href="../tls/struct.TlsAcceptor.html"><code>TlsAcceptor</code></a>s.</dd>
+<dt><a class="struct" href="struct.TlsConnector.html">TlsConnector</a></dt><dd>Connects TLS clients (native-tls's <code>TlsConnector</code>): it runs the
+client's async handshake over a connected stream.</dd>
+<dt><a class="struct" href="struct.TlsConnectorBuilder.html">TlsConnectorBuilder</a></dt><dd>A builder of <a href="../tls/struct.TlsConnector.html"><code>TlsConnector</code></a>s (native-tls's <code>TlsConnectorBuilder</code>).</dd>
+<dt><a class="struct" href="struct.TlsStream.html">TlsStream</a></dt><dd>An encrypted async stream over the stream <code>S</code> (implementing <code>AsyncRead</code> and
+<code>AsyncWrite</code> for plaintext).</dd>
+</dl>
+<h2 id="enums" class="section">Enums</h2>
+<dl class="items">
+<dt><a class="enum" href="enum.ClientAuth.html">ClientAuth</a></dt><dd>Whether a server asks clients for certificates and verifies them.</dd>
+<dt><a class="enum" href="enum.Protocol.html">Protocol</a></dt><dd>TLS versions (native-tls's <code>Protocol</code>), for the builders'
+<code>min_protocol_version</code> and <code>max_protocol_version</code>.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="tls" data-fero-registry-vers="0.1.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

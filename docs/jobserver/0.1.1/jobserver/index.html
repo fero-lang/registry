@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jobserver - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../jobserver/index.html">jobserver</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Crate <span class="mod">jobserver</span></h1><a class="src" href="../src/jobserver/lib.fr.html#1">source</a></div>
+<div class="docblock"><p>Global cross-process jobserver (standard GNU Make / Cargo protocol).</p>
+<p>A single <code>-j N</code> budget governs BOTH concurrent child <code>fero</code> processes
+(<code>compile-crate</code>, parallel <code>fero test</code>, multi-target <code>fero build</code>, build
+scripts, proc-macro builds) AND intra-process worker threads (<code>par_for</code>,
+<code>lower_all</code>, body typechecking, parsing, Mach-O signing).</p>
+<p>Interoperates with standard <code>make</code>, <code>cargo</code>, <code>rustc</code>, and <code>jobserver-rs</code>
+via <code>CARGO_MAKEFLAGS</code> / <code>MAKEFLAGS</code> / <code>MFLAGS</code> using <code>--jobserver-auth=...</code>
+(and legacy <code>--jobserver-fds=...</code>):</p>
+<ul>
+<li>Windows: named kernel semaphore (<code>--jobserver-auth=&lt;name&gt;</code>).</li>
+<li>Unix (Linux / macOS): inherited pipe (<code>--jobserver-auth=&lt;rfd&gt;,&lt;wfd&gt;</code>) or
+GNU Make 4.4+ named FIFO (<code>--jobserver-auth=fifo:&lt;path&gt;</code>).</li>
+</ul>
+<p>Token accounting follows the GNU Make / Cargo implicit-token rule:</p>
+<ul>
+<li>Every running process/thread owns 1 implicit token and can always make
+progress with 0 tokens from the pool.</li>
+<li>A pool with limit <code>N</code> starts with <code>N - 1</code> tokens.</li>
+<li>Acquiring extra tokens is strictly non-blocking (<code>try_acquire</code>), so
+arbitrary nesting (<code>fero test</code> -&gt; <code>compile-crate</code> -&gt; <code>buildscript</code> -&gt;
+<code>par_for</code>) can never deadlock.</li>
+<li>Held tokens are wrapped in RAII <code>Tokens</code> guards so early returns and
+panics always return tokens to the pool.</li>
+</ul>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Tokens.html">Tokens</a></dt><dd>RAII guard for tokens acquired from the global jobserver.
+Dropping it returns all held tokens to the pool.</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.acquire_up_to.html">acquire_up_to</a></dt><dd>Non-blocking acquisition of up to <code>want</code> extra tokens from the pool.</dd>
+<dt><a class="fn" href="fn.configure_command.html">configure_command</a></dt><dd>Passes the active standard jobserver handle to a child command via
+<code>CARGO_MAKEFLAGS</code> and <code>MAKEFLAGS</code>.</dd>
+<dt><a class="fn" href="fn.init.html">init</a></dt><dd>Initializes (or replaces) the process's jobserver.</dd>
+<dt><a class="fn" href="fn.limit.html">limit</a></dt><dd>Global concurrency budget <code>-j</code> (always &gt;= 1).</dd>
+<dt><a class="fn" href="fn.try_acquire.html">try_acquire</a></dt><dd>Non-blocking acquisition of a single extra token from the pool.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="jobserver" data-fero-registry-vers="0.1.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>
