@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LineSource in syntax - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../syntax/index.html">syntax</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3><a href="#required-methods">Required Methods</a></h3>
+<ul class="block"><li><a href="#tymethod.line_count">line_count</a></li><li><a href="#tymethod.read_line">read_line</a></li></ul>
+<h3><a href="#implementors">Implementors</a></h3>
+<h3><a href="../syntax/index.html">In syntax</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Trait <a href="../syntax/index.html">syntax</a>::<span class="trait">LineSource</span></h1><a class="src" href="../src/syntax/engine.fr.html#22">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">trait</span> <span class="trait">LineSource</span> {
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.line_count">line_count</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">usize</span>;
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.read_line">read_line</a>&lt;'a&gt;(&amp;'a <span class="kw">self</span>, line: <span class="primitive">usize</span>, scratch: &amp;'a mut <a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>) -&gt; &amp;'a <span class="primitive">str</span>;
+}</code></pre>
+<div class="docblock"><p>Abstraction over any line-addressable text buffer (such as <code>&amp;[&amp;str]</code>,
+<code>Vec&lt;String&gt;</code>, or a B-tree <code>Rope</code>) for zero-allocation document
+highlighting, bracket matching, and symbol outline extraction.</p>
+<p>Rope-backed buffers can return a direct <code>&amp;str</code> slice whenever a line resides
+within a single chunk (zero-copy, zero-allocation), and reuse <code>scratch</code>
+without heap allocation only for lines that straddle a chunk boundary.</p>
+</div>
+<h2 id="required-methods" class="section">Required Methods</h2>
+<div class="methods">
+<section id="tymethod.line_count" class="method"><a href="#tymethod.line_count" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.line_count">line_count</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">usize</span></h4><a class="src" href="../src/syntax/engine.fr.html#24">source</a></section>
+<div class="docblock"><p>Returns the total number of lines in the document.</p>
+</div>
+<section id="tymethod.read_line" class="method"><a href="#tymethod.read_line" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.read_line">read_line</a>&lt;'a&gt;(&amp;'a <span class="kw">self</span>, line: <span class="primitive">usize</span>, scratch: &amp;'a mut <a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>) -&gt; &amp;'a <span class="primitive">str</span></h4><a class="src" href="../src/syntax/engine.fr.html#32">source</a></section>
+<div class="docblock"><p>Returns the text of 0-based <code>line</code>.</p>
+<p>Implementations may borrow directly from <code>self</code> or assemble the line
+into <code>scratch</code> (clearing it first) and return <code>scratch.as_str()</code>.
+Trailing <code>\r\n</code> or <code>\n</code> line endings are tolerated and stripped
+automatically when highlighting.</p>
+</div>
+</div>
+<h2 id="implementors" class="section">Implementors</h2>
+<div class="implementors">
+<h3 class="code-header impl"><span class="kw">impl</span> <a class="trait" href="../syntax/trait.LineSource.html" title="trait syntax::syntax::engine::LineSource">LineSource</a> <span class="kw">for</span> <a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;&amp;<span class="primitive">str</span>&gt;</h3>
+<h3 class="code-header impl"><span class="kw">impl</span> <a class="trait" href="../syntax/trait.LineSource.html" title="trait syntax::syntax::engine::LineSource">LineSource</a> <span class="kw">for</span> <a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>&gt;</h3>
+<h3 class="code-header impl"><span class="kw">impl</span> <a class="trait" href="../syntax/trait.LineSource.html" title="trait syntax::syntax::engine::LineSource">LineSource</a> <span class="kw">for</span> [&amp;<span class="primitive">str</span>]</h3>
+<h3 class="code-header impl"><span class="kw">impl</span> <a class="trait" href="../syntax/trait.LineSource.html" title="trait syntax::syntax::engine::LineSource">LineSource</a> <span class="kw">for</span> [<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>]</h3>
+<h3 class="code-header impl"><span class="kw">impl</span>&lt;T: <a class="trait" href="../syntax/trait.LineSource.html" title="trait syntax::syntax::engine::LineSource">LineSource</a> + ?<a class="trait" href="../../../std/std/marker/trait.Sized.html" title="trait std::std::marker::Sized">Sized</a>&gt; <a class="trait" href="../syntax/trait.LineSource.html" title="trait syntax::syntax::engine::LineSource">LineSource</a> <span class="kw">for</span> &amp;T</h3>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="syntax" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

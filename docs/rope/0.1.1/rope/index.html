@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rope - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../rope/index.html">rope</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Crate <span class="mod">rope</span></h1><a class="src" href="../src/rope/lib.fr.html#1">source</a></div>
+<div class="docblock"><p>A zero-dependency, copy-on-write B-tree rope text buffer for Fero.</p>
+<p><a href="../rope/struct.Rope.html"><code>Rope</code></a> stores UTF-8 text in a balanced B-tree of small leaf chunks (up to
+1 KiB each) connected by reference-counted (<code>Arc</code>) internal nodes. This
+gives:</p>
+<ul>
+<li><strong><code>O(1)</code> cloning</strong> via structural sharing, with copy-on-write path copying
+on mutation (ideal for undo/redo history snapshots and background
+threads).</li>
+<li><strong><code>O(log n)</code> editing</strong>: <a href="../rope/struct.Rope.html#method.insert"><code>Rope::insert</code></a>, <a href="../rope/struct.Rope.html#method.insert_char"><code>Rope::insert_char</code></a>,
+<a href="../rope/struct.Rope.html#method.remove"><code>Rope::remove</code></a>, <a href="../rope/struct.Rope.html#method.append"><code>Rope::append</code></a>, and <a href="../rope/struct.Rope.html#method.split_off"><code>Rope::split_off</code></a>.</li>
+<li><strong><code>O(log n)</code> index conversions</strong> between UTF-8 byte offsets, Unicode
+scalar (<code>char</code>) indices, and 0-based line numbers (<code>\n</code>, <code>\r\n</code> counted as
+one break, and standalone <code>\r</code> counted as one break).</li>
+<li><strong><code>O(n)</code> bulk construction</strong> via <a href="../rope/struct.Rope.html#method.from_str"><code>Rope::from_str</code></a>.</li>
+<li><strong>Zero-copy slicing and iteration</strong> via <a href="../rope/struct.RopeSlice.html"><code>RopeSlice</code></a>, <a href="../rope/struct.Chunks.html"><code>Chunks</code></a>,
+<a href="../rope/struct.Lines.html"><code>Lines</code></a>, <a href="../rope/struct.Chars.html"><code>Chars</code></a>, and <a href="../rope/struct.Bytes.html"><code>Bytes</code></a>.</li>
+</ul>
+<h2 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h2>
+<pre class="fero"><code><span class="kw">use</span> rope::Rope;
+
+<span class="kw">let</span> <span class="kw">mut</span> text = Rope::from_str(<span class="string">&quot;Hello, world!\nSecond line.&quot;</span>);
+<span class="macro">assert_eq</span>!(text.len_lines(), <span class="number">2</span>);
+<span class="macro">assert_eq</span>!(text.line(<span class="number">0</span>), <span class="string">&quot;Hello, world!\n&quot;</span>);
+<span class="macro">assert_eq</span>!(text.line(<span class="number">1</span>), <span class="string">&quot;Second line.&quot;</span>);
+
+<span class="comment">// O(1) copy-on-write snapshot before editing:</span>
+<span class="kw">let</span> snapshot = text.clone();
+text.insert(<span class="number">7</span>, <span class="string">&quot;Fero &quot;</span>);
+<span class="macro">assert_eq</span>!(text, <span class="string">&quot;Hello, Fero world!\nSecond line.&quot;</span>);
+<span class="macro">assert_eq</span>!(snapshot, <span class="string">&quot;Hello, world!\nSecond line.&quot;</span>);</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Bytes.html">Bytes</a></dt><dd>An iterator over the UTF-8 bytes of a <a href="../rope/struct.Rope.html"><code>crate::Rope</code></a> or <a href="../rope/struct.RopeSlice.html"><code>RopeSlice</code></a>.</dd>
+<dt><a class="struct" href="struct.Chars.html">Chars</a></dt><dd>An iterator over the Unicode scalar values (<code>char</code>) of a <a href="../rope/struct.Rope.html"><code>crate::Rope</code></a> or
+<a href="../rope/struct.RopeSlice.html"><code>RopeSlice</code></a>.</dd>
+<dt><a class="struct" href="struct.Chunks.html">Chunks</a></dt><dd>An iterator over the UTF-8 leaf chunks of a <a href="../rope/struct.Rope.html"><code>crate::Rope</code></a> or
+<a href="../rope/struct.RopeSlice.html"><code>RopeSlice</code></a>.</dd>
+<dt><a class="struct" href="struct.Lines.html">Lines</a></dt><dd>An iterator over the lines of a <a href="../rope/struct.Rope.html"><code>crate::Rope</code></a> or <a href="../rope/struct.RopeSlice.html"><code>RopeSlice</code></a>.</dd>
+<dt><a class="struct" href="struct.Rope.html">Rope</a></dt><dd>A UTF-8 text buffer backed by a copy-on-write B-tree.</dd>
+<dt><a class="struct" href="struct.RopeSlice.html">RopeSlice</a></dt><dd>An immutable, zero-copy view into a subrange of a <a href="../rope/struct.Rope.html"><code>Rope</code></a>.</dd>
+</dl>
+<h2 id="enums" class="section">Enums</h2>
+<dl class="items">
+<dt><a class="enum" href="enum.SplitPolicy.html">SplitPolicy</a></dt><dd>Leaf chunk split policy used during bulk construction of a <a href="../rope/struct.Rope.html"><code>Rope</code></a>.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="rope" data-fero-registry-vers="0.1.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

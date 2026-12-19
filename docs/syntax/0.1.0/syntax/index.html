@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>syntax - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../syntax/index.html">syntax</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<ul class="block">
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#traits">Traits</a></li>
+<li><a href="#functions">Functions</a></li>
+<li><a href="#constants">Constants</a></li>
+<li><a href="#statics">Statics</a></li>
+<li><a href="#derives">Derive Macros</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Crate <span class="mod">syntax</span></h1><a class="src" href="../src/syntax/lib.fr.html#1">source</a></div>
+<div class="docblock"><p>Pure-Fero, zero-C/zero-WASM, linear-time declarative state-machine syntax
+highlighting, language injection, lexical bracket matching, and symbol
+outline extraction.</p>
+<p>Designed for editors (such as Obelus), <code>fero doc</code>, and CLI tools, <code>syntax</code>
+supports <strong>both</strong> runtime TOML grammar loading (<a href="../syntax/struct.Grammar.html#method.from_toml"><code>Grammar::from_toml</code></a>,
+<a href="../syntax/struct.Grammar.html#method.from_file"><code>Grammar::from_file</code></a>, <a href="../syntax/struct.SyntaxSet.html#method.load_dir"><code>SyntaxSet::load_dir</code></a>) and compile-time
+<code>#[derive(Syntax)]</code> pre-parsed static embedding with zero runtime TOML
+overhead and lazy per-language regex compilation.</p>
+<h2 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h2>
+<pre class="fero"><code><span class="kw">use</span> syntax::{HighlightKind, LineState, SyntaxSet};
+
+<span class="kw">let</span> set = SyntaxSet::builtin();
+<span class="kw">let</span> fero = set.find_by_extension(<span class="string">&quot;fr&quot;</span>).unwrap();
+<span class="kw">let</span> hl = set.highlighter(fero);
+
+<span class="kw">let</span> (tokens, state) = hl.highlight_line(&amp;LineState::root(), <span class="string">&quot;pub fn add(a: i32) -&gt; i32 {&quot;</span>);
+<span class="macro">assert</span>!(state.is_root());
+<span class="macro">assert_eq</span>!(tokens[<span class="number">0</span>].kind, HighlightKind::Keyword);
+<span class="macro">assert</span>!(tokens.iter().any(|t| t.kind == HighlightKind::Function));</code></pre>
+<h2 id="incremental-document-highlighting-bracket-matching"><a class="anchor" href="#incremental-document-highlighting-bracket-matching">§</a>Incremental Document Highlighting &amp; Bracket Matching</h2>
+<pre class="fero"><code><span class="kw">use</span> syntax::{DocumentHighlight, SyntaxSet, brackets_around, match_bracket};
+
+<span class="kw">let</span> set = SyntaxSet::builtin();
+<span class="kw">let</span> fero = set.find_by_name(<span class="string">&quot;fero&quot;</span>).unwrap();
+<span class="kw">let</span> hl = set.highlighter(fero);
+
+<span class="kw">let</span> lines = <span class="macro">vec</span>![
+    <span class="string">&quot;fn demo() {&quot;</span>,
+    <span class="string">&quot;    let s = \&quot;}\&quot;; // ignored inside string&quot;</span>,
+    <span class="string">&quot;    call(1, 2);&quot;</span>,
+    <span class="string">&quot;}&quot;</span>,
+];
+<span class="kw">let</span> doc = DocumentHighlight::new(&amp;hl, lines.as_slice());
+<span class="comment">// Opening `{` on line 0 col 10 matches closing `}` on line 3 col 0.</span>
+<span class="macro">assert_eq</span>!(match_bracket(lines.as_slice(), &amp;doc, <span class="number">0</span>, <span class="number">10</span>), Some((<span class="number">3</span>, <span class="number">0</span>)));
+<span class="comment">// Cursor inside `call(1, 2)` finds the enclosing `(...)`.</span>
+<span class="macro">assert_eq</span>!(brackets_around(lines.as_slice(), &amp;doc, <span class="number">2</span>, <span class="number">10</span>), Some(((<span class="number">2</span>, <span class="number">8</span>), (<span class="number">2</span>, <span class="number">13</span>))));</code></pre>
+<h2 id="language-injection"><a class="anchor" href="#language-injection">§</a>Language Injection</h2>
+<pre class="fero"><code><span class="kw">use</span> syntax::{HighlightKind, LineState, SyntaxSet};
+
+<span class="kw">let</span> set = SyntaxSet::builtin();
+<span class="kw">let</span> md = set.find_by_extension(<span class="string">&quot;md&quot;</span>).unwrap();
+<span class="kw">let</span> hl = set.highlighter(md);
+
+<span class="kw">let</span> (_, st) = hl.highlight_line(&amp;LineState::root(), <span class="string">&quot;```rust&quot;</span>);
+<span class="kw">let</span> (toks, st) = hl.highlight_line(&amp;st, <span class="string">&quot;fn main() {}&quot;</span>);
+<span class="macro">assert</span>!(toks.iter().any(|t| t.kind == HighlightKind::Keyword));
+<span class="macro">assert</span>!(toks.iter().any(|t| t.kind == HighlightKind::Function));
+<span class="kw">let</span> (_, st) = hl.highlight_line(&amp;st, <span class="string">&quot;```&quot;</span>);
+<span class="macro">assert</span>!(st.is_root());</code></pre>
+<h2 id="runtime-custom-grammars"><a class="anchor" href="#runtime-custom-grammars">§</a>Runtime Custom Grammars</h2>
+<pre class="fero"><code><span class="kw">use</span> syntax::{Grammar, HighlightKind, Highlighter, LineState};
+
+<span class="kw">let</span> toml_src = <span class="string">r##&quot;
+name = &quot;Mini&quot;
+id = &quot;mini&quot;
+extensions = [&quot;mini&quot;]
+
+[contexts.main]
+rules = [
+  { match = &quot;#.*&quot;, scope = &quot;comment&quot; },
+  { match = &quot;\\b(def)\\s+([a-z_]+)&quot;, captures = { 1 = &quot;keyword&quot;, 2 = &quot;function&quot; }, symbol = { capture = 2, kind = &quot;function&quot; } },
+]
+&quot;##</span>;
+
+<span class="kw">let</span> g = Grammar::from_toml(toml_src).unwrap();
+<span class="kw">let</span> hl = Highlighter::new(&amp;g);
+<span class="kw">let</span> (toks, _) = hl.highlight_line(&amp;LineState::root(), <span class="string">&quot;def hello # greet&quot;</span>);
+<span class="macro">assert_eq</span>!(toks[<span class="number">0</span>].kind, HighlightKind::Keyword);
+<span class="macro">assert</span>!(toks.iter().any(|t| t.kind == HighlightKind::Function));
+<span class="macro">assert</span>!(toks.iter().any(|t| t.kind == HighlightKind::Comment));</code></pre>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<dl class="items">
+<dt><a class="mod" href="builtins/index.html">builtins</a></dt><dd>Built-in language grammar specifications (22 core languages).</dd>
+</dl>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.CaptureScopeSpec.html">CaptureScopeSpec</a></dt><dd>Static specification of a capture-group highlight override.</dd>
+<dt><a class="struct" href="struct.ContextSpec.html">ContextSpec</a></dt><dd>Static specification of a grammar context (state).</dd>
+<dt><a class="struct" href="struct.DocumentHighlight.html">DocumentHighlight</a></dt><dd>Incremental document highlight cache storing per-line <a href="../syntax/struct.Token.html"><code>Token</code></a>s and
+outgoing <a href="../syntax/struct.LineState.html"><code>LineState</code></a>s.</dd>
+<dt><a class="struct" href="struct.Grammar.html">Grammar</a></dt><dd>A syntax highlighting grammar for a single language.</dd>
+<dt><a class="struct" href="struct.GrammarSpec.html">GrammarSpec</a></dt><dd>Static specification of a language grammar.</dd>
+<dt><a class="struct" href="struct.Highlighter.html">Highlighter</a></dt><dd>Line-by-line state-machine syntax highlighter.</dd>
+<dt><a class="struct" href="struct.LineState.html">LineState</a></dt><dd>Compact incremental line-boundary highlighter state.</dd>
+<dt><a class="struct" href="struct.RuleSpec.html">RuleSpec</a></dt><dd>Static specification of a single highlighting rule inside a context.</dd>
+<dt><a class="struct" href="struct.Symbol.html">Symbol</a></dt><dd>A symbol discovered by lexical outline extraction (<code>outline</code>).</dd>
+<dt><a class="struct" href="struct.SymbolSpec.html">SymbolSpec</a></dt><dd>Static specification of a symbol extracted by a grammar rule.</dd>
+<dt><a class="struct" href="struct.SyntaxSet.html">SyntaxSet</a></dt><dd>Registry of syntax grammars indexed by identifier, name, alias, and file
+extension.</dd>
+<dt><a class="struct" href="struct.Token.html">Token</a></dt><dd>A highlighted byte span within a single source line.</dd>
+</dl>
+<h2 id="enums" class="section">Enums</h2>
+<dl class="items">
+<dt><a class="enum" href="enum.ActionSpec.html">ActionSpec</a></dt><dd>State-stack transition performed when a grammar rule matches.</dd>
+<dt><a class="enum" href="enum.EmbedSpec.html">EmbedSpec</a></dt><dd>Language injection specification on a grammar rule.</dd>
+<dt><a class="enum" href="enum.HighlightKind.html">HighlightKind</a></dt><dd>Unified semantic syntax highlight category.</dd>
+<dt><a class="enum" href="enum.SymbolKind.html">SymbolKind</a></dt><dd>Semantic category of an outline symbol extracted by a grammar.</dd>
+<dt><a class="enum" href="enum.SyntaxError.html">SyntaxError</a></dt><dd>Error returned when parsing, validating, or loading a syntax grammar.</dd>
+</dl>
+<h2 id="traits" class="section">Traits</h2>
+<dl class="items">
+<dt><a class="trait" href="trait.LineSource.html">LineSource</a></dt><dd>Abstraction over any line-addressable text buffer (such as <code>&amp;[&amp;str]</code>,
+<code>Vec&lt;String&gt;</code>, or a B-tree <code>Rope</code>) for zero-allocation document
+highlighting, bracket matching, and symbol outline extraction.</dd>
+<dt><a class="trait" href="trait.StaticGrammar.html">StaticGrammar</a></dt><dd>Trait implemented by types annotated with <code>#[derive(Syntax)]</code>.</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.brackets_around.html">brackets_around</a></dt><dd>Finds the innermost enclosing matched bracket pair
+<code>((open_line, open_byte), (close_line, close_byte))</code> surrounding the cursor
+position <code>(line, byte_in_line)</code>, skipping comments and strings.</dd>
+<dt><a class="fn" href="fn.is_name_at.html">is_name_at</a></dt><dd>Returns <code>true</code> if <code>byte_in_line</code> points at an identifier character whose
+highlight kind represents a name (not a keyword, literal, operator,
+comment, or string).</dd>
+<dt><a class="fn" href="fn.match_bracket.html">match_bracket</a></dt><dd>Finds the matching opening or closing bracket for the bracket at
+<code>(line, byte_in_line)</code>, skipping any brackets inside comments or strings.</dd>
+</dl>
+<h2 id="constants" class="section">Constants</h2>
+<dl class="items">
+<dt><a class="constant" href="constant.DEFAULT_MAX_LINE_LEN.html">DEFAULT_MAX_LINE_LEN</a></dt><dd>Default maximum line length (in bytes) actively tokenized before the tail
+falls back to the current context's default scope.</dd>
+</dl>
+<h2 id="statics" class="section">Statics</h2>
+<dl class="items">
+<dt><a class="static" href="static.EMPTY_BRACKETS.html">EMPTY_BRACKETS</a></dt><dd>Empty static bracket-pair slice for <code>const</code>/<code>static</code> <a href="../syntax/struct.GrammarSpec.html"><code>GrammarSpec</code></a>
+definitions.</dd>
+<dt><a class="static" href="static.EMPTY_CAPTURES.html">EMPTY_CAPTURES</a></dt><dd>Empty static capture slice for <code>const</code>/<code>static</code> <a href="../syntax/struct.RuleSpec.html"><code>RuleSpec</code></a> definitions.</dd>
+<dt><a class="static" href="static.EMPTY_RULES.html">EMPTY_RULES</a></dt><dd>Empty static rule slice for <code>const</code>/<code>static</code> <a href="../syntax/struct.ContextSpec.html"><code>ContextSpec</code></a> definitions.</dd>
+<dt><a class="static" href="static.EMPTY_STRS.html">EMPTY_STRS</a></dt><dd>Empty static string slice for <code>const</code>/<code>static</code> <a href="../syntax/struct.GrammarSpec.html"><code>GrammarSpec</code></a> definitions.</dd>
+</dl>
+<h2 id="derives" class="section">Derive Macros</h2>
+<dl class="items">
+<dt><a class="derive" href="derive.Syntax.html">Syntax</a></dt><dd>Derives <a href="../syntax/trait.StaticGrammar.html"><code>StaticGrammar</code></a> and an inherent
+<code>pub fn grammar() -&gt; syntax::Grammar</code> constructor for a struct annotated
+with <code>#[syntax(path = &quot;...&quot;)]</code> or <code>#[syntax(source = &quot;...&quot;)]</code>.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="syntax" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>
