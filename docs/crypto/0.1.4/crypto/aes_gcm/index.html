@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crypto::aes_gcm - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../crypto/index.html">crypto</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3 class="location">Module aes_gcm</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+</ul>
+<h3><a href="../../crypto/index.html">In crypto</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Module <a href="../../crypto/index.html">crypto</a>::<span class="mod">aes_gcm</span></h1><a class="src" href="../../src/crypto/aes_gcm.fr.html#1">source</a></div>
+<div class="docblock"><p>AES-GCM (NIST SP 800-38D) authenticated encryption:
+<a href="../../crypto/aes_gcm/struct.Aes128Gcm.html"><code>Aes128Gcm</code></a> and
+<a href="../../crypto/aes_gcm/struct.Aes256Gcm.html"><code>Aes256Gcm</code></a>, using 12-byte nonces and
+16-byte tags through <a href="../../crypto/aead/index.html"><code>crate::aead</code></a>'s traits.</p>
+<p>With the CPU's AES and carry-less multiplication instructions, counter
+mode and GHASH run in assembly (aes_gcm_arm64.s, aes_gcm_amd64.s; in
+one pass, eight blocks at a time); otherwise they run in constant-time
+software (using carry-less products from integer multiplications with
+no table lookups).</p>
+<h2 id="security"><a class="anchor" href="#security">§</a>Security</h2>
+<p>A nonce must never be used twice with the same key: with GCM that also
+reveals the authentication key, so an attacker can forge messages.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<p>The test case 2 of the GCM specification (a zero key, nonce and block):</p>
+<pre class="fero"><code><span class="kw">use</span> crypto::{
+    aead::{Aead, KeyInit},
+    aes_gcm::Aes128Gcm,
+};
+<span class="kw">use</span> hex;
+
+<span class="kw">let</span> cipher = Aes128Gcm::new_from_slice(&amp;[<span class="number">0u8</span>; <span class="number">16</span>]).unwrap();
+<span class="kw">let</span> ct = cipher.encrypt(&amp;[<span class="number">0u8</span>; <span class="number">12</span>], [<span class="number">0u8</span>; <span class="number">16</span>].as_slice()).unwrap();
+<span class="macro">assert_eq</span>!(hex::encode(&amp;ct[..<span class="number">16</span>]), <span class="string">&quot;0388dace60b6a392f328c2b971b2fe78&quot;</span>);
+<span class="macro">assert_eq</span>!(hex::encode(&amp;ct[<span class="number">16</span>..]), <span class="string">&quot;ab6e47d42cec13bdf53a67b21257bddf&quot;</span>);
+<span class="macro">assert_eq</span>!(cipher.decrypt(&amp;[<span class="number">0u8</span>; <span class="number">12</span>], ct.as_slice()).unwrap(), <span class="macro">vec</span>![<span class="number">0u8</span>; <span class="number">16</span>]);</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Aes128Gcm.html">Aes128Gcm</a></dt><dd>AES-128-GCM: a 16-byte key, 12-byte nonces, 16-byte tags.</dd>
+<dt><a class="struct" href="struct.Aes256Gcm.html">Aes256Gcm</a></dt><dd>AES-256-GCM: a 32-byte key, 12-byte nonces, 16-byte tags.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="crypto" data-fero-registry-vers="0.1.4" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

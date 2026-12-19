@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamDeserializer in json - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../json/index.html">json</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3><a href="#implementations">Methods</a></h3>
+<ul class="block"><li><a href="#method.byte_offset">byte_offset</a></li><li><a href="#method.new">new</a></li></ul>
+<h3><a href="#trait-implementations">Trait Implementations</a></h3>
+<ul class="block"><li>Iterator</li></ul>
+<h3><a href="../json/index.html">In json</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Struct <a href="../json/index.html">json</a>::<span class="struct">StreamDeserializer</span></h1><a class="src" href="../src/json/read.fr.html#1528">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">struct</span> <span class="struct">StreamDeserializer</span>&lt;'de, R, T&gt; {
+    <span class="comment">/* private fields */</span>
+}</code></pre>
+<div class="docblock"><p>The values of type <code>T</code> in a JSON text, one after another, from
+<a href="../json/struct.Deserializer.html#method.into_iter"><code>Deserializer::into_iter</code></a>.</p>
+<p>The values may be separated by whitespace; one that does not end with
+<code>]</code>, <code>}</code> or <code>&quot;</code> (a number, <code>true</code>, <code>false</code>, <code>null</code>) must be followed by
+whitespace, the end of the input or the start of another value. Each
+item is the next value, or the error reading it (after which the
+iterator ends). With an <a href="../json/struct.IoRead.html"><code>IoRead</code></a> it reads the input in parts as it
+goes.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> json::{Deserializer, Value};
+
+<span class="kw">let</span> <span class="kw">mut</span> it = Deserializer::from_str(<span class="string">&quot;1 [2] {\&quot;a\&quot;: 3}&quot;</span>).into_iter::&lt;Value&gt;();
+<span class="macro">assert_eq</span>!(it.next().unwrap().unwrap().as_i64(), Some(<span class="number">1</span>));
+<span class="macro">assert_eq</span>!(it.byte_offset(), <span class="number">1</span>);
+<span class="macro">assert_eq</span>!(it.next().unwrap().unwrap()[<span class="number">0</span>].as_i64(), Some(<span class="number">2</span>));
+<span class="macro">assert_eq</span>!(it.next().unwrap().unwrap()[<span class="string">&quot;a&quot;</span>].as_i64(), Some(<span class="number">3</span>));
+<span class="macro">assert</span>!(it.next().is_none());
+
+<span class="kw">let</span> v: Vec&lt;Result&lt;i32, json::Error&gt;&gt; = Deserializer::from_str(<span class="string">&quot;1 2x&quot;</span>).into_iter().collect();
+<span class="macro">assert_eq</span>!(v.len(), <span class="number">2</span>);
+<span class="macro">assert</span>!(v[<span class="number">1</span>].is_err());</code></pre>
+</div>
+<h2 id="implementations" class="section">Implementations</h2>
+<details class="impl" open><summary><a class="src" href="../src/json/read.fr.html#1535">source</a><h3 class="code-header"><span class="kw">impl</span>&lt;'de, R: <a class="trait" href="../json/trait.Read.html" title="trait json::json::read::Read">Read</a>&lt;'de&gt;, T: Deserialize&lt;'de&gt;&gt; <a class="struct" href="../json/struct.StreamDeserializer.html" title="struct json::json::read::StreamDeserializer">StreamDeserializer</a>&lt;'de, R, T&gt;</h3></summary>
+<div class="impl-items">
+<section id="method.new" class="method"><a href="#method.new" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.new">new</a>(read: R) -&gt; <a class="struct" href="../json/struct.StreamDeserializer.html" title="struct json::json::read::StreamDeserializer">StreamDeserializer</a>&lt;'de, R, T&gt;</h4><a class="src" href="../src/json/read.fr.html#1537">source</a></section>
+<div class="docblock"><p>The values <code>read</code> gives (as <code>Deserializer::new(read).into_iter()</code>).</p>
+</div>
+<section id="method.byte_offset" class="method"><a href="#method.byte_offset" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.byte_offset">byte_offset</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">usize</span></h4><a class="src" href="../src/json/read.fr.html#1543">source</a></section>
+<div class="docblock"><p>The offset in the input just after the last value read (0 before the
+first); at the end, the length of the input.</p>
+</div>
+</div></details>
+<h2 id="trait-implementations" class="section">Trait Implementations</h2>
+<details class="impl"><summary><a class="src" href="../src/json/read.fr.html#1548">source</a><h3 class="code-header"><span class="kw">impl</span>&lt;'de, R: <a class="trait" href="../json/trait.Read.html" title="trait json::json::read::Read">Read</a>&lt;'de&gt;, T: Deserialize&lt;'de&gt;&gt; <a class="trait" href="../../../std/std/iter/trait.Iterator.html" title="trait std::std::iter::Iterator">Iterator</a> <span class="kw">for</span> <a class="struct" href="../json/struct.StreamDeserializer.html" title="struct json::json::read::StreamDeserializer">StreamDeserializer</a>&lt;'de, R, T&gt;</h3></summary>
+<div class="impl-items">
+<section class="method"><h4 class="code-header"><span class="kw">type</span> <a class="associatedtype" href="../../../std/std/iter/trait.Iterator.html#associatedtype.Item">Item</a> = <a class="type" href="../json/type.Result.html" title="type json::json::Result">Result</a>&lt;T&gt;</h4><a class="src" href="../src/json/read.fr.html#1549">source</a></section>
+<div class="docblock">What it yields.</div>
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../std/std/iter/trait.Iterator.html#tymethod.next">next</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<a class="type" href="../json/type.Result.html" title="type json::json::Result">Result</a>&lt;T&gt;&gt;</h4><a class="src" href="../src/json/read.fr.html#1551">source</a></section>
+<div class="docblock">The next value, or None at the end.</div>
+</div></details>
+</section>
+</main>
+<script data-fero-registry-crate="json" data-fero-registry-vers="0.1.4" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

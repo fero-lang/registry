@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crypto::hmac - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../crypto/index.html">crypto</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3 class="location">Module hmac</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#traits">Traits</a></li>
+</ul>
+<h3><a href="../../crypto/index.html">In crypto</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Module <a href="../../crypto/index.html">crypto</a>::<span class="mod">hmac</span></h1><a class="src" href="../../src/crypto/hmac.fr.html#1">source</a></div>
+<div class="docblock"><p>HMAC (RFC 2104), a message authentication code over any
+<a href="../../crypto/trait.Digest.html"><code>Digest</code></a>.</p>
+<h2 id="security"><a class="anchor" href="#security">§</a>Security</h2>
+<p>Check a tag with
+<a href="../../crypto/hmac/trait.Mac.html#method.verify_slice"><code>Mac::verify_slice</code></a>, which
+compares in constant time, not with <code>==</code> on the output of <code>finalize</code> (which
+can leak how much of a forged tag is right).</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> crypto::{
+        hmac::{Hmac, Mac},
+        sha2::Sha256,
+    };
+<span class="kw">use</span> hex;
+
+<span class="kw">type</span> HmacSha256 = Hmac&lt;Sha256&gt;;
+
+<span class="comment">// RFC 4231, test case 2.</span>
+<span class="kw">let</span> <span class="kw">mut</span> mac = HmacSha256::new_from_slice(<span class="string">b&quot;Jefe&quot;</span>).unwrap();
+mac.update(<span class="string">b&quot;what do ya want for nothing?&quot;</span>);
+<span class="kw">let</span> tag: Vec&lt;u8&gt; = mac.finalize();
+<span class="macro">assert_eq</span>!(hex::encode(&amp;tag), <span class="string">&quot;5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843&quot;</span>);
+
+<span class="kw">let</span> <span class="kw">mut</span> check = HmacSha256::new_from_slice(<span class="string">b&quot;Jefe&quot;</span>).unwrap();
+check.update(<span class="string">b&quot;what do ya want for nothing?&quot;</span>);
+<span class="macro">assert</span>!(check.verify_slice(&amp;tag).is_ok());</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Hmac.html">Hmac</a></dt><dd>HMAC with the hash <code>D</code> (<code>Hmac&lt;Sha256&gt;</code> and so on), used through the
+<a href="../../crypto/hmac/trait.Mac.html"><code>Mac</code></a> trait.</dd>
+<dt><a class="struct" href="struct.InvalidLength.html">InvalidLength</a></dt><dd>The error returned when a key is not accepted.</dd>
+<dt><a class="struct" href="struct.MacError.html">MacError</a></dt><dd>The error returned when a tag does not match.</dd>
+</dl>
+<h2 id="traits" class="section">Traits</h2>
+<dl class="items">
+<dt><a class="trait" href="trait.Mac.html">Mac</a></dt><dd>A message authentication code.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="crypto" data-fero-registry-vers="0.1.4" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

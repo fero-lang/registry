@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crypto::aead - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../crypto/index.html">crypto</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3 class="location">Module aead</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#traits">Traits</a></li>
+</ul>
+<h3><a href="../../crypto/index.html">In crypto</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Module <a href="../../crypto/index.html">crypto</a>::<span class="mod">aead</span></h1><a class="src" href="../../src/crypto/aead.fr.html#1">source</a></div>
+<div class="docblock"><p>Authenticated encryption with associated data (AEAD).</p>
+<p>The ciphers (<a href="../../crypto/aes_gcm/index.html"><code>crate::aes_gcm</code></a>,
+<a href="../../crypto/chacha20poly1305/index.html"><code>crate::chacha20poly1305</code></a>) are made with
+<a href="../../crypto/aead/trait.KeyInit.html#tymethod.new_from_slice"><code>KeyInit::new_from_slice</code></a>
+and used through <a href="../../crypto/aead/trait.Aead.html"><code>Aead</code></a> (the ciphertext with
+the tag appended) or <a href="../../crypto/aead/trait.AeadInPlace.html"><code>AeadInPlace</code></a>
+(a buffer and a detached tag). Decryption checks the tag: a modified
+ciphertext, associated data or nonce makes it fail.</p>
+<p>Keys, nonces and tags are passed as byte slices; a key of the wrong
+length returns <code>InvalidLength</code>, and a nonce of the wrong length returns
+<code>Error</code>.</p>
+<h2 id="security"><a class="anchor" href="#security">§</a>Security</h2>
+<p>A nonce must never be used twice with the same key.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> crypto::{
+    aead::{Aead, KeyInit, Payload},
+    aes_gcm::Aes256Gcm,
+};
+
+<span class="kw">let</span> key = [<span class="number">7u8</span>; <span class="number">32</span>];
+<span class="kw">let</span> nonce = [<span class="number">1u8</span>; <span class="number">12</span>]; <span class="comment">// unique per message</span>
+<span class="kw">let</span> cipher = Aes256Gcm::new_from_slice(&amp;key).unwrap();
+<span class="kw">let</span> ct = cipher
+    .encrypt(
+        &amp;nonce,
+        Payload {
+            msg: <span class="string">b&quot;plaintext&quot;</span>,
+            aad: <span class="string">b&quot;header&quot;</span>,
+        },
+    )
+    .unwrap();
+<span class="macro">assert_eq</span>!(ct.len(), <span class="number">9</span> + <span class="number">16</span>); <span class="comment">// the ciphertext, then the tag</span>
+
+<span class="kw">let</span> pt = cipher
+    .decrypt(
+        &amp;nonce,
+        Payload {
+            msg: ct.as_slice(),
+            aad: <span class="string">b&quot;header&quot;</span>,
+        },
+    )
+    .unwrap();
+<span class="macro">assert_eq</span>!(pt, <span class="string">b&quot;plaintext&quot;</span>);
+<span class="macro">assert</span>!(cipher
+        .decrypt(
+            &amp;nonce,
+            Payload {
+                msg: ct.as_slice(),
+                aad: <span class="string">b&quot;other&quot;</span>,
+            },
+        )
+        .is_err());</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Error.html">Error</a></dt><dd>The error of encryption or decryption: a nonce of the wrong length, or
+a ciphertext that does not authenticate.</dd>
+<dt><a class="struct" href="struct.InvalidLength.html">InvalidLength</a></dt><dd>The error returned for a key of the wrong length.</dd>
+<dt><a class="struct" href="struct.Payload.html">Payload</a></dt><dd>A message and its associated data, for <a href="../../crypto/aead/trait.Aead.html#tymethod.encrypt"><code>Aead::encrypt</code></a> and
+<a href="../../crypto/aead/trait.Aead.html#tymethod.decrypt"><code>Aead::decrypt</code></a>.</dd>
+</dl>
+<h2 id="traits" class="section">Traits</h2>
+<dl class="items">
+<dt><a class="trait" href="trait.Aead.html">Aead</a></dt><dd>Encryption to a new buffer: the ciphertext, then the tag.</dd>
+<dt><a class="trait" href="trait.AeadInPlace.html">AeadInPlace</a></dt><dd>Encryption and decryption in place: the ciphertext replaces the
+plaintext in a buffer, and the tag is apart.</dd>
+<dt><a class="trait" href="trait.KeyInit.html">KeyInit</a></dt><dd>A cipher made from a key.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="crypto" data-fero-registry-vers="0.1.4" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

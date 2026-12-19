@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crypto::nat - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../crypto/index.html">crypto</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3 class="location">Module nat</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+<h3><a href="../../crypto/index.html">In crypto</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Module <a href="../../crypto/index.html">crypto</a>::<span class="mod">nat</span></h1><a class="src" href="../../src/crypto/nat.fr.html#1">source</a></div>
+<div class="docblock"><p>Arithmetic modulo an odd number (RSA's n, the NIST curves' p and n):
+numbers as little-endian 64-bit limbs, as many as the modulus has,
+multiplied in Montgomery form (two passes of <code>z += x * y</code> per limb,
+with full multiplication and table lookups in assembly on arm64 and
+amd64; elsewhere CIOS with <code>u64::widening_mul</code> and carries by
+comparison). Operations are constant-time except for <code>pow</code>, whose
+exponent bits determine the steps (exponents are public here: RSA's
+<code>e</code>, <code>p - 2</code>, <code>n - 2</code>).</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> crypto::nat::Modulus;
+
+<span class="kw">let</span> m = Modulus::new(<span class="string">b&quot;\x61&quot;</span>); <span class="comment">// 97</span>
+<span class="kw">let</span> a = m.from_be(<span class="string">b&quot;\x05&quot;</span>).unwrap();
+<span class="kw">let</span> b = m.from_be(<span class="string">b&quot;\x5f&quot;</span>).unwrap(); <span class="comment">// 95</span>
+<span class="macro">assert_eq</span>!(m.to_be(m.add(&amp;a, &amp;b).as_slice()), <span class="string">b&quot;\x03&quot;</span>); <span class="comment">// 100 mod 97</span>
+
+<span class="comment">// 5^3 mod 97 = 28, in Montgomery form.</span>
+<span class="kw">let</span> x = m.to_mont(&amp;a);
+<span class="kw">let</span> y = m.from_mont(m.pow(&amp;x, <span class="string">b&quot;\x03&quot;</span>).as_slice());
+<span class="macro">assert_eq</span>!(m.to_be(&amp;y), <span class="string">b&quot;\x1c&quot;</span>);</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Modulus.html">Modulus</a></dt><dd>An odd modulus and what Montgomery multiplication needs of it.</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.add_wide.html">add_wide</a></dt><dd>a + b (b no longer than a): a.len() limbs (the caller knows it fits).</dd>
+<dt><a class="fn" href="fn.mul_wide.html">mul_wide</a></dt><dd>a * b (little-endian limbs): a.len() + b.len() limbs. Constant-time.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="crypto" data-fero-registry-vers="0.1.4" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

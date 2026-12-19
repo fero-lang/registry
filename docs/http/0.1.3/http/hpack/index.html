@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>http::hpack - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../http/index.html">http</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3 class="location">Module hpack</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+</ul>
+<h3><a href="../../http/index.html">In http</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Module <a href="../../http/index.html">http</a>::<span class="mod">hpack</span></h1><a class="src" href="../../src/http/hpack/mod.fr.html#1">source</a></div>
+<div class="docblock"><p>HPACK, the header compression format of HTTP/2 (RFC 7541).</p>
+<p>An <a href="../../http/hpack/struct.Encoder.html"><code>Encoder</code></a> writes header fields as header blocks and a <a href="../../http/hpack/struct.Decoder.html"><code>Decoder</code></a>
+reads them back; each keeps a dynamic table of recent fields, so one
+encoder and one decoder serve each direction of a connection. The HTTP/2
+client and server of <a href="../../http/index.html"><code>crate</code></a> use it; it is public for tools that
+speak HTTP/2 themselves.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> http::hpack::{Decoder, Encoder, HeaderField};
+
+<span class="kw">let</span> <span class="kw">mut</span> e = Encoder::new();
+<span class="kw">let</span> <span class="kw">mut</span> block: Vec&lt;u8&gt; = Vec::new();
+e.write_field(&amp;<span class="kw">mut</span> block, &amp;HeaderField::new(<span class="string">&quot;:method&quot;</span>, <span class="string">&quot;GET&quot;</span>));
+e.write_field(&amp;<span class="kw">mut</span> block, &amp;HeaderField::new(<span class="string">&quot;user-agent&quot;</span>, <span class="string">&quot;fero&quot;</span>));
+
+<span class="kw">let</span> <span class="kw">mut</span> d = Decoder::new(<span class="number">4096</span>);
+<span class="kw">let</span> fields = d.decode_full(block.as_slice()).unwrap();
+<span class="macro">assert_eq</span>!(fields.len(), <span class="number">2</span>);
+<span class="macro">assert_eq</span>!(&amp;fields[<span class="number">0</span>], &amp;HeaderField::new(<span class="string">&quot;:method&quot;</span>, <span class="string">&quot;GET&quot;</span>));
+<span class="macro">assert_eq</span>!(fields[<span class="number">1</span>].value.as_str(), <span class="string">&quot;fero&quot;</span>);</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Decoder.html">Decoder</a></dt><dd>Reads header blocks, keeping its dynamic table as the peer's encoder
+does.</dd>
+<dt><a class="struct" href="struct.DecodingError.html">DecodingError</a></dt><dd>An error decoding a header block.</dd>
+<dt><a class="struct" href="struct.Encoder.html">Encoder</a></dt><dd>An HPACK encoder: writes header fields as header blocks, keeping its
+dynamic table as the peer's decoder will.</dd>
+<dt><a class="struct" href="struct.HeaderField.html">HeaderField</a></dt><dd>A header field: a name and a value.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="http" data-fero-registry-vers="0.1.3" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

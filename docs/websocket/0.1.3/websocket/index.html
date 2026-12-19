@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>websocket - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../websocket/index.html">websocket</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<ul class="block">
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Crate <span class="mod">websocket</span></h1><a class="src" href="../src/websocket/lib.fr.html#1">source</a></div>
+<div class="docblock"><p>Async RFC 6455 WebSocket client and server over TCP and TLS.</p>
+<p>This crate provides:</p>
+<ul>
+<li><a href="../websocket/fn.connect.html"><code>connect</code></a> and <a href="../websocket/fn.connect_with_config.html"><code>connect_with_config</code></a> to establish client connections
+over <code>ws://</code> (plain TCP) and <code>wss://</code> (TLS over TCP), returning a
+<a href="../websocket/struct.WebSocket.html"><code>WebSocket&lt;Stream&gt;</code></a> and <a href="../websocket/struct.HandshakeResponse.html"><code>HandshakeResponse</code></a>.</li>
+<li><a href="../websocket/fn.client_async.html"><code>client_async</code></a> to perform a client handshake over any <code>AsyncRead + AsyncWrite + Unpin</code> stream.</li>
+<li><a href="../websocket/fn.accept.html"><code>accept</code></a>, <a href="../websocket/fn.accept_with_config.html"><code>accept_with_config</code></a>, and <a href="../websocket/fn.accept_hdr.html"><code>accept_hdr</code></a> to accept server
+connections over any async stream, with optional request header
+inspection, subprotocol selection, or handshake rejection.</li>
+<li><a href="../websocket/struct.WebSocket.html"><code>WebSocket</code></a> for reading and sending <a href="../websocket/enum.Message.html"><code>Message</code></a> values with automatic
+fragment reassembly, interleaved control frame handling, UTF-8 validation,
+configurable size limits (<a href="../websocket/struct.Config.html"><code>Config</code></a>), automatic Pong responses, and Clean
+Close handshakes.</li>
+</ul>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<p>Client:</p>
+<pre class="fero"><code><span class="kw">use</span> websocket::{Message, connect};
+
+<span class="kw">async</span> <span class="kw">fn</span> echo_client() -&gt; Result&lt;(), websocket::Error&gt; {
+    <span class="kw">let</span> (<span class="kw">mut</span> ws, _resp) = connect(<span class="string">&quot;wss://echo.example.com/ws&quot;</span>).<span class="kw">await</span>?;
+    ws.send_text(<span class="string">&quot;hello&quot;</span>).<span class="kw">await</span>?;
+    <span class="kw">if</span> <span class="kw">let</span> Some(Message::Text(reply)) = ws.read().<span class="kw">await</span>? {
+        <span class="macro">println</span>!(<span class="string">&quot;{}&quot;</span>, reply);
+    }
+    ws.close(None).<span class="kw">await</span>?;
+    Ok(())
+}</code></pre>
+<p>Server:</p>
+<pre class="fero"><code><span class="kw">use</span> std::net::TcpListener;
+
+<span class="kw">use</span> websocket::{Message, accept};
+
+<span class="kw">async</span> <span class="kw">fn</span> echo_server() -&gt; Result&lt;(), websocket::Error&gt; {
+    <span class="kw">let</span> listener = TcpListener::bind(<span class="string">&quot;127.0.0.1:8080&quot;</span>).<span class="kw">await</span>?;
+    <span class="kw">let</span> (tcp, _) = listener.accept().<span class="kw">await</span>?;
+    <span class="kw">let</span> <span class="kw">mut</span> ws = accept(tcp).<span class="kw">await</span>?;
+    <span class="kw">while</span> <span class="kw">let</span> Some(msg) = ws.read().<span class="kw">await</span>? {
+        <span class="kw">if</span> <span class="kw">let</span> Message::Text(text) = msg {
+            ws.send_text(text.as_str()).<span class="kw">await</span>?;
+        }
+    }
+    Ok(())
+}</code></pre>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<dl class="items">
+<dt><a class="mod" href="close_code/index.html">close_code</a></dt><dd>Standard RFC 6455 WebSocket close status codes.</dd>
+</dl>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.ClientRequest.html">ClientRequest</a></dt><dd>Configuration for a client WebSocket opening handshake.</dd>
+<dt><a class="struct" href="struct.CloseFrame.html">CloseFrame</a></dt><dd>The status code and UTF-8 reason payload of a WebSocket Close frame.</dd>
+<dt><a class="struct" href="struct.Config.html">Config</a></dt><dd>Configuration for a <a href="../websocket/struct.WebSocket.html"><code>WebSocket</code></a> connection.</dd>
+<dt><a class="struct" href="struct.HandshakeResponse.html">HandshakeResponse</a></dt><dd>The server's HTTP <code>101 Switching Protocols</code> response to a client handshake.</dd>
+<dt><a class="struct" href="struct.ServerRequest.html">ServerRequest</a></dt><dd>A client's HTTP Upgrade request inspected by a server during
+<a href="../websocket/fn.accept_hdr.html"><code>accept_hdr</code></a>.</dd>
+<dt><a class="struct" href="struct.WebSocket.html">WebSocket</a></dt><dd>An asynchronous RFC 6455 WebSocket connection over an arbitrary async
+stream.</dd>
+</dl>
+<h2 id="enums" class="section">Enums</h2>
+<dl class="items">
+<dt><a class="enum" href="enum.Error.html">Error</a></dt><dd>Errors that can occur during a WebSocket handshake or connection.</dd>
+<dt><a class="enum" href="enum.Message.html">Message</a></dt><dd>A WebSocket message exchanged over a connection.</dd>
+<dt><a class="enum" href="enum.Role.html">Role</a></dt><dd>The endpoint role of a WebSocket connection, controlling frame masking.</dd>
+<dt><a class="enum" href="enum.Stream.html">Stream</a></dt><dd>Transport stream returned by <a href="../websocket/fn.connect.html"><code>connect</code></a> and <a href="../websocket/fn.connect_with_config.html"><code>connect_with_config</code></a>:
+either a plain TCP socket (<code>ws://</code>) or a TLS-encrypted TCP socket
+(<code>wss://</code>).</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.accept.html">accept</a></dt><dd>Accepts an incoming server-side WebSocket connection with default
+<a href="../websocket/struct.Config.html"><code>Config</code></a>.</dd>
+<dt><a class="fn" href="fn.accept_hdr.html">accept_hdr</a></dt><dd>Accepts an incoming server-side WebSocket connection while letting
+<code>on_request</code> inspect the client's HTTP Upgrade request.</dd>
+<dt><a class="fn" href="fn.accept_with_config.html">accept_with_config</a></dt><dd>Accepts an incoming server-side WebSocket connection with the given
+<a href="../websocket/struct.Config.html"><code>Config</code></a>.</dd>
+<dt><a class="fn" href="fn.client_async.html">client_async</a></dt><dd>Performs an RFC 6455 client opening handshake over an already-connected
+async stream <code>S</code>.</dd>
+<dt><a class="fn" href="fn.connect.html">connect</a></dt><dd>Connects to a <code>ws://</code> or <code>wss://</code> WebSocket URL using default <a href="../websocket/struct.Config.html"><code>Config</code></a>.</dd>
+<dt><a class="fn" href="fn.connect_with_config.html">connect_with_config</a></dt><dd>Connects to a WebSocket server with custom request headers, subprotocols,
+and <a href="../websocket/struct.Config.html"><code>Config</code></a>.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="websocket" data-fero-registry-vers="0.1.3" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>
