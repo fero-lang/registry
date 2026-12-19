@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tui::terminal - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../tui/index.html">tui</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3 class="location">Module terminal</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+</ul>
+<h3><a href="../../tui/index.html">In tui</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Module <a href="../../tui/index.html">tui</a>::<span class="mod">terminal</span></h1><a class="src" href="../../src/tui/terminal.fr.html#1">source</a></div>
+<div class="docblock"><p>Double-buffered <a href="../../tui/terminal/struct.Terminal.html"><code>Terminal</code></a> driver and per-frame <a href="../../tui/terminal/struct.Frame.html"><code>Frame</code></a> rendering view.</p>
+<p><a href="../../tui/terminal/struct.Terminal.html"><code>Terminal</code></a> maintains two <a href="../../tui/buffer/struct.Buffer.html"><code>Buffer</code></a>s (previous and current), renders user
+widgets into the current buffer via <a href="../../tui/terminal/struct.Terminal.html#method.draw"><code>Terminal::draw</code></a>, diffs against the
+previous frame with <a href="../../tui/buffer/struct.Buffer.html#method.diff"><code>Buffer::diff</code></a>, and flushes only the changed cells to
+its <a href="../../tui/backend/trait.Backend.html"><code>Backend</code></a>.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> tui::backend::TestBackend;
+<span class="kw">use</span> tui::terminal::Terminal;
+<span class="kw">use</span> tui::widgets::{Block, Paragraph};
+
+<span class="kw">let</span> <span class="kw">mut</span> terminal = Terminal::new(TestBackend::new(<span class="number">12</span>, <span class="number">3</span>)).unwrap();
+terminal
+    .draw(|frame| {
+        <span class="kw">let</span> area = frame.area();
+        <span class="kw">let</span> p = Paragraph::new(<span class="string">&quot;Hi!&quot;</span>).block(Block::bordered());
+        frame.render_widget(p, area);
+    })
+    .unwrap();
+
+terminal.backend().assert_buffer_lines(&amp;[
+    <span class="string">&quot;┌──────────┐&quot;</span>,
+    <span class="string">&quot;│Hi!       │&quot;</span>,
+    <span class="string">&quot;└──────────┘&quot;</span>,
+]);</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Frame.html">Frame</a></dt><dd>Mutable view into the current frame's <a href="../../tui/buffer/struct.Buffer.html"><code>Buffer</code></a> passed to the callback of
+<a href="../../tui/terminal/struct.Terminal.html#method.draw"><code>Terminal::draw</code></a>.</dd>
+<dt><a class="struct" href="struct.Terminal.html">Terminal</a></dt><dd>Double-buffered TUI terminal controller generic over any <a href="../../tui/backend/trait.Backend.html"><code>Backend</code></a>.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="tui" data-fero-registry-vers="0.1.0" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

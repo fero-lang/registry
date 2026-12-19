@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ignore - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../ignore/index.html">ignore</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<ul class="block">
+<li><a href="#reexports">Re-exports</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Crate <span class="mod">ignore</span></h1><a class="src" href="../src/ignore/lib.fr.html#1">source</a></div>
+<div class="docblock"><p>Fast, <code>.gitignore</code>-aware single-threaded and multi-threaded directory
+walking.</p>
+<p><code>ignore</code> combines a standards-compliant <code>gitignore(5)</code> matcher (backed by
+<code>glob::GlobSet</code>) with both a lazy single-threaded iterator (<a href="../ignore/struct.Walk.html"><code>Walk</code></a>) and
+a low-contention parallel directory walker (<a href="../ignore/struct.WalkParallel.html"><code>WalkParallel</code></a>).</p>
+<h2 id="filter-precedence"><a class="anchor" href="#filter-precedence">§</a>Filter Precedence</h2>
+<p>From highest to lowest precedence during directory traversal:</p>
+<ol>
+<li><strong>Overrides</strong> (<a href="../ignore/struct.WalkBuilder.html#structfield.overrides"><code>WalkBuilder::overrides</code></a>, built with
+<a href="../ignore/overrides/struct.OverrideBuilder.html"><code>OverrideBuilder</code></a>)</li>
+<li><strong>Hidden files</strong> (<a href="../ignore/struct.WalkBuilder.html#structfield.hidden"><code>WalkBuilder::hidden</code></a>, enabled by default)</li>
+<li><strong>Custom ignore files</strong> (<a href="../ignore/struct.WalkBuilder.html#method.add_custom_ignore_filename"><code>WalkBuilder::add_custom_ignore_filename</code></a>)</li>
+<li><strong><code>.ignore</code> files</strong> (<a href="../ignore/struct.WalkBuilder.html#structfield.ignore"><code>WalkBuilder::ignore</code></a>, overrides <code>.gitignore</code> in
+the same directory)</li>
+<li><strong><code>.gitignore</code> files</strong> (<a href="../ignore/struct.WalkBuilder.html#structfield.git_ignore"><code>WalkBuilder::git_ignore</code></a>, from the deepest
+directory up to the enclosing git repository root)</li>
+<li><strong><code>.git/info/exclude</code></strong> (<a href="../ignore/struct.WalkBuilder.html#structfield.git_exclude"><code>WalkBuilder::git_exclude</code></a>)</li>
+<li><strong>Global gitignore</strong> (<a href="../ignore/struct.WalkBuilder.html#structfield.git_global"><code>WalkBuilder::git_global</code></a>, via <code>dirs::config_dir</code>
+or <code>$HOME/.gitignore_global</code>)</li>
+</ol>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<p>Matching paths directly with <a href="../ignore/gitignore/struct.GitignoreBuilder.html"><code>gitignore::GitignoreBuilder</code></a>:</p>
+<pre class="fero"><code><span class="kw">use</span> std::path::Path;
+
+<span class="kw">use</span> ignore::gitignore::GitignoreBuilder;
+
+<span class="kw">let</span> <span class="kw">mut</span> builder = GitignoreBuilder::new(Path::new(<span class="string">&quot;/project&quot;</span>));
+builder.add_line(None, <span class="string">&quot;*.log&quot;</span>).unwrap();
+builder.add_line(None, <span class="string">&quot;!keep.log&quot;</span>).unwrap();
+builder.add_line(None, <span class="string">&quot;target/&quot;</span>).unwrap();
+<span class="kw">let</span> gi = builder.build().unwrap();
+
+<span class="macro">assert</span>!(gi.matched(Path::new(<span class="string">&quot;/project/debug.log&quot;</span>), <span class="kw-2">false</span>).is_ignore());
+<span class="macro">assert</span>!(gi.matched(Path::new(<span class="string">&quot;/project/keep.log&quot;</span>), <span class="kw-2">false</span>).is_whitelist());
+<span class="macro">assert</span>!(gi.matched(Path::new(<span class="string">&quot;/project/target&quot;</span>), <span class="kw-2">true</span>).is_ignore());
+<span class="macro">assert</span>!(gi.matched(Path::new(<span class="string">&quot;/project/target&quot;</span>), <span class="kw-2">false</span>).is_none());</code></pre>
+<p>Walking a directory tree with <a href="../ignore/struct.WalkBuilder.html"><code>WalkBuilder</code></a>:</p>
+<pre class="fero"><code><span class="kw">use</span> std::path::Path;
+
+<span class="kw">use</span> ignore::{WalkBuilder, WalkState};
+
+<span class="comment">// Single-threaded walk</span>
+<span class="kw">for</span> result <span class="kw">in</span> WalkBuilder::new(Path::new(<span class="string">&quot;.&quot;</span>)).build() {
+    <span class="kw">if</span> <span class="kw">let</span> Ok(entry) = result {
+        <span class="kw">let</span> _ = entry.path();
+    }
+}
+
+<span class="comment">// Parallel walk with early termination</span>
+WalkBuilder::new(Path::new(<span class="string">&quot;.&quot;</span>))
+    .threads(<span class="number">4</span>)
+    .build_parallel()
+    .visit(|result| {
+        <span class="kw">if</span> <span class="kw">let</span> Ok(entry) = result {
+            <span class="kw">if</span> entry.file_name() == <span class="string">&quot;fero.toml&quot;</span> {
+                <span class="kw">return</span> WalkState::Quit;
+            }
+        }
+        WalkState::Continue
+    });</code></pre>
+</div>
+<h2 id="reexports" class="section">Re-exports</h2>
+<ul class="reexports">
+<li><code><span class="kw">pub use</span> crate::gitignore::<a class="enum" href="../ignore/gitignore/enum.Match.html" title="enum ignore::ignore::gitignore::Match">Match</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::overrides::<a class="struct" href="../ignore/overrides/struct.Override.html" title="struct ignore::ignore::overrides::Override">Override</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::overrides::<a class="struct" href="../ignore/overrides/struct.OverrideBuilder.html" title="struct ignore::ignore::overrides::OverrideBuilder">OverrideBuilder</a>;</code></li>
+</ul>
+<h2 id="modules" class="section">Modules</h2>
+<dl class="items">
+<dt><a class="mod" href="gitignore/index.html">gitignore</a></dt><dd><code>.gitignore</code> rule parser and matcher.</dd>
+<dt><a class="mod" href="overrides/index.html">overrides</a></dt><dd>Higher-precedence glob overrides (include/exclude filters).</dd>
+</dl>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.DirEntry.html">DirEntry</a></dt><dd>A directory entry yielded by <a href="../ignore/struct.Walk.html"><code>Walk</code></a> or <a href="../ignore/struct.WalkParallel.html"><code>WalkParallel</code></a>.</dd>
+<dt><a class="struct" href="struct.Walk.html">Walk</a></dt><dd>A single-threaded, <code>.gitignore</code>-aware directory iterator built by
+<a href="../ignore/struct.WalkBuilder.html#method.build"><code>WalkBuilder::build</code></a>.</dd>
+<dt><a class="struct" href="struct.WalkBuilder.html">WalkBuilder</a></dt><dd>Configures and builds a single-threaded <a href="../ignore/struct.Walk.html"><code>Walk</code></a> or parallel
+<a href="../ignore/struct.WalkParallel.html"><code>WalkParallel</code></a> directory traversal.</dd>
+<dt><a class="struct" href="struct.WalkParallel.html">WalkParallel</a></dt><dd>A multi-threaded, <code>.gitignore</code>-aware directory walker built by
+<a href="../ignore/struct.WalkBuilder.html#method.build_parallel"><code>WalkBuilder::build_parallel</code></a>.</dd>
+</dl>
+<h2 id="enums" class="section">Enums</h2>
+<dl class="items">
+<dt><a class="enum" href="enum.Error.html">Error</a></dt><dd>An error that can occur while parsing ignore files or walking directories.</dd>
+<dt><a class="enum" href="enum.WalkState.html">WalkState</a></dt><dd>Controls whether a parallel walk continues, skips a directory's subtree, or
+terminates early.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="ignore" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

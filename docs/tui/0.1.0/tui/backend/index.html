@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tui::backend - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../tui/index.html">tui</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3 class="location">Module backend</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#traits">Traits</a></li>
+</ul>
+<h3><a href="../../tui/index.html">In tui</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Module <a href="../../tui/index.html">tui</a>::<span class="mod">backend</span></h1><a class="src" href="../../src/tui/backend.fr.html#1">source</a></div>
+<div class="docblock"><p>Rendering backends: the <a href="../../tui/backend/trait.Backend.html"><code>Backend</code></a> trait, minimal-ANSI <a href="../../tui/backend/struct.TermBackend.html"><code>TermBackend</code></a>,
+and deterministic in-memory <a href="../../tui/backend/struct.TestBackend.html"><code>TestBackend</code></a> for snapshot testing.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> tui::{
+    backend::{Backend, TermBackend},
+    buffer::Buffer,
+    layout::Rect,
+    style::{Color, Style},
+};
+
+<span class="kw">let</span> prev = Buffer::empty(Rect::new(<span class="number">0</span>, <span class="number">0</span>, <span class="number">10</span>, <span class="number">1</span>));
+<span class="kw">let</span> <span class="kw">mut</span> next = Buffer::empty(Rect::new(<span class="number">0</span>, <span class="number">0</span>, <span class="number">10</span>, <span class="number">1</span>));
+next.set_string(<span class="number">0</span>, <span class="number">0</span>, <span class="string">&quot;Hello&quot;</span>, Style::new().fg(Color::Green));
+
+<span class="kw">let</span> updates = prev.diff(&amp;next);
+<span class="kw">let</span> <span class="kw">mut</span> out: Vec&lt;u8&gt; = Vec::new();
+<span class="kw">let</span> <span class="kw">mut</span> backend = TermBackend::with_size(&amp;<span class="kw">mut</span> out, <span class="number">10</span>, <span class="number">1</span>);
+backend.draw(&amp;updates).unwrap();
+backend.flush().unwrap();
+
+<span class="kw">let</span> text = String::from_utf8(out).unwrap();
+<span class="macro">assert</span>!(text.starts_with(term::SYNC_UPDATE_BEGIN));
+<span class="macro">assert</span>!(text.ends_with(term::SYNC_UPDATE_END));
+<span class="macro">assert</span>!(text.contains(<span class="string">&quot;Hello&quot;</span>));</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.TermBackend.html">TermBackend</a></dt><dd>ANSI terminal backend wrapping any <code>std::io::Write</code> sink.</dd>
+<dt><a class="struct" href="struct.TestBackend.html">TestBackend</a></dt><dd>Deterministic in-memory <a href="../../tui/backend/trait.Backend.html"><code>Backend</code></a> backed by a <a href="../../tui/buffer/struct.Buffer.html"><code>Buffer</code></a>, designed for
+unit and snapshot testing of widgets and full TUI applications.</dd>
+</dl>
+<h2 id="traits" class="section">Traits</h2>
+<dl class="items">
+<dt><a class="trait" href="trait.Backend.html">Backend</a></dt><dd>Abstraction over a cell-grid rendering target (ANSI terminal, in-memory test
+buffer, or custom frontend).</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="tui" data-fero-registry-vers="0.1.0" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>
