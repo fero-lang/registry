@@ -11,7 +11,12 @@
 <div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
 <h3 class="location">Module js</h3>
 <ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#traits">Traits</a></li>
 <li><a href="#functions">Functions</a></li>
+<li><a href="#attributes">Attribute Macros</a></li>
+<li><a href="#derives">Derive Macros</a></li>
 </ul>
 <h3><a href="../../std/index.html">In std</a></h3>
 </nav>
@@ -20,31 +25,67 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title">Module <a href="../../std/index.html">std</a>::<span class="mod">js</span></h1><a class="src" href="../../src/std/js/mod.fr.html#1">source</a></div>
-<div class="docblock"><p>Interoperability with JavaScript for <code>js-wasm32</code> targets: [<code>Value</code>]
+<div class="docblock"><p>Interoperability with JavaScript for <code>js-wasm32</code> targets: <a href="../../std/js/struct.Value.html"><code>Value</code></a>
 represents any JS value (number, string, object, function, etc.), and
-[<code>Func</code>] exposes a Fero closure to JavaScript.</p>
+<a href="../../std/js/struct.Func.html"><code>Func</code></a> exposes a Fero closure to JavaScript.</p>
 <p>Calls are synchronous; a JS function that returns a Promise returns it as a
-[<code>Value</code>] (or [<code>Promise&lt;T&gt;</code>], which can be <code>.await</code>ed or waited on with
-[<code>Promise::wait</code>]). A JS exception thrown by [<code>Value::call</code>],
-[<code>Value::invoke</code>] or [<code>Value::new</code>] panics with the exception's message.</p>
+<a href="../../std/js/struct.Value.html"><code>Value</code></a> (or <a href="../../std/js/struct.Promise.html"><code>Promise&lt;T&gt;</code></a>, which can be <code>.await</code>ed or waited on with
+<a href="../../std/js/struct.Promise.html#method.wait"><code>Promise::wait</code></a>). A JS exception thrown by <a href="../../std/js/struct.Value.html#method.call"><code>Value::call</code></a>,
+<a href="../../std/js/struct.Value.html#method.invoke"><code>Value::invoke</code></a> or <a href="../../std/js/struct.Value.html#method.new"><code>Value::new</code></a> panics with the exception's message.</p>
 <p>A library built for js-wasm32 exports functions to JS with
-<a href="../../std/js/fn.wasm_export.html"><code>wasm_export</code></a> (docs/wasm-bindgen.md): their parameters and results
-convert with [<code>ToJs</code>] and [<code>FromJs</code>]. Elsewhere <code>#[wasm_export]</code> adds
+<a href="../../std/js/attr.wasm_export.html"><code>wasm_export</code></a> (docs/wasm-bindgen.md): their parameters and results
+convert with <a href="../../std/js/derive.ToJs.html"><code>ToJs</code></a> and <a href="../../std/js/derive.FromJs.html"><code>FromJs</code></a>. Elsewhere <code>#[wasm_export]</code> adds
 nothing, so the same code builds and tests natively.</p>
 </div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Func.html">Func</a> <span class="cfg-badge">js-wasm32</span></dt><dd>A Fero function exposed to JavaScript: JS invokes it with <code>this</code> and an
+argument list and receives its return value. It stays callable until
+<a href="../../std/js/struct.Func.html#method.release"><code>Func::release</code></a>.</dd>
+<dt><a class="struct" href="struct.JsError.html">JsError</a> <span class="cfg-badge">js-wasm32</span></dt><dd>An error an exported function gives JS: the call throws a JS <code>Error</code>
+with its message (a <code>TypeError</code> for an argument JS gave wrongly).</dd>
+<dt><a class="struct" href="struct.Promise.html">Promise</a> <span class="cfg-badge">js-wasm32</span></dt><dd>A JS Promise of a <code>T</code>: what a JS function returning one gives
+(#[wasm_import]); implements <a href="../../std/future/trait.Future.html"><code>Future</code></a> (so it can be <code>.await</code>ed) and
+<a href="../../std/js/struct.Promise.html#method.wait"><code>wait</code></a> drives the runtime until it settles.</dd>
+<dt><a class="struct" href="struct.Value.html">Value</a> <span class="cfg-badge">js-wasm32</span></dt><dd>A JavaScript value.</dd>
+</dl>
+<h2 id="enums" class="section">Enums</h2>
+<dl class="items">
+<dt><a class="enum" href="enum.Type.html">Type</a> <span class="cfg-badge">js-wasm32</span></dt><dd>The type of a <a href="../../std/js/struct.Value.html"><code>Value</code></a>, as JavaScript's typeof (with null apart).</dd>
+</dl>
+<h2 id="traits" class="section">Traits</h2>
+<dl class="items">
+<dt><a class="trait" href="trait.FromJs.html">FromJs</a> <span class="cfg-badge">js-wasm32</span></dt><dd>A JS value as a fero value, or an error if it is not one.</dd>
+<dt><a class="trait" href="trait.ToJs.html">ToJs</a> <span class="cfg-badge">js-wasm32</span></dt><dd>A fero value as a JS value.</dd>
+</dl>
 <h2 id="functions" class="section">Functions</h2>
 <dl class="items">
-<dt><a class="fn" href="fn.wasm_export.html">wasm_export</a></dt><dd>Exports to JS (on js-wasm32; elsewhere it adds nothing) a function, a
+<dt><a class="fn" href="fn.copy_bytes_to_fero.html">copy_bytes_to_fero</a> <span class="cfg-badge">js-wasm32</span></dt><dd>Copies the bytes of src (a Uint8Array or Uint8ClampedArray) to dst: how
+many (the shorter of the two lengths).</dd>
+<dt><a class="fn" href="fn.copy_bytes_to_js.html">copy_bytes_to_js</a> <span class="cfg-badge">js-wasm32</span></dt><dd>Copies src to dst (a Uint8Array or Uint8ClampedArray): how many bytes.</dd>
+<dt><a class="fn" href="fn.global.html">global</a> <span class="cfg-badge">js-wasm32</span></dt><dd>The JavaScript global object (globalThis: window in a page).</dd>
+<dt><a class="fn" href="fn.module.html">module</a> <span class="cfg-badge">js-wasm32</span></dt><dd>The ES module spec (as #[wasm_import(module = &quot;...&quot;)] names it), which
+the library's generated JS imports.</dd>
+</dl>
+<h2 id="attributes" class="section">Attribute Macros</h2>
+<dl class="items">
+<dt><a class="attr" href="attr.wasm_export.html">wasm_export</a></dt><dd>Exports to JS (on js-wasm32; elsewhere it adds nothing) a function, a
 struct (a JS class) or the <code>pub</code> functions of an <code>impl</code> block (the
 class's methods). The module's generated JS (<code>fero build --target js-wasm32</code> writes <code>&lt;name&gt;.js</code> and <code>&lt;name&gt;.d.ts</code> next to <code>&lt;name&gt;.wasm</code>)
-exports them converting arguments ([<code>FromJs</code>]) and results ([<code>ToJs</code>]); a
+exports them converting arguments (<a href="../../std/js/derive.FromJs.html"><code>FromJs</code></a>) and results (<a href="../../std/js/derive.ToJs.html"><code>ToJs</code></a>); a
 result <code>Err</code> throws an <code>Error</code> with its message.</dd>
-<dt><a class="fn" href="fn.wasm_import.html">wasm_import</a></dt><dd>Implements an <code>extern &quot;js&quot;</code> block's declarations (on js-wasm32): each
+<dt><a class="attr" href="attr.wasm_import.html">wasm_import</a></dt><dd>Implements an <code>extern &quot;js&quot;</code> block's declarations (on js-wasm32): each
 <code>fn</code> calls the JS function of its name, converting its arguments
-([<code>ToJs</code>]) and its result ([<code>FromJs</code>]; a JS exception, or a result of
+(<a href="../../std/js/derive.ToJs.html"><code>ToJs</code></a>) and its result (<a href="../../std/js/derive.FromJs.html"><code>FromJs</code></a>; a JS exception, or a result of
 another type, panics); each <code>type Name;</code> is a struct holding a JS value.</dd>
+</dl>
+<h2 id="derives" class="section">Derive Macros</h2>
+<dl class="items">
+<dt><a class="derive" href="derive.FromJs.html">FromJs</a></dt><dd><code>#[derive(FromJs)]</code>: converts a JS object directly to a struct field by
+field.</dd>
+<dt><a class="derive" href="derive.ToJs.html">ToJs</a></dt><dd><code>#[derive(ToJs)]</code>: converts a struct directly to a JS object field by field.</dd>
 </dl>
 </section>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.7.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.8.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
 </body></html>

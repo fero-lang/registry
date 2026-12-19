@@ -84,6 +84,7 @@ var SEARCH_INDEX = [
 ["Index","trait","json","What Value::get and Value::get_mut take (serde_json's value::Index): a key (&str, String, &String) for an object's member, a usize for an array's element.","json/trait.Index.html"],
 ["index_into","method","json::Index","The member or element of v it leads to, if any.","json/trait.Index.html#tymethod.index_into"],
 ["index_into_mut","method","json::Index","The member or element of v it leads to, if any, to change.","json/trait.Index.html#tymethod.index_into_mut"],
+["json","macro","json","Construct a Value from a JSON literal (serde_json's json!).","json/macro.json.html"],
 ["Deserializer","struct","json","A JSON deserializer, as serde_json's Deserializer: &mut Deserializer\u003cR> implements serde's Deserializer\u003c'de>(serde::Deserializer).","json/struct.Deserializer.html"],
 ["new","method","json::Deserializer","A deserializer of the text read gives.","json/struct.Deserializer.html#method.new"],
 ["end","method","json::Deserializer","Checks that only whitespace is left of the input (serde_json's Deserializer::end): to call after the last value.","json/struct.Deserializer.html#method.end"],

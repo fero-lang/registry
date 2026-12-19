@@ -164,4 +164,6 @@ var SEARCH_INDEX = [
 ["serialize_field","method","serde::ser::SerializeStructVariant","Serializes a struct variant field with its name.","serde/ser/trait.SerializeStructVariant.html#tymethod.serialize_field"],
 ["skip_field","method","serde::ser::SerializeStructVariant","Notes that the field key is left out (as #serde(skip_serializing_if = \"...\") does).","serde/ser/trait.SerializeStructVariant.html#method.skip_field"],
 ["end","method","serde::ser::SerializeStructVariant","Finishes the struct variant.","serde/ser/trait.SerializeStructVariant.html#tymethod.end"],
+["Deserialize","derive","serde","Derives Deserialize(crate::Deserialize) for a struct or enum.","serde/derive.Deserialize.html"],
+["Serialize","derive","serde","Derives Serialize(crate::Serialize) for a struct or enum.","serde/derive.Serialize.html"],
 ];

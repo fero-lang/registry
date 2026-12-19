@@ -3,7 +3,7 @@
   var results = document.getElementById("results");
   var content = document.getElementById("content");
   if (!input) return;
-  var KINDS = { mod: "mod", struct: "struct", enum: "enum", trait: "trait", fn: "fn", type: "type", constant: "constant", static: "static", derive: "derive", primitive: "primitive", method: "method" };
+  var KINDS = { mod: "mod", struct: "struct", enum: "enum", trait: "trait", fn: "fn", type: "type", constant: "constant", static: "static", macro: "macro", attr: "attr", derive: "derive", primitive: "primitive", method: "method" };
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function run(q) {
     q = q.trim().toLowerCase();
