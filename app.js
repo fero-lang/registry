@@ -63,6 +63,15 @@
       }
     });
   }
+  var times = document.querySelectorAll("time[datetime]");
+  for (var ti = 0; ti < times.length; ti++) {
+    var el = times[ti];
+    var d = new Date(el.getAttribute("datetime"));
+    if (!isNaN(d.getTime())) {
+      var pad = function (n) { return n < 10 ? "0" + n : "" + n; };
+      el.textContent = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    }
+  }
   var params = new URLSearchParams(location.search);
   if (params.get("search")) { input.value = params.get("search"); run(input.value); }
 })();
