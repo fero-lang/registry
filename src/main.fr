@@ -93,31 +93,24 @@ fn main() {
     let cli = Cli::parse();
     let res = match &cli.cmd {
         Cmd::Validate(a) => {
-            let root = a.root.clone().unwrap_or(".".to_string());
-            let base = a.base.clone().unwrap_or("origin/main".to_string());
-            let fero = a.fero.clone().unwrap_or("fero".to_string());
-            validate::validate_pr(root.as_str(), base.as_str(), fero.as_str(), a.skip_build)
+            let root = a.root.as_deref().unwrap_or(".");
+            let base = a.base.as_deref().unwrap_or("origin/main");
+            let fero = a.fero.as_deref().unwrap_or("fero");
+            validate::validate_pr(root, base, fero, a.skip_build)
         }
         Cmd::Publish(a) => {
-            let root = a.root.clone().unwrap_or(".".to_string());
-            let site_dir = a.site.clone().unwrap_or(".work/site".to_string());
-            let repo = a.repo.clone().unwrap_or("fero-lang/registry".to_string());
-            let fero = a.fero.clone().unwrap_or("fero".to_string());
-            publish::publish_pending(
-                root.as_str(),
-                site_dir.as_str(),
-                repo.as_str(),
-                fero.as_str(),
-                a.dry_run,
-                a.rebuild_docs,
-            )
-            .map(|_| ())
+            let root = a.root.as_deref().unwrap_or(".");
+            let site_dir = a.site.as_deref().unwrap_or(".work/site");
+            let repo = a.repo.as_deref().unwrap_or("fero-lang/registry");
+            let fero = a.fero.as_deref().unwrap_or("fero");
+            publish::publish_pending(root, site_dir, repo, fero, a.dry_run, a.rebuild_docs)
+                .map(|_| ())
         }
         Cmd::Site(a) => {
-            let root = a.root.clone().unwrap_or(".".to_string());
-            let site_dir = a.site.clone().unwrap_or(".work/site".to_string());
+            let root = a.root.as_deref().unwrap_or(".");
+            let site_dir = a.site.as_deref().unwrap_or(".work/site");
             let cats = match toml_util::load_categories(
-                model::join_path(root.as_str(), "categories.toml").as_str(),
+                model::join_path(root, "categories.toml").as_str(),
             ) {
                 Ok(c) => c,
                 Err(e) => {
@@ -125,18 +118,18 @@ fn main() {
                     process::exit(1);
                 }
             };
-            let crates = match model::load_all_crates(root.as_str()) {
+            let crates = match model::load_all_crates(root) {
                 Ok(c) => c,
                 Err(e) => {
                     eprintln!("error: {}", e);
                     process::exit(1);
                 }
             };
-            site::render_site(site_dir.as_str(), &crates, &cats)
+            site::render_site(site_dir, &crates, &cats)
         }
         Cmd::CheckCategories { root } => {
-            let r = root.clone().unwrap_or(".".to_string());
-            let p = model::join_path(r.as_str(), "categories.toml");
+            let r = root.as_deref().unwrap_or(".");
+            let p = model::join_path(r, "categories.toml");
             match toml_util::load_categories(p.as_str()) {
                 Ok(cats) => {
                     println!("categories.toml OK ({} categories)", cats.len());

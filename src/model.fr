@@ -284,11 +284,9 @@ pub fn sorted_versions_desc(c: &CrateIndex) -> Vec<VersionEntry> {
     let mut vs = c.versions.clone();
     vs.sort_by(|a, b| {
         let ka = SemVer::parse(a.vers.as_str())
-            .map(|s| s.cmp_key())
-            .unwrap_or((0, 0, 0, 0, a.vers.clone()));
+            .map_or_else(|_| (0, 0, 0, 0, a.vers.clone()), |s| s.cmp_key());
         let kb = SemVer::parse(b.vers.as_str())
-            .map(|s| s.cmp_key())
-            .unwrap_or((0, 0, 0, 0, b.vers.clone()));
+            .map_or_else(|_| (0, 0, 0, 0, b.vers.clone()), |s| s.cmp_key());
         kb.cmp(&ka)
     });
     vs
