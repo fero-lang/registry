@@ -104,7 +104,10 @@ pub fn parse_crate_manifest(text: &str, path: &str) -> Result<CrateManifest, Str
                     if tbl.contains_key("git") {
                         m.has_git_dep = true;
                     }
-                    let dep_name = tbl.str("package").unwrap_or(key.as_str()).to_string();
+                    let dep_name = tbl
+                        .str("package")
+                        .unwrap_or_else(|| key.as_str())
+                        .to_string();
                     let dep_ver = tbl.str("version").unwrap_or("").to_string();
                     if !dep_ver.is_empty() {
                         m.deps.push(DepEntry {

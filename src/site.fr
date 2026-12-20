@@ -2,10 +2,11 @@
 //! Matches the exact typography, color tokens, and dark-mode styling of `fero
 //! doc`, rendered with compile-time `tmpl` templates.
 
-use std::{collections::HashMap, fs};
+use std::{collections::HashMap, fs, sync::OnceLock};
 
 use json;
 use serde::Serialize;
+use syntax::{HighlightKind, LineState, SyntaxSet};
 use tmpl::Template;
 
 use crate::model::{
@@ -84,6 +85,7 @@ struct CrateTmpl<'a> {
     name: &'a str,
     mod_name: &'a str,
     latest: &'a str,
+    install_html: &'a str,
     description: &'a str,
     repository: &'a str,
     homepage: &'a str,
@@ -175,10 +177,7 @@ pub fn render_site(
     // Build client-side search index (`search-index.json` + inlineable JS).
     let mut records: Vec<SearchRecord> = Vec::new();
     for c in crates.iter() {
-        let vers = match latest_version(c) {
-            Some(v) => v.vers.clone(),
-            None => String::new(),
-        };
+        let vers = latest_version(c).map_or_else(String::new, |v| v.vers.clone());
         records.push(SearchRecord {
             name: c.name.clone(),
             vers,
@@ -342,10 +341,7 @@ fn build_sidebar_cats(
 ) -> Vec<SidebarCat> {
     let mut out: Vec<SidebarCat> = Vec::with_capacity(categories.len());
     for cat in categories.iter() {
-        let count = match by_cat.get(&cat.slug) {
-            Some(v) => v.len(),
-            None => 0,
-        };
+        let count = by_cat.get(&cat.slug).map_or(0, |v| v.len());
         out.push(SidebarCat {
             slug: cat.slug.clone(),
             name: cat.name.clone(),
@@ -358,10 +354,7 @@ fn build_sidebar_cats(
 }
 
 fn crate_card(c: &CrateIndex) -> CrateCard {
-    let vers = match latest_version(c) {
-        Some(ve) => ve.vers.clone(),
-        None => String::new(),
-    };
+    let vers = latest_version(c).map_or_else(String::new, |ve| ve.vers.clone());
     CrateCard {
         name: c.name.clone(),
         mod_name: c.name.replace("-", "_"),
@@ -453,15 +446,15 @@ fn render_crate_page(
             published_iso: v.published_at.clone(),
         });
     }
-    let latest = match latest_version(c) {
-        Some(v) => v.vers.clone(),
-        None => "0.0.0".to_string(),
-    };
+    let latest = latest_version(c).map_or_else(|| "0.0.0".to_string(), |v| v.vers.clone());
     let crate_mod = c.name.replace("-", "_");
+    let install_src = format!("[dependencies]\n{} = \"{}\"", c.name, latest);
+    let install_html = highlight_toml(install_src.as_str());
     let body = CrateTmpl {
         name: c.name.as_str(),
         mod_name: crate_mod.as_str(),
         latest: latest.as_str(),
+        install_html: install_html.as_str(),
         description: c.description.as_str(),
         repository: c.repository.as_str(),
         homepage: c.homepage.as_str(),
@@ -481,6 +474,84 @@ fn render_crate_page(
     .render()
 }
 
+static REG_SYNTAX: OnceLock<SyntaxSet> = OnceLock::new();
+
+fn highlight_class(kind: HighlightKind) -> Option<&'static str> {
+    match kind {
+        HighlightKind::Plain
+        | HighlightKind::Variable
+        | HighlightKind::Parameter
+        | HighlightKind::Operator
+        | HighlightKind::Punctuation
+        | HighlightKind::Bracket => None,
+        HighlightKind::Comment => Some("comment"),
+        HighlightKind::DocComment => Some("doccomment"),
+        HighlightKind::String | HighlightKind::Code => Some("string"),
+        HighlightKind::Escape => Some("escape"),
+        HighlightKind::Number => Some("number"),
+        HighlightKind::Keyword => Some("kw"),
+        HighlightKind::KeywordControl => Some("kw-2"),
+        HighlightKind::Type => Some("type"),
+        HighlightKind::Function | HighlightKind::Method => Some("fn"),
+        HighlightKind::Property => Some("prop"),
+        HighlightKind::Constant => Some("constant"),
+        HighlightKind::Macro => Some("macro"),
+        HighlightKind::Attribute => Some("attr"),
+        HighlightKind::Tag => Some("tag"),
+        HighlightKind::Label => Some("lifetime"),
+        HighlightKind::Namespace => Some("mod"),
+        HighlightKind::Heading => Some("heading"),
+        HighlightKind::Emphasis => Some("emphasis"),
+        HighlightKind::Strong => Some("strong"),
+        HighlightKind::Link => Some("link"),
+        HighlightKind::DiffAdd => Some("diff-add"),
+        HighlightKind::DiffDelete => Some("diff-del"),
+    }
+}
+
+fn highlight_toml(src: &str) -> String {
+    let set = REG_SYNTAX.get_or_init(SyntaxSet::builtin);
+    let Some(g) = set.find_by_name("toml") else {
+        return escape_html(src);
+    };
+    let hl = set.highlighter(g);
+    let mut state = LineState::root();
+    let mut out = String::with_capacity(src.len() * 2);
+    for (idx, raw_line) in src.split('\n').enumerate() {
+        if idx > 0 {
+            out.push('\n');
+        }
+        let line = raw_line.strip_suffix('\r').unwrap_or(raw_line);
+        let (tokens, next) = hl.highlight_line(&state, line);
+        let mut pos = 0usize;
+        for tok in tokens.iter() {
+            let start = tok.start.min(line.len());
+            let end = tok.end.min(line.len());
+            if start > pos {
+                out.push_str(escape_html(&line[pos..start]).as_str());
+            }
+            if end > start {
+                let slice = &line[start..end];
+                match highlight_class(tok.kind) {
+                    Some(cls) => {
+                        let _ = std::fmt::write(
+                            &mut out,
+                            format_args!("<span class=\"{}\">{}</span>", cls, escape_html(slice)),
+                        );
+                    }
+                    None => out.push_str(escape_html(slice).as_str()),
+                }
+                pos = end;
+            }
+        }
+        if pos < line.len() {
+            out.push_str(escape_html(&line[pos..]).as_str());
+        }
+        state = next;
+    }
+    out
+}
+
 pub fn escape_html(s: &str) -> String {
     s.replace("&", "&amp;")
         .replace("<", "&lt;")
@@ -491,7 +562,8 @@ pub fn escape_html(s: &str) -> String {
 const SITE_CSS: &'static str = r#":root {
   --bg: #fff; --fg: #000; --side: #f5f5f5; --border: #e0e0e0; --code-bg: #f5f5f5; --link: #3873ad;
   --struct: #ad378a; --trait: #6e4fc9; --fn: #ad7c37; --mod: #3873ad; --macro: #068000;
-  --comment: #8e908c; --number: #c82829;
+  --kw: #8959a8; --string: #718c00; --comment: #8e908c; --number: #c82829; --attr: #c82829;
+  --escape: #3e999f; --prop: #3873ad; --tag: #c82829; --diff-add: #068000; --diff-del: #c82829;
 }
 * { box-sizing: border-box; }
 body { margin: 0; font: 16px/1.5 "Source Serif 4", "Georgia", serif; color: var(--fg); background: var(--bg); display: flex; }
@@ -522,6 +594,11 @@ dl.items dt, dl.items dd { margin: 0; }
 .tag { display: inline-block; background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; padding: 1px 7px; font-size: 0.85em; margin-right: 4px; }
 .tag.cat { color: var(--trait); }
 .yanked { color: var(--number); font-size: 0.85em; }
+.kw, .kw-2 { color: var(--kw); } .string { color: var(--string); } .escape { color: var(--escape); } .comment, .doccomment { color: var(--comment); }
+.number { color: var(--number); } .attr { color: var(--attr); } .lifetime { color: var(--fn); } .macro { color: var(--macro); }
+.type { color: var(--struct); } .fn { color: var(--fn); } .constant, .prop { color: var(--prop); } .tag { color: var(--tag); }
+.heading { color: var(--link); font-weight: 600; } .emphasis { font-style: italic; } .strong { font-weight: 700; }
+.diff-add { color: var(--diff-add); } .diff-del { color: var(--diff-del); }
 table.versions { border-collapse: collapse; width: 100%; font-size: 0.92em; }
 table.versions th, table.versions td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); }
 #results table { border-collapse: collapse; width: 100%; }
@@ -529,10 +606,14 @@ table.versions th, table.versions td { text-align: left; padding: 6px 10px; bord
 @media (max-width: 700px) { body { display: block; } .sidebar { position: static; width: auto; height: auto; min-height: 0; border-right: 0; border-bottom: 1px solid var(--border); } main { padding: 12px; } }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { --bg: #1e1e1e; --fg: #ddd; --side: #2a2a2a; --border: #444; --code-bg: #2a2a2a; --link: #79aee8;
-    --struct: #e57fc7; --trait: #b78cf2; --fn: #e5c07b; --mod: #79aee8; --comment: #8a8a8a; --number: #f78c6c; }
+    --struct: #e57fc7; --trait: #b78cf2; --fn: #e5c07b; --mod: #79aee8; --macro: #98c379;
+    --kw: #c792ea; --string: #b5d07a; --comment: #8a8a8a; --number: #f78c6c; --attr: #f78c6c;
+    --escape: #56b6c2; --prop: #79aee8; --tag: #e06c75; --diff-add: #98c379; --diff-del: #e06c75; }
 }
 :root[data-theme="dark"] { --bg: #1e1e1e; --fg: #ddd; --side: #2a2a2a; --border: #444; --code-bg: #2a2a2a; --link: #79aee8;
-  --struct: #e57fc7; --trait: #b78cf2; --fn: #e5c07b; --mod: #79aee8; --comment: #8a8a8a; --number: #f78c6c; }
+  --struct: #e57fc7; --trait: #b78cf2; --fn: #e5c07b; --mod: #79aee8; --macro: #98c379;
+  --kw: #c792ea; --string: #b5d07a; --comment: #8a8a8a; --number: #f78c6c; --attr: #f78c6c;
+  --escape: #56b6c2; --prop: #79aee8; --tag: #e06c75; --diff-add: #98c379; --diff-del: #e06c75; }
 "#;
 
 const SITE_JS: &'static str = r#"(function () {
@@ -620,11 +701,11 @@ const VERSIONS_JS: &'static str = r#"(function () {
   st.textContent =
     ':root[data-theme="light"]{--bg:#fff;--fg:#000;--side:#f5f5f5;--border:#e0e0e0;--code-bg:#f5f5f5;--link:#3873ad;' +
     '--struct:#ad378a;--enum:#ad378a;--trait:#6e4fc9;--fn:#ad7c37;--mod:#3873ad;--type:#ad378a;--constant:#3873ad;--macro:#068000;' +
-    '--kw:#8959a8;--string:#718c00;--comment:#8e908c;--number:#c82829;--attr:#c82829;}' +
+    '--kw:#8959a8;--string:#718c00;--comment:#8e908c;--number:#c82829;--attr:#c82829;--escape:#3e999f;--prop:#3873ad;--tag:#c82829;--diff-add:#068000;--diff-del:#c82829;}' +
     ':root[data-theme="light"] .docblock blockquote{color:#555;}:root[data-theme="light"] #results .path{color:#666;}' +
     ':root[data-theme="dark"]{--bg:#1e1e1e;--fg:#ddd;--side:#2a2a2a;--border:#444;--code-bg:#2a2a2a;--link:#79aee8;' +
-    '--struct:#e57fc7;--enum:#e57fc7;--trait:#b78cf2;--fn:#e5c07b;--mod:#79aee8;--type:#e57fc7;--constant:#79aee8;--macro:#068000;' +
-    '--kw:#c792ea;--string:#b5d07a;--comment:#8a8a8a;--number:#f78c6c;--attr:#f78c6c;}' +
+    '--struct:#e57fc7;--enum:#e57fc7;--trait:#b78cf2;--fn:#e5c07b;--mod:#79aee8;--type:#e57fc7;--constant:#79aee8;--macro:#98c379;' +
+    '--kw:#c792ea;--string:#b5d07a;--comment:#8a8a8a;--number:#f78c6c;--attr:#f78c6c;--escape:#56b6c2;--prop:#79aee8;--tag:#e06c75;--diff-add:#98c379;--diff-del:#e06c75;}' +
     ':root[data-theme="dark"] .docblock blockquote{color:#aaa;}:root[data-theme="dark"] #results .path{color:#999;}' +
     '.search input,#fero-ver-select,#fero-theme-select{background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:4px;}';
   document.head.appendChild(st);
