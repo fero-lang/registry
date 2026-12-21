@@ -329,7 +329,7 @@
 <div class="src-line" id="189"><a class="line-no" href="#189">189</a><span class="line-code"></span></div>
 <div class="src-line" id="190"><a class="line-no" href="#190">190</a><span class="line-code"><span class="doccomment">/// Panics with formatted `msg` at `loc`, storing `msg` as a `String`</span></span></div>
 <div class="src-line" id="191"><a class="line-no" href="#191">191</a><span class="line-code"><span class="doccomment">/// payload.</span></span></div>
-<div class="src-line" id="192"><a class="line-no" href="#192">192</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">panic_at</span>&lt;<span class="type">M</span>: <span class="type">Display</span> + ?<span class="type">Sized</span>&gt;(msg: &amp;<span class="type">M</span>, loc: <span class="type">Location</span>) -&gt; ! {</span></div>
+<div class="src-line" id="192"><a class="line-no" href="#192">192</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">panic_at</span>&lt;<span class="type">M</span>: <span class="type">Display</span> + ?<span class="type">Sized</span>&gt;(msg: &amp;<span class="type">M</span>, loc: <span class="type">Location</span>) -&gt; ! {</span></div>
 <div class="src-line" id="193"><a class="line-no" href="#193">193</a><span class="line-code">    <span class="kw">let</span> p: <span class="type">Box</span>&lt;<span class="kw">dyn</span> <span class="type">Any</span> + <span class="type">Send</span>&gt; = <span class="type">Box</span>::<span class="fn">new</span>(<span class="kw">crate</span>::string::<span class="type">ToString</span>::<span class="fn">to_string</span>(msg));</span></div>
 <div class="src-line" id="194"><a class="line-no" href="#194">194</a><span class="line-code">    <span class="fn">report</span>(&amp;*p, loc);</span></div>
 <div class="src-line" id="195"><a class="line-no" href="#195">195</a><span class="line-code">    <span class="fn">begin_unwind</span>(p)</span></div>
@@ -337,21 +337,21 @@
 <div class="src-line" id="197"><a class="line-no" href="#197">197</a><span class="line-code"></span></div>
 <div class="src-line" id="198"><a class="line-no" href="#198">198</a><span class="line-code"><span class="doccomment">/// Panics with static string `msg` at `loc`, storing `msg` as a</span></span></div>
 <div class="src-line" id="199"><a class="line-no" href="#199">199</a><span class="line-code"><span class="doccomment">/// `&amp;'static str` payload.</span></span></div>
-<div class="src-line" id="200"><a class="line-no" href="#200">200</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">panic_str</span>(msg: &amp;<span class="lifetime">'static</span> <span class="type">str</span>, loc: <span class="type">Location</span>) -&gt; ! {</span></div>
+<div class="src-line" id="200"><a class="line-no" href="#200">200</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">panic_str</span>(msg: &amp;<span class="lifetime">'static</span> <span class="type">str</span>, loc: <span class="type">Location</span>) -&gt; ! {</span></div>
 <div class="src-line" id="201"><a class="line-no" href="#201">201</a><span class="line-code">    <span class="kw">let</span> p: <span class="type">Box</span>&lt;<span class="kw">dyn</span> <span class="type">Any</span> + <span class="type">Send</span>&gt; = <span class="type">Box</span>::<span class="fn">new</span>(msg);</span></div>
 <div class="src-line" id="202"><a class="line-no" href="#202">202</a><span class="line-code">    <span class="fn">report</span>(&amp;*p, loc);</span></div>
 <div class="src-line" id="203"><a class="line-no" href="#203">203</a><span class="line-code">    <span class="fn">begin_unwind</span>(p)</span></div>
 <div class="src-line" id="204"><a class="line-no" href="#204">204</a><span class="line-code">}</span></div>
 <div class="src-line" id="205"><a class="line-no" href="#205">205</a><span class="line-code"></span></div>
 <div class="src-line" id="206"><a class="line-no" href="#206">206</a><span class="line-code"><span class="doccomment">/// panic's: the payload is what msg makes.</span></span></div>
-<div class="src-line" id="207"><a class="line-no" href="#207">207</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">panic_message</span>&lt;<span class="type">M</span>: <span class="kw">crate</span>::panic::<span class="type">PanicMessage</span>&gt;(msg: <span class="type">M</span>, loc: <span class="type">Location</span>) -&gt; ! {</span></div>
+<div class="src-line" id="207"><a class="line-no" href="#207">207</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">panic_message</span>&lt;<span class="type">M</span>: <span class="kw">crate</span>::panic::<span class="type">PanicMessage</span>&gt;(msg: <span class="type">M</span>, loc: <span class="type">Location</span>) -&gt; ! {</span></div>
 <div class="src-line" id="208"><a class="line-no" href="#208">208</a><span class="line-code">    <span class="kw">let</span> p = msg.<span class="fn">into_payload</span>();</span></div>
 <div class="src-line" id="209"><a class="line-no" href="#209">209</a><span class="line-code">    <span class="fn">report</span>(&amp;*p, loc);</span></div>
 <div class="src-line" id="210"><a class="line-no" href="#210">210</a><span class="line-code">    <span class="fn">begin_unwind</span>(p)</span></div>
 <div class="src-line" id="211"><a class="line-no" href="#211">211</a><span class="line-code">}</span></div>
 <div class="src-line" id="212"><a class="line-no" href="#212">212</a><span class="line-code"></span></div>
 <div class="src-line" id="213"><a class="line-no" href="#213">213</a><span class="line-code"><span class="doccomment">/// Panics with payload at loc (panic_any: `Box&lt;dyn Any&gt;` as the message).</span></span></div>
-<div class="src-line" id="214"><a class="line-no" href="#214">214</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">panic_payload</span>(payload: <span class="type">Box</span>&lt;<span class="kw">dyn</span> <span class="type">Any</span> + <span class="type">Send</span>&gt;, loc: <span class="type">Location</span>) -&gt; ! {</span></div>
+<div class="src-line" id="214"><a class="line-no" href="#214">214</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">panic_payload</span>(payload: <span class="type">Box</span>&lt;<span class="kw">dyn</span> <span class="type">Any</span> + <span class="type">Send</span>&gt;, loc: <span class="type">Location</span>) -&gt; ! {</span></div>
 <div class="src-line" id="215"><a class="line-no" href="#215">215</a><span class="line-code">    <span class="fn">report</span>(&amp;*payload, loc);</span></div>
 <div class="src-line" id="216"><a class="line-no" href="#216">216</a><span class="line-code">    <span class="fn">begin_unwind</span>(payload)</span></div>
 <div class="src-line" id="217"><a class="line-no" href="#217">217</a><span class="line-code">}</span></div>
@@ -411,13 +411,13 @@
 <div class="src-line" id="271"><a class="line-no" href="#271">271</a><span class="line-code">}</span></div>
 <div class="src-line" id="272"><a class="line-no" href="#272">272</a><span class="line-code"></span></div>
 <div class="src-line" id="273"><a class="line-no" href="#273">273</a><span class="line-code"><span class="doccomment">/// Whether the thread is unwinding from a panic.</span></span></div>
-<div class="src-line" id="274"><a class="line-no" href="#274">274</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">panicking</span>() -&gt; <span class="type">bool</span> {</span></div>
+<div class="src-line" id="274"><a class="line-no" href="#274">274</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">panicking</span>() -&gt; <span class="type">bool</span> {</span></div>
 <div class="src-line" id="275"><a class="line-no" href="#275">275</a><span class="line-code">    <span class="fn">local</span>().unwinding</span></div>
 <div class="src-line" id="276"><a class="line-no" href="#276">276</a><span class="line-code">}</span></div>
 <div class="src-line" id="277"><a class="line-no" href="#277">277</a><span class="line-code"></span></div>
 <div class="src-line" id="278"><a class="line-no" href="#278">278</a><span class="line-code"><span class="doccomment">/// Unwinds the stack with payload (after the message): to the innermost</span></span></div>
 <div class="src-line" id="279"><a class="line-no" href="#279">279</a><span class="line-code"><span class="doccomment">/// catch_unwind, running the landing pads of the frames on the way.</span></span></div>
-<div class="src-line" id="280"><a class="line-no" href="#280">280</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">begin_unwind</span>(payload: <span class="type">Box</span>&lt;<span class="kw">dyn</span> <span class="type">Any</span> + <span class="type">Send</span>&gt;) -&gt; ! {</span></div>
+<div class="src-line" id="280"><a class="line-no" href="#280">280</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">begin_unwind</span>(payload: <span class="type">Box</span>&lt;<span class="kw">dyn</span> <span class="type">Any</span> + <span class="type">Send</span>&gt;) -&gt; ! {</span></div>
 <div class="src-line" id="281"><a class="line-no" href="#281">281</a><span class="line-code">    <span class="kw-2">if</span> intrinsics::<span class="fn">panic_abort</span>() {</span></div>
 <div class="src-line" id="282"><a class="line-no" href="#282">282</a><span class="line-code">        <span class="kw">crate</span>::sys::<span class="fn">abort</span>();</span></div>
 <div class="src-line" id="283"><a class="line-no" href="#283">283</a><span class="line-code">    }</span></div>
@@ -433,7 +433,7 @@
 <div class="src-line" id="293"><a class="line-no" href="#293">293</a><span class="line-code"></span></div>
 <div class="src-line" id="294"><a class="line-no" href="#294">294</a><span class="line-code"><span class="doccomment">/// Goes on unwinding from the caller of the frame fp: a landing pad calls</span></span></div>
 <div class="src-line" id="295"><a class="line-no" href="#295">295</a><span class="line-code"><span class="doccomment">/// this when it is done (through rt::native::unwind_resume).</span></span></div>
-<div class="src-line" id="296"><a class="line-no" href="#296">296</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">unwind</span>(fp: <span class="type">usize</span>) -&gt; ! {</span></div>
+<div class="src-line" id="296"><a class="line-no" href="#296">296</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">unwind</span>(fp: <span class="type">usize</span>) -&gt; ! {</span></div>
 <div class="src-line" id="297"><a class="line-no" href="#297">297</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> fp = fp;</span></div>
 <div class="src-line" id="298"><a class="line-no" href="#298">298</a><span class="line-code">    <span class="kw">let</span> l = <span class="fn">local</span>();</span></div>
 <div class="src-line" id="299"><a class="line-no" href="#299">299</a><span class="line-code">    <span class="kw">let</span> top = l.top;</span></div>
@@ -498,7 +498,7 @@
 <div class="src-line" id="358"><a class="line-no" href="#358">358</a><span class="line-code">}</span></div>
 <div class="src-line" id="359"><a class="line-no" href="#359">359</a><span class="line-code"></span></div>
 <div class="src-line" id="360"><a class="line-no" href="#360">360</a><span class="line-code"><span class="doccomment">/// Calls f; a panic in it unwinds to here and is its Err.</span></span></div>
-<div class="src-line" id="361"><a class="line-no" href="#361">361</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">catch_unwind</span>&lt;<span class="type">R</span>, <span class="type">F</span>: <span class="kw">crate</span>::ops::<span class="type">FnOnce</span>() -&gt; <span class="type">R</span>&gt;(</span></div>
+<div class="src-line" id="361"><a class="line-no" href="#361">361</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">catch_unwind</span>&lt;<span class="type">R</span>, <span class="type">F</span>: <span class="kw">crate</span>::ops::<span class="type">FnOnce</span>() -&gt; <span class="type">R</span>&gt;(</span></div>
 <div class="src-line" id="362"><a class="line-no" href="#362">362</a><span class="line-code">    f: <span class="type">F</span>,</span></div>
 <div class="src-line" id="363"><a class="line-no" href="#363">363</a><span class="line-code">) -&gt; <span class="kw">crate</span>::result::<span class="type">Result</span>&lt;<span class="type">R</span>, <span class="type">Box</span>&lt;<span class="kw">dyn</span> <span class="type">Any</span> + <span class="type">Send</span>&gt;&gt; {</span></div>
 <div class="src-line" id="364"><a class="line-no" href="#364">364</a><span class="line-code">    <span class="comment">// (f is the call's from here: when it unwinds, its frames drop what</span></span></div>
@@ -527,12 +527,12 @@
 <div class="src-line" id="387"><a class="line-no" href="#387">387</a><span class="line-code">}</span></div>
 <div class="src-line" id="388"><a class="line-no" href="#388">388</a><span class="line-code"></span></div>
 <div class="src-line" id="389"><a class="line-no" href="#389">389</a><span class="line-code"><span class="comment">// The message of a failed assert_eq.</span></span></div>
-<div class="src-line" id="390"><a class="line-no" href="#390">390</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">AssertFailed</span>&lt;<span class="lifetime">'a</span>, <span class="type">A</span>: ?<span class="type">Sized</span>, <span class="type">B</span>: ?<span class="type">Sized</span>&gt; {</span></div>
-<div class="src-line" id="391"><a class="line-no" href="#391">391</a><span class="line-code">    <span class="kw">pub</span> op: &amp;<span class="lifetime">'static</span> <span class="type">str</span>,</span></div>
-<div class="src-line" id="392"><a class="line-no" href="#392">392</a><span class="line-code">    <span class="kw">pub</span> left: &amp;<span class="lifetime">'a</span> <span class="type">A</span>,</span></div>
-<div class="src-line" id="393"><a class="line-no" href="#393">393</a><span class="line-code">    <span class="kw">pub</span> right: &amp;<span class="lifetime">'a</span> <span class="type">B</span>,</span></div>
+<div class="src-line" id="390"><a class="line-no" href="#390">390</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">struct</span> <span class="type">AssertFailed</span>&lt;<span class="lifetime">'a</span>, <span class="type">A</span>: ?<span class="type">Sized</span>, <span class="type">B</span>: ?<span class="type">Sized</span>&gt; {</span></div>
+<div class="src-line" id="391"><a class="line-no" href="#391">391</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) op: &amp;<span class="lifetime">'static</span> <span class="type">str</span>,</span></div>
+<div class="src-line" id="392"><a class="line-no" href="#392">392</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) left: &amp;<span class="lifetime">'a</span> <span class="type">A</span>,</span></div>
+<div class="src-line" id="393"><a class="line-no" href="#393">393</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) right: &amp;<span class="lifetime">'a</span> <span class="type">B</span>,</span></div>
 <div class="src-line" id="394"><a class="line-no" href="#394">394</a><span class="line-code">    <span class="comment">// assert_eq_msg's message (Rust's assert_eq!(a, b, &quot;...&quot;)), if any.</span></span></div>
-<div class="src-line" id="395"><a class="line-no" href="#395">395</a><span class="line-code">    <span class="kw">pub</span> msg: <span class="type">Option</span>&lt;<span class="kw">crate</span>::fmt::<span class="type">Arguments</span>&lt;<span class="lifetime">'a</span>&gt;&gt;,</span></div>
+<div class="src-line" id="395"><a class="line-no" href="#395">395</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) msg: <span class="type">Option</span>&lt;<span class="kw">crate</span>::fmt::<span class="type">Arguments</span>&lt;<span class="lifetime">'a</span>&gt;&gt;,</span></div>
 <div class="src-line" id="396"><a class="line-no" href="#396">396</a><span class="line-code">}</span></div>
 <div class="src-line" id="397"><a class="line-no" href="#397">397</a><span class="line-code"></span></div>
 <div class="src-line" id="398"><a class="line-no" href="#398">398</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">A</span>: <span class="kw">crate</span>::fmt::<span class="type">Debug</span> + ?<span class="type">Sized</span>, <span class="type">B</span>: <span class="kw">crate</span>::fmt::<span class="type">Debug</span> + ?<span class="type">Sized</span>&gt; <span class="type">Display</span></span></div>
@@ -554,9 +554,9 @@
 <div class="src-line" id="414"><a class="line-no" href="#414">414</a><span class="line-code">}</span></div>
 <div class="src-line" id="415"><a class="line-no" href="#415">415</a><span class="line-code"></span></div>
 <div class="src-line" id="416"><a class="line-no" href="#416">416</a><span class="line-code"><span class="comment">// The message of an index out of bounds.</span></span></div>
-<div class="src-line" id="417"><a class="line-no" href="#417">417</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">Bounds</span> {</span></div>
-<div class="src-line" id="418"><a class="line-no" href="#418">418</a><span class="line-code">    <span class="kw">pub</span> len: <span class="type">usize</span>,</span></div>
-<div class="src-line" id="419"><a class="line-no" href="#419">419</a><span class="line-code">    <span class="kw">pub</span> index: <span class="type">usize</span>,</span></div>
+<div class="src-line" id="417"><a class="line-no" href="#417">417</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">struct</span> <span class="type">Bounds</span> {</span></div>
+<div class="src-line" id="418"><a class="line-no" href="#418">418</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) len: <span class="type">usize</span>,</span></div>
+<div class="src-line" id="419"><a class="line-no" href="#419">419</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) index: <span class="type">usize</span>,</span></div>
 <div class="src-line" id="420"><a class="line-no" href="#420">420</a><span class="line-code">}</span></div>
 <div class="src-line" id="421"><a class="line-no" href="#421">421</a><span class="line-code"></span></div>
 <div class="src-line" id="422"><a class="line-no" href="#422">422</a><span class="line-code"><span class="kw">impl</span> <span class="type">Display</span> <span class="kw-2">for</span> <span class="type">Bounds</span> {</span></div>
@@ -569,9 +569,9 @@
 <div class="src-line" id="429"><a class="line-no" href="#429">429</a><span class="line-code">}</span></div>
 <div class="src-line" id="430"><a class="line-no" href="#430">430</a><span class="line-code"></span></div>
 <div class="src-line" id="431"><a class="line-no" href="#431">431</a><span class="line-code"><span class="comment">// The message of a failed Result::unwrap or expect.</span></span></div>
-<div class="src-line" id="432"><a class="line-no" href="#432">432</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">Unwrap</span>&lt;<span class="lifetime">'a</span>, <span class="type">E</span>&gt; {</span></div>
-<div class="src-line" id="433"><a class="line-no" href="#433">433</a><span class="line-code">    <span class="kw">pub</span> what: &amp;<span class="lifetime">'a</span> <span class="type">str</span>,</span></div>
-<div class="src-line" id="434"><a class="line-no" href="#434">434</a><span class="line-code">    <span class="kw">pub</span> err: &amp;<span class="lifetime">'a</span> <span class="type">E</span>,</span></div>
+<div class="src-line" id="432"><a class="line-no" href="#432">432</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">struct</span> <span class="type">Unwrap</span>&lt;<span class="lifetime">'a</span>, <span class="type">E</span>&gt; {</span></div>
+<div class="src-line" id="433"><a class="line-no" href="#433">433</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) what: &amp;<span class="lifetime">'a</span> <span class="type">str</span>,</span></div>
+<div class="src-line" id="434"><a class="line-no" href="#434">434</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) err: &amp;<span class="lifetime">'a</span> <span class="type">E</span>,</span></div>
 <div class="src-line" id="435"><a class="line-no" href="#435">435</a><span class="line-code">}</span></div>
 <div class="src-line" id="436"><a class="line-no" href="#436">436</a><span class="line-code"></span></div>
 <div class="src-line" id="437"><a class="line-no" href="#437">437</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">E</span>: <span class="kw">crate</span>::fmt::<span class="type">Debug</span>&gt; <span class="type">Display</span> <span class="kw-2">for</span> <span class="type">Unwrap</span>&lt;<span class="lifetime">'a</span>, <span class="type">E</span>&gt; {</span></div>
@@ -599,5 +599,5 @@
 </div>
 </section>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.9.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.10.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
 </body></html>

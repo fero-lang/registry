@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Serializer in json - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../json/index.html">json</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3><a href="#implementations">Methods</a></h3>
+<ul class="block"><li><a href="#method.get_mut">get_mut</a></li><li><a href="#method.get_ref">get_ref</a></li><li><a href="#method.into_inner">into_inner</a></li><li><a href="#method.new">new</a></li><li><a href="#method.pretty">pretty</a></li><li><a href="#method.with_formatter">with_formatter</a></li></ul>
+<h3><a href="../json/index.html">In json</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Struct <a href="../json/index.html">json</a>::<span class="struct">Serializer</span></h1><a class="src" href="../src/json/lib.fr.html#533">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">struct</span> <span class="struct">Serializer</span>&lt;W, F = <a class="struct" href="../json/struct.CompactFormatter.html" title="struct json::json::CompactFormatter">CompactFormatter</a>&gt; {
+    <span class="comment">/* private fields */</span>
+}</code></pre>
+<div class="docblock"><p>Writes values as JSON text into a writer.</p>
+<p><code>&amp;mut Serializer&lt;W, F&gt;</code> implements
+<code>serde::Serializer</code>: <code>x.serialize(&amp;mut ser)</code> writes
+<code>x</code>, and several values can be written one after another. The text is
+gathered in a buffer of its own and handed to the writer whenever about
+32 KB have gathered and when a value is complete, so a writer that is
+slow to write to (a file, a socket) needs no
+<a href="../../../std/std/io/struct.BufWriter.html"><code>BufWriter</code></a> around it. The formatter <code>F</code> places the
+whitespace: <a href="../json/struct.CompactFormatter.html"><code>CompactFormatter</code></a> (none, the default) or
+<a href="../json/struct.PrettyFormatter.html"><code>PrettyFormatter</code></a>.</p>
+<p><a href="../json/fn.to_writer.html"><code>to_writer</code></a> and <a href="../json/fn.to_writer_pretty.html"><code>to_writer_pretty</code></a> write one value with it.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw">self</span>, <span class="type">Serializer</span>};
+<span class="kw">use</span> serde::<span class="type">Serialize</span>;
+
+<span class="kw">let</span> <span class="kw">mut</span> ser = <span class="type">Serializer</span>::<span class="fn">new</span>(<span class="type">Vec</span>::&lt;<span class="type">u8</span>&gt;::<span class="fn">new</span>());
+(<span class="number">1</span>, <span class="string">&quot;a&quot;</span>).<span class="fn">serialize</span>(&amp;<span class="kw">mut</span> ser).<span class="fn">unwrap</span>();
+<span class="constant">true</span>.<span class="fn">serialize</span>(&amp;<span class="kw">mut</span> ser).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(ser.<span class="fn">into_inner</span>(), <span class="string">b&quot;[1,</span><span class="escape">\&quot;</span><span class="string">a</span><span class="escape">\&quot;</span><span class="string">]true&quot;</span>.<span class="fn">to_vec</span>());
+
+<span class="kw">let</span> <span class="kw">mut</span> ser = <span class="type">Serializer</span>::<span class="fn">pretty</span>(<span class="type">Vec</span>::&lt;<span class="type">u8</span>&gt;::<span class="fn">new</span>());
+(<span class="number">1</span>, <span class="number">2</span>).<span class="fn">serialize</span>(&amp;<span class="kw">mut</span> ser).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(ser.<span class="fn">into_inner</span>(), <span class="string">b&quot;[</span><span class="escape">\n</span><span class="string">  1,</span><span class="escape">\n</span><span class="string">  2</span><span class="escape">\n</span><span class="string">]&quot;</span>.<span class="fn">to_vec</span>());</code></pre>
+</div>
+<h2 id="implementations" class="section">Implementations</h2>
+<details class="impl" open><summary><a class="src" href="../src/json/lib.fr.html#544">source</a><h3 class="code-header"><span class="kw">impl</span>&lt;W: <a class="trait" href="../../../std/std/io/trait.Write.html" title="trait std::std::io::Write">Write</a>&gt; <a class="struct" href="../json/struct.Serializer.html" title="struct json::json::Serializer">Serializer</a>&lt;W&gt;</h3></summary>
+<div class="impl-items">
+<section id="method.new" class="method"><a href="#method.new" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.new">new</a>(writer: W) -&gt; <a class="struct" href="../json/struct.Serializer.html" title="struct json::json::Serializer">Serializer</a>&lt;W&gt;</h4><a class="src" href="../src/json/lib.fr.html#546">source</a></section>
+<div class="docblock"><p>A serializer writing compact JSON (no whitespace) into <code>writer</code>.</p>
+</div>
+</div></details>
+<details class="impl" open><summary><a class="src" href="../src/json/lib.fr.html#551">source</a><h3 class="code-header"><span class="kw">impl</span>&lt;W: <a class="trait" href="../../../std/std/io/trait.Write.html" title="trait std::std::io::Write">Write</a>&gt; <a class="struct" href="../json/struct.Serializer.html" title="struct json::json::Serializer">Serializer</a>&lt;W, <a class="struct" href="../json/struct.PrettyFormatter.html" title="struct json::json::PrettyFormatter">PrettyFormatter</a>&lt;'static&gt;&gt;</h3></summary>
+<div class="impl-items">
+<section id="method.pretty" class="method"><a href="#method.pretty" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.pretty">pretty</a>(writer: W) -&gt; <a class="struct" href="../json/struct.Serializer.html" title="struct json::json::Serializer">Serializer</a>&lt;W, <a class="struct" href="../json/struct.PrettyFormatter.html" title="struct json::json::PrettyFormatter">PrettyFormatter</a>&lt;'static&gt;&gt;</h4><a class="src" href="../src/json/lib.fr.html#555">source</a></section>
+<div class="docblock"><p>A serializer writing pretty-printed JSON into <code>writer</code>: each array
+element and object member on a line of its own, indented by two
+spaces per level (as <a href="../json/fn.to_string_pretty.html"><code>to_string_pretty</code></a>).</p>
+</div>
+</div></details>
+<details class="impl" open><summary><a class="src" href="../src/json/lib.fr.html#560">source</a><h3 class="code-header"><span class="kw">impl</span>&lt;W, F&gt; <a class="struct" href="../json/struct.Serializer.html" title="struct json::json::Serializer">Serializer</a>&lt;W, F&gt;</h3></summary>
+<div class="impl-items">
+<section id="method.get_ref" class="method"><a href="#method.get_ref" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_ref">get_ref</a>(&amp;<span class="kw">self</span>) -&gt; &amp;W</h4><a class="src" href="../src/json/lib.fr.html#562">source</a></section>
+<div class="docblock"><p>Returns a reference to the underlying writer.</p>
+</div>
+<section id="method.get_mut" class="method"><a href="#method.get_mut" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_mut">get_mut</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; &amp;mut W</h4><a class="src" href="../src/json/lib.fr.html#567">source</a></section>
+<div class="docblock"><p>Returns a mutable reference to the underlying writer.</p>
+</div>
+<section id="method.into_inner" class="method"><a href="#method.into_inner" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.into_inner">into_inner</a>(<span class="kw">self</span>) -&gt; W</h4><a class="src" href="../src/json/lib.fr.html#572">source</a></section>
+<div class="docblock"><p>The writer, which has the text of the values written.</p>
+</div>
+</div></details>
+<details class="impl" open><summary><a class="src" href="../src/json/lib.fr.html#577">source</a><h3 class="code-header"><span class="kw">impl</span>&lt;W: <a class="trait" href="../../../std/std/io/trait.Write.html" title="trait std::std::io::Write">Write</a>, F: <a class="trait" href="../json/trait.Formatter.html" title="trait json::json::Formatter">Formatter</a>&gt; <a class="struct" href="../json/struct.Serializer.html" title="struct json::json::Serializer">Serializer</a>&lt;W, F&gt;</h3></summary>
+<div class="impl-items">
+<section id="method.with_formatter" class="method"><a href="#method.with_formatter" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.with_formatter">with_formatter</a>(writer: W, formatter: F) -&gt; <a class="struct" href="../json/struct.Serializer.html" title="struct json::json::Serializer">Serializer</a>&lt;W, F&gt;</h4><a class="src" href="../src/json/lib.fr.html#591">source</a></section>
+<div class="docblock"><p>A serializer writing into <code>writer</code>, its whitespace placed by
+<code>formatter</code>.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> json::{<span class="type">PrettyFormatter</span>, <span class="type">Serializer</span>};
+<span class="kw">use</span> serde::<span class="type">Serialize</span>;
+
+<span class="kw">let</span> <span class="kw">mut</span> ser = <span class="type">Serializer</span>::<span class="fn">with_formatter</span>(<span class="type">Vec</span>::&lt;<span class="type">u8</span>&gt;::<span class="fn">new</span>(), <span class="type">PrettyFormatter</span>::<span class="fn">with_indent</span>(<span class="string">b&quot;</span><span class="escape">\t</span><span class="string">&quot;</span>));
+(<span class="number">1</span>, (<span class="number">2</span>, <span class="number">3</span>)).<span class="fn">serialize</span>(&amp;<span class="kw">mut</span> ser).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(ser.<span class="fn">into_inner</span>(), <span class="string">b&quot;[</span><span class="escape">\n\t</span><span class="string">1,</span><span class="escape">\n\t</span><span class="string">[</span><span class="escape">\n\t\t</span><span class="string">2,</span><span class="escape">\n\t\t</span><span class="string">3</span><span class="escape">\n\t</span><span class="string">]</span><span class="escape">\n</span><span class="string">]&quot;</span>.<span class="fn">to_vec</span>());</code></pre>
+</div>
+</div></details>
+</section>
+</main>
+<script data-fero-registry-crate="json" data-fero-registry-vers="0.1.5" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>base64 - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../base64/index.html">base64</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<ul class="block">
+<li><a href="#reexports">Re-exports</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Crate <span class="mod">base64</span></h1><a class="src" href="../src/base64/lib.fr.html#1">source</a></div>
+<div class="docblock"><p>Encoding and decoding base64 (RFC 4648).</p>
+<p>An <a href="../base64/engine/trait.Engine.html"><code>Engine</code></a> encodes and decodes; the
+usual engines are constants in <a href="../base64/engine/general_purpose/index.html"><code>crate::engine::general_purpose</code></a>,
+and <a href="../base64/prelude/index.html"><code>crate::prelude</code></a> brings the trait and the four common
+engines into scope:</p>
+<table>
+<thead><tr><th>Engine</th><th>Alphabet</th><th>Padding</th></tr></thead>
+<tbody>
+<tr><td><code>BASE64_STANDARD</code></td><td><code>A-Z a-z 0-9 + /</code></td><td><code>=</code> written, required</td></tr>
+<tr><td><code>BASE64_STANDARD_NO_PAD</code></td><td><code>A-Z a-z 0-9 + /</code></td><td>none written, none allowed</td></tr>
+<tr><td><code>BASE64_URL_SAFE</code></td><td><code>A-Z a-z 0-9 - _</code></td><td><code>=</code> written, required</td></tr>
+<tr><td><code>BASE64_URL_SAFE_NO_PAD</code></td><td><code>A-Z a-z 0-9 - _</code></td><td>none written, none allowed</td></tr>
+</tbody></table>
+<p>Inputs are anything that is <code>AsRef&lt;[u8]&gt;</code> (<code>&amp;str</code>, <code>String</code>, <code>&amp;[u8]</code>,
+<code>Vec&lt;u8&gt;</code>). Decoding is strict: no whitespace, the padding as the
+engine's <a href="../base64/engine/enum.DecodePaddingMode.html"><code>DecodePaddingMode</code></a>
+specifies, and no stray bits in the last symbol.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> base64::prelude::*;
+
+<span class="macro">assert_eq!</span>(<span class="constant">BASE64_STANDARD</span>.<span class="fn">encode</span>(<span class="string">b&quot;hello&quot;</span>), <span class="string">&quot;aGVsbG8=&quot;</span>);
+<span class="macro">assert_eq!</span>(<span class="constant">BASE64_STANDARD</span>.<span class="fn">decode</span>(<span class="string">&quot;aGVsbG8=&quot;</span>).<span class="fn">unwrap</span>(), <span class="string">b&quot;hello&quot;</span>);
+<span class="macro">assert_eq!</span>(<span class="constant">BASE64_STANDARD</span>.<span class="fn">encode</span>(<span class="string">b&quot;</span><span class="escape">\xfb\xff</span><span class="string">&quot;</span>), <span class="string">&quot;+/8=&quot;</span>);
+<span class="macro">assert_eq!</span>(<span class="constant">BASE64_URL_SAFE_NO_PAD</span>.<span class="fn">encode</span>(<span class="string">b&quot;</span><span class="escape">\xfb\xff</span><span class="string">&quot;</span>), <span class="string">&quot;-_8&quot;</span>);</code></pre>
+<p>Custom engines combine an <a href="../base64/alphabet/index.html"><code>alphabet</code></a> and a
+config:</p>
+<pre class="fero"><code><span class="kw">use</span> base64::{
+    alphabet,
+    engine::{<span class="kw">self</span>, <span class="type">Engine</span>, general_purpose},
+};
+
+<span class="kw">let</span> e = engine::<span class="type">GeneralPurpose</span>::<span class="fn">new</span>(&amp;alphabet::<span class="constant">CRYPT</span>, general_purpose::<span class="constant">NO_PAD</span>);
+<span class="macro">assert_eq!</span>(e.<span class="fn">encode</span>(<span class="string">b&quot;hello&quot;</span>), <span class="string">&quot;O4JgP4w&quot;</span>);
+<span class="macro">assert_eq!</span>(e.<span class="fn">decode</span>(<span class="string">&quot;O4JgP4w&quot;</span>).<span class="fn">unwrap</span>(), <span class="string">b&quot;hello&quot;</span>);</code></pre>
+</div>
+<h2 id="reexports" class="section">Re-exports</h2>
+<ul class="reexports">
+<li><code><span class="kw">pub use</span> self::engine::<a class="trait" href="../base64/engine/trait.Engine.html" title="trait base64::base64::engine::Engine">Engine</a>;</code></li>
+</ul>
+<h2 id="modules" class="section">Modules</h2>
+<dl class="items">
+<dt><a class="mod" href="alphabet/index.html">alphabet</a></dt><dd>Alphabets: the 64 symbols an engine encodes with.</dd>
+<dt><a class="mod" href="engine/index.html">engine</a></dt><dd>Engines: the <a href="../base64/engine/trait.Engine.html"><code>Engine</code></a> trait and the <a href="../base64/engine/struct.GeneralPurpose.html"><code>GeneralPurpose</code></a> engine.</dd>
+<dt><a class="mod" href="prelude/index.html">prelude</a></dt><dd>The <a href="../base64/engine/trait.Engine.html"><code>Engine</code></a> trait and the four usual engines, for
+<code>use base64::prelude::*;</code>.</dd>
+</dl>
+<h2 id="enums" class="section">Enums</h2>
+<dl class="items">
+<dt><a class="enum" href="enum.DecodeError.html">DecodeError</a></dt><dd>The error returned when base64 input cannot be decoded.</dd>
+<dt><a class="enum" href="enum.DecodeSliceError.html">DecodeSliceError</a></dt><dd>The error returned by
+<a href="../base64/engine/trait.Engine.html#method.decode_slice"><code>Engine::decode_slice</code></a>.</dd>
+<dt><a class="enum" href="enum.EncodeSliceError.html">EncodeSliceError</a></dt><dd>The error returned by
+<a href="../base64/engine/trait.Engine.html#method.encode_slice"><code>Engine::encode_slice</code></a>.</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.decoded_len_estimate.html">decoded_len_estimate</a></dt><dd>Returns an upper bound of the number of bytes that <code>encoded_len</code>
+base64 symbols decode to (good for sizing a buffer).</dd>
+<dt><a class="fn" href="fn.encoded_len.html">encoded_len</a></dt><dd>Returns the length of the base64 encoding of <code>bytes_len</code> bytes, with or
+without padding, or <code>None</code> if it overflows a <code>usize</code>.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="base64" data-fero-registry-vers="0.1.2" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

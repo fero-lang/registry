@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fuzzy - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../fuzzy/index.html">fuzzy</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#functions">Functions</a></li>
+<li><a href="#constants">Constants</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Crate <span class="mod">fuzzy</span></h1><a class="src" href="../src/fuzzy/lib.fr.html#1">source</a></div>
+<div class="docblock"><p>High-performance, zero-dependency, multi-threaded fuzzy matcher and scorer
+for file pickers, command palettes, and symbol search.</p>
+<p><code>fuzzy</code> combines a fast byte-level ASCII subsequence prefilter, an
+affine-gap Smith-Waterman dynamic programming scorer with boundary,
+camelCase, and path-segment bonuses, full Unicode fallback, multi-atom
+extended queries, and lock-free multi-threaded parallel search with
+cooperative cancellation.</p>
+<h2 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h2>
+<pre class="fero"><code><span class="kw">use</span> fuzzy::{<span class="type">Config</span>, <span class="type">Matcher</span>, <span class="type">Pattern</span>};
+
+<span class="kw">let</span> <span class="kw">mut</span> matcher = <span class="type">Matcher</span>::<span class="fn">new</span>(<span class="type">Config</span>::<span class="fn">path</span>());
+<span class="kw">let</span> <span class="kw">mut</span> indices = <span class="type">Vec</span>::<span class="fn">new</span>();
+<span class="kw">let</span> score = matcher.<span class="fn">fuzzy_indices</span>(<span class="string">&quot;src/utils/main.fr&quot;</span>, <span class="string">&quot;main&quot;</span>, &amp;<span class="kw">mut</span> indices);
+<span class="macro">assert!</span>(score.<span class="fn">is_some</span>());
+<span class="macro">assert_eq!</span>(indices, <span class="macro">vec!</span>[<span class="number">10</span>, <span class="number">11</span>, <span class="number">12</span>, <span class="number">13</span>]);
+
+<span class="comment">// Multi-atom queries support space-separated AND, !negation, ^prefix,</span>
+<span class="comment">// suffix$, and 'substring atoms.</span>
+<span class="kw">let</span> pattern = <span class="type">Pattern</span>::<span class="fn">parse</span>(<span class="string">&quot;src main !test&quot;</span>, <span class="type">Config</span>::<span class="fn">path</span>().case_matching);
+<span class="macro">assert!</span>(matcher.<span class="fn">match_pattern</span>(<span class="string">&quot;src/utils/main.fr&quot;</span>, &amp;pattern).<span class="fn">is_some</span>());
+<span class="macro">assert!</span>(matcher.<span class="fn">match_pattern</span>(<span class="string">&quot;src/tests/main_test.fr&quot;</span>, &amp;pattern).<span class="fn">is_none</span>());</code></pre>
+<h2 id="multi-threaded-matching"><a class="anchor" href="#multi-threaded-matching">§</a>Multi-Threaded Matching</h2>
+<p>For large candidate lists (4,096+ items), <a href="../fuzzy/fn.match_list.html"><code>match_list</code></a>, <a href="../fuzzy/fn.match_strings.html"><code>match_strings</code></a>,
+and <a href="../fuzzy/struct.ParallelMatcher.html"><code>ParallelMatcher</code></a> automatically fan out across CPU cores using scoped
+worker threads with per-thread scratch buffers and zero lock contention:</p>
+<pre class="fero"><code><span class="kw">use</span> fuzzy::{<span class="type">Config</span>, match_list};
+
+<span class="kw">let</span> items = [<span class="string">&quot;src/main.fr&quot;</span>, <span class="string">&quot;src/lib.fr&quot;</span>, <span class="string">&quot;benches/fuzzy_bench.fr&quot;</span>];
+<span class="kw">let</span> hits = <span class="fn">match_list</span>(&amp;items, <span class="string">&quot;main&quot;</span>, <span class="type">Config</span>::<span class="fn">path</span>(), <span class="number">10</span>);
+<span class="macro">assert_eq!</span>(hits.<span class="fn">len</span>(), <span class="number">1</span>);
+<span class="macro">assert_eq!</span>(hits[<span class="number">0</span>].index, <span class="number">0</span>);</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Atom.html">Atom</a></dt><dd>A single precompiled search atom inside a <a href="../fuzzy/struct.Pattern.html"><code>Pattern</code></a>.</dd>
+<dt><a class="struct" href="struct.Config.html">Config</a></dt><dd>Matcher configuration controlling case sensitivity and scoring bonuses.</dd>
+<dt><a class="struct" href="struct.MatchItem.html">MatchItem</a></dt><dd>A matched candidate index together with its fuzzy match score.</dd>
+<dt><a class="struct" href="struct.Matcher.html">Matcher</a></dt><dd>Single-threaded fuzzy matcher holding reusable DP scratch buffers.</dd>
+<dt><a class="struct" href="struct.ParallelMatcher.html">ParallelMatcher</a></dt><dd>Reusable, <code>Clone</code>-able candidate snapshot for repeated parallel searches
+without copying candidate strings across queries or threads.</dd>
+<dt><a class="struct" href="struct.Pattern.html">Pattern</a></dt><dd>A pre-parsed multi-atom search query.</dd>
+</dl>
+<h2 id="enums" class="section">Enums</h2>
+<dl class="items">
+<dt><a class="enum" href="enum.AtomKind.html">AtomKind</a></dt><dd>Matching mode for a single <a href="../fuzzy/struct.Atom.html"><code>Atom</code></a> inside a <a href="../fuzzy/struct.Pattern.html"><code>Pattern</code></a>.</dd>
+<dt><a class="enum" href="enum.CaseMatching.html">CaseMatching</a></dt><dd>Controls how character case is handled during matching.</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.match_list.html">match_list</a></dt><dd>Matches <code>query</code> (parsed as a <a href="../fuzzy/struct.Pattern.html"><code>Pattern</code></a>) against <code>items</code>, automatically
+parallelizing across CPU cores when <code>items.len() &gt;= PARALLEL_THRESHOLD</code>.</dd>
+<dt><a class="fn" href="fn.match_list_cancel.html">match_list_cancel</a></dt><dd>Like <a href="../fuzzy/fn.match_list.html"><code>match_list</code></a>, but checks <code>cancel</code> periodically across worker threads
+and returns an empty <code>Vec</code> promptly if <code>cancel</code> is set to <code>true</code>.</dd>
+<dt><a class="fn" href="fn.match_pattern_list.html">match_pattern_list</a></dt><dd>Matches a pre-parsed <a href="../fuzzy/struct.Pattern.html"><code>Pattern</code></a> against <code>&amp;[&amp;str]</code>.</dd>
+<dt><a class="fn" href="fn.match_pattern_list_cancel.html">match_pattern_list_cancel</a></dt><dd>Like <a href="../fuzzy/fn.match_pattern_list.html"><code>match_pattern_list</code></a>, with cooperative cancellation via <code>cancel</code>.</dd>
+<dt><a class="fn" href="fn.match_pattern_strings.html">match_pattern_strings</a></dt><dd>Matches a pre-parsed <a href="../fuzzy/struct.Pattern.html"><code>Pattern</code></a> against <code>&amp;[String]</code>.</dd>
+<dt><a class="fn" href="fn.match_pattern_strings_cancel.html">match_pattern_strings_cancel</a></dt><dd>Like <a href="../fuzzy/fn.match_pattern_strings.html"><code>match_pattern_strings</code></a>, with cooperative cancellation via <code>cancel</code>.</dd>
+<dt><a class="fn" href="fn.match_strings.html">match_strings</a></dt><dd>Matches <code>query</code> (parsed as a <a href="../fuzzy/struct.Pattern.html"><code>Pattern</code></a>) against a slice of owned
+<code>String</code>s, automatically parallelizing large inputs across CPU cores.</dd>
+<dt><a class="fn" href="fn.match_strings_cancel.html">match_strings_cancel</a></dt><dd>Like <a href="../fuzzy/fn.match_strings.html"><code>match_strings</code></a>, with cooperative cancellation via <code>cancel</code>.</dd>
+</dl>
+<h2 id="constants" class="section">Constants</h2>
+<dl class="items">
+<dt><a class="constant" href="constant.PARALLEL_THRESHOLD.html">PARALLEL_THRESHOLD</a></dt><dd>Minimum number of candidate items before work is fanned out across worker
+threads. Below this threshold matching runs directly on the calling thread
+with zero thread-spawn overhead.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="fuzzy" data-fero-registry-vers="0.1.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

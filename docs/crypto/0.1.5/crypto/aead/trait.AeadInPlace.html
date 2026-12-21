@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AeadInPlace in crypto::aead - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../crypto/index.html">crypto</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3><a href="#associated-consts">Associated Constants</a></h3>
+<ul class="block"><li><a href="#associatedconstant.NONCE_SIZE">NONCE_SIZE</a></li><li><a href="#associatedconstant.TAG_SIZE">TAG_SIZE</a></li></ul>
+<h3><a href="#required-methods">Required Methods</a></h3>
+<ul class="block"><li><a href="#tymethod.encrypt_in_place_detached">encrypt_in_place_detached</a></li><li><a href="#tymethod.decrypt_in_place_detached">decrypt_in_place_detached</a></li></ul>
+<h3><a href="#implementors">Implementors</a></h3>
+<h3><a href="../../crypto/aead/index.html">In crypto::aead</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Trait <a href="../../crypto/index.html">crypto</a>::<a href="../../crypto/aead/index.html">aead</a>::<span class="trait">AeadInPlace</span></h1><a class="src" href="../../src/crypto/aead.fr.html#174">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">trait</span> <span class="trait">AeadInPlace</span> {
+    <span class="kw">const</span> <a class="constant" href="#associatedconstant.NONCE_SIZE">NONCE_SIZE</a>: <span class="primitive">usize</span>;
+    <span class="kw">const</span> <a class="constant" href="#associatedconstant.TAG_SIZE">TAG_SIZE</a>: <span class="primitive">usize</span>;
+
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.encrypt_in_place_detached">encrypt_in_place_detached</a>(&amp;<span class="kw">self</span>, nonce: &amp;[<span class="primitive">u8</span>], aad: &amp;[<span class="primitive">u8</span>], buffer: &amp;mut [<span class="primitive">u8</span>]) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<a class="struct" href="../../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<span class="primitive">u8</span>&gt;, <a class="struct" href="../../crypto/aead/struct.Error.html" title="struct crypto::crypto::aead::Error">Error</a>&gt;;
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.decrypt_in_place_detached">decrypt_in_place_detached</a>(&amp;<span class="kw">self</span>, nonce: &amp;[<span class="primitive">u8</span>], aad: &amp;[<span class="primitive">u8</span>], buffer: &amp;mut [<span class="primitive">u8</span>], tag: &amp;[<span class="primitive">u8</span>]) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;(), <a class="struct" href="../../crypto/aead/struct.Error.html" title="struct crypto::crypto::aead::Error">Error</a>&gt;;
+}</code></pre>
+<div class="docblock"><p>Encryption and decryption in place: the ciphertext replaces the
+plaintext in a buffer, and the tag is apart.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> crypto::{
+    aead::{<span class="type">AeadInPlace</span>, <span class="type">KeyInit</span>},
+    aes_gcm::<span class="type">Aes128Gcm</span>,
+};
+
+<span class="kw">let</span> cipher = <span class="type">Aes128Gcm</span>::<span class="fn">new_from_slice</span>(&amp;[<span class="number">0u8</span>; <span class="number">16</span>]).<span class="fn">unwrap</span>();
+<span class="kw">let</span> nonce = [<span class="number">0u8</span>; <span class="number">12</span>];
+<span class="kw">let</span> <span class="kw">mut</span> buf = [<span class="number">1u8</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>];
+<span class="kw">let</span> tag = cipher
+    .<span class="fn">encrypt_in_place_detached</span>(&amp;nonce, <span class="string">b&quot;&quot;</span>, &amp;<span class="kw">mut</span> buf)
+    .<span class="fn">unwrap</span>();
+<span class="macro">assert_ne!</span>(buf, [<span class="number">1u8</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>]);
+cipher
+    .<span class="fn">decrypt_in_place_detached</span>(&amp;nonce, <span class="string">b&quot;&quot;</span>, &amp;<span class="kw">mut</span> buf, tag.<span class="fn">as_slice</span>())
+    .<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(buf, [<span class="number">1u8</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>]);</code></pre>
+</div>
+<h2 id="associated-consts" class="section">Associated Constants</h2>
+<div class="methods">
+<section id="associatedconstant.NONCE_SIZE" class="method"><a href="#associatedconstant.NONCE_SIZE" class="anchor">§</a><h4 class="code-header"><span class="kw">const</span> <a class="constant" href="#associatedconstant.NONCE_SIZE">NONCE_SIZE</a>: <span class="primitive">usize</span></h4><a class="src" href="../../src/crypto/aead.fr.html#176">source</a></section>
+<div class="docblock"><p>The nonce's length in bytes.</p>
+</div>
+<section id="associatedconstant.TAG_SIZE" class="method"><a href="#associatedconstant.TAG_SIZE" class="anchor">§</a><h4 class="code-header"><span class="kw">const</span> <a class="constant" href="#associatedconstant.TAG_SIZE">TAG_SIZE</a>: <span class="primitive">usize</span></h4><a class="src" href="../../src/crypto/aead.fr.html#178">source</a></section>
+<div class="docblock"><p>The tag's length in bytes.</p>
+</div>
+</div>
+<h2 id="required-methods" class="section">Required Methods</h2>
+<div class="methods">
+<section id="tymethod.encrypt_in_place_detached" class="method"><a href="#tymethod.encrypt_in_place_detached" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.encrypt_in_place_detached">encrypt_in_place_detached</a>(&amp;<span class="kw">self</span>, nonce: &amp;[<span class="primitive">u8</span>], aad: &amp;[<span class="primitive">u8</span>], buffer: &amp;mut [<span class="primitive">u8</span>]) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<a class="struct" href="../../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<span class="primitive">u8</span>&gt;, <a class="struct" href="../../crypto/aead/struct.Error.html" title="struct crypto::crypto::aead::Error">Error</a>&gt;</h4><a class="src" href="../../src/crypto/aead.fr.html#193">source</a></section>
+<div class="docblock"><p>Encrypts <code>buffer</code> in place with <code>nonce</code>, authenticating it and
+<code>aad</code>, and returns the tag.</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p><a href="../../crypto/aead/struct.Error.html"><code>Error</code></a> if <code>nonce</code> is not <a href="../../crypto/aead/trait.AeadInPlace.html#associatedconstant.NONCE_SIZE"><code>AeadInPlace::NONCE_SIZE</code></a> bytes long.</p>
+<h2 id="security"><a class="anchor" href="#security">§</a>Security</h2>
+<p>A nonce must never be used twice with the same key: that reveals the
+xor of the two plaintexts and lets an attacker forge messages. Use a
+counter, or random nonces from [<code>rand::rngs::OsRng</code>] for at most
+about 2&lt;sup&gt;32&lt;/sup&gt; messages per key.</p>
+</div>
+<section id="tymethod.decrypt_in_place_detached" class="method"><a href="#tymethod.decrypt_in_place_detached" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.decrypt_in_place_detached">decrypt_in_place_detached</a>(&amp;<span class="kw">self</span>, nonce: &amp;[<span class="primitive">u8</span>], aad: &amp;[<span class="primitive">u8</span>], buffer: &amp;mut [<span class="primitive">u8</span>], tag: &amp;[<span class="primitive">u8</span>]) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;(), <a class="struct" href="../../crypto/aead/struct.Error.html" title="struct crypto::crypto::aead::Error">Error</a>&gt;</h4><a class="src" href="../../src/crypto/aead.fr.html#206">source</a></section>
+<div class="docblock"><p>Checks <code>tag</code> against <code>buffer</code> (the ciphertext), <code>aad</code> and <code>nonce</code>
+and, if it is right, decrypts <code>buffer</code> in place.</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p><a href="../../crypto/aead/struct.Error.html"><code>Error</code></a> if the tag is wrong (or the nonce has the wrong length);
+<code>buffer</code> is left unchanged then.</p>
+</div>
+</div>
+<h2 id="implementors" class="section">Implementors</h2>
+<div class="implementors">
+<h3 class="code-header impl"><span class="kw">impl</span> <a class="trait" href="../../crypto/aead/trait.AeadInPlace.html" title="trait crypto::crypto::aead::AeadInPlace">AeadInPlace</a> <span class="kw">for</span> <a class="struct" href="../../crypto/aes_gcm/struct.Aes128Gcm.html" title="struct crypto::crypto::aes_gcm::Aes128Gcm">Aes128Gcm</a></h3>
+<h3 class="code-header impl"><span class="kw">impl</span> <a class="trait" href="../../crypto/aead/trait.AeadInPlace.html" title="trait crypto::crypto::aead::AeadInPlace">AeadInPlace</a> <span class="kw">for</span> <a class="struct" href="../../crypto/aes_gcm/struct.Aes256Gcm.html" title="struct crypto::crypto::aes_gcm::Aes256Gcm">Aes256Gcm</a></h3>
+<h3 class="code-header impl"><span class="kw">impl</span> <a class="trait" href="../../crypto/aead/trait.AeadInPlace.html" title="trait crypto::crypto::aead::AeadInPlace">AeadInPlace</a> <span class="kw">for</span> <a class="struct" href="../../crypto/chacha20poly1305/struct.ChaCha20Poly1305.html" title="struct crypto::crypto::chacha20poly1305::ChaCha20Poly1305">ChaCha20Poly1305</a></h3>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="crypto" data-fero-registry-vers="0.1.5" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parser in cli - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../cli/index.html">cli</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3><a href="#provided-methods">Provided Methods</a></h3>
+<ul class="block"><li><a href="#method.parse">parse</a></li><li><a href="#method.try_parse">try_parse</a></li><li><a href="#method.parse_from">parse_from</a></li><li><a href="#method.try_parse_from">try_parse_from</a></li></ul>
+<h3><a href="../cli/index.html">In cli</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Trait <a href="../cli/index.html">cli</a>::<span class="trait">Parser</span></h1><a class="src" href="../src/cli/lib.fr.html#3182">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">trait</span> <span class="trait">Parser</span>: <a class="trait" href="../cli/trait.FromArgMatches.html" title="trait cli::cli::FromArgMatches">FromArgMatches</a> + <a class="trait" href="../cli/trait.CommandFactory.html" title="trait cli::cli::CommandFactory">CommandFactory</a> {
+    <span class="kw">fn</span> <a class="fn" href="#method.parse">parse</a>() -&gt; <span class="kw">Self</span> { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.try_parse">try_parse</a>() -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<span class="kw">Self</span>, <a class="struct" href="../cli/struct.Error.html" title="struct cli::cli::Error">Error</a>&gt; { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.parse_from">parse_from</a>&lt;I, T&gt;(args: I) -&gt; <span class="kw">Self</span>
+    <span class="where">where
+        I: <a class="trait" href="../../../std/std/iter/trait.IntoIterator.html" title="trait std::std::iter::IntoIterator">IntoIterator</a>&lt;Item = T&gt;,
+        T: <a class="trait" href="../../../std/std/convert/trait.Into.html" title="trait std::std::convert::Into">Into</a>&lt;<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>&gt;</span> { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.try_parse_from">try_parse_from</a>&lt;I, T&gt;(args: I) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<span class="kw">Self</span>, <a class="struct" href="../cli/struct.Error.html" title="struct cli::cli::Error">Error</a>&gt;
+    <span class="where">where
+        I: <a class="trait" href="../../../std/std/iter/trait.IntoIterator.html" title="trait std::std::iter::IntoIterator">IntoIterator</a>&lt;Item = T&gt;,
+        T: <a class="trait" href="../../../std/std/convert/trait.Into.html" title="trait std::std::convert::Into">Into</a>&lt;<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>&gt;</span> { ... }
+}</code></pre>
+<div class="docblock"><p>Parses command-line arguments into a struct.</p>
+<p>It is implemented with <code>#[derive(Parser)]</code> on a struct whose fields
+are the arguments; see the <a href="../cli/derive/index.html"><code>derive</code></a> module for the attributes.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Parser</span>;
+
+<span class="attr">#[derive(Parser, Debug)]</span>
+<span class="attr">#[command(name = &quot;copy&quot;, version = &quot;1.0&quot;)]</span>
+<span class="doccomment">/// Copies things.</span>
+<span class="kw">struct</span> <span class="type">Cli</span> {
+    <span class="doccomment">/// Say more</span>
+    <span class="attr">#[arg(short, long)]</span>
+    verbose: <span class="type">bool</span>,
+    <span class="doccomment">/// The port to use</span>
+    <span class="attr">#[arg(short, long, default_value = &quot;8080&quot;)]</span>
+    port: <span class="type">u16</span>,
+    <span class="doccomment">/// The files</span>
+    files: <span class="type">Vec</span>&lt;<span class="type">String</span>&gt;,
+}
+
+<span class="comment">// A real program calls `Cli::parse()`.</span>
+<span class="kw">let</span> cli = <span class="type">Cli</span>::<span class="fn">parse_from</span>([<span class="string">&quot;copy&quot;</span>, <span class="string">&quot;-p&quot;</span>, <span class="string">&quot;9000&quot;</span>, <span class="string">&quot;a&quot;</span>, <span class="string">&quot;b&quot;</span>]);
+<span class="macro">assert!</span>(!cli.verbose);
+<span class="macro">assert_eq!</span>(cli.port, <span class="number">9000</span>);
+<span class="macro">assert_eq!</span>(cli.files.<span class="fn">len</span>(), <span class="number">2</span>);</code></pre>
+</div>
+<h2 id="provided-methods" class="section">Provided Methods</h2>
+<div class="methods">
+<section id="method.parse" class="method"><a href="#method.parse" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.parse">parse</a>() -&gt; <span class="kw">Self</span></h4><a class="src" href="../src/cli/lib.fr.html#3202">source</a></section>
+<div class="docblock"><p>Parses the program's arguments (<a href="../../../std/std/env/fn.args.html"><code>std::env::args</code></a>).</p>
+<p>On an error, or for <code>--help</code> or <code>--version</code>, it prints the text
+and exits (see <a href="../cli/struct.Error.html#method.exit"><code>Error::exit</code></a>).</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Parser</span>;
+
+<span class="attr">#[derive(Parser)]</span>
+<span class="kw">struct</span> <span class="type">Cli</span> {
+    <span class="attr">#[arg(short, long)]</span>
+    name: <span class="type">String</span>,
+}
+
+<span class="kw">let</span> cli = <span class="type">Cli</span>::<span class="fn">parse</span>();
+<span class="macro">println!</span>(<span class="string">&quot;hello, {}&quot;</span>, cli.name);</code></pre>
+</div>
+<section id="method.try_parse" class="method"><a href="#method.try_parse" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.try_parse">try_parse</a>() -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<span class="kw">Self</span>, <a class="struct" href="../cli/struct.Error.html" title="struct cli::cli::Error">Error</a>&gt;</h4><a class="src" href="../src/cli/lib.fr.html#3230">source</a></section>
+<div class="docblock"><p>Parses the program's arguments (<a href="../../../std/std/env/fn.args.html"><code>std::env::args</code></a>), returning an
+error instead of exiting.</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p>Returns an <a href="../cli/struct.Error.html"><code>Error</code></a> for arguments that do not parse, and for
+<code>--help</code> and <code>--version</code> (see <a href="../cli/trait.Parser.html#method.try_parse_from"><code>Parser::try_parse_from</code></a>).</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Parser</span>;
+
+<span class="attr">#[derive(Parser)]</span>
+<span class="kw">struct</span> <span class="type">Cli</span> {
+    <span class="attr">#[arg(short, long)]</span>
+    name: <span class="type">String</span>,
+}
+
+<span class="kw">let</span> _cli = <span class="kw-2">match</span> <span class="type">Cli</span>::<span class="fn">try_parse</span>() {
+    <span class="type">Ok</span>(cli) =&gt; cli,
+    <span class="type">Err</span>(e) =&gt; e.<span class="fn">exit</span>(),
+};</code></pre>
+</div>
+<section id="method.parse_from" class="method"><a href="#method.parse_from" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.parse_from">parse_from</a>&lt;I, T&gt;(args: I) -&gt; <span class="kw">Self</span>
+<span class="where">where
+    I: <a class="trait" href="../../../std/std/iter/trait.IntoIterator.html" title="trait std::std::iter::IntoIterator">IntoIterator</a>&lt;Item = T&gt;,
+    T: <a class="trait" href="../../../std/std/convert/trait.Into.html" title="trait std::std::convert::Into">Into</a>&lt;<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>&gt;</span></h4><a class="src" href="../src/cli/lib.fr.html#3255">source</a></section>
+<div class="docblock"><p>Parses the arguments <code>args</code>, the first of which is the program's
+name (as in <code>argv</code>, and ignored).</p>
+<p>On an error, or for <code>--help</code> or <code>--version</code>, it prints the text
+and exits (see <a href="../cli/struct.Error.html#method.exit"><code>Error::exit</code></a>).</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Parser</span>;
+
+<span class="attr">#[derive(Parser)]</span>
+<span class="attr">#[command(name = &quot;prog&quot;)]</span>
+<span class="kw">struct</span> <span class="type">Cli</span> {
+    <span class="attr">#[arg(short, long)]</span>
+    name: <span class="type">String</span>,
+}
+
+<span class="kw">let</span> cli = <span class="type">Cli</span>::<span class="fn">parse_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--name&quot;</span>, <span class="string">&quot;ann&quot;</span>]);
+<span class="macro">assert_eq!</span>(cli.name, <span class="string">&quot;ann&quot;</span>);</code></pre>
+</div>
+<section id="method.try_parse_from" class="method"><a href="#method.try_parse_from" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.try_parse_from">try_parse_from</a>&lt;I, T&gt;(args: I) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<span class="kw">Self</span>, <a class="struct" href="../cli/struct.Error.html" title="struct cli::cli::Error">Error</a>&gt;
+<span class="where">where
+    I: <a class="trait" href="../../../std/std/iter/trait.IntoIterator.html" title="trait std::std::iter::IntoIterator">IntoIterator</a>&lt;Item = T&gt;,
+    T: <a class="trait" href="../../../std/std/convert/trait.Into.html" title="trait std::std::convert::Into">Into</a>&lt;<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>&gt;</span></h4><a class="src" href="../src/cli/lib.fr.html#3294">source</a></section>
+<div class="docblock"><p>Parses the arguments <code>args</code> (the first is the program's name, as in
+<code>argv</code>), returning an error instead of exiting.</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p>Returns an <a href="../cli/struct.Error.html"><code>Error</code></a> for arguments that do not parse; <code>--help</code> and
+<code>--version</code> are errors too, of kinds <a href="../cli/enum.ErrorKind.html#variant.DisplayHelp"><code>ErrorKind::DisplayHelp</code></a> and
+<a href="../cli/enum.ErrorKind.html#variant.DisplayVersion"><code>ErrorKind::DisplayVersion</code></a>.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">ErrorKind</span>, <span class="type">Parser</span>};
+
+<span class="attr">#[derive(Parser, Debug)]</span>
+<span class="attr">#[command(name = &quot;prog&quot;)]</span>
+<span class="kw">struct</span> <span class="type">Cli</span> {
+    <span class="attr">#[arg(short, long)]</span>
+    count: <span class="type">u32</span>,
+}
+
+<span class="macro">assert_eq!</span>(<span class="type">Cli</span>::<span class="fn">try_parse_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-c&quot;</span>, <span class="string">&quot;3&quot;</span>]).<span class="fn">unwrap</span>().count, <span class="number">3</span>);
+
+<span class="kw">let</span> err = <span class="type">Cli</span>::<span class="fn">try_parse_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-c&quot;</span>, <span class="string">&quot;three&quot;</span>]).<span class="fn">unwrap_err</span>();
+<span class="macro">assert_eq!</span>(err.<span class="fn">kind</span>(), <span class="type">ErrorKind</span>::<span class="type">InvalidValue</span>);
+<span class="kw">let</span> err = <span class="type">Cli</span>::<span class="fn">try_parse_from</span>([<span class="string">&quot;prog&quot;</span>]).<span class="fn">unwrap_err</span>();
+<span class="macro">assert_eq!</span>(err.<span class="fn">kind</span>(), <span class="type">ErrorKind</span>::<span class="type">MissingRequiredArgument</span>);</code></pre>
+</div>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="cli" data-fero-registry-vers="0.1.4" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

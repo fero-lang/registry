@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tui - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../tui/index.html">tui</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<ul class="block">
+<li><a href="#reexports">Re-exports</a></li>
+<li><a href="#modules">Modules</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Crate <span class="mod">tui</span></h1><a class="src" href="../src/tui/lib.fr.html#1">source</a></div>
+<div class="docblock"><p>A fast, cell-grid terminal UI framework for Fero aligned with Rust's
+<code>ratatui</code>.</p>
+<p><code>tui</code> separates layout and widget rendering into a frontend-agnostic
+<a href="../tui/buffer/struct.Buffer.html"><code>buffer::Buffer</code></a> cell grid so terminal frontends
+(<a href="../tui/backend/struct.TermBackend.html"><code>backend::TermBackend</code></a>), deterministic snapshot test harnesses
+(<a href="../tui/backend/struct.TestBackend.html"><code>backend::TestBackend</code></a>), and GPU/window frontends can share the exact
+same rendering pipeline and assertions.</p>
+<h2 id="architecture"><a class="anchor" href="#architecture">§</a>Architecture</h2>
+<ul>
+<li><a href="../tui/layout/index.html"><code>layout</code></a>: <a href="../tui/layout/struct.Rect.html"><code>layout::Rect</code></a>, <a href="../tui/layout/struct.Margin.html"><code>layout::Margin</code></a>, <a href="../tui/layout/enum.Direction.html"><code>layout::Direction</code></a>,
+<a href="../tui/layout/enum.Constraint.html"><code>layout::Constraint</code></a>, and <a href="../tui/layout/struct.Layout.html"><code>layout::Layout</code></a> constraint solver.</li>
+<li><a href="../tui/style/index.html"><code>style</code></a>: <a href="../tui/style/enum.Color.html"><code>style::Color</code></a>, <a href="../tui/style/struct.Modifier.html"><code>style::Modifier</code></a>, and composable <a href="../tui/style/struct.Style.html"><code>style::Style</code></a> patches.</li>
+<li><a href="../tui/text/index.html"><code>text</code></a>: Unicode-width-aware <a href="../tui/text/struct.Span.html"><code>text::Span</code></a>, <a href="../tui/text/struct.Line.html"><code>text::Line</code></a>, and <a href="../tui/text/struct.Text.html"><code>text::Text</code></a>.</li>
+<li><a href="../tui/buffer/index.html"><code>buffer</code></a>: Grapheme- and wide-character-aware <a href="../tui/buffer/struct.Cell.html"><code>buffer::Cell</code></a> grid (<a href="../tui/buffer/struct.Buffer.html"><code>buffer::Buffer</code></a>) with
+minimal frame <a href="../tui/buffer/struct.Buffer.html#method.diff"><code>buffer::Buffer::diff</code></a>.</li>
+<li><a href="../tui/backend/index.html"><code>backend</code></a>: <a href="../tui/backend/trait.Backend.html"><code>backend::Backend</code></a> trait, minimal-ANSI <a href="../tui/backend/struct.TermBackend.html"><code>backend::TermBackend</code></a> with
+synchronized output framing, and in-memory <a href="../tui/backend/struct.TestBackend.html"><code>backend::TestBackend</code></a>.</li>
+<li><a href="../tui/terminal/index.html"><code>terminal</code></a>: Double-buffered <a href="../tui/terminal/struct.Terminal.html"><code>terminal::Terminal</code></a> driver and <a href="../tui/terminal/struct.Frame.html"><code>terminal::Frame</code></a> view.</li>
+<li><a href="../tui/widgets/index.html"><code>widgets</code></a>: <a href="../tui/widgets/trait.Widget.html"><code>widgets::Widget</code></a> and <a href="../tui/widgets/trait.StatefulWidget.html"><code>widgets::StatefulWidget</code></a> traits plus
+<a href="../tui/widgets/block/struct.Block.html"><code>widgets::Block</code></a>, <a href="../tui/widgets/paragraph/struct.Paragraph.html"><code>widgets::Paragraph</code></a>, <a href="../tui/widgets/list/struct.List.html"><code>widgets::List</code></a>, <a href="../tui/widgets/scrollbar/struct.Scrollbar.html"><code>widgets::Scrollbar</code></a>, and
+<a href="../tui/widgets/clear/struct.Clear.html"><code>widgets::Clear</code></a>.</li>
+</ul>
+<h2 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h2>
+<pre class="fero"><code><span class="kw">use</span> tui::{
+    backend::<span class="type">TestBackend</span>,
+    layout::{<span class="type">Constraint</span>, <span class="type">Layout</span>},
+    style::{<span class="type">Color</span>, <span class="type">Style</span>},
+    terminal::<span class="type">Terminal</span>,
+    widgets::{<span class="type">Block</span>, <span class="type">BorderType</span>, <span class="type">Paragraph</span>},
+};
+
+<span class="kw">let</span> <span class="kw">mut</span> terminal = <span class="type">Terminal</span>::<span class="fn">new</span>(<span class="type">TestBackend</span>::<span class="fn">new</span>(<span class="number">16</span>, <span class="number">4</span>)).<span class="fn">unwrap</span>();
+terminal
+    .<span class="fn">draw</span>(|frame| {
+        <span class="kw">let</span> chunks =
+            <span class="type">Layout</span>::<span class="fn">vertical</span>(&amp;[<span class="type">Constraint</span>::<span class="type">Length</span>(<span class="number">3</span>), <span class="type">Constraint</span>::<span class="type">Fill</span>(<span class="number">1</span>)]).<span class="fn">split</span>(frame.<span class="fn">area</span>());
+        <span class="kw">let</span> header = <span class="type">Paragraph</span>::<span class="fn">new</span>(<span class="string">&quot;Hello, TUI!&quot;</span>)
+            .<span class="fn">style</span>(<span class="type">Style</span>::<span class="fn">new</span>().<span class="fn">fg</span>(<span class="type">Color</span>::<span class="type">Cyan</span>).<span class="fn">bold</span>())
+            .<span class="fn">block</span>(
+                <span class="type">Block</span>::<span class="fn">bordered</span>()
+                    .<span class="fn">border_type</span>(<span class="type">BorderType</span>::<span class="type">Rounded</span>)
+                    .<span class="fn">title</span>(<span class="string">&quot;App&quot;</span>),
+            );
+        frame.<span class="fn">render_widget</span>(header, chunks[<span class="number">0</span>]);
+    })
+    .<span class="fn">unwrap</span>();
+
+terminal.<span class="fn">backend</span>().<span class="fn">assert_buffer_lines</span>(&amp;[
+    <span class="string">&quot;╭App───────────╮&quot;</span>,
+    <span class="string">&quot;│Hello, TUI!   │&quot;</span>,
+    <span class="string">&quot;╰──────────────╯&quot;</span>,
+    <span class="string">&quot;                &quot;</span>,
+]);</code></pre>
+</div>
+<h2 id="reexports" class="section">Re-exports</h2>
+<ul class="reexports">
+<li><code><span class="kw">pub use</span> terminal::<a class="struct" href="../tui/terminal/struct.Frame.html" title="struct tui::tui::terminal::Frame">Frame</a>;</code></li>
+<li><code><span class="kw">pub use</span> terminal::<a class="struct" href="../tui/terminal/struct.Terminal.html" title="struct tui::tui::terminal::Terminal">Terminal</a>;</code></li>
+</ul>
+<h2 id="modules" class="section">Modules</h2>
+<dl class="items">
+<dt><a class="mod" href="backend/index.html">backend</a></dt><dd>Rendering backends: the <a href="../tui/backend/trait.Backend.html"><code>Backend</code></a> trait, minimal-ANSI <a href="../tui/backend/struct.TermBackend.html"><code>TermBackend</code></a>,
+and deterministic in-memory <a href="../tui/backend/struct.TestBackend.html"><code>TestBackend</code></a> for snapshot testing.</dd>
+<dt><a class="mod" href="buffer/index.html">buffer</a></dt><dd>Shared cell-grid <a href="../tui/buffer/struct.Buffer.html"><code>Buffer</code></a> and <a href="../tui/buffer/struct.Cell.html"><code>Cell</code></a> types.</dd>
+<dt><a class="mod" href="layout/index.html">layout</a></dt><dd>Geometry primitives (<code>Rect</code>, <code>Margin</code>) and a constraint-based <a href="../tui/layout/struct.Layout.html"><code>Layout</code></a>
+solver for splitting terminal areas into nested panes.</dd>
+<dt><a class="mod" href="prelude/index.html">prelude</a></dt><dd>Commonly used types re-exported for convenient glob imports.</dd>
+<dt><a class="mod" href="style/index.html">style</a></dt><dd>Colors, text attribute modifiers, and composable <a href="../tui/style/struct.Style.html"><code>Style</code></a> values.</dd>
+<dt><a class="mod" href="terminal/index.html">terminal</a></dt><dd>Double-buffered <a href="../tui/terminal/struct.Terminal.html"><code>Terminal</code></a> driver and per-frame <a href="../tui/terminal/struct.Frame.html"><code>Frame</code></a> rendering view.</dd>
+<dt><a class="mod" href="text/index.html">text</a></dt><dd>Rich styled text primitives: <a href="../tui/text/struct.Span.html"><code>Span</code></a>, <a href="../tui/text/struct.Line.html"><code>Line</code></a>, and <a href="../tui/text/struct.Text.html"><code>Text</code></a>.</dd>
+<dt><a class="mod" href="widgets/index.html">widgets</a></dt><dd>Core widget traits (<a href="../tui/widgets/trait.Widget.html"><code>Widget</code></a>, <a href="../tui/widgets/trait.StatefulWidget.html"><code>StatefulWidget</code></a>) and practical built-in
+widgets: <a href="../tui/widgets/block/struct.Block.html"><code>Block</code></a>, <a href="../tui/widgets/paragraph/struct.Paragraph.html"><code>Paragraph</code></a>, <a href="../tui/widgets/list/struct.List.html"><code>List</code></a>, <a href="../tui/widgets/scrollbar/struct.Scrollbar.html"><code>Scrollbar</code></a>, and <a href="../tui/widgets/clear/struct.Clear.html"><code>Clear</code></a>.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="tui" data-fero-registry-vers="0.1.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

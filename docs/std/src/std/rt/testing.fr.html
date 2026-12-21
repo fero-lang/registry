@@ -368,7 +368,7 @@
 <div class="src-line" id="228"><a class="line-no" href="#228">228</a><span class="line-code"><span class="doccomment">/// Runs the tests (see the module's comment): the exit status, 1 if any</span></span></div>
 <div class="src-line" id="229"><a class="line-no" href="#229">229</a><span class="line-code"><span class="doccomment">/// failed. specs[i] is what test i must do and whether it is ignored</span></span></div>
 <div class="src-line" id="230"><a class="line-no" href="#230">230</a><span class="line-code"><span class="doccomment">/// (ignored_spec).</span></span></div>
-<div class="src-line" id="231"><a class="line-no" href="#231">231</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">test_main</span>(names: &amp;[&amp;<span class="type">str</span>], tests: &amp;[<span class="kw">fn</span>()], specs: &amp;[&amp;<span class="type">str</span>]) -&gt; <span class="type">i32</span> {</span></div>
+<div class="src-line" id="231"><a class="line-no" href="#231">231</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">test_main</span>(names: &amp;[&amp;<span class="type">str</span>], tests: &amp;[<span class="kw">fn</span>()], specs: &amp;[&amp;<span class="type">str</span>]) -&gt; <span class="type">i32</span> {</span></div>
 <div class="src-line" id="232"><a class="line-no" href="#232">232</a><span class="line-code">    <span class="kw">crate</span>::sys::<span class="fn">init</span>();</span></div>
 <div class="src-line" id="233"><a class="line-no" href="#233">233</a><span class="line-code">    <span class="kw">let</span> o = <span class="fn">options</span>();</span></div>
 <div class="src-line" id="234"><a class="line-no" href="#234">234</a><span class="line-code">    <span class="comment">// The tests selected, and per test the reason it is not run</span></span></div>
@@ -596,153 +596,154 @@
 <div class="src-line" id="456"><a class="line-no" href="#456">456</a><span class="line-code">    }</span></div>
 <div class="src-line" id="457"><a class="line-no" href="#457">457</a><span class="line-code">}</span></div>
 <div class="src-line" id="458"><a class="line-no" href="#458">458</a><span class="line-code"></span></div>
-<div class="src-line" id="459"><a class="line-no" href="#459">459</a><span class="line-code"><span class="kw">fn</span> <span class="fn">run_one_bench</span>&lt;<span class="type">F</span>: <span class="kw">crate</span>::ops::<span class="type">FnOnce</span>(&amp;<span class="kw">mut</span> <span class="kw">crate</span>::bench::<span class="type">Bencher</span>)&gt;(</span></div>
-<div class="src-line" id="460"><a class="line-no" href="#460">460</a><span class="line-code">    name: &amp;<span class="type">str</span>,</span></div>
-<div class="src-line" id="461"><a class="line-no" href="#461">461</a><span class="line-code">    spec: &amp;<span class="type">str</span>,</span></div>
-<div class="src-line" id="462"><a class="line-no" href="#462">462</a><span class="line-code">    o: &amp;<span class="type">Options</span>,</span></div>
-<div class="src-line" id="463"><a class="line-no" href="#463">463</a><span class="line-code">    color: <span class="type">bool</span>,</span></div>
-<div class="src-line" id="464"><a class="line-no" href="#464">464</a><span class="line-code">    target_ns: <span class="type">u64</span>,</span></div>
-<div class="src-line" id="465"><a class="line-no" href="#465">465</a><span class="line-code">    f: <span class="type">F</span>,</span></div>
-<div class="src-line" id="466"><a class="line-no" href="#466">466</a><span class="line-code">    passed: &amp;<span class="kw">mut</span> <span class="type">usize</span>,</span></div>
-<div class="src-line" id="467"><a class="line-no" href="#467">467</a><span class="line-code">    failed: &amp;<span class="kw">mut</span> <span class="type">usize</span>,</span></div>
-<div class="src-line" id="468"><a class="line-no" href="#468">468</a><span class="line-code">    ignored: &amp;<span class="kw">mut</span> <span class="type">usize</span>,</span></div>
-<div class="src-line" id="469"><a class="line-no" href="#469">469</a><span class="line-code">) {</span></div>
-<div class="src-line" id="470"><a class="line-no" href="#470">470</a><span class="line-code">    <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(flt) = &amp;o.filter {</span></div>
-<div class="src-line" id="471"><a class="line-no" href="#471">471</a><span class="line-code">        <span class="kw-2">if</span> !name.<span class="fn">contains</span>(flt.<span class="fn">as_str</span>()) {</span></div>
-<div class="src-line" id="472"><a class="line-no" href="#472">472</a><span class="line-code">            <span class="kw-2">return</span>;</span></div>
-<div class="src-line" id="473"><a class="line-no" href="#473">473</a><span class="line-code">        }</span></div>
-<div class="src-line" id="474"><a class="line-no" href="#474">474</a><span class="line-code">    }</span></div>
-<div class="src-line" id="475"><a class="line-no" href="#475">475</a><span class="line-code">    <span class="kw">let</span> why = <span class="fn">ignored_spec</span>(spec).<span class="number">0</span>;</span></div>
-<div class="src-line" id="476"><a class="line-no" href="#476">476</a><span class="line-code">    <span class="kw-2">if</span> o.ignored == <span class="number">1</span> &amp;&amp; why.<span class="fn">is_none</span>() {</span></div>
-<div class="src-line" id="477"><a class="line-no" href="#477">477</a><span class="line-code">        <span class="kw-2">return</span>;</span></div>
-<div class="src-line" id="478"><a class="line-no" href="#478">478</a><span class="line-code">    }</span></div>
-<div class="src-line" id="479"><a class="line-no" href="#479">479</a><span class="line-code">    <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(reason) = why {</span></div>
-<div class="src-line" id="480"><a class="line-no" href="#480">480</a><span class="line-code">        <span class="kw-2">if</span> o.ignored == <span class="number">0</span> {</span></div>
-<div class="src-line" id="481"><a class="line-no" href="#481">481</a><span class="line-code">            <span class="kw">let</span> tag = <span class="kw-2">if</span> color {</span></div>
-<div class="src-line" id="482"><a class="line-no" href="#482">482</a><span class="line-code">                <span class="string">&quot;</span><span class="escape">\x1b</span><span class="string">[1;33mignored</span><span class="escape">\x1b</span><span class="string">[0m&quot;</span></span></div>
-<div class="src-line" id="483"><a class="line-no" href="#483">483</a><span class="line-code">            } <span class="kw-2">else</span> {</span></div>
-<div class="src-line" id="484"><a class="line-no" href="#484">484</a><span class="line-code">                <span class="string">&quot;ignored&quot;</span></span></div>
-<div class="src-line" id="485"><a class="line-no" href="#485">485</a><span class="line-code">            };</span></div>
-<div class="src-line" id="486"><a class="line-no" href="#486">486</a><span class="line-code">            <span class="kw-2">if</span> !reason.<span class="fn">is_empty</span>() {</span></div>
-<div class="src-line" id="487"><a class="line-no" href="#487">487</a><span class="line-code">                <span class="kw">crate</span>::<span class="macro">println!</span>(<span class="string">&quot;{} {}, {}&quot;</span>, tag, name, reason);</span></div>
-<div class="src-line" id="488"><a class="line-no" href="#488">488</a><span class="line-code">            } <span class="kw-2">else</span> {</span></div>
-<div class="src-line" id="489"><a class="line-no" href="#489">489</a><span class="line-code">                <span class="kw">crate</span>::<span class="macro">println!</span>(<span class="string">&quot;{} {}&quot;</span>, tag, name);</span></div>
-<div class="src-line" id="490"><a class="line-no" href="#490">490</a><span class="line-code">            }</span></div>
-<div class="src-line" id="491"><a class="line-no" href="#491">491</a><span class="line-code">            <span class="kw">crate</span>::io::<span class="fn">flush_stdout</span>();</span></div>
-<div class="src-line" id="492"><a class="line-no" href="#492">492</a><span class="line-code">            *ignored += <span class="number">1</span>;</span></div>
-<div class="src-line" id="493"><a class="line-no" href="#493">493</a><span class="line-code">            <span class="kw-2">return</span>;</span></div>
-<div class="src-line" id="494"><a class="line-no" href="#494">494</a><span class="line-code">        }</span></div>
-<div class="src-line" id="495"><a class="line-no" href="#495">495</a><span class="line-code">    }</span></div>
-<div class="src-line" id="496"><a class="line-no" href="#496">496</a><span class="line-code">    <span class="kw">let</span> cap: <span class="type">Option</span>&lt;<span class="type">Capture</span>&gt; = <span class="kw-2">if</span> o.capture {</span></div>
-<div class="src-line" id="497"><a class="line-no" href="#497">497</a><span class="line-code">        <span class="type">Some</span>(<span class="type">Arc</span>::<span class="fn">new</span>(<span class="type">Mutex</span>::<span class="fn">new</span>(<span class="type">Vec</span>::<span class="fn">new</span>())))</span></div>
-<div class="src-line" id="498"><a class="line-no" href="#498">498</a><span class="line-code">    } <span class="kw-2">else</span> {</span></div>
-<div class="src-line" id="499"><a class="line-no" href="#499">499</a><span class="line-code">        <span class="type">None</span></span></div>
-<div class="src-line" id="500"><a class="line-no" href="#500">500</a><span class="line-code">    };</span></div>
-<div class="src-line" id="501"><a class="line-no" href="#501">501</a><span class="line-code">    <span class="kw">crate</span>::io::<span class="fn">set_output_capture</span>(cap.<span class="fn">clone</span>());</span></div>
-<div class="src-line" id="502"><a class="line-no" href="#502">502</a><span class="line-code">    <span class="kw">let</span> r = <span class="kw">crate</span>::panic::<span class="fn">catch_unwind</span>(|| {</span></div>
-<div class="src-line" id="503"><a class="line-no" href="#503">503</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> bencher = <span class="kw">crate</span>::bench::<span class="type">Bencher</span>::<span class="fn">new</span>(target_ns);</span></div>
-<div class="src-line" id="504"><a class="line-no" href="#504">504</a><span class="line-code">        <span class="fn">f</span>(&amp;<span class="kw">mut</span> bencher);</span></div>
-<div class="src-line" id="505"><a class="line-no" href="#505">505</a><span class="line-code">        bencher.<span class="fn">stats</span>()</span></div>
-<div class="src-line" id="506"><a class="line-no" href="#506">506</a><span class="line-code">    });</span></div>
-<div class="src-line" id="507"><a class="line-no" href="#507">507</a><span class="line-code">    <span class="kw">crate</span>::io::<span class="fn">set_output_capture</span>(<span class="type">None</span>);</span></div>
-<div class="src-line" id="508"><a class="line-no" href="#508">508</a><span class="line-code">    <span class="kw">let</span> out = <span class="fn">taken</span>(&amp;cap);</span></div>
-<div class="src-line" id="509"><a class="line-no" href="#509">509</a><span class="line-code">    <span class="kw-2">match</span> r {</span></div>
-<div class="src-line" id="510"><a class="line-no" href="#510">510</a><span class="line-code">        <span class="type">Ok</span>((ran, ns, spread, iters, bytes)) =&gt; {</span></div>
-<div class="src-line" id="511"><a class="line-no" href="#511">511</a><span class="line-code">            <span class="kw">let</span> tag = <span class="kw-2">if</span> color {</span></div>
-<div class="src-line" id="512"><a class="line-no" href="#512">512</a><span class="line-code">                <span class="string">&quot;</span><span class="escape">\x1b</span><span class="string">[1;36mbench</span><span class="escape">\x1b</span><span class="string">[0m&quot;</span></span></div>
-<div class="src-line" id="513"><a class="line-no" href="#513">513</a><span class="line-code">            } <span class="kw-2">else</span> {</span></div>
-<div class="src-line" id="514"><a class="line-no" href="#514">514</a><span class="line-code">                <span class="string">&quot;bench&quot;</span></span></div>
-<div class="src-line" id="515"><a class="line-no" href="#515">515</a><span class="line-code">            };</span></div>
-<div class="src-line" id="516"><a class="line-no" href="#516">516</a><span class="line-code">            <span class="kw-2">if</span> ran {</span></div>
-<div class="src-line" id="517"><a class="line-no" href="#517">517</a><span class="line-code">                <span class="kw">let</span> lat = <span class="fn">format_latency</span>(ns, spread);</span></div>
-<div class="src-line" id="518"><a class="line-no" href="#518">518</a><span class="line-code">                <span class="kw">let</span> tp = <span class="fn">format_throughput</span>(bytes, ns);</span></div>
-<div class="src-line" id="519"><a class="line-no" href="#519">519</a><span class="line-code">                <span class="kw">crate</span>::<span class="macro">println!</span>(<span class="string">&quot;{} {} ... {} ({} iters){}&quot;</span>, tag, name, lat, iters, tp);</span></div>
-<div class="src-line" id="520"><a class="line-no" href="#520">520</a><span class="line-code">            } <span class="kw-2">else</span> {</span></div>
-<div class="src-line" id="521"><a class="line-no" href="#521">521</a><span class="line-code">                <span class="kw">crate</span>::<span class="macro">println!</span>(<span class="string">&quot;{} {} ... (no Bencher::iter call)&quot;</span>, tag, name);</span></div>
-<div class="src-line" id="522"><a class="line-no" href="#522">522</a><span class="line-code">            }</span></div>
-<div class="src-line" id="523"><a class="line-no" href="#523">523</a><span class="line-code">            *passed += <span class="number">1</span>;</span></div>
-<div class="src-line" id="524"><a class="line-no" href="#524">524</a><span class="line-code">        }</span></div>
-<div class="src-line" id="525"><a class="line-no" href="#525">525</a><span class="line-code">        <span class="type">Err</span>(p) =&gt; {</span></div>
-<div class="src-line" id="526"><a class="line-no" href="#526">526</a><span class="line-code">            <span class="kw">let</span> msg = <span class="fn">payload_message</span>(&amp;p);</span></div>
-<div class="src-line" id="527"><a class="line-no" href="#527">527</a><span class="line-code">            <span class="kw-2">if</span> color {</span></div>
-<div class="src-line" id="528"><a class="line-no" href="#528">528</a><span class="line-code">                <span class="kw">crate</span>::<span class="macro">println!</span>(<span class="string">&quot;</span><span class="escape">\x1b</span><span class="string">[1;31m--- FAIL:</span><span class="escape">\x1b</span><span class="string">[0m {}&quot;</span>, name);</span></div>
-<div class="src-line" id="529"><a class="line-no" href="#529">529</a><span class="line-code">            } <span class="kw-2">else</span> {</span></div>
-<div class="src-line" id="530"><a class="line-no" href="#530">530</a><span class="line-code">                <span class="kw">crate</span>::<span class="macro">println!</span>(<span class="string">&quot;--- FAIL: {}&quot;</span>, name);</span></div>
-<div class="src-line" id="531"><a class="line-no" href="#531">531</a><span class="line-code">            }</span></div>
-<div class="src-line" id="532"><a class="line-no" href="#532">532</a><span class="line-code">            <span class="kw-2">for</span> line <span class="kw-2">in</span> <span class="type">String</span>::<span class="fn">from_utf8_lossy</span>(&amp;out).<span class="fn">lines</span>() {</span></div>
-<div class="src-line" id="533"><a class="line-no" href="#533">533</a><span class="line-code">                <span class="kw">crate</span>::<span class="macro">println!</span>(<span class="string">&quot;    {}&quot;</span>, line);</span></div>
-<div class="src-line" id="534"><a class="line-no" href="#534">534</a><span class="line-code">            }</span></div>
-<div class="src-line" id="535"><a class="line-no" href="#535">535</a><span class="line-code">            <span class="kw-2">if</span> !msg.<span class="fn">is_empty</span>() {</span></div>
-<div class="src-line" id="536"><a class="line-no" href="#536">536</a><span class="line-code">                <span class="kw">crate</span>::<span class="macro">println!</span>(<span class="string">&quot;    note: {}&quot;</span>, msg);</span></div>
-<div class="src-line" id="537"><a class="line-no" href="#537">537</a><span class="line-code">            }</span></div>
-<div class="src-line" id="538"><a class="line-no" href="#538">538</a><span class="line-code">            *failed += <span class="number">1</span>;</span></div>
-<div class="src-line" id="539"><a class="line-no" href="#539">539</a><span class="line-code">        }</span></div>
-<div class="src-line" id="540"><a class="line-no" href="#540">540</a><span class="line-code">    }</span></div>
-<div class="src-line" id="541"><a class="line-no" href="#541">541</a><span class="line-code">    <span class="kw">crate</span>::io::<span class="fn">flush_stdout</span>();</span></div>
-<div class="src-line" id="542"><a class="line-no" href="#542">542</a><span class="line-code">}</span></div>
-<div class="src-line" id="543"><a class="line-no" href="#543">543</a><span class="line-code"></span></div>
-<div class="src-line" id="544"><a class="line-no" href="#544">544</a><span class="line-code"><span class="doccomment">/// Runs the `#[bench]` functions sequentially and reports median latency</span></span></div>
-<div class="src-line" id="545"><a class="line-no" href="#545">545</a><span class="line-code"><span class="doccomment">/// (and optional throughput) per iteration. Returns 1 if any benchmark panics.</span></span></div>
-<div class="src-line" id="546"><a class="line-no" href="#546">546</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">bench_main</span>(</span></div>
-<div class="src-line" id="547"><a class="line-no" href="#547">547</a><span class="line-code">    names: &amp;[&amp;<span class="type">str</span>],</span></div>
-<div class="src-line" id="548"><a class="line-no" href="#548">548</a><span class="line-code">    plain: &amp;[<span class="kw">fn</span>()],</span></div>
-<div class="src-line" id="549"><a class="line-no" href="#549">549</a><span class="line-code">    specs: &amp;[&amp;<span class="type">str</span>],</span></div>
-<div class="src-line" id="550"><a class="line-no" href="#550">550</a><span class="line-code">    bnames: &amp;[&amp;<span class="type">str</span>],</span></div>
-<div class="src-line" id="551"><a class="line-no" href="#551">551</a><span class="line-code">    with_bencher: &amp;[<span class="kw">fn</span>(&amp;<span class="kw">mut</span> <span class="kw">crate</span>::bench::<span class="type">Bencher</span>)],</span></div>
-<div class="src-line" id="552"><a class="line-no" href="#552">552</a><span class="line-code">    bspecs: &amp;[&amp;<span class="type">str</span>],</span></div>
-<div class="src-line" id="553"><a class="line-no" href="#553">553</a><span class="line-code">) -&gt; <span class="type">i32</span> {</span></div>
-<div class="src-line" id="554"><a class="line-no" href="#554">554</a><span class="line-code">    <span class="kw">crate</span>::sys::<span class="fn">init</span>();</span></div>
-<div class="src-line" id="555"><a class="line-no" href="#555">555</a><span class="line-code">    <span class="kw">let</span> o = <span class="fn">options</span>();</span></div>
-<div class="src-line" id="556"><a class="line-no" href="#556">556</a><span class="line-code">    <span class="kw">let</span> color = <span class="fn">stdout_color</span>();</span></div>
-<div class="src-line" id="557"><a class="line-no" href="#557">557</a><span class="line-code">    <span class="kw">let</span> target_ns = <span class="kw-2">if</span> o.bench_time &gt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="558"><a class="line-no" href="#558">558</a><span class="line-code">        o.bench_time</span></div>
-<div class="src-line" id="559"><a class="line-no" href="#559">559</a><span class="line-code">    } <span class="kw-2">else</span> {</span></div>
-<div class="src-line" id="560"><a class="line-no" href="#560">560</a><span class="line-code">        <span class="number">220_000_000</span></span></div>
-<div class="src-line" id="561"><a class="line-no" href="#561">561</a><span class="line-code">    };</span></div>
-<div class="src-line" id="562"><a class="line-no" href="#562">562</a><span class="line-code">    <span class="kw">let</span> (<span class="kw">mut</span> passed, <span class="kw">mut</span> failed, <span class="kw">mut</span> ignored) = (<span class="number">0usize</span>, <span class="number">0usize</span>, <span class="number">0usize</span>);</span></div>
-<div class="src-line" id="563"><a class="line-no" href="#563">563</a><span class="line-code">    <span class="kw-2">for</span> i <span class="kw-2">in</span> <span class="number">0</span>..plain.<span class="fn">len</span>() {</span></div>
-<div class="src-line" id="564"><a class="line-no" href="#564">564</a><span class="line-code">        <span class="kw">let</span> f = plain[i];</span></div>
-<div class="src-line" id="565"><a class="line-no" href="#565">565</a><span class="line-code">        <span class="fn">run_one_bench</span>(</span></div>
-<div class="src-line" id="566"><a class="line-no" href="#566">566</a><span class="line-code">            names[i],</span></div>
-<div class="src-line" id="567"><a class="line-no" href="#567">567</a><span class="line-code">            specs[i],</span></div>
-<div class="src-line" id="568"><a class="line-no" href="#568">568</a><span class="line-code">            &amp;o,</span></div>
-<div class="src-line" id="569"><a class="line-no" href="#569">569</a><span class="line-code">            color,</span></div>
-<div class="src-line" id="570"><a class="line-no" href="#570">570</a><span class="line-code">            target_ns,</span></div>
-<div class="src-line" id="571"><a class="line-no" href="#571">571</a><span class="line-code">            |b| b.<span class="fn">iter</span>(f),</span></div>
-<div class="src-line" id="572"><a class="line-no" href="#572">572</a><span class="line-code">            &amp;<span class="kw">mut</span> passed,</span></div>
-<div class="src-line" id="573"><a class="line-no" href="#573">573</a><span class="line-code">            &amp;<span class="kw">mut</span> failed,</span></div>
-<div class="src-line" id="574"><a class="line-no" href="#574">574</a><span class="line-code">            &amp;<span class="kw">mut</span> ignored,</span></div>
-<div class="src-line" id="575"><a class="line-no" href="#575">575</a><span class="line-code">        );</span></div>
-<div class="src-line" id="576"><a class="line-no" href="#576">576</a><span class="line-code">    }</span></div>
-<div class="src-line" id="577"><a class="line-no" href="#577">577</a><span class="line-code">    <span class="kw-2">for</span> i <span class="kw-2">in</span> <span class="number">0</span>..with_bencher.<span class="fn">len</span>() {</span></div>
-<div class="src-line" id="578"><a class="line-no" href="#578">578</a><span class="line-code">        <span class="kw">let</span> f = with_bencher[i];</span></div>
-<div class="src-line" id="579"><a class="line-no" href="#579">579</a><span class="line-code">        <span class="fn">run_one_bench</span>(</span></div>
-<div class="src-line" id="580"><a class="line-no" href="#580">580</a><span class="line-code">            bnames[i],</span></div>
-<div class="src-line" id="581"><a class="line-no" href="#581">581</a><span class="line-code">            bspecs[i],</span></div>
-<div class="src-line" id="582"><a class="line-no" href="#582">582</a><span class="line-code">            &amp;o,</span></div>
-<div class="src-line" id="583"><a class="line-no" href="#583">583</a><span class="line-code">            color,</span></div>
-<div class="src-line" id="584"><a class="line-no" href="#584">584</a><span class="line-code">            target_ns,</span></div>
-<div class="src-line" id="585"><a class="line-no" href="#585">585</a><span class="line-code">            |b| <span class="fn">f</span>(b),</span></div>
-<div class="src-line" id="586"><a class="line-no" href="#586">586</a><span class="line-code">            &amp;<span class="kw">mut</span> passed,</span></div>
-<div class="src-line" id="587"><a class="line-no" href="#587">587</a><span class="line-code">            &amp;<span class="kw">mut</span> failed,</span></div>
-<div class="src-line" id="588"><a class="line-no" href="#588">588</a><span class="line-code">            &amp;<span class="kw">mut</span> ignored,</span></div>
-<div class="src-line" id="589"><a class="line-no" href="#589">589</a><span class="line-code">        );</span></div>
-<div class="src-line" id="590"><a class="line-no" href="#590">590</a><span class="line-code">    }</span></div>
-<div class="src-line" id="591"><a class="line-no" href="#591">591</a><span class="line-code">    <span class="kw-2">if</span> ignored &gt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="592"><a class="line-no" href="#592">592</a><span class="line-code">        <span class="kw">crate</span>::<span class="macro">println!</span>(</span></div>
-<div class="src-line" id="593"><a class="line-no" href="#593">593</a><span class="line-code">            <span class="string">&quot;{} benchmarked, {} failed, {} ignored&quot;</span>,</span></div>
-<div class="src-line" id="594"><a class="line-no" href="#594">594</a><span class="line-code">            passed,</span></div>
-<div class="src-line" id="595"><a class="line-no" href="#595">595</a><span class="line-code">            failed,</span></div>
-<div class="src-line" id="596"><a class="line-no" href="#596">596</a><span class="line-code">            ignored</span></div>
-<div class="src-line" id="597"><a class="line-no" href="#597">597</a><span class="line-code">        );</span></div>
-<div class="src-line" id="598"><a class="line-no" href="#598">598</a><span class="line-code">    } <span class="kw-2">else</span> {</span></div>
-<div class="src-line" id="599"><a class="line-no" href="#599">599</a><span class="line-code">        <span class="kw">crate</span>::<span class="macro">println!</span>(<span class="string">&quot;{} benchmarked, {} failed&quot;</span>, passed, failed);</span></div>
-<div class="src-line" id="600"><a class="line-no" href="#600">600</a><span class="line-code">    }</span></div>
-<div class="src-line" id="601"><a class="line-no" href="#601">601</a><span class="line-code">    <span class="kw">crate</span>::io::<span class="fn">flush_stdout</span>();</span></div>
-<div class="src-line" id="602"><a class="line-no" href="#602">602</a><span class="line-code">    <span class="kw-2">if</span> failed &gt; <span class="number">0</span> { <span class="number">1</span> } <span class="kw-2">else</span> { <span class="number">0</span> }</span></div>
-<div class="src-line" id="603"><a class="line-no" href="#603">603</a><span class="line-code">}</span></div>
+<div class="src-line" id="459"><a class="line-no" href="#459">459</a><span class="line-code"><span class="attr">#[allow(too_many_arguments)]</span></span></div>
+<div class="src-line" id="460"><a class="line-no" href="#460">460</a><span class="line-code"><span class="kw">fn</span> <span class="fn">run_one_bench</span>&lt;<span class="type">F</span>: <span class="kw">crate</span>::ops::<span class="type">FnOnce</span>(&amp;<span class="kw">mut</span> <span class="kw">crate</span>::bench::<span class="type">Bencher</span>)&gt;(</span></div>
+<div class="src-line" id="461"><a class="line-no" href="#461">461</a><span class="line-code">    name: &amp;<span class="type">str</span>,</span></div>
+<div class="src-line" id="462"><a class="line-no" href="#462">462</a><span class="line-code">    spec: &amp;<span class="type">str</span>,</span></div>
+<div class="src-line" id="463"><a class="line-no" href="#463">463</a><span class="line-code">    o: &amp;<span class="type">Options</span>,</span></div>
+<div class="src-line" id="464"><a class="line-no" href="#464">464</a><span class="line-code">    color: <span class="type">bool</span>,</span></div>
+<div class="src-line" id="465"><a class="line-no" href="#465">465</a><span class="line-code">    target_ns: <span class="type">u64</span>,</span></div>
+<div class="src-line" id="466"><a class="line-no" href="#466">466</a><span class="line-code">    f: <span class="type">F</span>,</span></div>
+<div class="src-line" id="467"><a class="line-no" href="#467">467</a><span class="line-code">    passed: &amp;<span class="kw">mut</span> <span class="type">usize</span>,</span></div>
+<div class="src-line" id="468"><a class="line-no" href="#468">468</a><span class="line-code">    failed: &amp;<span class="kw">mut</span> <span class="type">usize</span>,</span></div>
+<div class="src-line" id="469"><a class="line-no" href="#469">469</a><span class="line-code">    ignored: &amp;<span class="kw">mut</span> <span class="type">usize</span>,</span></div>
+<div class="src-line" id="470"><a class="line-no" href="#470">470</a><span class="line-code">) {</span></div>
+<div class="src-line" id="471"><a class="line-no" href="#471">471</a><span class="line-code">    <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(flt) = &amp;o.filter {</span></div>
+<div class="src-line" id="472"><a class="line-no" href="#472">472</a><span class="line-code">        <span class="kw-2">if</span> !name.<span class="fn">contains</span>(flt.<span class="fn">as_str</span>()) {</span></div>
+<div class="src-line" id="473"><a class="line-no" href="#473">473</a><span class="line-code">            <span class="kw-2">return</span>;</span></div>
+<div class="src-line" id="474"><a class="line-no" href="#474">474</a><span class="line-code">        }</span></div>
+<div class="src-line" id="475"><a class="line-no" href="#475">475</a><span class="line-code">    }</span></div>
+<div class="src-line" id="476"><a class="line-no" href="#476">476</a><span class="line-code">    <span class="kw">let</span> why = <span class="fn">ignored_spec</span>(spec).<span class="number">0</span>;</span></div>
+<div class="src-line" id="477"><a class="line-no" href="#477">477</a><span class="line-code">    <span class="kw-2">if</span> o.ignored == <span class="number">1</span> &amp;&amp; why.<span class="fn">is_none</span>() {</span></div>
+<div class="src-line" id="478"><a class="line-no" href="#478">478</a><span class="line-code">        <span class="kw-2">return</span>;</span></div>
+<div class="src-line" id="479"><a class="line-no" href="#479">479</a><span class="line-code">    }</span></div>
+<div class="src-line" id="480"><a class="line-no" href="#480">480</a><span class="line-code">    <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(reason) = why {</span></div>
+<div class="src-line" id="481"><a class="line-no" href="#481">481</a><span class="line-code">        <span class="kw-2">if</span> o.ignored == <span class="number">0</span> {</span></div>
+<div class="src-line" id="482"><a class="line-no" href="#482">482</a><span class="line-code">            <span class="kw">let</span> tag = <span class="kw-2">if</span> color {</span></div>
+<div class="src-line" id="483"><a class="line-no" href="#483">483</a><span class="line-code">                <span class="string">&quot;</span><span class="escape">\x1b</span><span class="string">[1;33mignored</span><span class="escape">\x1b</span><span class="string">[0m&quot;</span></span></div>
+<div class="src-line" id="484"><a class="line-no" href="#484">484</a><span class="line-code">            } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="485"><a class="line-no" href="#485">485</a><span class="line-code">                <span class="string">&quot;ignored&quot;</span></span></div>
+<div class="src-line" id="486"><a class="line-no" href="#486">486</a><span class="line-code">            };</span></div>
+<div class="src-line" id="487"><a class="line-no" href="#487">487</a><span class="line-code">            <span class="kw-2">if</span> !reason.<span class="fn">is_empty</span>() {</span></div>
+<div class="src-line" id="488"><a class="line-no" href="#488">488</a><span class="line-code">                <span class="kw">crate</span>::<span class="macro">println!</span>(<span class="string">&quot;{} {}, {}&quot;</span>, tag, name, reason);</span></div>
+<div class="src-line" id="489"><a class="line-no" href="#489">489</a><span class="line-code">            } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="490"><a class="line-no" href="#490">490</a><span class="line-code">                <span class="kw">crate</span>::<span class="macro">println!</span>(<span class="string">&quot;{} {}&quot;</span>, tag, name);</span></div>
+<div class="src-line" id="491"><a class="line-no" href="#491">491</a><span class="line-code">            }</span></div>
+<div class="src-line" id="492"><a class="line-no" href="#492">492</a><span class="line-code">            <span class="kw">crate</span>::io::<span class="fn">flush_stdout</span>();</span></div>
+<div class="src-line" id="493"><a class="line-no" href="#493">493</a><span class="line-code">            *ignored += <span class="number">1</span>;</span></div>
+<div class="src-line" id="494"><a class="line-no" href="#494">494</a><span class="line-code">            <span class="kw-2">return</span>;</span></div>
+<div class="src-line" id="495"><a class="line-no" href="#495">495</a><span class="line-code">        }</span></div>
+<div class="src-line" id="496"><a class="line-no" href="#496">496</a><span class="line-code">    }</span></div>
+<div class="src-line" id="497"><a class="line-no" href="#497">497</a><span class="line-code">    <span class="kw">let</span> cap: <span class="type">Option</span>&lt;<span class="type">Capture</span>&gt; = <span class="kw-2">if</span> o.capture {</span></div>
+<div class="src-line" id="498"><a class="line-no" href="#498">498</a><span class="line-code">        <span class="type">Some</span>(<span class="type">Arc</span>::<span class="fn">new</span>(<span class="type">Mutex</span>::<span class="fn">new</span>(<span class="type">Vec</span>::<span class="fn">new</span>())))</span></div>
+<div class="src-line" id="499"><a class="line-no" href="#499">499</a><span class="line-code">    } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="500"><a class="line-no" href="#500">500</a><span class="line-code">        <span class="type">None</span></span></div>
+<div class="src-line" id="501"><a class="line-no" href="#501">501</a><span class="line-code">    };</span></div>
+<div class="src-line" id="502"><a class="line-no" href="#502">502</a><span class="line-code">    <span class="kw">crate</span>::io::<span class="fn">set_output_capture</span>(cap.<span class="fn">clone</span>());</span></div>
+<div class="src-line" id="503"><a class="line-no" href="#503">503</a><span class="line-code">    <span class="kw">let</span> r = <span class="kw">crate</span>::panic::<span class="fn">catch_unwind</span>(|| {</span></div>
+<div class="src-line" id="504"><a class="line-no" href="#504">504</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> bencher = <span class="kw">crate</span>::bench::<span class="type">Bencher</span>::<span class="fn">new</span>(target_ns);</span></div>
+<div class="src-line" id="505"><a class="line-no" href="#505">505</a><span class="line-code">        <span class="fn">f</span>(&amp;<span class="kw">mut</span> bencher);</span></div>
+<div class="src-line" id="506"><a class="line-no" href="#506">506</a><span class="line-code">        bencher.<span class="fn">stats</span>()</span></div>
+<div class="src-line" id="507"><a class="line-no" href="#507">507</a><span class="line-code">    });</span></div>
+<div class="src-line" id="508"><a class="line-no" href="#508">508</a><span class="line-code">    <span class="kw">crate</span>::io::<span class="fn">set_output_capture</span>(<span class="type">None</span>);</span></div>
+<div class="src-line" id="509"><a class="line-no" href="#509">509</a><span class="line-code">    <span class="kw">let</span> out = <span class="fn">taken</span>(&amp;cap);</span></div>
+<div class="src-line" id="510"><a class="line-no" href="#510">510</a><span class="line-code">    <span class="kw-2">match</span> r {</span></div>
+<div class="src-line" id="511"><a class="line-no" href="#511">511</a><span class="line-code">        <span class="type">Ok</span>((ran, ns, spread, iters, bytes)) =&gt; {</span></div>
+<div class="src-line" id="512"><a class="line-no" href="#512">512</a><span class="line-code">            <span class="kw">let</span> tag = <span class="kw-2">if</span> color {</span></div>
+<div class="src-line" id="513"><a class="line-no" href="#513">513</a><span class="line-code">                <span class="string">&quot;</span><span class="escape">\x1b</span><span class="string">[1;36mbench</span><span class="escape">\x1b</span><span class="string">[0m&quot;</span></span></div>
+<div class="src-line" id="514"><a class="line-no" href="#514">514</a><span class="line-code">            } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="515"><a class="line-no" href="#515">515</a><span class="line-code">                <span class="string">&quot;bench&quot;</span></span></div>
+<div class="src-line" id="516"><a class="line-no" href="#516">516</a><span class="line-code">            };</span></div>
+<div class="src-line" id="517"><a class="line-no" href="#517">517</a><span class="line-code">            <span class="kw-2">if</span> ran {</span></div>
+<div class="src-line" id="518"><a class="line-no" href="#518">518</a><span class="line-code">                <span class="kw">let</span> lat = <span class="fn">format_latency</span>(ns, spread);</span></div>
+<div class="src-line" id="519"><a class="line-no" href="#519">519</a><span class="line-code">                <span class="kw">let</span> tp = <span class="fn">format_throughput</span>(bytes, ns);</span></div>
+<div class="src-line" id="520"><a class="line-no" href="#520">520</a><span class="line-code">                <span class="kw">crate</span>::<span class="macro">println!</span>(<span class="string">&quot;{} {} ... {} ({} iters){}&quot;</span>, tag, name, lat, iters, tp);</span></div>
+<div class="src-line" id="521"><a class="line-no" href="#521">521</a><span class="line-code">            } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="522"><a class="line-no" href="#522">522</a><span class="line-code">                <span class="kw">crate</span>::<span class="macro">println!</span>(<span class="string">&quot;{} {} ... (no Bencher::iter call)&quot;</span>, tag, name);</span></div>
+<div class="src-line" id="523"><a class="line-no" href="#523">523</a><span class="line-code">            }</span></div>
+<div class="src-line" id="524"><a class="line-no" href="#524">524</a><span class="line-code">            *passed += <span class="number">1</span>;</span></div>
+<div class="src-line" id="525"><a class="line-no" href="#525">525</a><span class="line-code">        }</span></div>
+<div class="src-line" id="526"><a class="line-no" href="#526">526</a><span class="line-code">        <span class="type">Err</span>(p) =&gt; {</span></div>
+<div class="src-line" id="527"><a class="line-no" href="#527">527</a><span class="line-code">            <span class="kw">let</span> msg = <span class="fn">payload_message</span>(&amp;p);</span></div>
+<div class="src-line" id="528"><a class="line-no" href="#528">528</a><span class="line-code">            <span class="kw-2">if</span> color {</span></div>
+<div class="src-line" id="529"><a class="line-no" href="#529">529</a><span class="line-code">                <span class="kw">crate</span>::<span class="macro">println!</span>(<span class="string">&quot;</span><span class="escape">\x1b</span><span class="string">[1;31m--- FAIL:</span><span class="escape">\x1b</span><span class="string">[0m {}&quot;</span>, name);</span></div>
+<div class="src-line" id="530"><a class="line-no" href="#530">530</a><span class="line-code">            } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="531"><a class="line-no" href="#531">531</a><span class="line-code">                <span class="kw">crate</span>::<span class="macro">println!</span>(<span class="string">&quot;--- FAIL: {}&quot;</span>, name);</span></div>
+<div class="src-line" id="532"><a class="line-no" href="#532">532</a><span class="line-code">            }</span></div>
+<div class="src-line" id="533"><a class="line-no" href="#533">533</a><span class="line-code">            <span class="kw-2">for</span> line <span class="kw-2">in</span> <span class="type">String</span>::<span class="fn">from_utf8_lossy</span>(&amp;out).<span class="fn">lines</span>() {</span></div>
+<div class="src-line" id="534"><a class="line-no" href="#534">534</a><span class="line-code">                <span class="kw">crate</span>::<span class="macro">println!</span>(<span class="string">&quot;    {}&quot;</span>, line);</span></div>
+<div class="src-line" id="535"><a class="line-no" href="#535">535</a><span class="line-code">            }</span></div>
+<div class="src-line" id="536"><a class="line-no" href="#536">536</a><span class="line-code">            <span class="kw-2">if</span> !msg.<span class="fn">is_empty</span>() {</span></div>
+<div class="src-line" id="537"><a class="line-no" href="#537">537</a><span class="line-code">                <span class="kw">crate</span>::<span class="macro">println!</span>(<span class="string">&quot;    note: {}&quot;</span>, msg);</span></div>
+<div class="src-line" id="538"><a class="line-no" href="#538">538</a><span class="line-code">            }</span></div>
+<div class="src-line" id="539"><a class="line-no" href="#539">539</a><span class="line-code">            *failed += <span class="number">1</span>;</span></div>
+<div class="src-line" id="540"><a class="line-no" href="#540">540</a><span class="line-code">        }</span></div>
+<div class="src-line" id="541"><a class="line-no" href="#541">541</a><span class="line-code">    }</span></div>
+<div class="src-line" id="542"><a class="line-no" href="#542">542</a><span class="line-code">    <span class="kw">crate</span>::io::<span class="fn">flush_stdout</span>();</span></div>
+<div class="src-line" id="543"><a class="line-no" href="#543">543</a><span class="line-code">}</span></div>
+<div class="src-line" id="544"><a class="line-no" href="#544">544</a><span class="line-code"></span></div>
+<div class="src-line" id="545"><a class="line-no" href="#545">545</a><span class="line-code"><span class="doccomment">/// Runs the `#[bench]` functions sequentially and reports median latency</span></span></div>
+<div class="src-line" id="546"><a class="line-no" href="#546">546</a><span class="line-code"><span class="doccomment">/// (and optional throughput) per iteration. Returns 1 if any benchmark panics.</span></span></div>
+<div class="src-line" id="547"><a class="line-no" href="#547">547</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">bench_main</span>(</span></div>
+<div class="src-line" id="548"><a class="line-no" href="#548">548</a><span class="line-code">    names: &amp;[&amp;<span class="type">str</span>],</span></div>
+<div class="src-line" id="549"><a class="line-no" href="#549">549</a><span class="line-code">    plain: &amp;[<span class="kw">fn</span>()],</span></div>
+<div class="src-line" id="550"><a class="line-no" href="#550">550</a><span class="line-code">    specs: &amp;[&amp;<span class="type">str</span>],</span></div>
+<div class="src-line" id="551"><a class="line-no" href="#551">551</a><span class="line-code">    bnames: &amp;[&amp;<span class="type">str</span>],</span></div>
+<div class="src-line" id="552"><a class="line-no" href="#552">552</a><span class="line-code">    with_bencher: &amp;[<span class="kw">fn</span>(&amp;<span class="kw">mut</span> <span class="kw">crate</span>::bench::<span class="type">Bencher</span>)],</span></div>
+<div class="src-line" id="553"><a class="line-no" href="#553">553</a><span class="line-code">    bspecs: &amp;[&amp;<span class="type">str</span>],</span></div>
+<div class="src-line" id="554"><a class="line-no" href="#554">554</a><span class="line-code">) -&gt; <span class="type">i32</span> {</span></div>
+<div class="src-line" id="555"><a class="line-no" href="#555">555</a><span class="line-code">    <span class="kw">crate</span>::sys::<span class="fn">init</span>();</span></div>
+<div class="src-line" id="556"><a class="line-no" href="#556">556</a><span class="line-code">    <span class="kw">let</span> o = <span class="fn">options</span>();</span></div>
+<div class="src-line" id="557"><a class="line-no" href="#557">557</a><span class="line-code">    <span class="kw">let</span> color = <span class="fn">stdout_color</span>();</span></div>
+<div class="src-line" id="558"><a class="line-no" href="#558">558</a><span class="line-code">    <span class="kw">let</span> target_ns = <span class="kw-2">if</span> o.bench_time &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="559"><a class="line-no" href="#559">559</a><span class="line-code">        o.bench_time</span></div>
+<div class="src-line" id="560"><a class="line-no" href="#560">560</a><span class="line-code">    } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="561"><a class="line-no" href="#561">561</a><span class="line-code">        <span class="number">220_000_000</span></span></div>
+<div class="src-line" id="562"><a class="line-no" href="#562">562</a><span class="line-code">    };</span></div>
+<div class="src-line" id="563"><a class="line-no" href="#563">563</a><span class="line-code">    <span class="kw">let</span> (<span class="kw">mut</span> passed, <span class="kw">mut</span> failed, <span class="kw">mut</span> ignored) = (<span class="number">0usize</span>, <span class="number">0usize</span>, <span class="number">0usize</span>);</span></div>
+<div class="src-line" id="564"><a class="line-no" href="#564">564</a><span class="line-code">    <span class="kw-2">for</span> i <span class="kw-2">in</span> <span class="number">0</span>..plain.<span class="fn">len</span>() {</span></div>
+<div class="src-line" id="565"><a class="line-no" href="#565">565</a><span class="line-code">        <span class="kw">let</span> f = plain[i];</span></div>
+<div class="src-line" id="566"><a class="line-no" href="#566">566</a><span class="line-code">        <span class="fn">run_one_bench</span>(</span></div>
+<div class="src-line" id="567"><a class="line-no" href="#567">567</a><span class="line-code">            names[i],</span></div>
+<div class="src-line" id="568"><a class="line-no" href="#568">568</a><span class="line-code">            specs[i],</span></div>
+<div class="src-line" id="569"><a class="line-no" href="#569">569</a><span class="line-code">            &amp;o,</span></div>
+<div class="src-line" id="570"><a class="line-no" href="#570">570</a><span class="line-code">            color,</span></div>
+<div class="src-line" id="571"><a class="line-no" href="#571">571</a><span class="line-code">            target_ns,</span></div>
+<div class="src-line" id="572"><a class="line-no" href="#572">572</a><span class="line-code">            |b| b.<span class="fn">iter</span>(f),</span></div>
+<div class="src-line" id="573"><a class="line-no" href="#573">573</a><span class="line-code">            &amp;<span class="kw">mut</span> passed,</span></div>
+<div class="src-line" id="574"><a class="line-no" href="#574">574</a><span class="line-code">            &amp;<span class="kw">mut</span> failed,</span></div>
+<div class="src-line" id="575"><a class="line-no" href="#575">575</a><span class="line-code">            &amp;<span class="kw">mut</span> ignored,</span></div>
+<div class="src-line" id="576"><a class="line-no" href="#576">576</a><span class="line-code">        );</span></div>
+<div class="src-line" id="577"><a class="line-no" href="#577">577</a><span class="line-code">    }</span></div>
+<div class="src-line" id="578"><a class="line-no" href="#578">578</a><span class="line-code">    <span class="kw-2">for</span> i <span class="kw-2">in</span> <span class="number">0</span>..with_bencher.<span class="fn">len</span>() {</span></div>
+<div class="src-line" id="579"><a class="line-no" href="#579">579</a><span class="line-code">        <span class="kw">let</span> f = with_bencher[i];</span></div>
+<div class="src-line" id="580"><a class="line-no" href="#580">580</a><span class="line-code">        <span class="fn">run_one_bench</span>(</span></div>
+<div class="src-line" id="581"><a class="line-no" href="#581">581</a><span class="line-code">            bnames[i],</span></div>
+<div class="src-line" id="582"><a class="line-no" href="#582">582</a><span class="line-code">            bspecs[i],</span></div>
+<div class="src-line" id="583"><a class="line-no" href="#583">583</a><span class="line-code">            &amp;o,</span></div>
+<div class="src-line" id="584"><a class="line-no" href="#584">584</a><span class="line-code">            color,</span></div>
+<div class="src-line" id="585"><a class="line-no" href="#585">585</a><span class="line-code">            target_ns,</span></div>
+<div class="src-line" id="586"><a class="line-no" href="#586">586</a><span class="line-code">            |b| <span class="fn">f</span>(b),</span></div>
+<div class="src-line" id="587"><a class="line-no" href="#587">587</a><span class="line-code">            &amp;<span class="kw">mut</span> passed,</span></div>
+<div class="src-line" id="588"><a class="line-no" href="#588">588</a><span class="line-code">            &amp;<span class="kw">mut</span> failed,</span></div>
+<div class="src-line" id="589"><a class="line-no" href="#589">589</a><span class="line-code">            &amp;<span class="kw">mut</span> ignored,</span></div>
+<div class="src-line" id="590"><a class="line-no" href="#590">590</a><span class="line-code">        );</span></div>
+<div class="src-line" id="591"><a class="line-no" href="#591">591</a><span class="line-code">    }</span></div>
+<div class="src-line" id="592"><a class="line-no" href="#592">592</a><span class="line-code">    <span class="kw-2">if</span> ignored &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="593"><a class="line-no" href="#593">593</a><span class="line-code">        <span class="kw">crate</span>::<span class="macro">println!</span>(</span></div>
+<div class="src-line" id="594"><a class="line-no" href="#594">594</a><span class="line-code">            <span class="string">&quot;{} benchmarked, {} failed, {} ignored&quot;</span>,</span></div>
+<div class="src-line" id="595"><a class="line-no" href="#595">595</a><span class="line-code">            passed,</span></div>
+<div class="src-line" id="596"><a class="line-no" href="#596">596</a><span class="line-code">            failed,</span></div>
+<div class="src-line" id="597"><a class="line-no" href="#597">597</a><span class="line-code">            ignored</span></div>
+<div class="src-line" id="598"><a class="line-no" href="#598">598</a><span class="line-code">        );</span></div>
+<div class="src-line" id="599"><a class="line-no" href="#599">599</a><span class="line-code">    } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="600"><a class="line-no" href="#600">600</a><span class="line-code">        <span class="kw">crate</span>::<span class="macro">println!</span>(<span class="string">&quot;{} benchmarked, {} failed&quot;</span>, passed, failed);</span></div>
+<div class="src-line" id="601"><a class="line-no" href="#601">601</a><span class="line-code">    }</span></div>
+<div class="src-line" id="602"><a class="line-no" href="#602">602</a><span class="line-code">    <span class="kw">crate</span>::io::<span class="fn">flush_stdout</span>();</span></div>
+<div class="src-line" id="603"><a class="line-no" href="#603">603</a><span class="line-code">    <span class="kw-2">if</span> failed &gt; <span class="number">0</span> { <span class="number">1</span> } <span class="kw-2">else</span> { <span class="number">0</span> }</span></div>
+<div class="src-line" id="604"><a class="line-no" href="#604">604</a><span class="line-code">}</span></div>
 </div>
 </section>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.9.0" data-fero-registry-depth="3" src="../../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.10.0" data-fero-registry-depth="3" src="../../../../versions.js"></script>
 </body></html>

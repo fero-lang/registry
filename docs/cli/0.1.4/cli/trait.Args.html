@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Args in cli - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../cli/index.html">cli</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3><a href="#required-methods">Required Methods</a></h3>
+<ul class="block"><li><a href="#tymethod.augment_args">augment_args</a></li></ul>
+<h3><a href="../cli/index.html">In cli</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Trait <a href="../cli/index.html">cli</a>::<span class="trait">Args</span></h1><a class="src" href="../src/cli/lib.fr.html#3337">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">trait</span> <span class="trait">Args</span>: <a class="trait" href="../cli/trait.FromArgMatches.html" title="trait cli::cli::FromArgMatches">FromArgMatches</a> {
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.augment_args">augment_args</a>(cmd: <a class="struct" href="../cli/struct.Command.html" title="struct cli::cli::Command">Command</a>) -&gt; <a class="struct" href="../cli/struct.Command.html" title="struct cli::cli::Command">Command</a>;
+}</code></pre>
+<div class="docblock"><p>A group of arguments that can be added to a command.</p>
+<p><code>#[derive(Args)]</code> implements it on a struct. Such a struct is used by a
+<code>#[command(flatten)]</code> field, which adds its arguments to the
+command's, and as the one field of a subcommand variant.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Args</span>, <span class="type">Parser</span>};
+
+<span class="attr">#[derive(Args, Debug)]</span>
+<span class="kw">struct</span> <span class="type">Net</span> {
+    <span class="attr">#[arg(long, default_value = &quot;127.0.0.1&quot;)]</span>
+    host: <span class="type">String</span>,
+    <span class="attr">#[arg(long, default_value = &quot;80&quot;)]</span>
+    port: <span class="type">u16</span>,
+}
+
+<span class="attr">#[derive(Parser, Debug)]</span>
+<span class="attr">#[command(name = &quot;serve&quot;)]</span>
+<span class="kw">struct</span> <span class="type">Cli</span> {
+    <span class="attr">#[command(flatten)]</span>
+    net: <span class="type">Net</span>,
+    <span class="attr">#[arg(short, long)]</span>
+    verbose: <span class="type">bool</span>,
+}
+
+<span class="kw">let</span> cli = <span class="type">Cli</span>::<span class="fn">parse_from</span>([<span class="string">&quot;serve&quot;</span>, <span class="string">&quot;--port&quot;</span>, <span class="string">&quot;8080&quot;</span>, <span class="string">&quot;-v&quot;</span>]);
+<span class="macro">assert_eq!</span>(cli.net.host, <span class="string">&quot;127.0.0.1&quot;</span>);
+<span class="macro">assert_eq!</span>(cli.net.port, <span class="number">8080</span>);
+<span class="macro">assert!</span>(cli.verbose);</code></pre>
+</div>
+<h2 id="required-methods" class="section">Required Methods</h2>
+<div class="methods">
+<section id="tymethod.augment_args" class="method"><a href="#tymethod.augment_args" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.augment_args">augment_args</a>(cmd: <a class="struct" href="../cli/struct.Command.html" title="struct cli::cli::Command">Command</a>) -&gt; <a class="struct" href="../cli/struct.Command.html" title="struct cli::cli::Command">Command</a></h4><a class="src" href="../src/cli/lib.fr.html#3354">source</a></section>
+<div class="docblock"><p>Adds the group's arguments to <code>cmd</code> and returns it.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Args</span>, <span class="type">Command</span>};
+
+<span class="attr">#[derive(Args)]</span>
+<span class="kw">struct</span> <span class="type">Opts</span> {
+    <span class="attr">#[arg(short, long)]</span>
+    force: <span class="type">bool</span>,
+}
+
+<span class="kw">let</span> cmd = <span class="type">Opts</span>::<span class="fn">augment_args</span>(<span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;rm&quot;</span>));
+<span class="macro">assert!</span>(cmd.<span class="fn">render_help</span>().<span class="fn">contains</span>(<span class="string">&quot;-f, --force&quot;</span>));</code></pre>
+</div>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="cli" data-fero-registry-vers="0.1.4" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>
