@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>font - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../font/index.html">font</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#functions">Functions</a></li>
+<li><a href="#types">Type Aliases</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Crate <span class="mod">font</span></h1><a class="src" href="../src/font/lib.fr.html#1">source</a></div>
+<div class="docblock"><p>Pure-Fero TrueType (<code>.ttf</code>), OpenType/CFF (<code>.otf</code>), and TrueType Collection (<code>.ttc</code>)
+font parser, analytic anti-aliased &amp; SDF rasterizer, system font discovery, and text layout.</p>
+<p>Zero third-party C dependencies (no FreeType or HarfBuzz required) and completely decoupled
+from GPU backends so it works identically for GPU text rendering (<code>text</code> crate), CPU software
+blitting (<code>image</code> crate), and headless servers.</p>
+<h2 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h2>
+<pre class="fero"><code><span class="kw">use</span> font::{<span class="type">Bounds</span>, <span class="type">Outline</span>, <span class="type">OutlineCommand</span>};
+
+<span class="kw">let</span> <span class="kw">mut</span> outline = <span class="type">Outline</span>::<span class="fn">empty</span>();
+outline.commands.<span class="fn">push</span>(<span class="type">OutlineCommand</span>::<span class="type">MoveTo</span>(<span class="number">0.0</span>, <span class="number">0.0</span>));
+outline.commands.<span class="fn">push</span>(<span class="type">OutlineCommand</span>::<span class="type">LineTo</span>(<span class="number">100.0</span>, <span class="number">0.0</span>));
+outline.commands.<span class="fn">push</span>(<span class="type">OutlineCommand</span>::<span class="type">LineTo</span>(<span class="number">50.0</span>, <span class="number">100.0</span>));
+outline.commands.<span class="fn">push</span>(<span class="type">OutlineCommand</span>::<span class="type">Close</span>);
+outline.<span class="fn">recompute_bounds</span>();
+<span class="macro">assert_eq!</span>(outline.bounds, <span class="type">Bounds</span>::<span class="fn">new</span>(<span class="number">0.0</span>, <span class="number">0.0</span>, <span class="number">100.0</span>, <span class="number">100.0</span>));</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Bounds.html">Bounds</a></dt><dd>Axis-aligned bounding box in font or pixel coordinates.</dd>
+<dt><a class="struct" href="struct.CursorPosition.html">CursorPosition</a></dt><dd>Result of hit-testing a 2D point against a <a href="../font/struct.TextLayout.html"><code>TextLayout</code></a>.</dd>
+<dt><a class="struct" href="struct.Font.html">Font</a></dt><dd>A parsed TrueType or OpenType font face.</dd>
+<dt><a class="struct" href="struct.FontCollection.html">FontCollection</a></dt><dd>An ordered fallback chain of parsed <a href="../font/struct.Font.html"><code>Font</code></a> faces (e.g. Latin sans + CJK fallback + symbols).</dd>
+<dt><a class="struct" href="struct.FontId.html">FontId</a></dt><dd>Index identifying a font inside a <a href="../font/struct.FontCollection.html"><code>FontCollection</code></a>.</dd>
+<dt><a class="struct" href="struct.FontMetadata.html">FontMetadata</a></dt><dd>Basic font identity metadata extracted from the <code>name</code> and <code>OS/2</code> tables.</dd>
+<dt><a class="struct" href="struct.GlyphId.html">GlyphId</a></dt><dd>Opaque glyph identifier inside a <a href="../font/struct.Font.html"><code>Font</code></a> (<code>0</code> is always the <code>.notdef</code> glyph).</dd>
+<dt><a class="struct" href="struct.GlyphMetrics.html">GlyphMetrics</a></dt><dd>Pixel metrics describing a rasterized glyph bitmap relative to the pen baseline origin <code>(0, 0)</code>.</dd>
+<dt><a class="struct" href="struct.LayoutLine.html">LayoutLine</a></dt><dd>Vertical and horizontal bounds of a laid-out line of text.</dd>
+<dt><a class="struct" href="struct.LayoutOptions.html">LayoutOptions</a></dt><dd>Box constraints and alignment options for <a href="../font/struct.TextLayout.html#method.compute"><code>TextLayout::compute</code></a>.</dd>
+<dt><a class="struct" href="struct.LineMetrics.html">LineMetrics</a></dt><dd>Scaled vertical metrics for a line of text at a specific pixel size.</dd>
+<dt><a class="struct" href="struct.Outline.html">Outline</a></dt><dd>Vector outline of a single glyph in font units (Y-up).</dd>
+<dt><a class="struct" href="struct.PositionedGlyph.html">PositionedGlyph</a></dt><dd>A single positioned glyph produced by <a href="../font/struct.TextLayout.html#method.compute"><code>TextLayout::compute</code></a>.</dd>
+<dt><a class="struct" href="struct.RasterizedGlyph.html">RasterizedGlyph</a></dt><dd>A rasterized 8-bit grayscale glyph (either anti-aliased alpha coverage or an 8-bit SDF).</dd>
+<dt><a class="struct" href="struct.SelectionRect.html">SelectionRect</a></dt><dd>A highlighted rectangle covering part of a text selection range.</dd>
+<dt><a class="struct" href="struct.SystemFontInfo.html">SystemFontInfo</a></dt><dd>Metadata describing an installed OS font face discovered by <a href="../font/struct.SystemFonts.html#method.scan"><code>SystemFonts::scan</code></a>.</dd>
+<dt><a class="struct" href="struct.SystemFonts.html">SystemFonts</a></dt><dd>Index of installed system fonts discovered from standard platform directories.</dd>
+<dt><a class="struct" href="struct.TextLayout.html">TextLayout</a></dt><dd>A fully laid-out block of text with positioned glyphs, line boxes, and cursor/selection queries.</dd>
+<dt><a class="struct" href="struct.TextStyle.html">TextStyle</a></dt><dd>Typography styling parameters for a text run.</dd>
+</dl>
+<h2 id="enums" class="section">Enums</h2>
+<dl class="items">
+<dt><a class="enum" href="enum.FontError.html">FontError</a></dt><dd>Errors produced when loading, parsing, or rasterizing fonts.</dd>
+<dt><a class="enum" href="enum.OutlineCommand.html">OutlineCommand</a></dt><dd>A single drawing command in a vector glyph outline (Y-up font coordinate space).</dd>
+<dt><a class="enum" href="enum.TextAlign.html">TextAlign</a></dt><dd>Horizontal text alignment within a layout box.</dd>
+<dt><a class="enum" href="enum.WrapMode.html">WrapMode</a></dt><dd>Line wrapping strategy when <code>max_width</code> is set.</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.rasterize_glyph.html">rasterize_glyph</a></dt><dd>Rasterizes <code>glyph</code> at <code>px_size</code> using exact analytic scanline area coverage.</dd>
+<dt><a class="fn" href="fn.rasterize_sdf.html">rasterize_sdf</a> <span class="cfg-badge">feature = &quot;sdf&quot;</span></dt><dd>Rasterizes <code>glyph</code> at <code>px_size</code> as an 8-bit Signed Distance Field (SDF).</dd>
+</dl>
+<h2 id="types" class="section">Type Aliases</h2>
+<dl class="items">
+<dt><a class="type" href="type.FontResult.html">FontResult</a></dt><dd>Result alias using <a href="../font/enum.FontError.html"><code>FontError</code></a>.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="font" data-fero-registry-vers="0.2.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>
