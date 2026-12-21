@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TEXT_SHADER_WGSL in text - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../text/index.html">text</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3><a href="../text/index.html">In text</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Constant <a href="../text/index.html">text</a>::<span class="constant">TEXT_SHADER_WGSL</span></h1><a class="src" href="../src/text/renderer.fr.html#21">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">const</span> <span class="constant">TEXT_SHADER_WGSL</span>: &amp;<span class="primitive">str</span> = <span class="string">r#&quot;
+struct TextUniforms {
+    mvp: mat4x4&lt;f32&gt;,
+    sdf_params: vec4&lt;f32&gt;,
+};
+
+@group(0) @binding(0) var&lt;uniform&gt; params: TextUniforms;
+@group(0) @binding(1) var atlas_tex: texture_2d&lt;f32&gt;;
+@group(0) @binding(2) var atlas_smp: sampler;
+
+struct VsOut {
+    @builtin(position) pos: vec4&lt;f32&gt;,
+    @location(0) uv: vec2&lt;f32&gt;,
+    @location(1) color: vec4&lt;f32&gt;,
+    @location(2) screen_pos: vec2&lt;f32&gt;,
+    @location(3) clip_rect: vec4&lt;f32&gt;,
+};
+
+@vertex
+fn vs_main(
+    @builtin(vertex_index) vid: u32,
+    @location(0) pos_size: vec4&lt;f32&gt;,
+    @location(1) uv_rect: vec4&lt;f32&gt;,
+    @location(2) color: vec4&lt;f32&gt;,
+    @location(3) clip_rect: vec4&lt;f32&gt;,
+) -&gt; VsOut {
+    let corners = array&lt;vec2&lt;f32&gt;, 6&gt;(
+        vec2&lt;f32&gt;(0.0, 0.0),
+        vec2&lt;f32&gt;(1.0, 0.0),
+        vec2&lt;f32&gt;(0.0, 1.0),
+        vec2&lt;f32&gt;(1.0, 0.0),
+        vec2&lt;f32&gt;(1.0, 1.0),
+        vec2&lt;f32&gt;(0.0, 1.0),
+    );
+    let corner = corners[vid];
+    let sp = vec2&lt;f32&gt;(
+        pos_size.x + corner.x * pos_size.z,
+        pos_size.y + corner.y * pos_size.w,
+    );
+    let uv = vec2&lt;f32&gt;(
+        uv_rect.x + corner.x * (uv_rect.z - uv_rect.x),
+        uv_rect.y + corner.y * (uv_rect.w - uv_rect.y),
+    );
+    var out_v: VsOut;
+    out_v.pos = params.mvp * vec4&lt;f32&gt;(sp.x, sp.y, 0.0, 1.0);
+    out_v.uv = uv;
+    out_v.color = color;
+    out_v.screen_pos = sp;
+    out_v.clip_rect = clip_rect;
+    return out_v;
+}
+
+@fragment
+fn fs_main(frag: VsOut) -&gt; @location(0) vec4&lt;f32&gt; {
+    if (frag.screen_pos.x &lt; frag.clip_rect.x
+        || frag.screen_pos.y &lt; frag.clip_rect.y
+        || frag.screen_pos.x &gt; frag.clip_rect.z
+        || frag.screen_pos.y &gt; frag.clip_rect.w)
+    {
+        discard;
+    }
+    let sample_val = textureSample(atlas_tex, atlas_smp, frag.uv).x;
+    var cov: f32 = sample_val;
+    if (params.sdf_params.x &gt; 0.5) {
+        let edge = params.sdf_params.y;
+        let soft = params.sdf_params.z;
+        let t = clamp((sample_val - (edge - soft)) / (2.0 * soft), 0.0, 1.0);
+        cov = t * t * (3.0 - 2.0 * t);
+    }
+    return vec4&lt;f32&gt;(frag.color.x, frag.color.y, frag.color.z, frag.color.w * cov);
+}
+&quot;#</span>;</code></pre>
+<div class="docblock"><p>Cross-platform pure WGSL shader used by <a href="../text/struct.TextRenderer.html"><code>TextRenderer</code></a> across Metal, Vulkan, DX12, and WebGPU.</p>
+<p>Renders instanced glyph quads with per-glyph color, clip rectangle, and unified support for
+direct <code>R8Unorm</code> analytic coverage as well as smoothstep Signed Distance Field (SDF) text.</p>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="text" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>
