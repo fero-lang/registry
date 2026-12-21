@@ -34,15 +34,15 @@ where the error was found follows it. <a href="../json/struct.Error.html#method.
 the kinds apart (as serde_json's), and <a href="../json/struct.Error.html#structfield.line"><code>line</code></a> and
 <a href="../json/struct.Error.html#structfield.column"><code>column</code></a> give the position.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw-2">self</span>, Category};
+<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw">self</span>, <span class="type">Category</span>};
 
-<span class="kw">let</span> e = json::from_str::&lt;Vec&lt;i32&gt;&gt;(<span class="string">&quot;[1, 2&quot;</span>).unwrap_err();
-<span class="macro">assert_eq</span>!(e.to_string(), <span class="string">&quot;json: expected ']' at offset 5&quot;</span>);
-<span class="macro">assert_eq</span>!(e.classify(), Category::Eof);
-<span class="macro">assert_eq</span>!((e.line(), e.column()), (<span class="number">1</span>, <span class="number">6</span>));
+<span class="kw">let</span> e = json::from_str::&lt;<span class="type">Vec</span>&lt;<span class="type">i32</span>&gt;&gt;(<span class="string">&quot;[1, 2&quot;</span>).<span class="fn">unwrap_err</span>();
+<span class="macro">assert_eq!</span>(e.<span class="fn">to_string</span>(), <span class="string">&quot;json: expected ']' at offset 5&quot;</span>);
+<span class="macro">assert_eq!</span>(e.<span class="fn">classify</span>(), <span class="type">Category</span>::<span class="type">Eof</span>);
+<span class="macro">assert_eq!</span>((e.<span class="fn">line</span>(), e.<span class="fn">column</span>()), (<span class="number">1</span>, <span class="number">6</span>));
 
-<span class="kw">let</span> e = json::from_str::&lt;u8&gt;(<span class="string">&quot;300&quot;</span>).unwrap_err();
-<span class="macro">assert_eq</span>!(e.to_string(), <span class="string">&quot;json: invalid value: integer `300`, expected u8 at offset 3&quot;</span>);</code></pre>
+<span class="kw">let</span> e = json::from_str::&lt;<span class="type">u8</span>&gt;(<span class="string">&quot;300&quot;</span>).<span class="fn">unwrap_err</span>();
+<span class="macro">assert_eq!</span>(e.<span class="fn">to_string</span>(), <span class="string">&quot;json: invalid value: integer `300`, expected u8 at offset 3&quot;</span>);</code></pre>
 </div>
 <h2 id="implementations" class="section">Implementations</h2>
 <details class="impl" open><summary><a class="src" href="../src/json/lib.fr.html#150">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../json/struct.Error.html" title="struct json::json::Error">Error</a></h3></summary>
@@ -64,11 +64,11 @@ written.</p>
 <section id="method.classify" class="method"><a href="#method.classify" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.classify">classify</a>(&amp;<span class="kw">self</span>) -&gt; <a class="enum" href="../json/enum.Category.html" title="enum json::json::Category">Category</a></h4><a class="src" href="../src/json/lib.fr.html#184">source</a></section>
 <div class="docblock"><p>The kind of error.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw-2">self</span>, Category};
+<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw">self</span>, <span class="type">Category</span>};
 
-<span class="macro">assert_eq</span>!(json::from_str::&lt;i32&gt;(<span class="string">&quot;tru&quot;</span>).unwrap_err().classify(), Category::Syntax);
-<span class="macro">assert_eq</span>!(json::from_str::&lt;i32&gt;(<span class="string">&quot;true&quot;</span>).unwrap_err().classify(), Category::Data);
-<span class="macro">assert_eq</span>!(json::from_str::&lt;Vec&lt;i32&gt;&gt;(<span class="string">&quot;[1,&quot;</span>).unwrap_err().classify(), Category::Eof);</code></pre>
+<span class="macro">assert_eq!</span>(json::from_str::&lt;<span class="type">i32</span>&gt;(<span class="string">&quot;tru&quot;</span>).<span class="fn">unwrap_err</span>().<span class="fn">classify</span>(), <span class="type">Category</span>::<span class="type">Syntax</span>);
+<span class="macro">assert_eq!</span>(json::from_str::&lt;<span class="type">i32</span>&gt;(<span class="string">&quot;true&quot;</span>).<span class="fn">unwrap_err</span>().<span class="fn">classify</span>(), <span class="type">Category</span>::<span class="type">Data</span>);
+<span class="macro">assert_eq!</span>(json::from_str::&lt;<span class="type">Vec</span>&lt;<span class="type">i32</span>&gt;&gt;(<span class="string">&quot;[1,&quot;</span>).<span class="fn">unwrap_err</span>().<span class="fn">classify</span>(), <span class="type">Category</span>::<span class="type">Eof</span>);</code></pre>
 </div>
 <section id="method.line" class="method"><a href="#method.line" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.line">line</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">usize</span></h4><a class="src" href="../src/json/lib.fr.html#199">source</a></section>
 <div class="docblock"><p>The line of the input where the error was found, from 1 (0 for an
@@ -76,8 +76,8 @@ error not about a place in the input).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
 <pre class="fero"><code><span class="kw">use</span> json;
 
-<span class="kw">let</span> e = json::from_str::&lt;Vec&lt;i32&gt;&gt;(<span class="string">&quot;[\n  1,\n  x]&quot;</span>).unwrap_err();
-<span class="macro">assert_eq</span>!((e.line(), e.column()), (<span class="number">3</span>, <span class="number">3</span>));</code></pre>
+<span class="kw">let</span> e = json::from_str::&lt;<span class="type">Vec</span>&lt;<span class="type">i32</span>&gt;&gt;(<span class="string">&quot;[</span><span class="escape">\n</span><span class="string">  1,</span><span class="escape">\n</span><span class="string">  x]&quot;</span>).<span class="fn">unwrap_err</span>();
+<span class="macro">assert_eq!</span>((e.<span class="fn">line</span>(), e.<span class="fn">column</span>()), (<span class="number">3</span>, <span class="number">3</span>));</code></pre>
 </div>
 <section id="method.column" class="method"><a href="#method.column" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.column">column</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">usize</span></h4><a class="src" href="../src/json/lib.fr.html#206">source</a></section>
 <div class="docblock"><p>The column (in bytes, from 1) where the error was found on its

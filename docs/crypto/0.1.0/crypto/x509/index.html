@@ -36,19 +36,19 @@ since the Unix epoch, and the errors' messages are Go's (checked against
 Go 1.26 on 40 chains).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
 <p>Verifying a chain against a root of one's own, at a fixed time:</p>
-<pre class="fero"><code><span class="kw">use</span> crypto::x509::{CertPool, Certificate, Error, VerifyOptions};
+<pre class="fero"><code><span class="kw">use</span> crypto::x509::{<span class="type">CertPool</span>, <span class="type">Certificate</span>, <span class="type">Error</span>, <span class="type">VerifyOptions</span>};
 
-<span class="kw">fn</span> pem(lines: &amp;[&amp;str]) -&gt; String {
-    <span class="kw">let</span> <span class="kw">mut</span> s = String::from(<span class="string">&quot;-----BEGIN CERTIFICATE-----\n&quot;</span>);
-    <span class="kw">for</span> l <span class="kw">in</span> lines.iter() {
-        s.push_str(*l);
-        s.push_str(<span class="string">&quot;\n&quot;</span>);
+<span class="kw">fn</span> <span class="fn">pem</span>(lines: &amp;[&amp;<span class="type">str</span>]) -&gt; <span class="type">String</span> {
+    <span class="kw">let</span> <span class="kw">mut</span> s = <span class="type">String</span>::<span class="fn">from</span>(<span class="string">&quot;-----BEGIN CERTIFICATE-----</span><span class="escape">\n</span><span class="string">&quot;</span>);
+    <span class="kw-2">for</span> l <span class="kw-2">in</span> lines.<span class="fn">iter</span>() {
+        s.<span class="fn">push_str</span>(*l);
+        s.<span class="fn">push_str</span>(<span class="string">&quot;</span><span class="escape">\n</span><span class="string">&quot;</span>);
     }
-    s.push_str(<span class="string">&quot;-----END CERTIFICATE-----\n&quot;</span>);
+    s.<span class="fn">push_str</span>(<span class="string">&quot;-----END CERTIFICATE-----</span><span class="escape">\n</span><span class="string">&quot;</span>);
     s
 }
-<span class="kw">fn</span> main() -&gt; Result&lt;(), Error&gt; {
-<span class="kw">let</span> leaf_pem = pem(&amp;[
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; <span class="type">Result</span>&lt;(), <span class="type">Error</span>&gt; {
+<span class="kw">let</span> leaf_pem = <span class="fn">pem</span>(&amp;[
     <span class="string">&quot;MIIBvzCCAWWgAwIBAgIBBTAKBggqhkjOPQQDAjAkMRIwEAYDVQQKEwlOYXZpIFRl&quot;</span>,
     <span class="string">&quot;c3QxDjAMBgNVBAMTBWludGVyMB4XDTI1MDEwMTAwMDAwMFoXDTI2MDEwMTAwMDAw&quot;</span>,
     <span class="string">&quot;MFowIzESMBAGA1UEChMJTmF2aSBUZXN0MQ0wCwYDVQQDEwRsZWFmMFkwEwYHKoZI&quot;</span>,
@@ -60,7 +60,7 @@ Go 1.26 on 40 chains).</p>
     <span class="string">&quot;AIzdk4P82x/qZ3Qnb5pR2AJibMDM81I1hKNhZnJ+D4V8AiBHjFIpQN4bZ3yS3KGY&quot;</span>,
     <span class="string">&quot;vXSsU8TKhVBuwBt6p9zN8PkS3A==&quot;</span>,
 ]);
-<span class="kw">let</span> inter_pem = pem(&amp;[
+<span class="kw">let</span> inter_pem = <span class="fn">pem</span>(&amp;[
     <span class="string">&quot;MIIBuDCCAUCgAwIBAgIBITAKBggqhkjOPQQDAzAkMRIwEAYDVQQKEwlOYXZpIFRl&quot;</span>,
     <span class="string">&quot;c3QxDjAMBgNVBAMTBXJvb3QyMB4XDTIxMDEwMTAwMDAwMFoXDTM1MDEwMTAwMDAw&quot;</span>,
     <span class="string">&quot;MFowJDESMBAGA1UEChMJTmF2aSBUZXN0MQ4wDAYDVQQDEwVpbnRlcjBZMBMGByqG&quot;</span>,
@@ -72,7 +72,7 @@ Go 1.26 on 40 chains).</p>
     <span class="string">&quot;E7BAC8mouW+CjPcCL2P5Tl9DlvddzMShyAGl7cXkS3vOW83j0YoErgE/yeAXlABF&quot;</span>,
     <span class="string">&quot;HwIpMf3Yi1ekT1XK&quot;</span>,
 ]);
-<span class="kw">let</span> root_pem = pem(&amp;[
+<span class="kw">let</span> root_pem = <span class="fn">pem</span>(&amp;[
     <span class="string">&quot;MIIBtjCCATygAwIBAgIBAzAKBggqhkjOPQQDAzAkMRIwEAYDVQQKEwlOYXZpIFRl&quot;</span>,
     <span class="string">&quot;c3QxDjAMBgNVBAMTBXJvb3QyMB4XDTIwMDEwMTAwMDAwMFoXDTQwMDEwMTAwMDAw&quot;</span>,
     <span class="string">&quot;MFowJDESMBAGA1UEChMJTmF2aSBUZXN0MQ4wDAYDVQQDEwVyb290MjB2MBAGByqG&quot;</span>,
@@ -85,28 +85,28 @@ Go 1.26 on 40 chains).</p>
     <span class="string">&quot;6KwLTZD97UjYWg==&quot;</span>,
 ]);
 <span class="comment">// A server's certificate, the intermediate it sent along, and our root.</span>
-<span class="kw">let</span> leaf = Certificate::from_pem(leaf_pem.as_bytes())?;
-<span class="kw">let</span> <span class="kw">mut</span> roots = CertPool::new();
-<span class="macro">assert</span>!(roots.append_certs_from_pem(root_pem.as_bytes()));
+<span class="kw">let</span> leaf = <span class="type">Certificate</span>::<span class="fn">from_pem</span>(leaf_pem.<span class="fn">as_bytes</span>())?;
+<span class="kw">let</span> <span class="kw">mut</span> roots = <span class="type">CertPool</span>::<span class="fn">new</span>();
+<span class="macro">assert!</span>(roots.<span class="fn">append_certs_from_pem</span>(root_pem.<span class="fn">as_bytes</span>()));
 
-<span class="kw">let</span> <span class="kw">mut</span> opts = VerifyOptions::<span class="kw">default</span>();
-opts.roots = Some(roots);
+<span class="kw">let</span> <span class="kw">mut</span> opts = <span class="type">VerifyOptions</span>::<span class="fn">default</span>();
+opts.roots = <span class="type">Some</span>(roots);
 opts.intermediates
-    .append_certs_from_pem(inter_pem.as_bytes());
-opts.dns_name = Some(<span class="string">&quot;example.com&quot;</span>.to_string());
-opts.current_time = Some(<span class="number">1748736000</span>); <span class="comment">// 2025-06-01T00:00:00Z</span>
+    .<span class="fn">append_certs_from_pem</span>(inter_pem.<span class="fn">as_bytes</span>());
+opts.dns_name = <span class="type">Some</span>(<span class="string">&quot;example.com&quot;</span>.<span class="fn">to_string</span>());
+opts.current_time = <span class="type">Some</span>(<span class="number">1748736000</span>); <span class="comment">// 2025-06-01T00:00:00Z</span>
 
-<span class="kw">let</span> chains = leaf.verify(&amp;opts)?;
-<span class="macro">assert_eq</span>!(chains.len(), <span class="number">1</span>);
-<span class="macro">assert_eq</span>!(chains[<span class="number">0</span>].len(), <span class="number">3</span>);
-<span class="macro">assert_eq</span>!(chains[<span class="number">0</span>][<span class="number">1</span>].subject().common_name(), <span class="string">&quot;inter&quot;</span>);
-<span class="macro">assert_eq</span>!(chains[<span class="number">0</span>][<span class="number">2</span>].subject().common_name(), <span class="string">&quot;root2&quot;</span>);
+<span class="kw">let</span> chains = leaf.<span class="fn">verify</span>(&amp;opts)?;
+<span class="macro">assert_eq!</span>(chains.<span class="fn">len</span>(), <span class="number">1</span>);
+<span class="macro">assert_eq!</span>(chains[<span class="number">0</span>].<span class="fn">len</span>(), <span class="number">3</span>);
+<span class="macro">assert_eq!</span>(chains[<span class="number">0</span>][<span class="number">1</span>].<span class="fn">subject</span>().<span class="fn">common_name</span>(), <span class="string">&quot;inter&quot;</span>);
+<span class="macro">assert_eq!</span>(chains[<span class="number">0</span>][<span class="number">2</span>].<span class="fn">subject</span>().<span class="fn">common_name</span>(), <span class="string">&quot;root2&quot;</span>);
 
 <span class="comment">// The leaf is not for another host.</span>
-opts.dns_name = Some(<span class="string">&quot;example.net&quot;</span>.to_string());
-<span class="kw">let</span> err = leaf.verify(&amp;opts).unwrap_err();
-<span class="macro">assert_eq</span>!(err.to_string(), <span class="string">&quot;x509: certificate is valid for example.com, *.example.org, not example.net&quot;</span>);
-Ok(())
+opts.dns_name = <span class="type">Some</span>(<span class="string">&quot;example.net&quot;</span>.<span class="fn">to_string</span>());
+<span class="kw">let</span> err = leaf.<span class="fn">verify</span>(&amp;opts).<span class="fn">unwrap_err</span>();
+<span class="macro">assert_eq!</span>(err.<span class="fn">to_string</span>(), <span class="string">&quot;x509: certificate is valid for example.com, *.example.org, not example.net&quot;</span>);
+<span class="type">Ok</span>(())
 }</code></pre>
 <h2 id="what-is-checked"><a class="anchor" href="#what-is-checked">§</a>What is checked</h2>
 <p>As Go: names are checked against the subject alternative names only

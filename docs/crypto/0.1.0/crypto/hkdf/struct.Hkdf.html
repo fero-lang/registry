@@ -25,14 +25,14 @@
 }</code></pre>
 <div class="docblock"><p>HKDF with the hash <code>D</code>: a pseudorandom key, ready to expand into keys.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> crypto::{hkdf::Hkdf, sha2::Sha256};
+<pre class="fero"><code><span class="kw">use</span> crypto::{hkdf::<span class="type">Hkdf</span>, sha2::<span class="type">Sha256</span>};
 
-<span class="kw">let</span> hk = Hkdf::&lt;Sha256&gt;::new(None, <span class="string">b&quot;shared secret&quot;</span>);
+<span class="kw">let</span> hk = <span class="type">Hkdf</span>::&lt;<span class="type">Sha256</span>&gt;::<span class="fn">new</span>(<span class="type">None</span>, <span class="string">b&quot;shared secret&quot;</span>);
 <span class="kw">let</span> <span class="kw">mut</span> enc_key = [<span class="number">0u8</span>; <span class="number">32</span>];
 <span class="kw">let</span> <span class="kw">mut</span> mac_key = [<span class="number">0u8</span>; <span class="number">32</span>];
-hk.expand(<span class="string">b&quot;encryption&quot;</span>, &amp;<span class="kw">mut</span> enc_key).unwrap();
-hk.expand(<span class="string">b&quot;authentication&quot;</span>, &amp;<span class="kw">mut</span> mac_key).unwrap();
-<span class="macro">assert_ne</span>!(enc_key, mac_key);</code></pre>
+hk.<span class="fn">expand</span>(<span class="string">b&quot;encryption&quot;</span>, &amp;<span class="kw">mut</span> enc_key).<span class="fn">unwrap</span>();
+hk.<span class="fn">expand</span>(<span class="string">b&quot;authentication&quot;</span>, &amp;<span class="kw">mut</span> mac_key).<span class="fn">unwrap</span>();
+<span class="macro">assert_ne!</span>(enc_key, mac_key);</code></pre>
 </div>
 <h2 id="implementations" class="section">Implementations</h2>
 <details class="impl" open><summary><a class="src" href="../../src/crypto/hkdf.fr.html#79">source</a><h3 class="code-header"><span class="kw">impl</span>&lt;D: <a class="trait" href="../../crypto/trait.Digest.html" title="trait crypto::crypto::Digest">Digest</a>&gt; <a class="struct" href="../../crypto/hkdf/struct.Hkdf.html" title="struct crypto::crypto::hkdf::Hkdf">Hkdf</a>&lt;D&gt;</h3></summary>
@@ -46,13 +46,13 @@ as the RFC says).</p>
 <div class="docblock"><p>Extracts a pseudorandom key as <a href="../../crypto/hkdf/struct.Hkdf.html#method.new"><code>Hkdf::new</code></a> does, and returns it
 with the HKDF of it.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> crypto::{hkdf::Hkdf, sha2::Sha256};
+<pre class="fero"><code><span class="kw">use</span> crypto::{hkdf::<span class="type">Hkdf</span>, sha2::<span class="type">Sha256</span>};
 <span class="kw">use</span> hex;
 
-<span class="kw">let</span> ikm = hex::decode(<span class="string">&quot;0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b&quot;</span>).unwrap();
-<span class="kw">let</span> salt = hex::decode(<span class="string">&quot;000102030405060708090a0b0c&quot;</span>).unwrap();
-<span class="kw">let</span> (prk, _hk) = Hkdf::&lt;Sha256&gt;::extract(Some(salt.as_slice()), ikm.as_slice());
-<span class="macro">assert_eq</span>!(hex::encode(prk), <span class="string">&quot;077709362c2e32df0ddc3f0dc47bba6390b6c73bb50f9c3122ec844ad7c2b3e5&quot;</span>);</code></pre>
+<span class="kw">let</span> ikm = hex::<span class="fn">decode</span>(<span class="string">&quot;0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> salt = hex::<span class="fn">decode</span>(<span class="string">&quot;000102030405060708090a0b0c&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> (prk, _hk) = <span class="type">Hkdf</span>::&lt;<span class="type">Sha256</span>&gt;::<span class="fn">extract</span>(<span class="type">Some</span>(salt.<span class="fn">as_slice</span>()), ikm.<span class="fn">as_slice</span>());
+<span class="macro">assert_eq!</span>(hex::<span class="fn">encode</span>(prk), <span class="string">&quot;077709362c2e32df0ddc3f0dc47bba6390b6c73bb50f9c3122ec844ad7c2b3e5&quot;</span>);</code></pre>
 </div>
 <section id="method.from_prk" class="method"><a href="#method.from_prk" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.from_prk">from_prk</a>(prk: &amp;[<span class="primitive">u8</span>]) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<a class="struct" href="../../crypto/hkdf/struct.Hkdf.html" title="struct crypto::crypto::hkdf::Hkdf">Hkdf</a>&lt;D&gt;, <a class="struct" href="../../crypto/hkdf/struct.InvalidPrkLength.html" title="struct crypto::crypto::hkdf::InvalidPrkLength">InvalidPrkLength</a>&gt;</h4><a class="src" href="../../src/crypto/hkdf.fr.html#126">source</a></section>
 <div class="docblock"><p>Creates the HKDF of a pseudorandom key already extracted (skipping

@@ -45,448 +45,448 @@
 <div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code"><span class="doccomment">//!   panics always return tokens to the pool.</span></span></div>
 <div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code"></span></div>
 <div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code"><span class="kw">use</span> std::sync::{</span></div>
-<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code">    Mutex,</span></div>
-<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code">    atomic::{AtomicUsize, Ordering},</span></div>
+<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code">    <span class="type">Mutex</span>,</span></div>
+<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code">    atomic::{<span class="type">AtomicUsize</span>, <span class="type">Ordering</span>},</span></div>
 <div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code">};</span></div>
 <div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code"></span></div>
-<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code"><span class="kw">const</span> ENV_VARS: [&amp;str; <span class="number">3</span>] = [<span class="string">&quot;CARGO_MAKEFLAGS&quot;</span>, <span class="string">&quot;MAKEFLAGS&quot;</span>, <span class="string">&quot;MFLAGS&quot;</span>];</span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code"><span class="kw">const</span> <span class="constant">ENV_VARS</span>: [&amp;<span class="type">str</span>; <span class="number">3</span>] = [<span class="string">&quot;CARGO_MAKEFLAGS&quot;</span>, <span class="string">&quot;MAKEFLAGS&quot;</span>, <span class="string">&quot;MFLAGS&quot;</span>];</span></div>
 <div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code"><span class="comment">// Cap pool size so Unix pipes (minimum 16 KiB on macOS, 64 KiB on Linux) never</span></span></div>
 <div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code"><span class="comment">// block when writing tokens back.</span></span></div>
-<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code"><span class="kw">const</span> MAX_LIMIT: usize = <span class="number">4096</span>;</span></div>
+<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code"><span class="kw">const</span> <span class="constant">MAX_LIMIT</span>: <span class="type">usize</span> = <span class="number">4096</span>;</span></div>
 <div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code"></span></div>
 <div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code"><span class="attr">#[cfg(target_os = &quot;windows&quot;)]</span></span></div>
 <div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code"><span class="kw">extern</span> <span class="string">&quot;C&quot;</span> {</span></div>
-<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code">    <span class="kw">fn</span> CreateSemaphoreW(attr: *<span class="kw">const</span> u8, initial: i32, max: i32, name: *<span class="kw">const</span> u16) -&gt; usize;</span></div>
-<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code">    <span class="kw">fn</span> OpenSemaphoreW(access: u32, inherit: i32, name: *<span class="kw">const</span> u16) -&gt; usize;</span></div>
-<div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code">    <span class="kw">fn</span> WaitForSingleObject(h: usize, ms: u32) -&gt; u32;</span></div>
-<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code">    <span class="kw">fn</span> ReleaseSemaphore(h: usize, count: i32, prev: *<span class="kw">mut</span> i32) -&gt; i32;</span></div>
-<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code">    <span class="kw">fn</span> CloseHandle(h: usize) -&gt; i32;</span></div>
+<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">CreateSemaphoreW</span>(attr: *<span class="kw">const</span> <span class="type">u8</span>, initial: <span class="type">i32</span>, max: <span class="type">i32</span>, name: *<span class="kw">const</span> <span class="type">u16</span>) -&gt; <span class="type">usize</span>;</span></div>
+<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">OpenSemaphoreW</span>(access: <span class="type">u32</span>, inherit: <span class="type">i32</span>, name: *<span class="kw">const</span> <span class="type">u16</span>) -&gt; <span class="type">usize</span>;</span></div>
+<div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">WaitForSingleObject</span>(h: <span class="type">usize</span>, ms: <span class="type">u32</span>) -&gt; <span class="type">u32</span>;</span></div>
+<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">ReleaseSemaphore</span>(h: <span class="type">usize</span>, count: <span class="type">i32</span>, prev: *<span class="kw">mut</span> <span class="type">i32</span>) -&gt; <span class="type">i32</span>;</span></div>
+<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">CloseHandle</span>(h: <span class="type">usize</span>) -&gt; <span class="type">i32</span>;</span></div>
 <div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code">}</span></div>
 <div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code"></span></div>
 <div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code"><span class="attr">#[cfg(not(target_os = &quot;windows&quot;))]</span></span></div>
 <div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code"><span class="kw">extern</span> <span class="string">&quot;C&quot;</span> {</span></div>
 <div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code">    <span class="attr">#[link_name = &quot;pipe&quot;]</span></span></div>
-<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code">    <span class="kw">fn</span> c_pipe(fds: *<span class="kw">mut</span> i32) -&gt; i32;</span></div>
+<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">c_pipe</span>(fds: *<span class="kw">mut</span> <span class="type">i32</span>) -&gt; <span class="type">i32</span>;</span></div>
 <div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code">    <span class="attr">#[link_name = &quot;open&quot;]</span></span></div>
-<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code">    <span class="kw">fn</span> c_open(path: *<span class="kw">const</span> u8, flags: i32, ...) -&gt; i32;</span></div>
+<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">c_open</span>(path: *<span class="kw">const</span> <span class="type">u8</span>, flags: <span class="type">i32</span>, ...) -&gt; <span class="type">i32</span>;</span></div>
 <div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code">    <span class="attr">#[link_name = &quot;fcntl&quot;]</span></span></div>
-<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code">    <span class="kw">fn</span> c_fcntl(fd: i32, cmd: i32, ...) -&gt; i32;</span></div>
+<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">c_fcntl</span>(fd: <span class="type">i32</span>, cmd: <span class="type">i32</span>, ...) -&gt; <span class="type">i32</span>;</span></div>
 <div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code">    <span class="attr">#[link_name = &quot;read&quot;]</span></span></div>
-<div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code">    <span class="kw">fn</span> c_read(fd: i32, buf: *<span class="kw">mut</span> u8, n: usize) -&gt; isize;</span></div>
+<div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">c_read</span>(fd: <span class="type">i32</span>, buf: *<span class="kw">mut</span> <span class="type">u8</span>, n: <span class="type">usize</span>) -&gt; <span class="type">isize</span>;</span></div>
 <div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code">    <span class="attr">#[link_name = &quot;write&quot;]</span></span></div>
-<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code">    <span class="kw">fn</span> c_write(fd: i32, buf: *<span class="kw">const</span> u8, n: usize) -&gt; isize;</span></div>
+<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">c_write</span>(fd: <span class="type">i32</span>, buf: *<span class="kw">const</span> <span class="type">u8</span>, n: <span class="type">usize</span>) -&gt; <span class="type">isize</span>;</span></div>
 <div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code">    <span class="attr">#[link_name = &quot;close&quot;]</span></span></div>
-<div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code">    <span class="kw">fn</span> c_close(fd: i32) -&gt; i32;</span></div>
+<div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">c_close</span>(fd: <span class="type">i32</span>) -&gt; <span class="type">i32</span>;</span></div>
 <div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code">}</span></div>
 <div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code"></span></div>
 <div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code"><span class="attr">#[cfg(target_os = &quot;windows&quot;)]</span></span></div>
-<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code"><span class="kw">const</span> SEMAPHORE_ACCESS: u32 = <span class="number">0x0010_0002</span>; <span class="comment">// SYNCHRONIZE | SEMAPHORE_MODIFY_STATE</span></span></div>
+<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code"><span class="kw">const</span> <span class="constant">SEMAPHORE_ACCESS</span>: <span class="type">u32</span> = <span class="number">0x0010_0002</span>; <span class="comment">// SYNCHRONIZE | SEMAPHORE_MODIFY_STATE</span></span></div>
 <div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code"><span class="attr">#[cfg(target_os = &quot;windows&quot;)]</span></span></div>
-<div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code"><span class="kw">const</span> WAIT_OBJECT_0: u32 = <span class="number">0</span>;</span></div>
+<div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code"><span class="kw">const</span> <span class="constant">WAIT_OBJECT_0</span>: <span class="type">u32</span> = <span class="number">0</span>;</span></div>
 <div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code"></span></div>
 <div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code"><span class="attr">#[cfg(not(target_os = &quot;windows&quot;))]</span></span></div>
-<div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code"><span class="kw">const</span> F_GETFL: i32 = <span class="number">3</span>;</span></div>
+<div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code"><span class="kw">const</span> <span class="constant">F_GETFL</span>: <span class="type">i32</span> = <span class="number">3</span>;</span></div>
 <div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code"><span class="attr">#[cfg(not(target_os = &quot;windows&quot;))]</span></span></div>
-<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code"><span class="kw">const</span> F_SETFL: i32 = <span class="number">4</span>;</span></div>
+<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code"><span class="kw">const</span> <span class="constant">F_SETFL</span>: <span class="type">i32</span> = <span class="number">4</span>;</span></div>
 <div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code"><span class="attr">#[cfg(not(target_os = &quot;windows&quot;))]</span></span></div>
-<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code"><span class="kw">const</span> O_RDWR: i32 = <span class="number">2</span>;</span></div>
+<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code"><span class="kw">const</span> <span class="constant">O_RDWR</span>: <span class="type">i32</span> = <span class="number">2</span>;</span></div>
 <div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code"><span class="attr">#[cfg(target_os = &quot;macos&quot;)]</span></span></div>
-<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code"><span class="kw">const</span> O_NONBLOCK: i32 = <span class="number">4</span>;</span></div>
+<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code"><span class="kw">const</span> <span class="constant">O_NONBLOCK</span>: <span class="type">i32</span> = <span class="number">4</span>;</span></div>
 <div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code"><span class="attr">#[cfg(all(not(target_os = &quot;windows&quot;), not(target_os = &quot;macos&quot;)))]</span></span></div>
-<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code"><span class="kw">const</span> O_NONBLOCK: i32 = <span class="number">0x800</span>;</span></div>
+<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code"><span class="kw">const</span> <span class="constant">O_NONBLOCK</span>: <span class="type">i32</span> = <span class="number">0x800</span>;</span></div>
 <div class="src-line" id="75"><a class="line-no" href="#75">75</a><span class="line-code"></span></div>
-<div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code"><span class="kw">struct</span> Pool {</span></div>
+<div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code"><span class="kw">struct</span> <span class="type">Pool</span> {</span></div>
 <div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code">    <span class="doccomment">/// Total concurrency budget (`&gt;= 1`).</span></span></div>
-<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code">    limit: usize,</span></div>
+<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code">    limit: <span class="type">usize</span>,</span></div>
 <div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code">    <span class="doccomment">/// Standard flags value for `CARGO_MAKEFLAGS` / `MAKEFLAGS`.</span></span></div>
-<div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code">    makeflags: String,</span></div>
+<div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code">    makeflags: <span class="type">String</span>,</span></div>
 <div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code">    <span class="doccomment">/// Whether this process owns the OS handle/fds and should close them if replaced.</span></span></div>
-<div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code">    owned: bool,</span></div>
+<div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code">    owned: <span class="type">bool</span>,</span></div>
 <div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code">    <span class="doccomment">/// Windows kernel semaphore handle (0 if fallback local mode).</span></span></div>
-<div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code">    win_handle: usize,</span></div>
+<div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code">    win_handle: <span class="type">usize</span>,</span></div>
 <div class="src-line" id="85"><a class="line-no" href="#85">85</a><span class="line-code">    <span class="doccomment">/// Unix pipe/FIFO file descriptors (-1 if fallback local mode).</span></span></div>
-<div class="src-line" id="86"><a class="line-no" href="#86">86</a><span class="line-code">    unix_rfd: i32,</span></div>
-<div class="src-line" id="87"><a class="line-no" href="#87">87</a><span class="line-code">    unix_wfd: i32,</span></div>
+<div class="src-line" id="86"><a class="line-no" href="#86">86</a><span class="line-code">    unix_rfd: <span class="type">i32</span>,</span></div>
+<div class="src-line" id="87"><a class="line-no" href="#87">87</a><span class="line-code">    unix_wfd: <span class="type">i32</span>,</span></div>
 <div class="src-line" id="88"><a class="line-no" href="#88">88</a><span class="line-code">    <span class="doccomment">/// Fallback in-process token count when OS handle creation fails.</span></span></div>
-<div class="src-line" id="89"><a class="line-no" href="#89">89</a><span class="line-code">    local_tokens: AtomicUsize,</span></div>
+<div class="src-line" id="89"><a class="line-no" href="#89">89</a><span class="line-code">    local_tokens: <span class="type">AtomicUsize</span>,</span></div>
 <div class="src-line" id="90"><a class="line-no" href="#90">90</a><span class="line-code">}</span></div>
 <div class="src-line" id="91"><a class="line-no" href="#91">91</a><span class="line-code"></span></div>
-<div class="src-line" id="92"><a class="line-no" href="#92">92</a><span class="line-code"><span class="kw">impl</span> Pool {</span></div>
-<div class="src-line" id="93"><a class="line-no" href="#93">93</a><span class="line-code">    <span class="kw">fn</span> local_only(limit: usize) -&gt; Pool {</span></div>
-<div class="src-line" id="94"><a class="line-no" href="#94">94</a><span class="line-code">        Pool {</span></div>
+<div class="src-line" id="92"><a class="line-no" href="#92">92</a><span class="line-code"><span class="kw">impl</span> <span class="type">Pool</span> {</span></div>
+<div class="src-line" id="93"><a class="line-no" href="#93">93</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">local_only</span>(limit: <span class="type">usize</span>) -&gt; <span class="type">Pool</span> {</span></div>
+<div class="src-line" id="94"><a class="line-no" href="#94">94</a><span class="line-code">        <span class="type">Pool</span> {</span></div>
 <div class="src-line" id="95"><a class="line-no" href="#95">95</a><span class="line-code">            limit,</span></div>
-<div class="src-line" id="96"><a class="line-no" href="#96">96</a><span class="line-code">            makeflags: String::new(),</span></div>
-<div class="src-line" id="97"><a class="line-no" href="#97">97</a><span class="line-code">            owned: <span class="kw-2">false</span>,</span></div>
+<div class="src-line" id="96"><a class="line-no" href="#96">96</a><span class="line-code">            makeflags: <span class="type">String</span>::<span class="fn">new</span>(),</span></div>
+<div class="src-line" id="97"><a class="line-no" href="#97">97</a><span class="line-code">            owned: <span class="constant">false</span>,</span></div>
 <div class="src-line" id="98"><a class="line-no" href="#98">98</a><span class="line-code">            win_handle: <span class="number">0</span>,</span></div>
 <div class="src-line" id="99"><a class="line-no" href="#99">99</a><span class="line-code">            unix_rfd: -<span class="number">1</span>,</span></div>
 <div class="src-line" id="100"><a class="line-no" href="#100">100</a><span class="line-code">            unix_wfd: -<span class="number">1</span>,</span></div>
-<div class="src-line" id="101"><a class="line-no" href="#101">101</a><span class="line-code">            local_tokens: AtomicUsize::new(<span class="kw">if</span> limit &gt; <span class="number">0</span> { limit - <span class="number">1</span> } <span class="kw">else</span> { <span class="number">0</span> }),</span></div>
+<div class="src-line" id="101"><a class="line-no" href="#101">101</a><span class="line-code">            local_tokens: <span class="type">AtomicUsize</span>::<span class="fn">new</span>(<span class="kw-2">if</span> limit &gt; <span class="number">0</span> { limit - <span class="number">1</span> } <span class="kw-2">else</span> { <span class="number">0</span> }),</span></div>
 <div class="src-line" id="102"><a class="line-no" href="#102">102</a><span class="line-code">        }</span></div>
 <div class="src-line" id="103"><a class="line-no" href="#103">103</a><span class="line-code">    }</span></div>
 <div class="src-line" id="104"><a class="line-no" href="#104">104</a><span class="line-code"></span></div>
-<div class="src-line" id="105"><a class="line-no" href="#105">105</a><span class="line-code">    <span class="kw">fn</span> try_acquire_one(&amp;<span class="kw-2">self</span>) -&gt; bool {</span></div>
-<div class="src-line" id="106"><a class="line-no" href="#106">106</a><span class="line-code">        <span class="kw">if</span> <span class="kw-2">self</span>.limit &lt;= <span class="number">1</span> {</span></div>
-<div class="src-line" id="107"><a class="line-no" href="#107">107</a><span class="line-code">            <span class="kw">return</span> <span class="kw-2">false</span>;</span></div>
+<div class="src-line" id="105"><a class="line-no" href="#105">105</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">try_acquire_one</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">bool</span> {</span></div>
+<div class="src-line" id="106"><a class="line-no" href="#106">106</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">self</span>.limit &lt;= <span class="number">1</span> {</span></div>
+<div class="src-line" id="107"><a class="line-no" href="#107">107</a><span class="line-code">            <span class="kw-2">return</span> <span class="constant">false</span>;</span></div>
 <div class="src-line" id="108"><a class="line-no" href="#108">108</a><span class="line-code">        }</span></div>
-<div class="src-line" id="109"><a class="line-no" href="#109">109</a><span class="line-code">        <span class="kw">if</span> <span class="kw">let</span> Some(ok) = os_try_acquire(<span class="kw-2">self</span>) {</span></div>
-<div class="src-line" id="110"><a class="line-no" href="#110">110</a><span class="line-code">            <span class="kw">return</span> ok;</span></div>
+<div class="src-line" id="109"><a class="line-no" href="#109">109</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(ok) = <span class="fn">os_try_acquire</span>(<span class="kw">self</span>) {</span></div>
+<div class="src-line" id="110"><a class="line-no" href="#110">110</a><span class="line-code">            <span class="kw-2">return</span> ok;</span></div>
 <div class="src-line" id="111"><a class="line-no" href="#111">111</a><span class="line-code">        }</span></div>
-<div class="src-line" id="112"><a class="line-no" href="#112">112</a><span class="line-code">        <span class="kw">loop</span> {</span></div>
-<div class="src-line" id="113"><a class="line-no" href="#113">113</a><span class="line-code">            <span class="kw">let</span> cur = <span class="kw-2">self</span>.local_tokens.load(Ordering::Relaxed);</span></div>
-<div class="src-line" id="114"><a class="line-no" href="#114">114</a><span class="line-code">            <span class="kw">if</span> cur == <span class="number">0</span> {</span></div>
-<div class="src-line" id="115"><a class="line-no" href="#115">115</a><span class="line-code">                <span class="kw">return</span> <span class="kw-2">false</span>;</span></div>
+<div class="src-line" id="112"><a class="line-no" href="#112">112</a><span class="line-code">        <span class="kw-2">loop</span> {</span></div>
+<div class="src-line" id="113"><a class="line-no" href="#113">113</a><span class="line-code">            <span class="kw">let</span> cur = <span class="kw">self</span>.local_tokens.<span class="fn">load</span>(<span class="type">Ordering</span>::<span class="type">Relaxed</span>);</span></div>
+<div class="src-line" id="114"><a class="line-no" href="#114">114</a><span class="line-code">            <span class="kw-2">if</span> cur == <span class="number">0</span> {</span></div>
+<div class="src-line" id="115"><a class="line-no" href="#115">115</a><span class="line-code">                <span class="kw-2">return</span> <span class="constant">false</span>;</span></div>
 <div class="src-line" id="116"><a class="line-no" href="#116">116</a><span class="line-code">            }</span></div>
-<div class="src-line" id="117"><a class="line-no" href="#117">117</a><span class="line-code">            <span class="kw">if</span> <span class="kw-2">self</span></span></div>
+<div class="src-line" id="117"><a class="line-no" href="#117">117</a><span class="line-code">            <span class="kw-2">if</span> <span class="kw">self</span></span></div>
 <div class="src-line" id="118"><a class="line-no" href="#118">118</a><span class="line-code">                .local_tokens</span></div>
-<div class="src-line" id="119"><a class="line-no" href="#119">119</a><span class="line-code">                .compare_exchange(cur, cur - <span class="number">1</span>, Ordering::Acquire, Ordering::Relaxed)</span></div>
-<div class="src-line" id="120"><a class="line-no" href="#120">120</a><span class="line-code">                .is_ok()</span></div>
+<div class="src-line" id="119"><a class="line-no" href="#119">119</a><span class="line-code">                .<span class="fn">compare_exchange</span>(cur, cur - <span class="number">1</span>, <span class="type">Ordering</span>::<span class="type">Acquire</span>, <span class="type">Ordering</span>::<span class="type">Relaxed</span>)</span></div>
+<div class="src-line" id="120"><a class="line-no" href="#120">120</a><span class="line-code">                .<span class="fn">is_ok</span>()</span></div>
 <div class="src-line" id="121"><a class="line-no" href="#121">121</a><span class="line-code">            {</span></div>
-<div class="src-line" id="122"><a class="line-no" href="#122">122</a><span class="line-code">                <span class="kw">return</span> <span class="kw-2">true</span>;</span></div>
+<div class="src-line" id="122"><a class="line-no" href="#122">122</a><span class="line-code">                <span class="kw-2">return</span> <span class="constant">true</span>;</span></div>
 <div class="src-line" id="123"><a class="line-no" href="#123">123</a><span class="line-code">            }</span></div>
 <div class="src-line" id="124"><a class="line-no" href="#124">124</a><span class="line-code">        }</span></div>
 <div class="src-line" id="125"><a class="line-no" href="#125">125</a><span class="line-code">    }</span></div>
 <div class="src-line" id="126"><a class="line-no" href="#126">126</a><span class="line-code"></span></div>
-<div class="src-line" id="127"><a class="line-no" href="#127">127</a><span class="line-code">    <span class="kw">fn</span> release_n(&amp;<span class="kw-2">self</span>, n: usize) {</span></div>
-<div class="src-line" id="128"><a class="line-no" href="#128">128</a><span class="line-code">        <span class="kw">if</span> n == <span class="number">0</span> || <span class="kw-2">self</span>.limit &lt;= <span class="number">1</span> {</span></div>
-<div class="src-line" id="129"><a class="line-no" href="#129">129</a><span class="line-code">            <span class="kw">return</span>;</span></div>
+<div class="src-line" id="127"><a class="line-no" href="#127">127</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">release_n</span>(&amp;<span class="kw">self</span>, n: <span class="type">usize</span>) {</span></div>
+<div class="src-line" id="128"><a class="line-no" href="#128">128</a><span class="line-code">        <span class="kw-2">if</span> n == <span class="number">0</span> || <span class="kw">self</span>.limit &lt;= <span class="number">1</span> {</span></div>
+<div class="src-line" id="129"><a class="line-no" href="#129">129</a><span class="line-code">            <span class="kw-2">return</span>;</span></div>
 <div class="src-line" id="130"><a class="line-no" href="#130">130</a><span class="line-code">        }</span></div>
-<div class="src-line" id="131"><a class="line-no" href="#131">131</a><span class="line-code">        <span class="kw">if</span> os_release_n(<span class="kw-2">self</span>, n) {</span></div>
-<div class="src-line" id="132"><a class="line-no" href="#132">132</a><span class="line-code">            <span class="kw">return</span>;</span></div>
+<div class="src-line" id="131"><a class="line-no" href="#131">131</a><span class="line-code">        <span class="kw-2">if</span> <span class="fn">os_release_n</span>(<span class="kw">self</span>, n) {</span></div>
+<div class="src-line" id="132"><a class="line-no" href="#132">132</a><span class="line-code">            <span class="kw-2">return</span>;</span></div>
 <div class="src-line" id="133"><a class="line-no" href="#133">133</a><span class="line-code">        }</span></div>
-<div class="src-line" id="134"><a class="line-no" href="#134">134</a><span class="line-code">        <span class="kw-2">self</span>.local_tokens.fetch_add(n, Ordering::Release);</span></div>
+<div class="src-line" id="134"><a class="line-no" href="#134">134</a><span class="line-code">        <span class="kw">self</span>.local_tokens.<span class="fn">fetch_add</span>(n, <span class="type">Ordering</span>::<span class="type">Release</span>);</span></div>
 <div class="src-line" id="135"><a class="line-no" href="#135">135</a><span class="line-code">    }</span></div>
 <div class="src-line" id="136"><a class="line-no" href="#136">136</a><span class="line-code"></span></div>
-<div class="src-line" id="137"><a class="line-no" href="#137">137</a><span class="line-code">    <span class="kw">fn</span> close_owned(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) {</span></div>
-<div class="src-line" id="138"><a class="line-no" href="#138">138</a><span class="line-code">        <span class="kw">if</span> !<span class="kw-2">self</span>.owned {</span></div>
-<div class="src-line" id="139"><a class="line-no" href="#139">139</a><span class="line-code">            <span class="kw">return</span>;</span></div>
+<div class="src-line" id="137"><a class="line-no" href="#137">137</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">close_owned</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) {</span></div>
+<div class="src-line" id="138"><a class="line-no" href="#138">138</a><span class="line-code">        <span class="kw-2">if</span> !<span class="kw">self</span>.owned {</span></div>
+<div class="src-line" id="139"><a class="line-no" href="#139">139</a><span class="line-code">            <span class="kw-2">return</span>;</span></div>
 <div class="src-line" id="140"><a class="line-no" href="#140">140</a><span class="line-code">        }</span></div>
-<div class="src-line" id="141"><a class="line-no" href="#141">141</a><span class="line-code">        os_close_owned(<span class="kw-2">self</span>);</span></div>
-<div class="src-line" id="142"><a class="line-no" href="#142">142</a><span class="line-code">        <span class="kw-2">self</span>.owned = <span class="kw-2">false</span>;</span></div>
+<div class="src-line" id="141"><a class="line-no" href="#141">141</a><span class="line-code">        <span class="fn">os_close_owned</span>(<span class="kw">self</span>);</span></div>
+<div class="src-line" id="142"><a class="line-no" href="#142">142</a><span class="line-code">        <span class="kw">self</span>.owned = <span class="constant">false</span>;</span></div>
 <div class="src-line" id="143"><a class="line-no" href="#143">143</a><span class="line-code">    }</span></div>
 <div class="src-line" id="144"><a class="line-no" href="#144">144</a><span class="line-code">}</span></div>
 <div class="src-line" id="145"><a class="line-no" href="#145">145</a><span class="line-code"></span></div>
 <div class="src-line" id="146"><a class="line-no" href="#146">146</a><span class="line-code"><span class="attr">#[cfg(target_os = &quot;windows&quot;)]</span></span></div>
-<div class="src-line" id="147"><a class="line-no" href="#147">147</a><span class="line-code"><span class="kw">fn</span> os_try_acquire(p: &amp;Pool) -&gt; Option&lt;bool&gt; {</span></div>
-<div class="src-line" id="148"><a class="line-no" href="#148">148</a><span class="line-code">    <span class="kw">if</span> p.win_handle == <span class="number">0</span> {</span></div>
-<div class="src-line" id="149"><a class="line-no" href="#149">149</a><span class="line-code">        <span class="kw">return</span> None;</span></div>
+<div class="src-line" id="147"><a class="line-no" href="#147">147</a><span class="line-code"><span class="kw">fn</span> <span class="fn">os_try_acquire</span>(p: &amp;<span class="type">Pool</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">bool</span>&gt; {</span></div>
+<div class="src-line" id="148"><a class="line-no" href="#148">148</a><span class="line-code">    <span class="kw-2">if</span> p.win_handle == <span class="number">0</span> {</span></div>
+<div class="src-line" id="149"><a class="line-no" href="#149">149</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">None</span>;</span></div>
 <div class="src-line" id="150"><a class="line-no" href="#150">150</a><span class="line-code">    }</span></div>
-<div class="src-line" id="151"><a class="line-no" href="#151">151</a><span class="line-code">    Some(<span class="kw">unsafe</span> { WaitForSingleObject(p.win_handle, <span class="number">0</span>) } == WAIT_OBJECT_0)</span></div>
+<div class="src-line" id="151"><a class="line-no" href="#151">151</a><span class="line-code">    <span class="type">Some</span>(<span class="kw">unsafe</span> { <span class="type">WaitForSingleObject</span>(p.win_handle, <span class="number">0</span>) } == <span class="constant">WAIT_OBJECT_0</span>)</span></div>
 <div class="src-line" id="152"><a class="line-no" href="#152">152</a><span class="line-code">}</span></div>
 <div class="src-line" id="153"><a class="line-no" href="#153">153</a><span class="line-code"></span></div>
 <div class="src-line" id="154"><a class="line-no" href="#154">154</a><span class="line-code"><span class="attr">#[cfg(not(target_os = &quot;windows&quot;))]</span></span></div>
-<div class="src-line" id="155"><a class="line-no" href="#155">155</a><span class="line-code"><span class="kw">fn</span> os_try_acquire(p: &amp;Pool) -&gt; Option&lt;bool&gt; {</span></div>
-<div class="src-line" id="156"><a class="line-no" href="#156">156</a><span class="line-code">    <span class="kw">if</span> p.unix_rfd &lt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="157"><a class="line-no" href="#157">157</a><span class="line-code">        <span class="kw">return</span> None;</span></div>
+<div class="src-line" id="155"><a class="line-no" href="#155">155</a><span class="line-code"><span class="kw">fn</span> <span class="fn">os_try_acquire</span>(p: &amp;<span class="type">Pool</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">bool</span>&gt; {</span></div>
+<div class="src-line" id="156"><a class="line-no" href="#156">156</a><span class="line-code">    <span class="kw-2">if</span> p.unix_rfd &lt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="157"><a class="line-no" href="#157">157</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">None</span>;</span></div>
 <div class="src-line" id="158"><a class="line-no" href="#158">158</a><span class="line-code">    }</span></div>
-<div class="src-line" id="159"><a class="line-no" href="#159">159</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> b: u8 = <span class="number">0</span>;</span></div>
-<div class="src-line" id="160"><a class="line-no" href="#160">160</a><span class="line-code">    Some(<span class="kw">unsafe</span> { c_read(p.unix_rfd, &amp;<span class="kw">mut</span> b <span class="kw">as</span> *<span class="kw">mut</span> u8, <span class="number">1</span>) } == <span class="number">1</span>)</span></div>
+<div class="src-line" id="159"><a class="line-no" href="#159">159</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> b: <span class="type">u8</span> = <span class="number">0</span>;</span></div>
+<div class="src-line" id="160"><a class="line-no" href="#160">160</a><span class="line-code">    <span class="type">Some</span>(<span class="kw">unsafe</span> { <span class="fn">c_read</span>(p.unix_rfd, &amp;<span class="kw">mut</span> b <span class="kw">as</span> *<span class="kw">mut</span> <span class="type">u8</span>, <span class="number">1</span>) } == <span class="number">1</span>)</span></div>
 <div class="src-line" id="161"><a class="line-no" href="#161">161</a><span class="line-code">}</span></div>
 <div class="src-line" id="162"><a class="line-no" href="#162">162</a><span class="line-code"></span></div>
 <div class="src-line" id="163"><a class="line-no" href="#163">163</a><span class="line-code"><span class="attr">#[cfg(target_os = &quot;windows&quot;)]</span></span></div>
-<div class="src-line" id="164"><a class="line-no" href="#164">164</a><span class="line-code"><span class="kw">fn</span> os_release_n(p: &amp;Pool, n: usize) -&gt; bool {</span></div>
-<div class="src-line" id="165"><a class="line-no" href="#165">165</a><span class="line-code">    <span class="kw">if</span> p.win_handle == <span class="number">0</span> {</span></div>
-<div class="src-line" id="166"><a class="line-no" href="#166">166</a><span class="line-code">        <span class="kw">return</span> <span class="kw-2">false</span>;</span></div>
+<div class="src-line" id="164"><a class="line-no" href="#164">164</a><span class="line-code"><span class="kw">fn</span> <span class="fn">os_release_n</span>(p: &amp;<span class="type">Pool</span>, n: <span class="type">usize</span>) -&gt; <span class="type">bool</span> {</span></div>
+<div class="src-line" id="165"><a class="line-no" href="#165">165</a><span class="line-code">    <span class="kw-2">if</span> p.win_handle == <span class="number">0</span> {</span></div>
+<div class="src-line" id="166"><a class="line-no" href="#166">166</a><span class="line-code">        <span class="kw-2">return</span> <span class="constant">false</span>;</span></div>
 <div class="src-line" id="167"><a class="line-no" href="#167">167</a><span class="line-code">    }</span></div>
 <div class="src-line" id="168"><a class="line-no" href="#168">168</a><span class="line-code">    <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="169"><a class="line-no" href="#169">169</a><span class="line-code">        <span class="kw">let</span> _ = ReleaseSemaphore(p.win_handle, n <span class="kw">as</span> i32, std::ptr::null_mut());</span></div>
+<div class="src-line" id="169"><a class="line-no" href="#169">169</a><span class="line-code">        <span class="kw">let</span> _ = <span class="type">ReleaseSemaphore</span>(p.win_handle, n <span class="kw">as</span> <span class="type">i32</span>, std::ptr::<span class="fn">null_mut</span>());</span></div>
 <div class="src-line" id="170"><a class="line-no" href="#170">170</a><span class="line-code">    }</span></div>
-<div class="src-line" id="171"><a class="line-no" href="#171">171</a><span class="line-code">    <span class="kw-2">true</span></span></div>
+<div class="src-line" id="171"><a class="line-no" href="#171">171</a><span class="line-code">    <span class="constant">true</span></span></div>
 <div class="src-line" id="172"><a class="line-no" href="#172">172</a><span class="line-code">}</span></div>
 <div class="src-line" id="173"><a class="line-no" href="#173">173</a><span class="line-code"></span></div>
 <div class="src-line" id="174"><a class="line-no" href="#174">174</a><span class="line-code"><span class="attr">#[cfg(not(target_os = &quot;windows&quot;))]</span></span></div>
-<div class="src-line" id="175"><a class="line-no" href="#175">175</a><span class="line-code"><span class="kw">fn</span> os_release_n(p: &amp;Pool, n: usize) -&gt; bool {</span></div>
-<div class="src-line" id="176"><a class="line-no" href="#176">176</a><span class="line-code">    <span class="kw">if</span> p.unix_wfd &lt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="177"><a class="line-no" href="#177">177</a><span class="line-code">        <span class="kw">return</span> <span class="kw-2">false</span>;</span></div>
+<div class="src-line" id="175"><a class="line-no" href="#175">175</a><span class="line-code"><span class="kw">fn</span> <span class="fn">os_release_n</span>(p: &amp;<span class="type">Pool</span>, n: <span class="type">usize</span>) -&gt; <span class="type">bool</span> {</span></div>
+<div class="src-line" id="176"><a class="line-no" href="#176">176</a><span class="line-code">    <span class="kw-2">if</span> p.unix_wfd &lt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="177"><a class="line-no" href="#177">177</a><span class="line-code">        <span class="kw-2">return</span> <span class="constant">false</span>;</span></div>
 <div class="src-line" id="178"><a class="line-no" href="#178">178</a><span class="line-code">    }</span></div>
-<div class="src-line" id="179"><a class="line-no" href="#179">179</a><span class="line-code">    <span class="kw">let</span> buf = [b<span class="string">'+'</span>; <span class="number">64</span>];</span></div>
+<div class="src-line" id="179"><a class="line-no" href="#179">179</a><span class="line-code">    <span class="kw">let</span> buf = [<span class="string">b'+'</span>; <span class="number">64</span>];</span></div>
 <div class="src-line" id="180"><a class="line-no" href="#180">180</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> left = n;</span></div>
 <div class="src-line" id="181"><a class="line-no" href="#181">181</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> retries = <span class="number">0</span>;</span></div>
-<div class="src-line" id="182"><a class="line-no" href="#182">182</a><span class="line-code">    <span class="kw">while</span> left &gt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="183"><a class="line-no" href="#183">183</a><span class="line-code">        <span class="kw">let</span> k = <span class="kw">if</span> left &lt; <span class="number">64</span> { left } <span class="kw">else</span> { <span class="number">64</span> };</span></div>
-<div class="src-line" id="184"><a class="line-no" href="#184">184</a><span class="line-code">        <span class="kw">let</span> r = <span class="kw">unsafe</span> { c_write(p.unix_wfd, buf.as_ptr(), k) };</span></div>
-<div class="src-line" id="185"><a class="line-no" href="#185">185</a><span class="line-code">        <span class="kw">if</span> r &gt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="186"><a class="line-no" href="#186">186</a><span class="line-code">            left -= r <span class="kw">as</span> usize;</span></div>
+<div class="src-line" id="182"><a class="line-no" href="#182">182</a><span class="line-code">    <span class="kw-2">while</span> left &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="183"><a class="line-no" href="#183">183</a><span class="line-code">        <span class="kw">let</span> k = <span class="kw-2">if</span> left &lt; <span class="number">64</span> { left } <span class="kw-2">else</span> { <span class="number">64</span> };</span></div>
+<div class="src-line" id="184"><a class="line-no" href="#184">184</a><span class="line-code">        <span class="kw">let</span> r = <span class="kw">unsafe</span> { <span class="fn">c_write</span>(p.unix_wfd, buf.<span class="fn">as_ptr</span>(), k) };</span></div>
+<div class="src-line" id="185"><a class="line-no" href="#185">185</a><span class="line-code">        <span class="kw-2">if</span> r &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="186"><a class="line-no" href="#186">186</a><span class="line-code">            left -= r <span class="kw">as</span> <span class="type">usize</span>;</span></div>
 <div class="src-line" id="187"><a class="line-no" href="#187">187</a><span class="line-code">            retries = <span class="number">0</span>;</span></div>
-<div class="src-line" id="188"><a class="line-no" href="#188">188</a><span class="line-code">        } <span class="kw">else</span> <span class="kw">if</span> retries &lt; <span class="number">8</span> {</span></div>
+<div class="src-line" id="188"><a class="line-no" href="#188">188</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> retries &lt; <span class="number">8</span> {</span></div>
 <div class="src-line" id="189"><a class="line-no" href="#189">189</a><span class="line-code">            retries += <span class="number">1</span>;</span></div>
-<div class="src-line" id="190"><a class="line-no" href="#190">190</a><span class="line-code">        } <span class="kw">else</span> {</span></div>
-<div class="src-line" id="191"><a class="line-no" href="#191">191</a><span class="line-code">            <span class="kw">break</span>;</span></div>
+<div class="src-line" id="190"><a class="line-no" href="#190">190</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="191"><a class="line-no" href="#191">191</a><span class="line-code">            <span class="kw-2">break</span>;</span></div>
 <div class="src-line" id="192"><a class="line-no" href="#192">192</a><span class="line-code">        }</span></div>
 <div class="src-line" id="193"><a class="line-no" href="#193">193</a><span class="line-code">    }</span></div>
-<div class="src-line" id="194"><a class="line-no" href="#194">194</a><span class="line-code">    <span class="kw-2">true</span></span></div>
+<div class="src-line" id="194"><a class="line-no" href="#194">194</a><span class="line-code">    <span class="constant">true</span></span></div>
 <div class="src-line" id="195"><a class="line-no" href="#195">195</a><span class="line-code">}</span></div>
 <div class="src-line" id="196"><a class="line-no" href="#196">196</a><span class="line-code"></span></div>
 <div class="src-line" id="197"><a class="line-no" href="#197">197</a><span class="line-code"><span class="attr">#[cfg(target_os = &quot;windows&quot;)]</span></span></div>
-<div class="src-line" id="198"><a class="line-no" href="#198">198</a><span class="line-code"><span class="kw">fn</span> os_close_owned(p: &amp;<span class="kw">mut</span> Pool) {</span></div>
-<div class="src-line" id="199"><a class="line-no" href="#199">199</a><span class="line-code">    <span class="kw">if</span> p.win_handle != <span class="number">0</span> {</span></div>
+<div class="src-line" id="198"><a class="line-no" href="#198">198</a><span class="line-code"><span class="kw">fn</span> <span class="fn">os_close_owned</span>(p: &amp;<span class="kw">mut</span> <span class="type">Pool</span>) {</span></div>
+<div class="src-line" id="199"><a class="line-no" href="#199">199</a><span class="line-code">    <span class="kw-2">if</span> p.win_handle != <span class="number">0</span> {</span></div>
 <div class="src-line" id="200"><a class="line-no" href="#200">200</a><span class="line-code">        <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="201"><a class="line-no" href="#201">201</a><span class="line-code">            <span class="kw">let</span> _ = CloseHandle(p.win_handle);</span></div>
+<div class="src-line" id="201"><a class="line-no" href="#201">201</a><span class="line-code">            <span class="kw">let</span> _ = <span class="type">CloseHandle</span>(p.win_handle);</span></div>
 <div class="src-line" id="202"><a class="line-no" href="#202">202</a><span class="line-code">        }</span></div>
 <div class="src-line" id="203"><a class="line-no" href="#203">203</a><span class="line-code">        p.win_handle = <span class="number">0</span>;</span></div>
 <div class="src-line" id="204"><a class="line-no" href="#204">204</a><span class="line-code">    }</span></div>
 <div class="src-line" id="205"><a class="line-no" href="#205">205</a><span class="line-code">}</span></div>
 <div class="src-line" id="206"><a class="line-no" href="#206">206</a><span class="line-code"></span></div>
 <div class="src-line" id="207"><a class="line-no" href="#207">207</a><span class="line-code"><span class="attr">#[cfg(not(target_os = &quot;windows&quot;))]</span></span></div>
-<div class="src-line" id="208"><a class="line-no" href="#208">208</a><span class="line-code"><span class="kw">fn</span> os_close_owned(p: &amp;<span class="kw">mut</span> Pool) {</span></div>
+<div class="src-line" id="208"><a class="line-no" href="#208">208</a><span class="line-code"><span class="kw">fn</span> <span class="fn">os_close_owned</span>(p: &amp;<span class="kw">mut</span> <span class="type">Pool</span>) {</span></div>
 <div class="src-line" id="209"><a class="line-no" href="#209">209</a><span class="line-code">    <span class="kw">let</span> same = p.unix_rfd == p.unix_wfd;</span></div>
-<div class="src-line" id="210"><a class="line-no" href="#210">210</a><span class="line-code">    <span class="kw">if</span> p.unix_rfd &gt;= <span class="number">0</span> {</span></div>
+<div class="src-line" id="210"><a class="line-no" href="#210">210</a><span class="line-code">    <span class="kw-2">if</span> p.unix_rfd &gt;= <span class="number">0</span> {</span></div>
 <div class="src-line" id="211"><a class="line-no" href="#211">211</a><span class="line-code">        <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="212"><a class="line-no" href="#212">212</a><span class="line-code">            <span class="kw">let</span> _ = c_close(p.unix_rfd);</span></div>
+<div class="src-line" id="212"><a class="line-no" href="#212">212</a><span class="line-code">            <span class="kw">let</span> _ = <span class="fn">c_close</span>(p.unix_rfd);</span></div>
 <div class="src-line" id="213"><a class="line-no" href="#213">213</a><span class="line-code">        }</span></div>
 <div class="src-line" id="214"><a class="line-no" href="#214">214</a><span class="line-code">        p.unix_rfd = -<span class="number">1</span>;</span></div>
 <div class="src-line" id="215"><a class="line-no" href="#215">215</a><span class="line-code">    }</span></div>
-<div class="src-line" id="216"><a class="line-no" href="#216">216</a><span class="line-code">    <span class="kw">if</span> !same &amp;&amp; p.unix_wfd &gt;= <span class="number">0</span> {</span></div>
+<div class="src-line" id="216"><a class="line-no" href="#216">216</a><span class="line-code">    <span class="kw-2">if</span> !same &amp;&amp; p.unix_wfd &gt;= <span class="number">0</span> {</span></div>
 <div class="src-line" id="217"><a class="line-no" href="#217">217</a><span class="line-code">        <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="218"><a class="line-no" href="#218">218</a><span class="line-code">            <span class="kw">let</span> _ = c_close(p.unix_wfd);</span></div>
+<div class="src-line" id="218"><a class="line-no" href="#218">218</a><span class="line-code">            <span class="kw">let</span> _ = <span class="fn">c_close</span>(p.unix_wfd);</span></div>
 <div class="src-line" id="219"><a class="line-no" href="#219">219</a><span class="line-code">        }</span></div>
 <div class="src-line" id="220"><a class="line-no" href="#220">220</a><span class="line-code">        p.unix_wfd = -<span class="number">1</span>;</span></div>
 <div class="src-line" id="221"><a class="line-no" href="#221">221</a><span class="line-code">    }</span></div>
 <div class="src-line" id="222"><a class="line-no" href="#222">222</a><span class="line-code">}</span></div>
 <div class="src-line" id="223"><a class="line-no" href="#223">223</a><span class="line-code"></span></div>
-<div class="src-line" id="224"><a class="line-no" href="#224">224</a><span class="line-code"><span class="kw">static</span> INIT_LOCK: Mutex&lt;()&gt; = Mutex::new(());</span></div>
-<div class="src-line" id="225"><a class="line-no" href="#225">225</a><span class="line-code"><span class="kw">static</span> SEQ: AtomicUsize = AtomicUsize::new(<span class="number">1</span>);</span></div>
-<div class="src-line" id="226"><a class="line-no" href="#226">226</a><span class="line-code"><span class="kw">static</span> <span class="kw">mut</span> POOL: Option&lt;Pool&gt; = None;</span></div>
-<div class="src-line" id="227"><a class="line-no" href="#227">227</a><span class="line-code"><span class="kw">static</span> READY: AtomicUsize = AtomicUsize::new(<span class="number">0</span>);</span></div>
+<div class="src-line" id="224"><a class="line-no" href="#224">224</a><span class="line-code"><span class="kw">static</span> <span class="constant">INIT_LOCK</span>: <span class="type">Mutex</span>&lt;()&gt; = <span class="type">Mutex</span>::<span class="fn">new</span>(());</span></div>
+<div class="src-line" id="225"><a class="line-no" href="#225">225</a><span class="line-code"><span class="kw">static</span> <span class="constant">SEQ</span>: <span class="type">AtomicUsize</span> = <span class="type">AtomicUsize</span>::<span class="fn">new</span>(<span class="number">1</span>);</span></div>
+<div class="src-line" id="226"><a class="line-no" href="#226">226</a><span class="line-code"><span class="kw">static</span> <span class="kw">mut</span> <span class="constant">POOL</span>: <span class="type">Option</span>&lt;<span class="type">Pool</span>&gt; = <span class="type">None</span>;</span></div>
+<div class="src-line" id="227"><a class="line-no" href="#227">227</a><span class="line-code"><span class="kw">static</span> <span class="constant">READY</span>: <span class="type">AtomicUsize</span> = <span class="type">AtomicUsize</span>::<span class="fn">new</span>(<span class="number">0</span>);</span></div>
 <div class="src-line" id="228"><a class="line-no" href="#228">228</a><span class="line-code"></span></div>
-<div class="src-line" id="229"><a class="line-no" href="#229">229</a><span class="line-code"><span class="kw">fn</span> default_limit() -&gt; usize {</span></div>
-<div class="src-line" id="230"><a class="line-no" href="#230">230</a><span class="line-code">    <span class="kw">match</span> std::thread::available_parallelism() {</span></div>
-<div class="src-line" id="231"><a class="line-no" href="#231">231</a><span class="line-code">        Ok(n) =&gt; clamp_limit(n.get()),</span></div>
-<div class="src-line" id="232"><a class="line-no" href="#232">232</a><span class="line-code">        Err(_) =&gt; <span class="number">1</span>,</span></div>
+<div class="src-line" id="229"><a class="line-no" href="#229">229</a><span class="line-code"><span class="kw">fn</span> <span class="fn">default_limit</span>() -&gt; <span class="type">usize</span> {</span></div>
+<div class="src-line" id="230"><a class="line-no" href="#230">230</a><span class="line-code">    <span class="kw-2">match</span> std::thread::<span class="fn">available_parallelism</span>() {</span></div>
+<div class="src-line" id="231"><a class="line-no" href="#231">231</a><span class="line-code">        <span class="type">Ok</span>(n) =&gt; <span class="fn">clamp_limit</span>(n.<span class="fn">get</span>()),</span></div>
+<div class="src-line" id="232"><a class="line-no" href="#232">232</a><span class="line-code">        <span class="type">Err</span>(_) =&gt; <span class="number">1</span>,</span></div>
 <div class="src-line" id="233"><a class="line-no" href="#233">233</a><span class="line-code">    }</span></div>
 <div class="src-line" id="234"><a class="line-no" href="#234">234</a><span class="line-code">}</span></div>
 <div class="src-line" id="235"><a class="line-no" href="#235">235</a><span class="line-code"></span></div>
-<div class="src-line" id="236"><a class="line-no" href="#236">236</a><span class="line-code"><span class="kw">fn</span> clamp_limit(n: usize) -&gt; usize {</span></div>
-<div class="src-line" id="237"><a class="line-no" href="#237">237</a><span class="line-code">    <span class="kw">if</span> n &lt; <span class="number">1</span> {</span></div>
+<div class="src-line" id="236"><a class="line-no" href="#236">236</a><span class="line-code"><span class="kw">fn</span> <span class="fn">clamp_limit</span>(n: <span class="type">usize</span>) -&gt; <span class="type">usize</span> {</span></div>
+<div class="src-line" id="237"><a class="line-no" href="#237">237</a><span class="line-code">    <span class="kw-2">if</span> n &lt; <span class="number">1</span> {</span></div>
 <div class="src-line" id="238"><a class="line-no" href="#238">238</a><span class="line-code">        <span class="number">1</span></span></div>
-<div class="src-line" id="239"><a class="line-no" href="#239">239</a><span class="line-code">    } <span class="kw">else</span> <span class="kw">if</span> n &gt; MAX_LIMIT {</span></div>
-<div class="src-line" id="240"><a class="line-no" href="#240">240</a><span class="line-code">        MAX_LIMIT</span></div>
-<div class="src-line" id="241"><a class="line-no" href="#241">241</a><span class="line-code">    } <span class="kw">else</span> {</span></div>
+<div class="src-line" id="239"><a class="line-no" href="#239">239</a><span class="line-code">    } <span class="kw-2">else</span> <span class="kw-2">if</span> n &gt; <span class="constant">MAX_LIMIT</span> {</span></div>
+<div class="src-line" id="240"><a class="line-no" href="#240">240</a><span class="line-code">        <span class="constant">MAX_LIMIT</span></span></div>
+<div class="src-line" id="241"><a class="line-no" href="#241">241</a><span class="line-code">    } <span class="kw-2">else</span> {</span></div>
 <div class="src-line" id="242"><a class="line-no" href="#242">242</a><span class="line-code">        n</span></div>
 <div class="src-line" id="243"><a class="line-no" href="#243">243</a><span class="line-code">    }</span></div>
 <div class="src-line" id="244"><a class="line-no" href="#244">244</a><span class="line-code">}</span></div>
 <div class="src-line" id="245"><a class="line-no" href="#245">245</a><span class="line-code"></span></div>
 <div class="src-line" id="246"><a class="line-no" href="#246">246</a><span class="line-code"><span class="doccomment">/// Parses standard `MAKEFLAGS` / `CARGO_MAKEFLAGS` for `--jobserver-auth=...`</span></span></div>
 <div class="src-line" id="247"><a class="line-no" href="#247">247</a><span class="line-code"><span class="doccomment">/// (or legacy `--jobserver-fds=...`) and an optional `-jN` / `-j N` limit hint.</span></span></div>
-<div class="src-line" id="248"><a class="line-no" href="#248">248</a><span class="line-code"><span class="kw">fn</span> parse_makeflags(flags: &amp;str) -&gt; Option&lt;(String, Option&lt;usize&gt;)&gt; {</span></div>
-<div class="src-line" id="249"><a class="line-no" href="#249">249</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> auth: Option&lt;String&gt; = None;</span></div>
-<div class="src-line" id="250"><a class="line-no" href="#250">250</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> jobs: Option&lt;usize&gt; = None;</span></div>
-<div class="src-line" id="251"><a class="line-no" href="#251">251</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> expect_j = <span class="kw-2">false</span>;</span></div>
-<div class="src-line" id="252"><a class="line-no" href="#252">252</a><span class="line-code">    <span class="kw">for</span> tok <span class="kw">in</span> flags.split_whitespace() {</span></div>
-<div class="src-line" id="253"><a class="line-no" href="#253">253</a><span class="line-code">        <span class="kw">if</span> expect_j {</span></div>
-<div class="src-line" id="254"><a class="line-no" href="#254">254</a><span class="line-code">            expect_j = <span class="kw-2">false</span>;</span></div>
-<div class="src-line" id="255"><a class="line-no" href="#255">255</a><span class="line-code">            <span class="kw">if</span> <span class="kw">let</span> Ok(n) = tok.parse::&lt;usize&gt;() {</span></div>
-<div class="src-line" id="256"><a class="line-no" href="#256">256</a><span class="line-code">                <span class="kw">if</span> n &gt;= <span class="number">1</span> {</span></div>
-<div class="src-line" id="257"><a class="line-no" href="#257">257</a><span class="line-code">                    jobs = Some(n);</span></div>
-<div class="src-line" id="258"><a class="line-no" href="#258">258</a><span class="line-code">                    <span class="kw">continue</span>;</span></div>
+<div class="src-line" id="248"><a class="line-no" href="#248">248</a><span class="line-code"><span class="kw">fn</span> <span class="fn">parse_makeflags</span>(flags: &amp;<span class="type">str</span>) -&gt; <span class="type">Option</span>&lt;(<span class="type">String</span>, <span class="type">Option</span>&lt;<span class="type">usize</span>&gt;)&gt; {</span></div>
+<div class="src-line" id="249"><a class="line-no" href="#249">249</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> auth: <span class="type">Option</span>&lt;<span class="type">String</span>&gt; = <span class="type">None</span>;</span></div>
+<div class="src-line" id="250"><a class="line-no" href="#250">250</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> jobs: <span class="type">Option</span>&lt;<span class="type">usize</span>&gt; = <span class="type">None</span>;</span></div>
+<div class="src-line" id="251"><a class="line-no" href="#251">251</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> expect_j = <span class="constant">false</span>;</span></div>
+<div class="src-line" id="252"><a class="line-no" href="#252">252</a><span class="line-code">    <span class="kw-2">for</span> tok <span class="kw-2">in</span> flags.<span class="fn">split_whitespace</span>() {</span></div>
+<div class="src-line" id="253"><a class="line-no" href="#253">253</a><span class="line-code">        <span class="kw-2">if</span> expect_j {</span></div>
+<div class="src-line" id="254"><a class="line-no" href="#254">254</a><span class="line-code">            expect_j = <span class="constant">false</span>;</span></div>
+<div class="src-line" id="255"><a class="line-no" href="#255">255</a><span class="line-code">            <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Ok</span>(n) = tok.parse::&lt;<span class="type">usize</span>&gt;() {</span></div>
+<div class="src-line" id="256"><a class="line-no" href="#256">256</a><span class="line-code">                <span class="kw-2">if</span> n &gt;= <span class="number">1</span> {</span></div>
+<div class="src-line" id="257"><a class="line-no" href="#257">257</a><span class="line-code">                    jobs = <span class="type">Some</span>(n);</span></div>
+<div class="src-line" id="258"><a class="line-no" href="#258">258</a><span class="line-code">                    <span class="kw-2">continue</span>;</span></div>
 <div class="src-line" id="259"><a class="line-no" href="#259">259</a><span class="line-code">                }</span></div>
 <div class="src-line" id="260"><a class="line-no" href="#260">260</a><span class="line-code">            }</span></div>
 <div class="src-line" id="261"><a class="line-no" href="#261">261</a><span class="line-code">        }</span></div>
-<div class="src-line" id="262"><a class="line-no" href="#262">262</a><span class="line-code">        <span class="kw">if</span> <span class="kw">let</span> Some(v) = tok.strip_prefix(<span class="string">&quot;--jobserver-auth=&quot;</span>) {</span></div>
-<div class="src-line" id="263"><a class="line-no" href="#263">263</a><span class="line-code">            <span class="kw">if</span> !v.is_empty() {</span></div>
-<div class="src-line" id="264"><a class="line-no" href="#264">264</a><span class="line-code">                auth = Some(v.to_string());</span></div>
+<div class="src-line" id="262"><a class="line-no" href="#262">262</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(v) = tok.<span class="fn">strip_prefix</span>(<span class="string">&quot;--jobserver-auth=&quot;</span>) {</span></div>
+<div class="src-line" id="263"><a class="line-no" href="#263">263</a><span class="line-code">            <span class="kw-2">if</span> !v.<span class="fn">is_empty</span>() {</span></div>
+<div class="src-line" id="264"><a class="line-no" href="#264">264</a><span class="line-code">                auth = <span class="type">Some</span>(v.<span class="fn">to_string</span>());</span></div>
 <div class="src-line" id="265"><a class="line-no" href="#265">265</a><span class="line-code">            }</span></div>
-<div class="src-line" id="266"><a class="line-no" href="#266">266</a><span class="line-code">        } <span class="kw">else</span> <span class="kw">if</span> <span class="kw">let</span> Some(v) = tok.strip_prefix(<span class="string">&quot;--jobserver-fds=&quot;</span>) {</span></div>
-<div class="src-line" id="267"><a class="line-no" href="#267">267</a><span class="line-code">            <span class="kw">if</span> !v.is_empty() &amp;&amp; auth.is_none() {</span></div>
-<div class="src-line" id="268"><a class="line-no" href="#268">268</a><span class="line-code">                auth = Some(v.to_string());</span></div>
+<div class="src-line" id="266"><a class="line-no" href="#266">266</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(v) = tok.<span class="fn">strip_prefix</span>(<span class="string">&quot;--jobserver-fds=&quot;</span>) {</span></div>
+<div class="src-line" id="267"><a class="line-no" href="#267">267</a><span class="line-code">            <span class="kw-2">if</span> !v.<span class="fn">is_empty</span>() &amp;&amp; auth.<span class="fn">is_none</span>() {</span></div>
+<div class="src-line" id="268"><a class="line-no" href="#268">268</a><span class="line-code">                auth = <span class="type">Some</span>(v.<span class="fn">to_string</span>());</span></div>
 <div class="src-line" id="269"><a class="line-no" href="#269">269</a><span class="line-code">            }</span></div>
-<div class="src-line" id="270"><a class="line-no" href="#270">270</a><span class="line-code">        } <span class="kw">else</span> <span class="kw">if</span> tok == <span class="string">&quot;-j&quot;</span> {</span></div>
-<div class="src-line" id="271"><a class="line-no" href="#271">271</a><span class="line-code">            expect_j = <span class="kw-2">true</span>;</span></div>
-<div class="src-line" id="272"><a class="line-no" href="#272">272</a><span class="line-code">        } <span class="kw">else</span> <span class="kw">if</span> <span class="kw">let</span> Some(v) = tok.strip_prefix(<span class="string">&quot;-j&quot;</span>) {</span></div>
-<div class="src-line" id="273"><a class="line-no" href="#273">273</a><span class="line-code">            <span class="kw">if</span> <span class="kw">let</span> Ok(n) = v.parse::&lt;usize&gt;() {</span></div>
-<div class="src-line" id="274"><a class="line-no" href="#274">274</a><span class="line-code">                <span class="kw">if</span> n &gt;= <span class="number">1</span> {</span></div>
-<div class="src-line" id="275"><a class="line-no" href="#275">275</a><span class="line-code">                    jobs = Some(n);</span></div>
+<div class="src-line" id="270"><a class="line-no" href="#270">270</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> tok == <span class="string">&quot;-j&quot;</span> {</span></div>
+<div class="src-line" id="271"><a class="line-no" href="#271">271</a><span class="line-code">            expect_j = <span class="constant">true</span>;</span></div>
+<div class="src-line" id="272"><a class="line-no" href="#272">272</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(v) = tok.<span class="fn">strip_prefix</span>(<span class="string">&quot;-j&quot;</span>) {</span></div>
+<div class="src-line" id="273"><a class="line-no" href="#273">273</a><span class="line-code">            <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Ok</span>(n) = v.parse::&lt;<span class="type">usize</span>&gt;() {</span></div>
+<div class="src-line" id="274"><a class="line-no" href="#274">274</a><span class="line-code">                <span class="kw-2">if</span> n &gt;= <span class="number">1</span> {</span></div>
+<div class="src-line" id="275"><a class="line-no" href="#275">275</a><span class="line-code">                    jobs = <span class="type">Some</span>(n);</span></div>
 <div class="src-line" id="276"><a class="line-no" href="#276">276</a><span class="line-code">                }</span></div>
 <div class="src-line" id="277"><a class="line-no" href="#277">277</a><span class="line-code">            }</span></div>
 <div class="src-line" id="278"><a class="line-no" href="#278">278</a><span class="line-code">        }</span></div>
 <div class="src-line" id="279"><a class="line-no" href="#279">279</a><span class="line-code">    }</span></div>
-<div class="src-line" id="280"><a class="line-no" href="#280">280</a><span class="line-code">    <span class="kw">match</span> auth {</span></div>
-<div class="src-line" id="281"><a class="line-no" href="#281">281</a><span class="line-code">        Some(a) =&gt; Some((a, jobs)),</span></div>
-<div class="src-line" id="282"><a class="line-no" href="#282">282</a><span class="line-code">        None =&gt; None,</span></div>
+<div class="src-line" id="280"><a class="line-no" href="#280">280</a><span class="line-code">    <span class="kw-2">match</span> auth {</span></div>
+<div class="src-line" id="281"><a class="line-no" href="#281">281</a><span class="line-code">        <span class="type">Some</span>(a) =&gt; <span class="type">Some</span>((a, jobs)),</span></div>
+<div class="src-line" id="282"><a class="line-no" href="#282">282</a><span class="line-code">        <span class="type">None</span> =&gt; <span class="type">None</span>,</span></div>
 <div class="src-line" id="283"><a class="line-no" href="#283">283</a><span class="line-code">    }</span></div>
 <div class="src-line" id="284"><a class="line-no" href="#284">284</a><span class="line-code">}</span></div>
 <div class="src-line" id="285"><a class="line-no" href="#285">285</a><span class="line-code"></span></div>
-<div class="src-line" id="286"><a class="line-no" href="#286">286</a><span class="line-code"><span class="kw">fn</span> format_makeflags(limit: usize, auth: &amp;str) -&gt; String {</span></div>
-<div class="src-line" id="287"><a class="line-no" href="#287">287</a><span class="line-code">    <span class="macro">format</span>!(<span class="string">&quot;-j{} --jobserver-auth={}&quot;</span>, limit, auth)</span></div>
+<div class="src-line" id="286"><a class="line-no" href="#286">286</a><span class="line-code"><span class="kw">fn</span> <span class="fn">format_makeflags</span>(limit: <span class="type">usize</span>, auth: &amp;<span class="type">str</span>) -&gt; <span class="type">String</span> {</span></div>
+<div class="src-line" id="287"><a class="line-no" href="#287">287</a><span class="line-code">    <span class="macro">format!</span>(<span class="string">&quot;-j{} --jobserver-auth={}&quot;</span>, limit, auth)</span></div>
 <div class="src-line" id="288"><a class="line-no" href="#288">288</a><span class="line-code">}</span></div>
 <div class="src-line" id="289"><a class="line-no" href="#289">289</a><span class="line-code"></span></div>
 <div class="src-line" id="290"><a class="line-no" href="#290">290</a><span class="line-code"><span class="attr">#[cfg(target_os = &quot;windows&quot;)]</span></span></div>
-<div class="src-line" id="291"><a class="line-no" href="#291">291</a><span class="line-code"><span class="kw">fn</span> to_wide_nul(s: &amp;str) -&gt; Vec&lt;u16&gt; {</span></div>
-<div class="src-line" id="292"><a class="line-no" href="#292">292</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> w: Vec&lt;u16&gt; = Vec::with_capacity(s.len() + <span class="number">1</span>);</span></div>
-<div class="src-line" id="293"><a class="line-no" href="#293">293</a><span class="line-code">    <span class="kw">for</span> b <span class="kw">in</span> s.bytes() {</span></div>
-<div class="src-line" id="294"><a class="line-no" href="#294">294</a><span class="line-code">        w.push(b <span class="kw">as</span> u16);</span></div>
+<div class="src-line" id="291"><a class="line-no" href="#291">291</a><span class="line-code"><span class="kw">fn</span> <span class="fn">to_wide_nul</span>(s: &amp;<span class="type">str</span>) -&gt; <span class="type">Vec</span>&lt;<span class="type">u16</span>&gt; {</span></div>
+<div class="src-line" id="292"><a class="line-no" href="#292">292</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> w: <span class="type">Vec</span>&lt;<span class="type">u16</span>&gt; = <span class="type">Vec</span>::<span class="fn">with_capacity</span>(s.<span class="fn">len</span>() + <span class="number">1</span>);</span></div>
+<div class="src-line" id="293"><a class="line-no" href="#293">293</a><span class="line-code">    <span class="kw-2">for</span> b <span class="kw-2">in</span> s.<span class="fn">bytes</span>() {</span></div>
+<div class="src-line" id="294"><a class="line-no" href="#294">294</a><span class="line-code">        w.<span class="fn">push</span>(b <span class="kw">as</span> <span class="type">u16</span>);</span></div>
 <div class="src-line" id="295"><a class="line-no" href="#295">295</a><span class="line-code">    }</span></div>
-<div class="src-line" id="296"><a class="line-no" href="#296">296</a><span class="line-code">    w.push(<span class="number">0</span>);</span></div>
+<div class="src-line" id="296"><a class="line-no" href="#296">296</a><span class="line-code">    w.<span class="fn">push</span>(<span class="number">0</span>);</span></div>
 <div class="src-line" id="297"><a class="line-no" href="#297">297</a><span class="line-code">    w</span></div>
 <div class="src-line" id="298"><a class="line-no" href="#298">298</a><span class="line-code">}</span></div>
 <div class="src-line" id="299"><a class="line-no" href="#299">299</a><span class="line-code"></span></div>
 <div class="src-line" id="300"><a class="line-no" href="#300">300</a><span class="line-code"><span class="attr">#[cfg(target_os = &quot;windows&quot;)]</span></span></div>
-<div class="src-line" id="301"><a class="line-no" href="#301">301</a><span class="line-code"><span class="kw">fn</span> create_pool(limit: usize) -&gt; Pool {</span></div>
-<div class="src-line" id="302"><a class="line-no" href="#302">302</a><span class="line-code">    <span class="kw">let</span> limit = clamp_limit(limit);</span></div>
-<div class="src-line" id="303"><a class="line-no" href="#303">303</a><span class="line-code">    <span class="kw">let</span> seq = SEQ.fetch_add(<span class="number">1</span>, Ordering::Relaxed);</span></div>
-<div class="src-line" id="304"><a class="line-no" href="#304">304</a><span class="line-code">    <span class="kw">let</span> name = <span class="macro">format</span>!(<span class="string">&quot;__fero_js_{}_{}&quot;</span>, std::process::id(), seq);</span></div>
-<div class="src-line" id="305"><a class="line-no" href="#305">305</a><span class="line-code">    <span class="kw">let</span> wide = to_wide_nul(name.as_str());</span></div>
-<div class="src-line" id="306"><a class="line-no" href="#306">306</a><span class="line-code">    <span class="kw">let</span> init_cnt = (limit - <span class="number">1</span>) <span class="kw">as</span> i32;</span></div>
-<div class="src-line" id="307"><a class="line-no" href="#307">307</a><span class="line-code">    <span class="kw">let</span> max_cnt = limit <span class="kw">as</span> i32;</span></div>
-<div class="src-line" id="308"><a class="line-no" href="#308">308</a><span class="line-code">    <span class="kw">let</span> h = <span class="kw">unsafe</span> { CreateSemaphoreW(std::ptr::null(), init_cnt, max_cnt, wide.as_ptr()) };</span></div>
-<div class="src-line" id="309"><a class="line-no" href="#309">309</a><span class="line-code">    <span class="kw">if</span> h == <span class="number">0</span> {</span></div>
-<div class="src-line" id="310"><a class="line-no" href="#310">310</a><span class="line-code">        <span class="kw">return</span> Pool::local_only(limit);</span></div>
+<div class="src-line" id="301"><a class="line-no" href="#301">301</a><span class="line-code"><span class="kw">fn</span> <span class="fn">create_pool</span>(limit: <span class="type">usize</span>) -&gt; <span class="type">Pool</span> {</span></div>
+<div class="src-line" id="302"><a class="line-no" href="#302">302</a><span class="line-code">    <span class="kw">let</span> limit = <span class="fn">clamp_limit</span>(limit);</span></div>
+<div class="src-line" id="303"><a class="line-no" href="#303">303</a><span class="line-code">    <span class="kw">let</span> seq = <span class="constant">SEQ</span>.<span class="fn">fetch_add</span>(<span class="number">1</span>, <span class="type">Ordering</span>::<span class="type">Relaxed</span>);</span></div>
+<div class="src-line" id="304"><a class="line-no" href="#304">304</a><span class="line-code">    <span class="kw">let</span> name = <span class="macro">format!</span>(<span class="string">&quot;__fero_js_{}_{}&quot;</span>, std::process::<span class="fn">id</span>(), seq);</span></div>
+<div class="src-line" id="305"><a class="line-no" href="#305">305</a><span class="line-code">    <span class="kw">let</span> wide = <span class="fn">to_wide_nul</span>(name.<span class="fn">as_str</span>());</span></div>
+<div class="src-line" id="306"><a class="line-no" href="#306">306</a><span class="line-code">    <span class="kw">let</span> init_cnt = (limit - <span class="number">1</span>) <span class="kw">as</span> <span class="type">i32</span>;</span></div>
+<div class="src-line" id="307"><a class="line-no" href="#307">307</a><span class="line-code">    <span class="kw">let</span> max_cnt = limit <span class="kw">as</span> <span class="type">i32</span>;</span></div>
+<div class="src-line" id="308"><a class="line-no" href="#308">308</a><span class="line-code">    <span class="kw">let</span> h = <span class="kw">unsafe</span> { <span class="type">CreateSemaphoreW</span>(std::ptr::<span class="fn">null</span>(), init_cnt, max_cnt, wide.<span class="fn">as_ptr</span>()) };</span></div>
+<div class="src-line" id="309"><a class="line-no" href="#309">309</a><span class="line-code">    <span class="kw-2">if</span> h == <span class="number">0</span> {</span></div>
+<div class="src-line" id="310"><a class="line-no" href="#310">310</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">Pool</span>::<span class="fn">local_only</span>(limit);</span></div>
 <div class="src-line" id="311"><a class="line-no" href="#311">311</a><span class="line-code">    }</span></div>
-<div class="src-line" id="312"><a class="line-no" href="#312">312</a><span class="line-code">    Pool {</span></div>
+<div class="src-line" id="312"><a class="line-no" href="#312">312</a><span class="line-code">    <span class="type">Pool</span> {</span></div>
 <div class="src-line" id="313"><a class="line-no" href="#313">313</a><span class="line-code">        limit,</span></div>
-<div class="src-line" id="314"><a class="line-no" href="#314">314</a><span class="line-code">        makeflags: format_makeflags(limit, name.as_str()),</span></div>
-<div class="src-line" id="315"><a class="line-no" href="#315">315</a><span class="line-code">        owned: <span class="kw-2">true</span>,</span></div>
+<div class="src-line" id="314"><a class="line-no" href="#314">314</a><span class="line-code">        makeflags: <span class="fn">format_makeflags</span>(limit, name.<span class="fn">as_str</span>()),</span></div>
+<div class="src-line" id="315"><a class="line-no" href="#315">315</a><span class="line-code">        owned: <span class="constant">true</span>,</span></div>
 <div class="src-line" id="316"><a class="line-no" href="#316">316</a><span class="line-code">        win_handle: h,</span></div>
 <div class="src-line" id="317"><a class="line-no" href="#317">317</a><span class="line-code">        unix_rfd: -<span class="number">1</span>,</span></div>
 <div class="src-line" id="318"><a class="line-no" href="#318">318</a><span class="line-code">        unix_wfd: -<span class="number">1</span>,</span></div>
-<div class="src-line" id="319"><a class="line-no" href="#319">319</a><span class="line-code">        local_tokens: AtomicUsize::new(<span class="number">0</span>),</span></div>
+<div class="src-line" id="319"><a class="line-no" href="#319">319</a><span class="line-code">        local_tokens: <span class="type">AtomicUsize</span>::<span class="fn">new</span>(<span class="number">0</span>),</span></div>
 <div class="src-line" id="320"><a class="line-no" href="#320">320</a><span class="line-code">    }</span></div>
 <div class="src-line" id="321"><a class="line-no" href="#321">321</a><span class="line-code">}</span></div>
 <div class="src-line" id="322"><a class="line-no" href="#322">322</a><span class="line-code"></span></div>
 <div class="src-line" id="323"><a class="line-no" href="#323">323</a><span class="line-code"><span class="attr">#[cfg(target_os = &quot;windows&quot;)]</span></span></div>
-<div class="src-line" id="324"><a class="line-no" href="#324">324</a><span class="line-code"><span class="kw">fn</span> attach_makeflags(flags: &amp;str) -&gt; Option&lt;Pool&gt; {</span></div>
-<div class="src-line" id="325"><a class="line-no" href="#325">325</a><span class="line-code">    <span class="kw">let</span> (auth, jobs_hint) = parse_makeflags(flags)?;</span></div>
-<div class="src-line" id="326"><a class="line-no" href="#326">326</a><span class="line-code">    <span class="kw">let</span> limit = clamp_limit(<span class="kw">match</span> jobs_hint {</span></div>
-<div class="src-line" id="327"><a class="line-no" href="#327">327</a><span class="line-code">        Some(n) =&gt; n,</span></div>
-<div class="src-line" id="328"><a class="line-no" href="#328">328</a><span class="line-code">        None =&gt; default_limit(),</span></div>
+<div class="src-line" id="324"><a class="line-no" href="#324">324</a><span class="line-code"><span class="kw">fn</span> <span class="fn">attach_makeflags</span>(flags: &amp;<span class="type">str</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">Pool</span>&gt; {</span></div>
+<div class="src-line" id="325"><a class="line-no" href="#325">325</a><span class="line-code">    <span class="kw">let</span> (auth, jobs_hint) = <span class="fn">parse_makeflags</span>(flags)?;</span></div>
+<div class="src-line" id="326"><a class="line-no" href="#326">326</a><span class="line-code">    <span class="kw">let</span> limit = <span class="fn">clamp_limit</span>(<span class="kw-2">match</span> jobs_hint {</span></div>
+<div class="src-line" id="327"><a class="line-no" href="#327">327</a><span class="line-code">        <span class="type">Some</span>(n) =&gt; n,</span></div>
+<div class="src-line" id="328"><a class="line-no" href="#328">328</a><span class="line-code">        <span class="type">None</span> =&gt; <span class="fn">default_limit</span>(),</span></div>
 <div class="src-line" id="329"><a class="line-no" href="#329">329</a><span class="line-code">    });</span></div>
-<div class="src-line" id="330"><a class="line-no" href="#330">330</a><span class="line-code">    <span class="kw">let</span> wide = to_wide_nul(auth.as_str());</span></div>
-<div class="src-line" id="331"><a class="line-no" href="#331">331</a><span class="line-code">    <span class="kw">let</span> h = <span class="kw">unsafe</span> { OpenSemaphoreW(SEMAPHORE_ACCESS, <span class="number">0</span>, wide.as_ptr()) };</span></div>
-<div class="src-line" id="332"><a class="line-no" href="#332">332</a><span class="line-code">    <span class="kw">if</span> h == <span class="number">0</span> {</span></div>
-<div class="src-line" id="333"><a class="line-no" href="#333">333</a><span class="line-code">        <span class="kw">return</span> None;</span></div>
+<div class="src-line" id="330"><a class="line-no" href="#330">330</a><span class="line-code">    <span class="kw">let</span> wide = <span class="fn">to_wide_nul</span>(auth.<span class="fn">as_str</span>());</span></div>
+<div class="src-line" id="331"><a class="line-no" href="#331">331</a><span class="line-code">    <span class="kw">let</span> h = <span class="kw">unsafe</span> { <span class="type">OpenSemaphoreW</span>(<span class="constant">SEMAPHORE_ACCESS</span>, <span class="number">0</span>, wide.<span class="fn">as_ptr</span>()) };</span></div>
+<div class="src-line" id="332"><a class="line-no" href="#332">332</a><span class="line-code">    <span class="kw-2">if</span> h == <span class="number">0</span> {</span></div>
+<div class="src-line" id="333"><a class="line-no" href="#333">333</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">None</span>;</span></div>
 <div class="src-line" id="334"><a class="line-no" href="#334">334</a><span class="line-code">    }</span></div>
-<div class="src-line" id="335"><a class="line-no" href="#335">335</a><span class="line-code">    Some(Pool {</span></div>
+<div class="src-line" id="335"><a class="line-no" href="#335">335</a><span class="line-code">    <span class="type">Some</span>(<span class="type">Pool</span> {</span></div>
 <div class="src-line" id="336"><a class="line-no" href="#336">336</a><span class="line-code">        limit,</span></div>
-<div class="src-line" id="337"><a class="line-no" href="#337">337</a><span class="line-code">        makeflags: format_makeflags(limit, auth.as_str()),</span></div>
-<div class="src-line" id="338"><a class="line-no" href="#338">338</a><span class="line-code">        owned: <span class="kw-2">true</span>,</span></div>
+<div class="src-line" id="337"><a class="line-no" href="#337">337</a><span class="line-code">        makeflags: <span class="fn">format_makeflags</span>(limit, auth.<span class="fn">as_str</span>()),</span></div>
+<div class="src-line" id="338"><a class="line-no" href="#338">338</a><span class="line-code">        owned: <span class="constant">true</span>,</span></div>
 <div class="src-line" id="339"><a class="line-no" href="#339">339</a><span class="line-code">        win_handle: h,</span></div>
 <div class="src-line" id="340"><a class="line-no" href="#340">340</a><span class="line-code">        unix_rfd: -<span class="number">1</span>,</span></div>
 <div class="src-line" id="341"><a class="line-no" href="#341">341</a><span class="line-code">        unix_wfd: -<span class="number">1</span>,</span></div>
-<div class="src-line" id="342"><a class="line-no" href="#342">342</a><span class="line-code">        local_tokens: AtomicUsize::new(<span class="number">0</span>),</span></div>
+<div class="src-line" id="342"><a class="line-no" href="#342">342</a><span class="line-code">        local_tokens: <span class="type">AtomicUsize</span>::<span class="fn">new</span>(<span class="number">0</span>),</span></div>
 <div class="src-line" id="343"><a class="line-no" href="#343">343</a><span class="line-code">    })</span></div>
 <div class="src-line" id="344"><a class="line-no" href="#344">344</a><span class="line-code">}</span></div>
 <div class="src-line" id="345"><a class="line-no" href="#345">345</a><span class="line-code"></span></div>
 <div class="src-line" id="346"><a class="line-no" href="#346">346</a><span class="line-code"><span class="attr">#[cfg(not(target_os = &quot;windows&quot;))]</span></span></div>
-<div class="src-line" id="347"><a class="line-no" href="#347">347</a><span class="line-code"><span class="kw">fn</span> set_nonblock(fd: i32) -&gt; bool {</span></div>
-<div class="src-line" id="348"><a class="line-no" href="#348">348</a><span class="line-code">    <span class="kw">let</span> fl = <span class="kw">unsafe</span> { c_fcntl(fd, F_GETFL) };</span></div>
-<div class="src-line" id="349"><a class="line-no" href="#349">349</a><span class="line-code">    <span class="kw">if</span> fl &lt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="350"><a class="line-no" href="#350">350</a><span class="line-code">        <span class="kw">return</span> <span class="kw-2">false</span>;</span></div>
+<div class="src-line" id="347"><a class="line-no" href="#347">347</a><span class="line-code"><span class="kw">fn</span> <span class="fn">set_nonblock</span>(fd: <span class="type">i32</span>) -&gt; <span class="type">bool</span> {</span></div>
+<div class="src-line" id="348"><a class="line-no" href="#348">348</a><span class="line-code">    <span class="kw">let</span> fl = <span class="kw">unsafe</span> { <span class="fn">c_fcntl</span>(fd, <span class="constant">F_GETFL</span>) };</span></div>
+<div class="src-line" id="349"><a class="line-no" href="#349">349</a><span class="line-code">    <span class="kw-2">if</span> fl &lt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="350"><a class="line-no" href="#350">350</a><span class="line-code">        <span class="kw-2">return</span> <span class="constant">false</span>;</span></div>
 <div class="src-line" id="351"><a class="line-no" href="#351">351</a><span class="line-code">    }</span></div>
-<div class="src-line" id="352"><a class="line-no" href="#352">352</a><span class="line-code">    <span class="kw">if</span> (fl &amp; O_NONBLOCK) != <span class="number">0</span> {</span></div>
-<div class="src-line" id="353"><a class="line-no" href="#353">353</a><span class="line-code">        <span class="kw">return</span> <span class="kw-2">true</span>;</span></div>
+<div class="src-line" id="352"><a class="line-no" href="#352">352</a><span class="line-code">    <span class="kw-2">if</span> (fl &amp; <span class="constant">O_NONBLOCK</span>) != <span class="number">0</span> {</span></div>
+<div class="src-line" id="353"><a class="line-no" href="#353">353</a><span class="line-code">        <span class="kw-2">return</span> <span class="constant">true</span>;</span></div>
 <div class="src-line" id="354"><a class="line-no" href="#354">354</a><span class="line-code">    }</span></div>
-<div class="src-line" id="355"><a class="line-no" href="#355">355</a><span class="line-code">    <span class="kw">unsafe</span> { c_fcntl(fd, F_SETFL, fl | O_NONBLOCK) &gt;= <span class="number">0</span> }</span></div>
+<div class="src-line" id="355"><a class="line-no" href="#355">355</a><span class="line-code">    <span class="kw">unsafe</span> { <span class="fn">c_fcntl</span>(fd, <span class="constant">F_SETFL</span>, fl | <span class="constant">O_NONBLOCK</span>) &gt;= <span class="number">0</span> }</span></div>
 <div class="src-line" id="356"><a class="line-no" href="#356">356</a><span class="line-code">}</span></div>
 <div class="src-line" id="357"><a class="line-no" href="#357">357</a><span class="line-code"></span></div>
 <div class="src-line" id="358"><a class="line-no" href="#358">358</a><span class="line-code"><span class="attr">#[cfg(not(target_os = &quot;windows&quot;))]</span></span></div>
-<div class="src-line" id="359"><a class="line-no" href="#359">359</a><span class="line-code"><span class="kw">fn</span> create_pool(limit: usize) -&gt; Pool {</span></div>
-<div class="src-line" id="360"><a class="line-no" href="#360">360</a><span class="line-code">    <span class="kw">let</span> limit = clamp_limit(limit);</span></div>
-<div class="src-line" id="361"><a class="line-no" href="#361">361</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> fds: [i32; <span class="number">2</span>] = [-<span class="number">1</span>, -<span class="number">1</span>];</span></div>
-<div class="src-line" id="362"><a class="line-no" href="#362">362</a><span class="line-code">    <span class="kw">if</span> <span class="kw">unsafe</span> { c_pipe(fds.as_mut_ptr()) } != <span class="number">0</span> {</span></div>
-<div class="src-line" id="363"><a class="line-no" href="#363">363</a><span class="line-code">        <span class="kw">return</span> Pool::local_only(limit);</span></div>
+<div class="src-line" id="359"><a class="line-no" href="#359">359</a><span class="line-code"><span class="kw">fn</span> <span class="fn">create_pool</span>(limit: <span class="type">usize</span>) -&gt; <span class="type">Pool</span> {</span></div>
+<div class="src-line" id="360"><a class="line-no" href="#360">360</a><span class="line-code">    <span class="kw">let</span> limit = <span class="fn">clamp_limit</span>(limit);</span></div>
+<div class="src-line" id="361"><a class="line-no" href="#361">361</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> fds: [<span class="type">i32</span>; <span class="number">2</span>] = [-<span class="number">1</span>, -<span class="number">1</span>];</span></div>
+<div class="src-line" id="362"><a class="line-no" href="#362">362</a><span class="line-code">    <span class="kw-2">if</span> <span class="kw">unsafe</span> { <span class="fn">c_pipe</span>(fds.<span class="fn">as_mut_ptr</span>()) } != <span class="number">0</span> {</span></div>
+<div class="src-line" id="363"><a class="line-no" href="#363">363</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">Pool</span>::<span class="fn">local_only</span>(limit);</span></div>
 <div class="src-line" id="364"><a class="line-no" href="#364">364</a><span class="line-code">    }</span></div>
 <div class="src-line" id="365"><a class="line-no" href="#365">365</a><span class="line-code">    <span class="kw">let</span> rfd = fds[<span class="number">0</span>];</span></div>
 <div class="src-line" id="366"><a class="line-no" href="#366">366</a><span class="line-code">    <span class="kw">let</span> wfd = fds[<span class="number">1</span>];</span></div>
-<div class="src-line" id="367"><a class="line-no" href="#367">367</a><span class="line-code">    <span class="kw">if</span> !set_nonblock(rfd) {</span></div>
+<div class="src-line" id="367"><a class="line-no" href="#367">367</a><span class="line-code">    <span class="kw-2">if</span> !<span class="fn">set_nonblock</span>(rfd) {</span></div>
 <div class="src-line" id="368"><a class="line-no" href="#368">368</a><span class="line-code">        <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="369"><a class="line-no" href="#369">369</a><span class="line-code">            <span class="kw">let</span> _ = c_close(rfd);</span></div>
-<div class="src-line" id="370"><a class="line-no" href="#370">370</a><span class="line-code">            <span class="kw">let</span> _ = c_close(wfd);</span></div>
+<div class="src-line" id="369"><a class="line-no" href="#369">369</a><span class="line-code">            <span class="kw">let</span> _ = <span class="fn">c_close</span>(rfd);</span></div>
+<div class="src-line" id="370"><a class="line-no" href="#370">370</a><span class="line-code">            <span class="kw">let</span> _ = <span class="fn">c_close</span>(wfd);</span></div>
 <div class="src-line" id="371"><a class="line-no" href="#371">371</a><span class="line-code">        }</span></div>
-<div class="src-line" id="372"><a class="line-no" href="#372">372</a><span class="line-code">        <span class="kw">return</span> Pool::local_only(limit);</span></div>
+<div class="src-line" id="372"><a class="line-no" href="#372">372</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">Pool</span>::<span class="fn">local_only</span>(limit);</span></div>
 <div class="src-line" id="373"><a class="line-no" href="#373">373</a><span class="line-code">    }</span></div>
-<div class="src-line" id="374"><a class="line-no" href="#374">374</a><span class="line-code">    <span class="kw">let</span> auth = <span class="macro">format</span>!(<span class="string">&quot;{},{}&quot;</span>, rfd, wfd);</span></div>
-<div class="src-line" id="375"><a class="line-no" href="#375">375</a><span class="line-code">    <span class="kw">let</span> pool = Pool {</span></div>
+<div class="src-line" id="374"><a class="line-no" href="#374">374</a><span class="line-code">    <span class="kw">let</span> auth = <span class="macro">format!</span>(<span class="string">&quot;{},{}&quot;</span>, rfd, wfd);</span></div>
+<div class="src-line" id="375"><a class="line-no" href="#375">375</a><span class="line-code">    <span class="kw">let</span> pool = <span class="type">Pool</span> {</span></div>
 <div class="src-line" id="376"><a class="line-no" href="#376">376</a><span class="line-code">        limit,</span></div>
-<div class="src-line" id="377"><a class="line-no" href="#377">377</a><span class="line-code">        makeflags: format_makeflags(limit, auth.as_str()),</span></div>
-<div class="src-line" id="378"><a class="line-no" href="#378">378</a><span class="line-code">        owned: <span class="kw-2">true</span>,</span></div>
+<div class="src-line" id="377"><a class="line-no" href="#377">377</a><span class="line-code">        makeflags: <span class="fn">format_makeflags</span>(limit, auth.<span class="fn">as_str</span>()),</span></div>
+<div class="src-line" id="378"><a class="line-no" href="#378">378</a><span class="line-code">        owned: <span class="constant">true</span>,</span></div>
 <div class="src-line" id="379"><a class="line-no" href="#379">379</a><span class="line-code">        win_handle: <span class="number">0</span>,</span></div>
 <div class="src-line" id="380"><a class="line-no" href="#380">380</a><span class="line-code">        unix_rfd: rfd,</span></div>
 <div class="src-line" id="381"><a class="line-no" href="#381">381</a><span class="line-code">        unix_wfd: wfd,</span></div>
-<div class="src-line" id="382"><a class="line-no" href="#382">382</a><span class="line-code">        local_tokens: AtomicUsize::new(<span class="number">0</span>),</span></div>
+<div class="src-line" id="382"><a class="line-no" href="#382">382</a><span class="line-code">        local_tokens: <span class="type">AtomicUsize</span>::<span class="fn">new</span>(<span class="number">0</span>),</span></div>
 <div class="src-line" id="383"><a class="line-no" href="#383">383</a><span class="line-code">    };</span></div>
-<div class="src-line" id="384"><a class="line-no" href="#384">384</a><span class="line-code">    pool.release_n(limit - <span class="number">1</span>);</span></div>
+<div class="src-line" id="384"><a class="line-no" href="#384">384</a><span class="line-code">    pool.<span class="fn">release_n</span>(limit - <span class="number">1</span>);</span></div>
 <div class="src-line" id="385"><a class="line-no" href="#385">385</a><span class="line-code">    pool</span></div>
 <div class="src-line" id="386"><a class="line-no" href="#386">386</a><span class="line-code">}</span></div>
 <div class="src-line" id="387"><a class="line-no" href="#387">387</a><span class="line-code"></span></div>
 <div class="src-line" id="388"><a class="line-no" href="#388">388</a><span class="line-code"><span class="attr">#[cfg(not(target_os = &quot;windows&quot;))]</span></span></div>
-<div class="src-line" id="389"><a class="line-no" href="#389">389</a><span class="line-code"><span class="kw">fn</span> attach_makeflags(flags: &amp;str) -&gt; Option&lt;Pool&gt; {</span></div>
-<div class="src-line" id="390"><a class="line-no" href="#390">390</a><span class="line-code">    <span class="kw">let</span> (auth, jobs_hint) = parse_makeflags(flags)?;</span></div>
-<div class="src-line" id="391"><a class="line-no" href="#391">391</a><span class="line-code">    <span class="kw">let</span> limit = clamp_limit(<span class="kw">match</span> jobs_hint {</span></div>
-<div class="src-line" id="392"><a class="line-no" href="#392">392</a><span class="line-code">        Some(n) =&gt; n,</span></div>
-<div class="src-line" id="393"><a class="line-no" href="#393">393</a><span class="line-code">        None =&gt; default_limit(),</span></div>
+<div class="src-line" id="389"><a class="line-no" href="#389">389</a><span class="line-code"><span class="kw">fn</span> <span class="fn">attach_makeflags</span>(flags: &amp;<span class="type">str</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">Pool</span>&gt; {</span></div>
+<div class="src-line" id="390"><a class="line-no" href="#390">390</a><span class="line-code">    <span class="kw">let</span> (auth, jobs_hint) = <span class="fn">parse_makeflags</span>(flags)?;</span></div>
+<div class="src-line" id="391"><a class="line-no" href="#391">391</a><span class="line-code">    <span class="kw">let</span> limit = <span class="fn">clamp_limit</span>(<span class="kw-2">match</span> jobs_hint {</span></div>
+<div class="src-line" id="392"><a class="line-no" href="#392">392</a><span class="line-code">        <span class="type">Some</span>(n) =&gt; n,</span></div>
+<div class="src-line" id="393"><a class="line-no" href="#393">393</a><span class="line-code">        <span class="type">None</span> =&gt; <span class="fn">default_limit</span>(),</span></div>
 <div class="src-line" id="394"><a class="line-no" href="#394">394</a><span class="line-code">    });</span></div>
 <div class="src-line" id="395"><a class="line-no" href="#395">395</a><span class="line-code">    <span class="comment">// GNU Make 4.4+ named FIFO: --jobserver-auth=fifo:/path/to/fifo</span></span></div>
-<div class="src-line" id="396"><a class="line-no" href="#396">396</a><span class="line-code">    <span class="kw">if</span> <span class="kw">let</span> Some(path) = auth.strip_prefix(<span class="string">&quot;fifo:&quot;</span>) {</span></div>
-<div class="src-line" id="397"><a class="line-no" href="#397">397</a><span class="line-code">        <span class="kw">if</span> path.len() == <span class="number">0</span> {</span></div>
-<div class="src-line" id="398"><a class="line-no" href="#398">398</a><span class="line-code">            <span class="kw">return</span> None;</span></div>
+<div class="src-line" id="396"><a class="line-no" href="#396">396</a><span class="line-code">    <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(path) = auth.<span class="fn">strip_prefix</span>(<span class="string">&quot;fifo:&quot;</span>) {</span></div>
+<div class="src-line" id="397"><a class="line-no" href="#397">397</a><span class="line-code">        <span class="kw-2">if</span> path.<span class="fn">len</span>() == <span class="number">0</span> {</span></div>
+<div class="src-line" id="398"><a class="line-no" href="#398">398</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">None</span>;</span></div>
 <div class="src-line" id="399"><a class="line-no" href="#399">399</a><span class="line-code">        }</span></div>
-<div class="src-line" id="400"><a class="line-no" href="#400">400</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> cpath: Vec&lt;u8&gt; = Vec::with_capacity(path.len() + <span class="number">1</span>);</span></div>
-<div class="src-line" id="401"><a class="line-no" href="#401">401</a><span class="line-code">        cpath.extend_from_slice(path.as_bytes());</span></div>
-<div class="src-line" id="402"><a class="line-no" href="#402">402</a><span class="line-code">        cpath.push(<span class="number">0</span>);</span></div>
-<div class="src-line" id="403"><a class="line-no" href="#403">403</a><span class="line-code">        <span class="kw">let</span> fd = <span class="kw">unsafe</span> { c_open(cpath.as_ptr(), O_RDWR | O_NONBLOCK) };</span></div>
-<div class="src-line" id="404"><a class="line-no" href="#404">404</a><span class="line-code">        <span class="kw">if</span> fd &lt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="405"><a class="line-no" href="#405">405</a><span class="line-code">            <span class="kw">return</span> None;</span></div>
+<div class="src-line" id="400"><a class="line-no" href="#400">400</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> cpath: <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt; = <span class="type">Vec</span>::<span class="fn">with_capacity</span>(path.<span class="fn">len</span>() + <span class="number">1</span>);</span></div>
+<div class="src-line" id="401"><a class="line-no" href="#401">401</a><span class="line-code">        cpath.<span class="fn">extend_from_slice</span>(path.<span class="fn">as_bytes</span>());</span></div>
+<div class="src-line" id="402"><a class="line-no" href="#402">402</a><span class="line-code">        cpath.<span class="fn">push</span>(<span class="number">0</span>);</span></div>
+<div class="src-line" id="403"><a class="line-no" href="#403">403</a><span class="line-code">        <span class="kw">let</span> fd = <span class="kw">unsafe</span> { <span class="fn">c_open</span>(cpath.<span class="fn">as_ptr</span>(), <span class="constant">O_RDWR</span> | <span class="constant">O_NONBLOCK</span>) };</span></div>
+<div class="src-line" id="404"><a class="line-no" href="#404">404</a><span class="line-code">        <span class="kw-2">if</span> fd &lt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="405"><a class="line-no" href="#405">405</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">None</span>;</span></div>
 <div class="src-line" id="406"><a class="line-no" href="#406">406</a><span class="line-code">        }</span></div>
-<div class="src-line" id="407"><a class="line-no" href="#407">407</a><span class="line-code">        <span class="kw">return</span> Some(Pool {</span></div>
+<div class="src-line" id="407"><a class="line-no" href="#407">407</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">Some</span>(<span class="type">Pool</span> {</span></div>
 <div class="src-line" id="408"><a class="line-no" href="#408">408</a><span class="line-code">            limit,</span></div>
-<div class="src-line" id="409"><a class="line-no" href="#409">409</a><span class="line-code">            makeflags: format_makeflags(limit, auth.as_str()),</span></div>
-<div class="src-line" id="410"><a class="line-no" href="#410">410</a><span class="line-code">            owned: <span class="kw-2">true</span>,</span></div>
+<div class="src-line" id="409"><a class="line-no" href="#409">409</a><span class="line-code">            makeflags: <span class="fn">format_makeflags</span>(limit, auth.<span class="fn">as_str</span>()),</span></div>
+<div class="src-line" id="410"><a class="line-no" href="#410">410</a><span class="line-code">            owned: <span class="constant">true</span>,</span></div>
 <div class="src-line" id="411"><a class="line-no" href="#411">411</a><span class="line-code">            win_handle: <span class="number">0</span>,</span></div>
 <div class="src-line" id="412"><a class="line-no" href="#412">412</a><span class="line-code">            unix_rfd: fd,</span></div>
 <div class="src-line" id="413"><a class="line-no" href="#413">413</a><span class="line-code">            unix_wfd: fd,</span></div>
-<div class="src-line" id="414"><a class="line-no" href="#414">414</a><span class="line-code">            local_tokens: AtomicUsize::new(<span class="number">0</span>),</span></div>
+<div class="src-line" id="414"><a class="line-no" href="#414">414</a><span class="line-code">            local_tokens: <span class="type">AtomicUsize</span>::<span class="fn">new</span>(<span class="number">0</span>),</span></div>
 <div class="src-line" id="415"><a class="line-no" href="#415">415</a><span class="line-code">        });</span></div>
 <div class="src-line" id="416"><a class="line-no" href="#416">416</a><span class="line-code">    }</span></div>
 <div class="src-line" id="417"><a class="line-no" href="#417">417</a><span class="line-code">    <span class="comment">// Standard pipe: --jobserver-auth=R,W</span></span></div>
-<div class="src-line" id="418"><a class="line-no" href="#418">418</a><span class="line-code">    <span class="kw">let</span> comma = auth.find(<span class="string">','</span>)?;</span></div>
-<div class="src-line" id="419"><a class="line-no" href="#419">419</a><span class="line-code">    <span class="kw">let</span> rfd: i32 = auth[..comma].parse().ok()?;</span></div>
-<div class="src-line" id="420"><a class="line-no" href="#420">420</a><span class="line-code">    <span class="kw">let</span> wfd: i32 = auth[comma + <span class="number">1</span>..].parse().ok()?;</span></div>
-<div class="src-line" id="421"><a class="line-no" href="#421">421</a><span class="line-code">    <span class="kw">if</span> rfd &lt; <span class="number">0</span> || wfd &lt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="422"><a class="line-no" href="#422">422</a><span class="line-code">        <span class="kw">return</span> None;</span></div>
+<div class="src-line" id="418"><a class="line-no" href="#418">418</a><span class="line-code">    <span class="kw">let</span> comma = auth.<span class="fn">find</span>(<span class="string">','</span>)?;</span></div>
+<div class="src-line" id="419"><a class="line-no" href="#419">419</a><span class="line-code">    <span class="kw">let</span> rfd: <span class="type">i32</span> = auth[..comma].<span class="fn">parse</span>().<span class="fn">ok</span>()?;</span></div>
+<div class="src-line" id="420"><a class="line-no" href="#420">420</a><span class="line-code">    <span class="kw">let</span> wfd: <span class="type">i32</span> = auth[comma + <span class="number">1</span>..].<span class="fn">parse</span>().<span class="fn">ok</span>()?;</span></div>
+<div class="src-line" id="421"><a class="line-no" href="#421">421</a><span class="line-code">    <span class="kw-2">if</span> rfd &lt; <span class="number">0</span> || wfd &lt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="422"><a class="line-no" href="#422">422</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">None</span>;</span></div>
 <div class="src-line" id="423"><a class="line-no" href="#423">423</a><span class="line-code">    }</span></div>
-<div class="src-line" id="424"><a class="line-no" href="#424">424</a><span class="line-code">    <span class="kw">if</span> <span class="kw">unsafe</span> { c_fcntl(rfd, F_GETFL) } &lt; <span class="number">0</span> || <span class="kw">unsafe</span> { c_fcntl(wfd, F_GETFL) } &lt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="425"><a class="line-no" href="#425">425</a><span class="line-code">        <span class="kw">return</span> None;</span></div>
+<div class="src-line" id="424"><a class="line-no" href="#424">424</a><span class="line-code">    <span class="kw-2">if</span> <span class="kw">unsafe</span> { <span class="fn">c_fcntl</span>(rfd, <span class="constant">F_GETFL</span>) } &lt; <span class="number">0</span> || <span class="kw">unsafe</span> { <span class="fn">c_fcntl</span>(wfd, <span class="constant">F_GETFL</span>) } &lt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="425"><a class="line-no" href="#425">425</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">None</span>;</span></div>
 <div class="src-line" id="426"><a class="line-no" href="#426">426</a><span class="line-code">    }</span></div>
-<div class="src-line" id="427"><a class="line-no" href="#427">427</a><span class="line-code">    <span class="kw">if</span> !set_nonblock(rfd) {</span></div>
-<div class="src-line" id="428"><a class="line-no" href="#428">428</a><span class="line-code">        <span class="kw">return</span> None;</span></div>
+<div class="src-line" id="427"><a class="line-no" href="#427">427</a><span class="line-code">    <span class="kw-2">if</span> !<span class="fn">set_nonblock</span>(rfd) {</span></div>
+<div class="src-line" id="428"><a class="line-no" href="#428">428</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">None</span>;</span></div>
 <div class="src-line" id="429"><a class="line-no" href="#429">429</a><span class="line-code">    }</span></div>
-<div class="src-line" id="430"><a class="line-no" href="#430">430</a><span class="line-code">    Some(Pool {</span></div>
+<div class="src-line" id="430"><a class="line-no" href="#430">430</a><span class="line-code">    <span class="type">Some</span>(<span class="type">Pool</span> {</span></div>
 <div class="src-line" id="431"><a class="line-no" href="#431">431</a><span class="line-code">        limit,</span></div>
-<div class="src-line" id="432"><a class="line-no" href="#432">432</a><span class="line-code">        makeflags: format_makeflags(limit, auth.as_str()),</span></div>
-<div class="src-line" id="433"><a class="line-no" href="#433">433</a><span class="line-code">        owned: <span class="kw-2">false</span>,</span></div>
+<div class="src-line" id="432"><a class="line-no" href="#432">432</a><span class="line-code">        makeflags: <span class="fn">format_makeflags</span>(limit, auth.<span class="fn">as_str</span>()),</span></div>
+<div class="src-line" id="433"><a class="line-no" href="#433">433</a><span class="line-code">        owned: <span class="constant">false</span>,</span></div>
 <div class="src-line" id="434"><a class="line-no" href="#434">434</a><span class="line-code">        win_handle: <span class="number">0</span>,</span></div>
 <div class="src-line" id="435"><a class="line-no" href="#435">435</a><span class="line-code">        unix_rfd: rfd,</span></div>
 <div class="src-line" id="436"><a class="line-no" href="#436">436</a><span class="line-code">        unix_wfd: wfd,</span></div>
-<div class="src-line" id="437"><a class="line-no" href="#437">437</a><span class="line-code">        local_tokens: AtomicUsize::new(<span class="number">0</span>),</span></div>
+<div class="src-line" id="437"><a class="line-no" href="#437">437</a><span class="line-code">        local_tokens: <span class="type">AtomicUsize</span>::<span class="fn">new</span>(<span class="number">0</span>),</span></div>
 <div class="src-line" id="438"><a class="line-no" href="#438">438</a><span class="line-code">    })</span></div>
 <div class="src-line" id="439"><a class="line-no" href="#439">439</a><span class="line-code">}</span></div>
 <div class="src-line" id="440"><a class="line-no" href="#440">440</a><span class="line-code"></span></div>
-<div class="src-line" id="441"><a class="line-no" href="#441">441</a><span class="line-code"><span class="kw">fn</span> attach_from_env() -&gt; Option&lt;Pool&gt; {</span></div>
-<div class="src-line" id="442"><a class="line-no" href="#442">442</a><span class="line-code">    <span class="kw">for</span> name <span class="kw">in</span> ENV_VARS.iter() {</span></div>
-<div class="src-line" id="443"><a class="line-no" href="#443">443</a><span class="line-code">        <span class="kw">if</span> <span class="kw">let</span> Ok(v) = std::env::var(*name) {</span></div>
-<div class="src-line" id="444"><a class="line-no" href="#444">444</a><span class="line-code">            <span class="kw">if</span> <span class="kw">let</span> Some(p) = attach_makeflags(v.as_str()) {</span></div>
-<div class="src-line" id="445"><a class="line-no" href="#445">445</a><span class="line-code">                <span class="kw">return</span> Some(p);</span></div>
+<div class="src-line" id="441"><a class="line-no" href="#441">441</a><span class="line-code"><span class="kw">fn</span> <span class="fn">attach_from_env</span>() -&gt; <span class="type">Option</span>&lt;<span class="type">Pool</span>&gt; {</span></div>
+<div class="src-line" id="442"><a class="line-no" href="#442">442</a><span class="line-code">    <span class="kw-2">for</span> name <span class="kw-2">in</span> <span class="constant">ENV_VARS</span>.<span class="fn">iter</span>() {</span></div>
+<div class="src-line" id="443"><a class="line-no" href="#443">443</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Ok</span>(v) = std::env::<span class="fn">var</span>(*name) {</span></div>
+<div class="src-line" id="444"><a class="line-no" href="#444">444</a><span class="line-code">            <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(p) = <span class="fn">attach_makeflags</span>(v.<span class="fn">as_str</span>()) {</span></div>
+<div class="src-line" id="445"><a class="line-no" href="#445">445</a><span class="line-code">                <span class="kw-2">return</span> <span class="type">Some</span>(p);</span></div>
 <div class="src-line" id="446"><a class="line-no" href="#446">446</a><span class="line-code">            }</span></div>
 <div class="src-line" id="447"><a class="line-no" href="#447">447</a><span class="line-code">        }</span></div>
 <div class="src-line" id="448"><a class="line-no" href="#448">448</a><span class="line-code">    }</span></div>
-<div class="src-line" id="449"><a class="line-no" href="#449">449</a><span class="line-code">    None</span></div>
+<div class="src-line" id="449"><a class="line-no" href="#449">449</a><span class="line-code">    <span class="type">None</span></span></div>
 <div class="src-line" id="450"><a class="line-no" href="#450">450</a><span class="line-code">}</span></div>
 <div class="src-line" id="451"><a class="line-no" href="#451">451</a><span class="line-code"></span></div>
-<div class="src-line" id="452"><a class="line-no" href="#452">452</a><span class="line-code"><span class="kw">fn</span> ensure_init() {</span></div>
-<div class="src-line" id="453"><a class="line-no" href="#453">453</a><span class="line-code">    <span class="kw">if</span> READY.load(Ordering::Acquire) != <span class="number">0</span> {</span></div>
-<div class="src-line" id="454"><a class="line-no" href="#454">454</a><span class="line-code">        <span class="kw">return</span>;</span></div>
+<div class="src-line" id="452"><a class="line-no" href="#452">452</a><span class="line-code"><span class="kw">fn</span> <span class="fn">ensure_init</span>() {</span></div>
+<div class="src-line" id="453"><a class="line-no" href="#453">453</a><span class="line-code">    <span class="kw-2">if</span> <span class="constant">READY</span>.<span class="fn">load</span>(<span class="type">Ordering</span>::<span class="type">Acquire</span>) != <span class="number">0</span> {</span></div>
+<div class="src-line" id="454"><a class="line-no" href="#454">454</a><span class="line-code">        <span class="kw-2">return</span>;</span></div>
 <div class="src-line" id="455"><a class="line-no" href="#455">455</a><span class="line-code">    }</span></div>
-<div class="src-line" id="456"><a class="line-no" href="#456">456</a><span class="line-code">    <span class="kw">let</span> _g = INIT_LOCK.lock().unwrap();</span></div>
-<div class="src-line" id="457"><a class="line-no" href="#457">457</a><span class="line-code">    <span class="kw">if</span> READY.load(Ordering::Relaxed) != <span class="number">0</span> {</span></div>
-<div class="src-line" id="458"><a class="line-no" href="#458">458</a><span class="line-code">        <span class="kw">return</span>;</span></div>
+<div class="src-line" id="456"><a class="line-no" href="#456">456</a><span class="line-code">    <span class="kw">let</span> _g = <span class="constant">INIT_LOCK</span>.<span class="fn">lock</span>().<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="457"><a class="line-no" href="#457">457</a><span class="line-code">    <span class="kw-2">if</span> <span class="constant">READY</span>.<span class="fn">load</span>(<span class="type">Ordering</span>::<span class="type">Relaxed</span>) != <span class="number">0</span> {</span></div>
+<div class="src-line" id="458"><a class="line-no" href="#458">458</a><span class="line-code">        <span class="kw-2">return</span>;</span></div>
 <div class="src-line" id="459"><a class="line-no" href="#459">459</a><span class="line-code">    }</span></div>
-<div class="src-line" id="460"><a class="line-no" href="#460">460</a><span class="line-code">    <span class="kw">let</span> pool = <span class="kw">match</span> attach_from_env() {</span></div>
-<div class="src-line" id="461"><a class="line-no" href="#461">461</a><span class="line-code">        Some(p) =&gt; p,</span></div>
-<div class="src-line" id="462"><a class="line-no" href="#462">462</a><span class="line-code">        None =&gt; create_pool(default_limit()),</span></div>
+<div class="src-line" id="460"><a class="line-no" href="#460">460</a><span class="line-code">    <span class="kw">let</span> pool = <span class="kw-2">match</span> <span class="fn">attach_from_env</span>() {</span></div>
+<div class="src-line" id="461"><a class="line-no" href="#461">461</a><span class="line-code">        <span class="type">Some</span>(p) =&gt; p,</span></div>
+<div class="src-line" id="462"><a class="line-no" href="#462">462</a><span class="line-code">        <span class="type">None</span> =&gt; <span class="fn">create_pool</span>(<span class="fn">default_limit</span>()),</span></div>
 <div class="src-line" id="463"><a class="line-no" href="#463">463</a><span class="line-code">    };</span></div>
 <div class="src-line" id="464"><a class="line-no" href="#464">464</a><span class="line-code">    <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="465"><a class="line-no" href="#465">465</a><span class="line-code">        POOL = Some(pool);</span></div>
+<div class="src-line" id="465"><a class="line-no" href="#465">465</a><span class="line-code">        <span class="constant">POOL</span> = <span class="type">Some</span>(pool);</span></div>
 <div class="src-line" id="466"><a class="line-no" href="#466">466</a><span class="line-code">    }</span></div>
-<div class="src-line" id="467"><a class="line-no" href="#467">467</a><span class="line-code">    READY.store(<span class="number">1</span>, Ordering::Release);</span></div>
+<div class="src-line" id="467"><a class="line-no" href="#467">467</a><span class="line-code">    <span class="constant">READY</span>.<span class="fn">store</span>(<span class="number">1</span>, <span class="type">Ordering</span>::<span class="type">Release</span>);</span></div>
 <div class="src-line" id="468"><a class="line-no" href="#468">468</a><span class="line-code">}</span></div>
 <div class="src-line" id="469"><a class="line-no" href="#469">469</a><span class="line-code"></span></div>
 <div class="src-line" id="470"><a class="line-no" href="#470">470</a><span class="line-code"><span class="doccomment">/// Initializes (or replaces) the process's jobserver.</span></span></div>
@@ -495,162 +495,162 @@
 <div class="src-line" id="473"><a class="line-no" href="#473">473</a><span class="line-code"><span class="doccomment">/// of size `n` rather than inheriting a parent jobserver. When `None`,</span></span></div>
 <div class="src-line" id="474"><a class="line-no" href="#474">474</a><span class="line-code"><span class="doccomment">/// attaches to `CARGO_MAKEFLAGS` / `MAKEFLAGS` / `MFLAGS` if present, else</span></span></div>
 <div class="src-line" id="475"><a class="line-no" href="#475">475</a><span class="line-code"><span class="doccomment">/// creates a pool sized to `available_parallelism()`.</span></span></div>
-<div class="src-line" id="476"><a class="line-no" href="#476">476</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> init(explicit_jobs: Option&lt;usize&gt;) {</span></div>
-<div class="src-line" id="477"><a class="line-no" href="#477">477</a><span class="line-code">    <span class="kw">match</span> explicit_jobs {</span></div>
-<div class="src-line" id="478"><a class="line-no" href="#478">478</a><span class="line-code">        Some(n) =&gt; {</span></div>
-<div class="src-line" id="479"><a class="line-no" href="#479">479</a><span class="line-code">            <span class="kw">let</span> _g = INIT_LOCK.lock().unwrap();</span></div>
+<div class="src-line" id="476"><a class="line-no" href="#476">476</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">init</span>(explicit_jobs: <span class="type">Option</span>&lt;<span class="type">usize</span>&gt;) {</span></div>
+<div class="src-line" id="477"><a class="line-no" href="#477">477</a><span class="line-code">    <span class="kw-2">match</span> explicit_jobs {</span></div>
+<div class="src-line" id="478"><a class="line-no" href="#478">478</a><span class="line-code">        <span class="type">Some</span>(n) =&gt; {</span></div>
+<div class="src-line" id="479"><a class="line-no" href="#479">479</a><span class="line-code">            <span class="kw">let</span> _g = <span class="constant">INIT_LOCK</span>.<span class="fn">lock</span>().<span class="fn">unwrap</span>();</span></div>
 <div class="src-line" id="480"><a class="line-no" href="#480">480</a><span class="line-code">            <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="481"><a class="line-no" href="#481">481</a><span class="line-code">                <span class="kw">if</span> <span class="kw">let</span> Some(<span class="kw">mut</span> old) = POOL.take() {</span></div>
-<div class="src-line" id="482"><a class="line-no" href="#482">482</a><span class="line-code">                    old.close_owned();</span></div>
+<div class="src-line" id="481"><a class="line-no" href="#481">481</a><span class="line-code">                <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(<span class="kw">mut</span> old) = <span class="constant">POOL</span>.<span class="fn">take</span>() {</span></div>
+<div class="src-line" id="482"><a class="line-no" href="#482">482</a><span class="line-code">                    old.<span class="fn">close_owned</span>();</span></div>
 <div class="src-line" id="483"><a class="line-no" href="#483">483</a><span class="line-code">                }</span></div>
-<div class="src-line" id="484"><a class="line-no" href="#484">484</a><span class="line-code">                POOL = Some(create_pool(n));</span></div>
+<div class="src-line" id="484"><a class="line-no" href="#484">484</a><span class="line-code">                <span class="constant">POOL</span> = <span class="type">Some</span>(<span class="fn">create_pool</span>(n));</span></div>
 <div class="src-line" id="485"><a class="line-no" href="#485">485</a><span class="line-code">            }</span></div>
-<div class="src-line" id="486"><a class="line-no" href="#486">486</a><span class="line-code">            READY.store(<span class="number">1</span>, Ordering::Release);</span></div>
+<div class="src-line" id="486"><a class="line-no" href="#486">486</a><span class="line-code">            <span class="constant">READY</span>.<span class="fn">store</span>(<span class="number">1</span>, <span class="type">Ordering</span>::<span class="type">Release</span>);</span></div>
 <div class="src-line" id="487"><a class="line-no" href="#487">487</a><span class="line-code">        }</span></div>
-<div class="src-line" id="488"><a class="line-no" href="#488">488</a><span class="line-code">        None =&gt; ensure_init(),</span></div>
+<div class="src-line" id="488"><a class="line-no" href="#488">488</a><span class="line-code">        <span class="type">None</span> =&gt; <span class="fn">ensure_init</span>(),</span></div>
 <div class="src-line" id="489"><a class="line-no" href="#489">489</a><span class="line-code">    }</span></div>
 <div class="src-line" id="490"><a class="line-no" href="#490">490</a><span class="line-code">}</span></div>
 <div class="src-line" id="491"><a class="line-no" href="#491">491</a><span class="line-code"></span></div>
-<div class="src-line" id="492"><a class="line-no" href="#492">492</a><span class="line-code"><span class="kw">fn</span> pool_ref() -&gt; &amp;<span class="lifetime">'static</span> Pool {</span></div>
-<div class="src-line" id="493"><a class="line-no" href="#493">493</a><span class="line-code">    ensure_init();</span></div>
-<div class="src-line" id="494"><a class="line-no" href="#494">494</a><span class="line-code">    <span class="kw">unsafe</span> { POOL.as_ref().unwrap() }</span></div>
+<div class="src-line" id="492"><a class="line-no" href="#492">492</a><span class="line-code"><span class="kw">fn</span> <span class="fn">pool_ref</span>() -&gt; &amp;<span class="lifetime">'static</span> <span class="type">Pool</span> {</span></div>
+<div class="src-line" id="493"><a class="line-no" href="#493">493</a><span class="line-code">    <span class="fn">ensure_init</span>();</span></div>
+<div class="src-line" id="494"><a class="line-no" href="#494">494</a><span class="line-code">    <span class="kw">unsafe</span> { <span class="constant">POOL</span>.<span class="fn">as_ref</span>().<span class="fn">unwrap</span>() }</span></div>
 <div class="src-line" id="495"><a class="line-no" href="#495">495</a><span class="line-code">}</span></div>
 <div class="src-line" id="496"><a class="line-no" href="#496">496</a><span class="line-code"></span></div>
 <div class="src-line" id="497"><a class="line-no" href="#497">497</a><span class="line-code"><span class="doccomment">/// Global concurrency budget `-j` (always &gt;= 1).</span></span></div>
-<div class="src-line" id="498"><a class="line-no" href="#498">498</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> limit() -&gt; usize {</span></div>
-<div class="src-line" id="499"><a class="line-no" href="#499">499</a><span class="line-code">    pool_ref().limit</span></div>
+<div class="src-line" id="498"><a class="line-no" href="#498">498</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">limit</span>() -&gt; <span class="type">usize</span> {</span></div>
+<div class="src-line" id="499"><a class="line-no" href="#499">499</a><span class="line-code">    <span class="fn">pool_ref</span>().limit</span></div>
 <div class="src-line" id="500"><a class="line-no" href="#500">500</a><span class="line-code">}</span></div>
 <div class="src-line" id="501"><a class="line-no" href="#501">501</a><span class="line-code"></span></div>
 <div class="src-line" id="502"><a class="line-no" href="#502">502</a><span class="line-code"><span class="doccomment">/// Passes the active standard jobserver handle to a child command via</span></span></div>
 <div class="src-line" id="503"><a class="line-no" href="#503">503</a><span class="line-code"><span class="doccomment">/// `CARGO_MAKEFLAGS` and `MAKEFLAGS`.</span></span></div>
-<div class="src-line" id="504"><a class="line-no" href="#504">504</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> configure_command(cmd: &amp;<span class="kw">mut</span> std::process::Command) {</span></div>
-<div class="src-line" id="505"><a class="line-no" href="#505">505</a><span class="line-code">    <span class="kw">let</span> p = pool_ref();</span></div>
-<div class="src-line" id="506"><a class="line-no" href="#506">506</a><span class="line-code">    <span class="kw">if</span> !p.makeflags.is_empty() {</span></div>
-<div class="src-line" id="507"><a class="line-no" href="#507">507</a><span class="line-code">        cmd.env(<span class="string">&quot;CARGO_MAKEFLAGS&quot;</span>, p.makeflags.as_str());</span></div>
-<div class="src-line" id="508"><a class="line-no" href="#508">508</a><span class="line-code">        cmd.env(<span class="string">&quot;MAKEFLAGS&quot;</span>, p.makeflags.as_str());</span></div>
+<div class="src-line" id="504"><a class="line-no" href="#504">504</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">configure_command</span>(cmd: &amp;<span class="kw">mut</span> std::process::<span class="type">Command</span>) {</span></div>
+<div class="src-line" id="505"><a class="line-no" href="#505">505</a><span class="line-code">    <span class="kw">let</span> p = <span class="fn">pool_ref</span>();</span></div>
+<div class="src-line" id="506"><a class="line-no" href="#506">506</a><span class="line-code">    <span class="kw-2">if</span> !p.makeflags.<span class="fn">is_empty</span>() {</span></div>
+<div class="src-line" id="507"><a class="line-no" href="#507">507</a><span class="line-code">        cmd.<span class="fn">env</span>(<span class="string">&quot;CARGO_MAKEFLAGS&quot;</span>, p.makeflags.<span class="fn">as_str</span>());</span></div>
+<div class="src-line" id="508"><a class="line-no" href="#508">508</a><span class="line-code">        cmd.<span class="fn">env</span>(<span class="string">&quot;MAKEFLAGS&quot;</span>, p.makeflags.<span class="fn">as_str</span>());</span></div>
 <div class="src-line" id="509"><a class="line-no" href="#509">509</a><span class="line-code">    }</span></div>
 <div class="src-line" id="510"><a class="line-no" href="#510">510</a><span class="line-code">}</span></div>
 <div class="src-line" id="511"><a class="line-no" href="#511">511</a><span class="line-code"></span></div>
 <div class="src-line" id="512"><a class="line-no" href="#512">512</a><span class="line-code"><span class="doccomment">/// RAII guard for tokens acquired from the global jobserver.</span></span></div>
 <div class="src-line" id="513"><a class="line-no" href="#513">513</a><span class="line-code"><span class="doccomment">/// Dropping it returns all held tokens to the pool.</span></span></div>
-<div class="src-line" id="514"><a class="line-no" href="#514">514</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> Tokens {</span></div>
-<div class="src-line" id="515"><a class="line-no" href="#515">515</a><span class="line-code">    count: usize,</span></div>
+<div class="src-line" id="514"><a class="line-no" href="#514">514</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">Tokens</span> {</span></div>
+<div class="src-line" id="515"><a class="line-no" href="#515">515</a><span class="line-code">    count: <span class="type">usize</span>,</span></div>
 <div class="src-line" id="516"><a class="line-no" href="#516">516</a><span class="line-code">}</span></div>
 <div class="src-line" id="517"><a class="line-no" href="#517">517</a><span class="line-code"></span></div>
-<div class="src-line" id="518"><a class="line-no" href="#518">518</a><span class="line-code"><span class="kw">impl</span> Tokens {</span></div>
-<div class="src-line" id="519"><a class="line-no" href="#519">519</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> empty() -&gt; Tokens {</span></div>
-<div class="src-line" id="520"><a class="line-no" href="#520">520</a><span class="line-code">        Tokens { count: <span class="number">0</span> }</span></div>
+<div class="src-line" id="518"><a class="line-no" href="#518">518</a><span class="line-code"><span class="kw">impl</span> <span class="type">Tokens</span> {</span></div>
+<div class="src-line" id="519"><a class="line-no" href="#519">519</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">empty</span>() -&gt; <span class="type">Tokens</span> {</span></div>
+<div class="src-line" id="520"><a class="line-no" href="#520">520</a><span class="line-code">        <span class="type">Tokens</span> { count: <span class="number">0</span> }</span></div>
 <div class="src-line" id="521"><a class="line-no" href="#521">521</a><span class="line-code">    }</span></div>
 <div class="src-line" id="522"><a class="line-no" href="#522">522</a><span class="line-code"></span></div>
-<div class="src-line" id="523"><a class="line-no" href="#523">523</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> count(&amp;<span class="kw-2">self</span>) -&gt; usize {</span></div>
-<div class="src-line" id="524"><a class="line-no" href="#524">524</a><span class="line-code">        <span class="kw-2">self</span>.count</span></div>
+<div class="src-line" id="523"><a class="line-no" href="#523">523</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">count</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">usize</span> {</span></div>
+<div class="src-line" id="524"><a class="line-no" href="#524">524</a><span class="line-code">        <span class="kw">self</span>.count</span></div>
 <div class="src-line" id="525"><a class="line-no" href="#525">525</a><span class="line-code">    }</span></div>
 <div class="src-line" id="526"><a class="line-no" href="#526">526</a><span class="line-code"></span></div>
 <div class="src-line" id="527"><a class="line-no" href="#527">527</a><span class="line-code">    <span class="doccomment">/// Splits off a single token into its own guard (for moving to a worker).</span></span></div>
-<div class="src-line" id="528"><a class="line-no" href="#528">528</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> split_one(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) -&gt; Option&lt;Tokens&gt; {</span></div>
-<div class="src-line" id="529"><a class="line-no" href="#529">529</a><span class="line-code">        <span class="kw">if</span> <span class="kw-2">self</span>.count == <span class="number">0</span> {</span></div>
-<div class="src-line" id="530"><a class="line-no" href="#530">530</a><span class="line-code">            <span class="kw">return</span> None;</span></div>
+<div class="src-line" id="528"><a class="line-no" href="#528">528</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">split_one</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">Tokens</span>&gt; {</span></div>
+<div class="src-line" id="529"><a class="line-no" href="#529">529</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">self</span>.count == <span class="number">0</span> {</span></div>
+<div class="src-line" id="530"><a class="line-no" href="#530">530</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">None</span>;</span></div>
 <div class="src-line" id="531"><a class="line-no" href="#531">531</a><span class="line-code">        }</span></div>
-<div class="src-line" id="532"><a class="line-no" href="#532">532</a><span class="line-code">        <span class="kw-2">self</span>.count -= <span class="number">1</span>;</span></div>
-<div class="src-line" id="533"><a class="line-no" href="#533">533</a><span class="line-code">        Some(Tokens { count: <span class="number">1</span> })</span></div>
+<div class="src-line" id="532"><a class="line-no" href="#532">532</a><span class="line-code">        <span class="kw">self</span>.count -= <span class="number">1</span>;</span></div>
+<div class="src-line" id="533"><a class="line-no" href="#533">533</a><span class="line-code">        <span class="type">Some</span>(<span class="type">Tokens</span> { count: <span class="number">1</span> })</span></div>
 <div class="src-line" id="534"><a class="line-no" href="#534">534</a><span class="line-code">    }</span></div>
 <div class="src-line" id="535"><a class="line-no" href="#535">535</a><span class="line-code">}</span></div>
 <div class="src-line" id="536"><a class="line-no" href="#536">536</a><span class="line-code"></span></div>
-<div class="src-line" id="537"><a class="line-no" href="#537">537</a><span class="line-code"><span class="kw">impl</span> Drop <span class="kw">for</span> Tokens {</span></div>
-<div class="src-line" id="538"><a class="line-no" href="#538">538</a><span class="line-code">    <span class="kw">fn</span> drop(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) {</span></div>
-<div class="src-line" id="539"><a class="line-no" href="#539">539</a><span class="line-code">        <span class="kw">if</span> <span class="kw-2">self</span>.count &gt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="540"><a class="line-no" href="#540">540</a><span class="line-code">            <span class="kw">let</span> n = <span class="kw-2">self</span>.count;</span></div>
-<div class="src-line" id="541"><a class="line-no" href="#541">541</a><span class="line-code">            <span class="kw-2">self</span>.count = <span class="number">0</span>;</span></div>
-<div class="src-line" id="542"><a class="line-no" href="#542">542</a><span class="line-code">            pool_ref().release_n(n);</span></div>
+<div class="src-line" id="537"><a class="line-no" href="#537">537</a><span class="line-code"><span class="kw">impl</span> <span class="type">Drop</span> <span class="kw-2">for</span> <span class="type">Tokens</span> {</span></div>
+<div class="src-line" id="538"><a class="line-no" href="#538">538</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">drop</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) {</span></div>
+<div class="src-line" id="539"><a class="line-no" href="#539">539</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">self</span>.count &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="540"><a class="line-no" href="#540">540</a><span class="line-code">            <span class="kw">let</span> n = <span class="kw">self</span>.count;</span></div>
+<div class="src-line" id="541"><a class="line-no" href="#541">541</a><span class="line-code">            <span class="kw">self</span>.count = <span class="number">0</span>;</span></div>
+<div class="src-line" id="542"><a class="line-no" href="#542">542</a><span class="line-code">            <span class="fn">pool_ref</span>().<span class="fn">release_n</span>(n);</span></div>
 <div class="src-line" id="543"><a class="line-no" href="#543">543</a><span class="line-code">        }</span></div>
 <div class="src-line" id="544"><a class="line-no" href="#544">544</a><span class="line-code">    }</span></div>
 <div class="src-line" id="545"><a class="line-no" href="#545">545</a><span class="line-code">}</span></div>
 <div class="src-line" id="546"><a class="line-no" href="#546">546</a><span class="line-code"></span></div>
 <div class="src-line" id="547"><a class="line-no" href="#547">547</a><span class="line-code"><span class="doccomment">/// Non-blocking acquisition of up to `want` extra tokens from the pool.</span></span></div>
-<div class="src-line" id="548"><a class="line-no" href="#548">548</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> acquire_up_to(want: usize) -&gt; Tokens {</span></div>
-<div class="src-line" id="549"><a class="line-no" href="#549">549</a><span class="line-code">    <span class="kw">let</span> p = pool_ref();</span></div>
-<div class="src-line" id="550"><a class="line-no" href="#550">550</a><span class="line-code">    <span class="kw">if</span> want == <span class="number">0</span> || p.limit &lt;= <span class="number">1</span> {</span></div>
-<div class="src-line" id="551"><a class="line-no" href="#551">551</a><span class="line-code">        <span class="kw">return</span> Tokens { count: <span class="number">0</span> };</span></div>
+<div class="src-line" id="548"><a class="line-no" href="#548">548</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">acquire_up_to</span>(want: <span class="type">usize</span>) -&gt; <span class="type">Tokens</span> {</span></div>
+<div class="src-line" id="549"><a class="line-no" href="#549">549</a><span class="line-code">    <span class="kw">let</span> p = <span class="fn">pool_ref</span>();</span></div>
+<div class="src-line" id="550"><a class="line-no" href="#550">550</a><span class="line-code">    <span class="kw-2">if</span> want == <span class="number">0</span> || p.limit &lt;= <span class="number">1</span> {</span></div>
+<div class="src-line" id="551"><a class="line-no" href="#551">551</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">Tokens</span> { count: <span class="number">0</span> };</span></div>
 <div class="src-line" id="552"><a class="line-no" href="#552">552</a><span class="line-code">    }</span></div>
-<div class="src-line" id="553"><a class="line-no" href="#553">553</a><span class="line-code">    <span class="kw">let</span> cap = <span class="kw">if</span> want &lt; p.limit - <span class="number">1</span> {</span></div>
+<div class="src-line" id="553"><a class="line-no" href="#553">553</a><span class="line-code">    <span class="kw">let</span> cap = <span class="kw-2">if</span> want &lt; p.limit - <span class="number">1</span> {</span></div>
 <div class="src-line" id="554"><a class="line-no" href="#554">554</a><span class="line-code">        want</span></div>
-<div class="src-line" id="555"><a class="line-no" href="#555">555</a><span class="line-code">    } <span class="kw">else</span> {</span></div>
+<div class="src-line" id="555"><a class="line-no" href="#555">555</a><span class="line-code">    } <span class="kw-2">else</span> {</span></div>
 <div class="src-line" id="556"><a class="line-no" href="#556">556</a><span class="line-code">        p.limit - <span class="number">1</span></span></div>
 <div class="src-line" id="557"><a class="line-no" href="#557">557</a><span class="line-code">    };</span></div>
 <div class="src-line" id="558"><a class="line-no" href="#558">558</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> got = <span class="number">0usize</span>;</span></div>
-<div class="src-line" id="559"><a class="line-no" href="#559">559</a><span class="line-code">    <span class="kw">while</span> got &lt; cap {</span></div>
-<div class="src-line" id="560"><a class="line-no" href="#560">560</a><span class="line-code">        <span class="kw">if</span> !p.try_acquire_one() {</span></div>
-<div class="src-line" id="561"><a class="line-no" href="#561">561</a><span class="line-code">            <span class="kw">break</span>;</span></div>
+<div class="src-line" id="559"><a class="line-no" href="#559">559</a><span class="line-code">    <span class="kw-2">while</span> got &lt; cap {</span></div>
+<div class="src-line" id="560"><a class="line-no" href="#560">560</a><span class="line-code">        <span class="kw-2">if</span> !p.<span class="fn">try_acquire_one</span>() {</span></div>
+<div class="src-line" id="561"><a class="line-no" href="#561">561</a><span class="line-code">            <span class="kw-2">break</span>;</span></div>
 <div class="src-line" id="562"><a class="line-no" href="#562">562</a><span class="line-code">        }</span></div>
 <div class="src-line" id="563"><a class="line-no" href="#563">563</a><span class="line-code">        got += <span class="number">1</span>;</span></div>
 <div class="src-line" id="564"><a class="line-no" href="#564">564</a><span class="line-code">    }</span></div>
-<div class="src-line" id="565"><a class="line-no" href="#565">565</a><span class="line-code">    Tokens { count: got }</span></div>
+<div class="src-line" id="565"><a class="line-no" href="#565">565</a><span class="line-code">    <span class="type">Tokens</span> { count: got }</span></div>
 <div class="src-line" id="566"><a class="line-no" href="#566">566</a><span class="line-code">}</span></div>
 <div class="src-line" id="567"><a class="line-no" href="#567">567</a><span class="line-code"></span></div>
 <div class="src-line" id="568"><a class="line-no" href="#568">568</a><span class="line-code"><span class="doccomment">/// Non-blocking acquisition of a single extra token from the pool.</span></span></div>
-<div class="src-line" id="569"><a class="line-no" href="#569">569</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> try_acquire() -&gt; Option&lt;Tokens&gt; {</span></div>
-<div class="src-line" id="570"><a class="line-no" href="#570">570</a><span class="line-code">    <span class="kw">let</span> p = pool_ref();</span></div>
-<div class="src-line" id="571"><a class="line-no" href="#571">571</a><span class="line-code">    <span class="kw">if</span> p.try_acquire_one() {</span></div>
-<div class="src-line" id="572"><a class="line-no" href="#572">572</a><span class="line-code">        Some(Tokens { count: <span class="number">1</span> })</span></div>
-<div class="src-line" id="573"><a class="line-no" href="#573">573</a><span class="line-code">    } <span class="kw">else</span> {</span></div>
-<div class="src-line" id="574"><a class="line-no" href="#574">574</a><span class="line-code">        None</span></div>
+<div class="src-line" id="569"><a class="line-no" href="#569">569</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">try_acquire</span>() -&gt; <span class="type">Option</span>&lt;<span class="type">Tokens</span>&gt; {</span></div>
+<div class="src-line" id="570"><a class="line-no" href="#570">570</a><span class="line-code">    <span class="kw">let</span> p = <span class="fn">pool_ref</span>();</span></div>
+<div class="src-line" id="571"><a class="line-no" href="#571">571</a><span class="line-code">    <span class="kw-2">if</span> p.<span class="fn">try_acquire_one</span>() {</span></div>
+<div class="src-line" id="572"><a class="line-no" href="#572">572</a><span class="line-code">        <span class="type">Some</span>(<span class="type">Tokens</span> { count: <span class="number">1</span> })</span></div>
+<div class="src-line" id="573"><a class="line-no" href="#573">573</a><span class="line-code">    } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="574"><a class="line-no" href="#574">574</a><span class="line-code">        <span class="type">None</span></span></div>
 <div class="src-line" id="575"><a class="line-no" href="#575">575</a><span class="line-code">    }</span></div>
 <div class="src-line" id="576"><a class="line-no" href="#576">576</a><span class="line-code">}</span></div>
 <div class="src-line" id="577"><a class="line-no" href="#577">577</a><span class="line-code"></span></div>
 <div class="src-line" id="578"><a class="line-no" href="#578">578</a><span class="line-code"><span class="attr">#[cfg(test)]</span></span></div>
-<div class="src-line" id="579"><a class="line-no" href="#579">579</a><span class="line-code"><span class="kw">mod</span> tests {</span></div>
+<div class="src-line" id="579"><a class="line-no" href="#579">579</a><span class="line-code"><span class="kw">mod</span> <span class="mod">tests</span> {</span></div>
 <div class="src-line" id="580"><a class="line-no" href="#580">580</a><span class="line-code">    <span class="kw">use</span> <span class="kw">super</span>::*;</span></div>
 <div class="src-line" id="581"><a class="line-no" href="#581">581</a><span class="line-code"></span></div>
 <div class="src-line" id="582"><a class="line-no" href="#582">582</a><span class="line-code">    <span class="attr">#[test]</span></span></div>
-<div class="src-line" id="583"><a class="line-no" href="#583">583</a><span class="line-code">    <span class="kw">fn</span> parse_standard_makeflags() {</span></div>
-<div class="src-line" id="584"><a class="line-no" href="#584">584</a><span class="line-code">        <span class="macro">assert_eq</span>!(</span></div>
-<div class="src-line" id="585"><a class="line-no" href="#585">585</a><span class="line-code">            parse_makeflags(<span class="string">&quot;-j4 --jobserver-auth=3,4 -- foo&quot;</span>),</span></div>
-<div class="src-line" id="586"><a class="line-no" href="#586">586</a><span class="line-code">            Some((<span class="string">&quot;3,4&quot;</span>.to_string(), Some(<span class="number">4</span>)))</span></div>
+<div class="src-line" id="583"><a class="line-no" href="#583">583</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">parse_standard_makeflags</span>() {</span></div>
+<div class="src-line" id="584"><a class="line-no" href="#584">584</a><span class="line-code">        <span class="macro">assert_eq!</span>(</span></div>
+<div class="src-line" id="585"><a class="line-no" href="#585">585</a><span class="line-code">            <span class="fn">parse_makeflags</span>(<span class="string">&quot;-j4 --jobserver-auth=3,4 -- foo&quot;</span>),</span></div>
+<div class="src-line" id="586"><a class="line-no" href="#586">586</a><span class="line-code">            <span class="type">Some</span>((<span class="string">&quot;3,4&quot;</span>.<span class="fn">to_string</span>(), <span class="type">Some</span>(<span class="number">4</span>)))</span></div>
 <div class="src-line" id="587"><a class="line-no" href="#587">587</a><span class="line-code">        );</span></div>
-<div class="src-line" id="588"><a class="line-no" href="#588">588</a><span class="line-code">        <span class="macro">assert_eq</span>!(</span></div>
-<div class="src-line" id="589"><a class="line-no" href="#589">589</a><span class="line-code">            parse_makeflags(<span class="string">&quot;--jobserver-fds=5,6&quot;</span>),</span></div>
-<div class="src-line" id="590"><a class="line-no" href="#590">590</a><span class="line-code">            Some((<span class="string">&quot;5,6&quot;</span>.to_string(), None))</span></div>
+<div class="src-line" id="588"><a class="line-no" href="#588">588</a><span class="line-code">        <span class="macro">assert_eq!</span>(</span></div>
+<div class="src-line" id="589"><a class="line-no" href="#589">589</a><span class="line-code">            <span class="fn">parse_makeflags</span>(<span class="string">&quot;--jobserver-fds=5,6&quot;</span>),</span></div>
+<div class="src-line" id="590"><a class="line-no" href="#590">590</a><span class="line-code">            <span class="type">Some</span>((<span class="string">&quot;5,6&quot;</span>.<span class="fn">to_string</span>(), <span class="type">None</span>))</span></div>
 <div class="src-line" id="591"><a class="line-no" href="#591">591</a><span class="line-code">        );</span></div>
-<div class="src-line" id="592"><a class="line-no" href="#592">592</a><span class="line-code">        <span class="macro">assert_eq</span>!(</span></div>
-<div class="src-line" id="593"><a class="line-no" href="#593">593</a><span class="line-code">            parse_makeflags(<span class="string">&quot;-j 8 --jobserver-auth=fifo:/tmp/gmfifo123&quot;</span>),</span></div>
-<div class="src-line" id="594"><a class="line-no" href="#594">594</a><span class="line-code">            Some((<span class="string">&quot;fifo:/tmp/gmfifo123&quot;</span>.to_string(), Some(<span class="number">8</span>)))</span></div>
+<div class="src-line" id="592"><a class="line-no" href="#592">592</a><span class="line-code">        <span class="macro">assert_eq!</span>(</span></div>
+<div class="src-line" id="593"><a class="line-no" href="#593">593</a><span class="line-code">            <span class="fn">parse_makeflags</span>(<span class="string">&quot;-j 8 --jobserver-auth=fifo:/tmp/gmfifo123&quot;</span>),</span></div>
+<div class="src-line" id="594"><a class="line-no" href="#594">594</a><span class="line-code">            <span class="type">Some</span>((<span class="string">&quot;fifo:/tmp/gmfifo123&quot;</span>.<span class="fn">to_string</span>(), <span class="type">Some</span>(<span class="number">8</span>)))</span></div>
 <div class="src-line" id="595"><a class="line-no" href="#595">595</a><span class="line-code">        );</span></div>
-<div class="src-line" id="596"><a class="line-no" href="#596">596</a><span class="line-code">        <span class="macro">assert_eq</span>!(</span></div>
-<div class="src-line" id="597"><a class="line-no" href="#597">597</a><span class="line-code">            parse_makeflags(<span class="string">&quot;--jobserver-auth=__cargo_jobserver_1234&quot;</span>),</span></div>
-<div class="src-line" id="598"><a class="line-no" href="#598">598</a><span class="line-code">            Some((<span class="string">&quot;__cargo_jobserver_1234&quot;</span>.to_string(), None))</span></div>
+<div class="src-line" id="596"><a class="line-no" href="#596">596</a><span class="line-code">        <span class="macro">assert_eq!</span>(</span></div>
+<div class="src-line" id="597"><a class="line-no" href="#597">597</a><span class="line-code">            <span class="fn">parse_makeflags</span>(<span class="string">&quot;--jobserver-auth=__cargo_jobserver_1234&quot;</span>),</span></div>
+<div class="src-line" id="598"><a class="line-no" href="#598">598</a><span class="line-code">            <span class="type">Some</span>((<span class="string">&quot;__cargo_jobserver_1234&quot;</span>.<span class="fn">to_string</span>(), <span class="type">None</span>))</span></div>
 <div class="src-line" id="599"><a class="line-no" href="#599">599</a><span class="line-code">        );</span></div>
-<div class="src-line" id="600"><a class="line-no" href="#600">600</a><span class="line-code">        <span class="macro">assert_eq</span>!(parse_makeflags(<span class="string">&quot;-j4&quot;</span>), None);</span></div>
+<div class="src-line" id="600"><a class="line-no" href="#600">600</a><span class="line-code">        <span class="macro">assert_eq!</span>(<span class="fn">parse_makeflags</span>(<span class="string">&quot;-j4&quot;</span>), <span class="type">None</span>);</span></div>
 <div class="src-line" id="601"><a class="line-no" href="#601">601</a><span class="line-code">    }</span></div>
 <div class="src-line" id="602"><a class="line-no" href="#602">602</a><span class="line-code"></span></div>
 <div class="src-line" id="603"><a class="line-no" href="#603">603</a><span class="line-code">    <span class="attr">#[test]</span></span></div>
-<div class="src-line" id="604"><a class="line-no" href="#604">604</a><span class="line-code">    <span class="kw">fn</span> pool_acquire_release_and_cross_handle() {</span></div>
-<div class="src-line" id="605"><a class="line-no" href="#605">605</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> a = create_pool(<span class="number">4</span>);</span></div>
-<div class="src-line" id="606"><a class="line-no" href="#606">606</a><span class="line-code">        <span class="macro">assert_eq</span>!(a.limit, <span class="number">4</span>);</span></div>
-<div class="src-line" id="607"><a class="line-no" href="#607">607</a><span class="line-code">        <span class="macro">assert</span>!(a.makeflags.contains(<span class="string">&quot;--jobserver-auth=&quot;</span>));</span></div>
+<div class="src-line" id="604"><a class="line-no" href="#604">604</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">pool_acquire_release_and_cross_handle</span>() {</span></div>
+<div class="src-line" id="605"><a class="line-no" href="#605">605</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> a = <span class="fn">create_pool</span>(<span class="number">4</span>);</span></div>
+<div class="src-line" id="606"><a class="line-no" href="#606">606</a><span class="line-code">        <span class="macro">assert_eq!</span>(a.limit, <span class="number">4</span>);</span></div>
+<div class="src-line" id="607"><a class="line-no" href="#607">607</a><span class="line-code">        <span class="macro">assert!</span>(a.makeflags.<span class="fn">contains</span>(<span class="string">&quot;--jobserver-auth=&quot;</span>));</span></div>
 <div class="src-line" id="608"><a class="line-no" href="#608">608</a><span class="line-code">        <span class="comment">// Attach a second handle via standard MAKEFLAGS parsing.</span></span></div>
-<div class="src-line" id="609"><a class="line-no" href="#609">609</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> b = attach_makeflags(a.makeflags.as_str()).expect(<span class="string">&quot;attach_makeflags failed&quot;</span>);</span></div>
-<div class="src-line" id="610"><a class="line-no" href="#610">610</a><span class="line-code">        <span class="macro">assert_eq</span>!(b.limit, <span class="number">4</span>);</span></div>
+<div class="src-line" id="609"><a class="line-no" href="#609">609</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> b = <span class="fn">attach_makeflags</span>(a.makeflags.<span class="fn">as_str</span>()).<span class="fn">expect</span>(<span class="string">&quot;attach_makeflags failed&quot;</span>);</span></div>
+<div class="src-line" id="610"><a class="line-no" href="#610">610</a><span class="line-code">        <span class="macro">assert_eq!</span>(b.limit, <span class="number">4</span>);</span></div>
 <div class="src-line" id="611"><a class="line-no" href="#611">611</a><span class="line-code">        <span class="comment">// 3 tokens in pool (4 - 1 implicit).</span></span></div>
-<div class="src-line" id="612"><a class="line-no" href="#612">612</a><span class="line-code">        <span class="macro">assert</span>!(a.try_acquire_one());</span></div>
-<div class="src-line" id="613"><a class="line-no" href="#613">613</a><span class="line-code">        <span class="macro">assert</span>!(b.try_acquire_one());</span></div>
-<div class="src-line" id="614"><a class="line-no" href="#614">614</a><span class="line-code">        <span class="macro">assert</span>!(a.try_acquire_one());</span></div>
-<div class="src-line" id="615"><a class="line-no" href="#615">615</a><span class="line-code">        <span class="macro">assert</span>!(!b.try_acquire_one());</span></div>
-<div class="src-line" id="616"><a class="line-no" href="#616">616</a><span class="line-code">        <span class="macro">assert</span>!(!a.try_acquire_one());</span></div>
+<div class="src-line" id="612"><a class="line-no" href="#612">612</a><span class="line-code">        <span class="macro">assert!</span>(a.<span class="fn">try_acquire_one</span>());</span></div>
+<div class="src-line" id="613"><a class="line-no" href="#613">613</a><span class="line-code">        <span class="macro">assert!</span>(b.<span class="fn">try_acquire_one</span>());</span></div>
+<div class="src-line" id="614"><a class="line-no" href="#614">614</a><span class="line-code">        <span class="macro">assert!</span>(a.<span class="fn">try_acquire_one</span>());</span></div>
+<div class="src-line" id="615"><a class="line-no" href="#615">615</a><span class="line-code">        <span class="macro">assert!</span>(!b.<span class="fn">try_acquire_one</span>());</span></div>
+<div class="src-line" id="616"><a class="line-no" href="#616">616</a><span class="line-code">        <span class="macro">assert!</span>(!a.<span class="fn">try_acquire_one</span>());</span></div>
 <div class="src-line" id="617"><a class="line-no" href="#617">617</a><span class="line-code">        <span class="comment">// Release 1 via b -&gt; immediately visible to a.</span></span></div>
-<div class="src-line" id="618"><a class="line-no" href="#618">618</a><span class="line-code">        b.release_n(<span class="number">1</span>);</span></div>
-<div class="src-line" id="619"><a class="line-no" href="#619">619</a><span class="line-code">        <span class="macro">assert</span>!(a.try_acquire_one());</span></div>
-<div class="src-line" id="620"><a class="line-no" href="#620">620</a><span class="line-code">        <span class="macro">assert</span>!(!a.try_acquire_one());</span></div>
-<div class="src-line" id="621"><a class="line-no" href="#621">621</a><span class="line-code">        a.release_n(<span class="number">3</span>);</span></div>
-<div class="src-line" id="622"><a class="line-no" href="#622">622</a><span class="line-code">        b.close_owned();</span></div>
-<div class="src-line" id="623"><a class="line-no" href="#623">623</a><span class="line-code">        a.close_owned();</span></div>
+<div class="src-line" id="618"><a class="line-no" href="#618">618</a><span class="line-code">        b.<span class="fn">release_n</span>(<span class="number">1</span>);</span></div>
+<div class="src-line" id="619"><a class="line-no" href="#619">619</a><span class="line-code">        <span class="macro">assert!</span>(a.<span class="fn">try_acquire_one</span>());</span></div>
+<div class="src-line" id="620"><a class="line-no" href="#620">620</a><span class="line-code">        <span class="macro">assert!</span>(!a.<span class="fn">try_acquire_one</span>());</span></div>
+<div class="src-line" id="621"><a class="line-no" href="#621">621</a><span class="line-code">        a.<span class="fn">release_n</span>(<span class="number">3</span>);</span></div>
+<div class="src-line" id="622"><a class="line-no" href="#622">622</a><span class="line-code">        b.<span class="fn">close_owned</span>();</span></div>
+<div class="src-line" id="623"><a class="line-no" href="#623">623</a><span class="line-code">        a.<span class="fn">close_owned</span>();</span></div>
 <div class="src-line" id="624"><a class="line-no" href="#624">624</a><span class="line-code">    }</span></div>
 <div class="src-line" id="625"><a class="line-no" href="#625">625</a><span class="line-code"></span></div>
 <div class="src-line" id="626"><a class="line-no" href="#626">626</a><span class="line-code">    <span class="attr">#[test]</span></span></div>
-<div class="src-line" id="627"><a class="line-no" href="#627">627</a><span class="line-code">    <span class="kw">fn</span> pool_limit_one_never_acquires() {</span></div>
-<div class="src-line" id="628"><a class="line-no" href="#628">628</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> a = create_pool(<span class="number">1</span>);</span></div>
-<div class="src-line" id="629"><a class="line-no" href="#629">629</a><span class="line-code">        <span class="macro">assert_eq</span>!(a.limit, <span class="number">1</span>);</span></div>
-<div class="src-line" id="630"><a class="line-no" href="#630">630</a><span class="line-code">        <span class="macro">assert</span>!(!a.try_acquire_one());</span></div>
-<div class="src-line" id="631"><a class="line-no" href="#631">631</a><span class="line-code">        a.close_owned();</span></div>
+<div class="src-line" id="627"><a class="line-no" href="#627">627</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">pool_limit_one_never_acquires</span>() {</span></div>
+<div class="src-line" id="628"><a class="line-no" href="#628">628</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> a = <span class="fn">create_pool</span>(<span class="number">1</span>);</span></div>
+<div class="src-line" id="629"><a class="line-no" href="#629">629</a><span class="line-code">        <span class="macro">assert_eq!</span>(a.limit, <span class="number">1</span>);</span></div>
+<div class="src-line" id="630"><a class="line-no" href="#630">630</a><span class="line-code">        <span class="macro">assert!</span>(!a.<span class="fn">try_acquire_one</span>());</span></div>
+<div class="src-line" id="631"><a class="line-no" href="#631">631</a><span class="line-code">        a.<span class="fn">close_owned</span>();</span></div>
 <div class="src-line" id="632"><a class="line-no" href="#632">632</a><span class="line-code">    }</span></div>
 <div class="src-line" id="633"><a class="line-no" href="#633">633</a><span class="line-code">}</span></div>
 </div>

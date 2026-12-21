@@ -28,18 +28,18 @@ in a <a href="../tls/struct.TlsStream.html"><code>TlsStream</code></a>, which im
 the same for a server. Use <a href="../../../std/std/time/fn.timeout.html"><code>std::time::timeout</code></a> / <code>timeout_at</code> for
 handshake or I/O deadlines.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::{io::{AsyncReadExt, AsyncWriteExt}, net::TcpStream};
-<span class="kw">use</span> tls::TlsConnector;
+<pre class="fero"><code><span class="kw">use</span> std::{io::{<span class="type">AsyncReadExt</span>, <span class="type">AsyncWriteExt</span>}, net::<span class="type">TcpStream</span>};
+<span class="kw">use</span> tls::<span class="type">TlsConnector</span>;
 
-<span class="kw">async</span> <span class="kw">fn</span> fetch() -&gt; std::io::Result&lt;Vec&lt;u8&gt;&gt; {
-    <span class="kw">let</span> connector = TlsConnector::new()?;
-    <span class="kw">let</span> stream = TcpStream::connect(<span class="string">&quot;example.com:443&quot;</span>).<span class="kw">await</span>?;
-    <span class="kw">let</span> <span class="kw">mut</span> tls = connector.connect(<span class="string">&quot;example.com&quot;</span>, stream).<span class="kw">await</span>?;
-    tls.write_all(<span class="string">b&quot;GET / HTTP/1.0\r\nHost: example.com\r\n\r\n&quot;</span>)
-        .<span class="kw">await</span>?;
-    <span class="kw">let</span> <span class="kw">mut</span> page = Vec::new();
-    tls.read_to_end(&amp;<span class="kw">mut</span> page).<span class="kw">await</span>?;
-    Ok(page)
+<span class="kw">async</span> <span class="kw">fn</span> <span class="fn">fetch</span>() -&gt; std::io::<span class="type">Result</span>&lt;<span class="type">Vec</span>&lt;<span class="type">u8</span>&gt;&gt; {
+    <span class="kw">let</span> connector = <span class="type">TlsConnector</span>::<span class="fn">new</span>()?;
+    <span class="kw">let</span> stream = <span class="type">TcpStream</span>::<span class="fn">connect</span>(<span class="string">&quot;example.com:443&quot;</span>).<span class="kw-2">await</span>?;
+    <span class="kw">let</span> <span class="kw">mut</span> tls = connector.<span class="fn">connect</span>(<span class="string">&quot;example.com&quot;</span>, stream).<span class="kw-2">await</span>?;
+    tls.<span class="fn">write_all</span>(<span class="string">b&quot;GET / HTTP/1.0</span><span class="escape">\r\n</span><span class="string">Host: example.com</span><span class="escape">\r\n\r\n</span><span class="string">&quot;</span>)
+        .<span class="kw-2">await</span>?;
+    <span class="kw">let</span> <span class="kw">mut</span> page = <span class="type">Vec</span>::<span class="fn">new</span>();
+    tls.<span class="fn">read_to_end</span>(&amp;<span class="kw">mut</span> page).<span class="kw-2">await</span>?;
+    <span class="type">Ok</span>(page)
 }</code></pre>
 <p>The server's certificate is verified as <code>crypto::x509</code> does (the
 system's roots: on macOS and Windows the platform's verifier), for the

@@ -14,6 +14,7 @@
 <li><a href="../../src/std/alloc.fr.html">alloc.fr</a></li>
 <li><a href="../../src/std/any.fr.html">any.fr</a></li>
 <li><a href="../../src/std/array.fr.html">array.fr</a></li>
+<li><a href="../../src/std/bench.fr.html">bench.fr</a></li>
 <li><a class="current" href="../../src/std/borrow.fr.html">borrow.fr</a></li>
 <li><a href="../../src/std/boxed.fr.html">boxed.fr</a></li>
 <li><a href="../../src/std/build.fr.html">build.fr</a></li>
@@ -73,6 +74,7 @@
 <li><a href="../../src/std/num/bits.fr.html">num/bits.fr</a></li>
 <li><a href="../../src/std/num/ext.fr.html">num/ext.fr</a></li>
 <li><a href="../../src/std/num/nonzero.fr.html">num/nonzero.fr</a></li>
+<li><a href="../../src/std/num/wrapping.fr.html">num/wrapping.fr</a></li>
 <li><a href="../../src/std/ops.fr.html">ops.fr</a></li>
 <li><a href="../../src/std/option.fr.html">option.fr</a></li>
 <li><a href="../../src/std/os/mod.fr.html">os/mod.fr</a></li>
@@ -139,286 +141,286 @@
 <div class="src-line" id="1"><a class="line-no" href="#1">1</a><span class="line-code"><span class="doccomment">//! Working with borrowed data: `Borrow`, `ToOwned`, and `Cow`.</span></span></div>
 <div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"></span></div>
 <div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"><span class="kw">use</span> <span class="kw">crate</span>::{</span></div>
-<div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code">    clone::Clone,</span></div>
-<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code">    cmp::{Eq, Ord, Ordering, PartialEq, PartialOrd},</span></div>
+<div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code">    clone::<span class="type">Clone</span>,</span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code">    cmp::{<span class="type">Eq</span>, <span class="type">Ord</span>, <span class="type">Ordering</span>, <span class="type">PartialEq</span>, <span class="type">PartialOrd</span>},</span></div>
 <div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code">    fmt,</span></div>
-<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code">    ops::{Add, AddAssign, Deref},</span></div>
-<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code">    option::Option,</span></div>
-<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code">    string::String,</span></div>
-<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code">    vec::Vec,</span></div>
+<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code">    ops::{<span class="type">Add</span>, <span class="type">AddAssign</span>, <span class="type">Deref</span>},</span></div>
+<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code">    option::<span class="type">Option</span>,</span></div>
+<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code">    string::<span class="type">String</span>,</span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code">    vec::<span class="type">Vec</span>,</span></div>
 <div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code">};</span></div>
 <div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code"></span></div>
 <div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code"><span class="doccomment">/// A type that can be borrowed as a Borrowed (String as str, Vec as [T]).</span></span></div>
-<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code"><span class="kw">pub</span> <span class="kw">trait</span> Borrow&lt;Borrowed: ?Sized&gt; {</span></div>
-<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code">    <span class="kw">fn</span> borrow(&amp;<span class="kw-2">self</span>) -&gt; &amp;Borrowed;</span></div>
+<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code"><span class="kw">pub</span> <span class="kw">trait</span> <span class="type">Borrow</span>&lt;<span class="type">Borrowed</span>: ?<span class="type">Sized</span>&gt; {</span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">borrow</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">Borrowed</span>;</span></div>
 <div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code">}</span></div>
 <div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code"></span></div>
 <div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code"><span class="doccomment">/// Borrow, mutably.</span></span></div>
-<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code"><span class="kw">pub</span> <span class="kw">trait</span> BorrowMut&lt;Borrowed: ?Sized&gt;: Borrow&lt;Borrowed&gt; {</span></div>
-<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code">    <span class="kw">fn</span> borrow_mut(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) -&gt; &amp;<span class="kw">mut</span> Borrowed;</span></div>
+<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code"><span class="kw">pub</span> <span class="kw">trait</span> <span class="type">BorrowMut</span>&lt;<span class="type">Borrowed</span>: ?<span class="type">Sized</span>&gt;: <span class="type">Borrow</span>&lt;<span class="type">Borrowed</span>&gt; {</span></div>
+<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">borrow_mut</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; &amp;<span class="kw">mut</span> <span class="type">Borrowed</span>;</span></div>
 <div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code">}</span></div>
 <div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code"></span></div>
-<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code"><span class="kw">impl</span>&lt;T: ?Sized&gt; Borrow&lt;T&gt; <span class="kw">for</span> T {</span></div>
-<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code">    <span class="kw">fn</span> borrow(&amp;<span class="kw-2">self</span>) -&gt; &amp;T {</span></div>
-<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code">        <span class="kw-2">self</span></span></div>
+<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>: ?<span class="type">Sized</span>&gt; <span class="type">Borrow</span>&lt;<span class="type">T</span>&gt; <span class="kw-2">for</span> <span class="type">T</span> {</span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">borrow</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">T</span> {</span></div>
+<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code">        <span class="kw">self</span></span></div>
 <div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code">    }</span></div>
 <div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code">}</span></div>
 <div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code"></span></div>
-<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code"><span class="kw">impl</span>&lt;T: ?Sized&gt; BorrowMut&lt;T&gt; <span class="kw">for</span> T {</span></div>
-<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code">    <span class="kw">fn</span> borrow_mut(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) -&gt; &amp;<span class="kw">mut</span> T {</span></div>
-<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code">        <span class="kw-2">self</span></span></div>
+<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>: ?<span class="type">Sized</span>&gt; <span class="type">BorrowMut</span>&lt;<span class="type">T</span>&gt; <span class="kw-2">for</span> <span class="type">T</span> {</span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">borrow_mut</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; &amp;<span class="kw">mut</span> <span class="type">T</span> {</span></div>
+<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code">        <span class="kw">self</span></span></div>
 <div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code">    }</span></div>
 <div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code">}</span></div>
 <div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code"></span></div>
-<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, T: ?Sized&gt; Borrow&lt;T&gt; <span class="kw">for</span> &amp;<span class="lifetime">'a</span> T {</span></div>
-<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code">    <span class="kw">fn</span> borrow(&amp;<span class="kw-2">self</span>) -&gt; &amp;T {</span></div>
-<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code">        &amp;**<span class="kw-2">self</span></span></div>
+<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>: ?<span class="type">Sized</span>&gt; <span class="type">Borrow</span>&lt;<span class="type">T</span>&gt; <span class="kw-2">for</span> &amp;<span class="lifetime">'a</span> <span class="type">T</span> {</span></div>
+<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">borrow</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">T</span> {</span></div>
+<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code">        &amp;**<span class="kw">self</span></span></div>
 <div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code">    }</span></div>
 <div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code">}</span></div>
 <div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code"></span></div>
-<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, T: ?Sized&gt; Borrow&lt;T&gt; <span class="kw">for</span> &amp;<span class="lifetime">'a</span> <span class="kw">mut</span> T {</span></div>
-<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code">    <span class="kw">fn</span> borrow(&amp;<span class="kw-2">self</span>) -&gt; &amp;T {</span></div>
-<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code">        &amp;**<span class="kw-2">self</span></span></div>
+<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>: ?<span class="type">Sized</span>&gt; <span class="type">Borrow</span>&lt;<span class="type">T</span>&gt; <span class="kw-2">for</span> &amp;<span class="lifetime">'a</span> <span class="kw">mut</span> <span class="type">T</span> {</span></div>
+<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">borrow</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">T</span> {</span></div>
+<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code">        &amp;**<span class="kw">self</span></span></div>
 <div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code">    }</span></div>
 <div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code">}</span></div>
 <div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code"></span></div>
-<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, T: ?Sized&gt; BorrowMut&lt;T&gt; <span class="kw">for</span> &amp;<span class="lifetime">'a</span> <span class="kw">mut</span> T {</span></div>
-<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code">    <span class="kw">fn</span> borrow_mut(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) -&gt; &amp;<span class="kw">mut</span> T {</span></div>
-<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code">        &amp;<span class="kw">mut</span> **<span class="kw-2">self</span></span></div>
+<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>: ?<span class="type">Sized</span>&gt; <span class="type">BorrowMut</span>&lt;<span class="type">T</span>&gt; <span class="kw-2">for</span> &amp;<span class="lifetime">'a</span> <span class="kw">mut</span> <span class="type">T</span> {</span></div>
+<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">borrow_mut</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; &amp;<span class="kw">mut</span> <span class="type">T</span> {</span></div>
+<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code">        &amp;<span class="kw">mut</span> **<span class="kw">self</span></span></div>
 <div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code">    }</span></div>
 <div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code">}</span></div>
 <div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code"></span></div>
 <div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code"><span class="doccomment">/// Owned data of a borrowed type: what to_owned makes (str's is String,</span></span></div>
 <div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code"><span class="doccomment">/// [T]'s Vec&lt;T&gt;, a Clone type's itself).</span></span></div>
-<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code"><span class="kw">pub</span> <span class="kw">trait</span> ToOwned {</span></div>
-<div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code">    <span class="kw">type</span> Owned: Borrow&lt;<span class="kw-2">Self</span>&gt;;</span></div>
+<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code"><span class="kw">pub</span> <span class="kw">trait</span> <span class="type">ToOwned</span> {</span></div>
+<div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code">    <span class="kw">type</span> <span class="type">Owned</span>: <span class="type">Borrow</span>&lt;<span class="kw">Self</span>&gt;;</span></div>
 <div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code"></span></div>
-<div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code">    <span class="kw">fn</span> to_owned(&amp;<span class="kw-2">self</span>) -&gt; <span class="kw-2">Self</span>::Owned;</span></div>
+<div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">to_owned</span>(&amp;<span class="kw">self</span>) -&gt; <span class="kw">Self</span>::<span class="type">Owned</span>;</span></div>
 <div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code">}</span></div>
 <div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code"></span></div>
-<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code"><span class="kw">impl</span> ToOwned <span class="kw">for</span> str {</span></div>
-<div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code">    <span class="kw">type</span> Owned = String;</span></div>
+<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code"><span class="kw">impl</span> <span class="type">ToOwned</span> <span class="kw-2">for</span> <span class="type">str</span> {</span></div>
+<div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code">    <span class="kw">type</span> <span class="type">Owned</span> = <span class="type">String</span>;</span></div>
 <div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code"></span></div>
-<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code">    <span class="kw">fn</span> to_owned(&amp;<span class="kw-2">self</span>) -&gt; String {</span></div>
-<div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code">        String::from(<span class="kw-2">self</span>)</span></div>
+<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">to_owned</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">String</span> {</span></div>
+<div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code">        <span class="type">String</span>::<span class="fn">from</span>(<span class="kw">self</span>)</span></div>
 <div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code">    }</span></div>
 <div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code">}</span></div>
 <div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code"></span></div>
-<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code"><span class="kw">impl</span>&lt;T: Clone&gt; ToOwned <span class="kw">for</span> [T] {</span></div>
-<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code">    <span class="kw">type</span> Owned = Vec&lt;T&gt;;</span></div>
+<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>: <span class="type">Clone</span>&gt; <span class="type">ToOwned</span> <span class="kw-2">for</span> [<span class="type">T</span>] {</span></div>
+<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code">    <span class="kw">type</span> <span class="type">Owned</span> = <span class="type">Vec</span>&lt;<span class="type">T</span>&gt;;</span></div>
 <div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code"></span></div>
-<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code">    <span class="kw">fn</span> to_owned(&amp;<span class="kw-2">self</span>) -&gt; Vec&lt;T&gt; {</span></div>
-<div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> v = Vec::with_capacity(<span class="kw-2">self</span>.len());</span></div>
-<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code">        v.extend_from_slice(<span class="kw-2">self</span>);</span></div>
+<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">to_owned</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">Vec</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> v = <span class="type">Vec</span>::<span class="fn">with_capacity</span>(<span class="kw">self</span>.<span class="fn">len</span>());</span></div>
+<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code">        v.<span class="fn">extend_from_slice</span>(<span class="kw">self</span>);</span></div>
 <div class="src-line" id="75"><a class="line-no" href="#75">75</a><span class="line-code">        v</span></div>
 <div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code">    }</span></div>
 <div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code">}</span></div>
 <div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code"></span></div>
-<div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code"><span class="kw">impl</span>&lt;T: Clone&gt; ToOwned <span class="kw">for</span> T {</span></div>
-<div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code">    <span class="kw">type</span> Owned = T;</span></div>
+<div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>: <span class="type">Clone</span>&gt; <span class="type">ToOwned</span> <span class="kw-2">for</span> <span class="type">T</span> {</span></div>
+<div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code">    <span class="kw">type</span> <span class="type">Owned</span> = <span class="type">T</span>;</span></div>
 <div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code"></span></div>
-<div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code">    <span class="kw">fn</span> to_owned(&amp;<span class="kw-2">self</span>) -&gt; T {</span></div>
-<div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code">        <span class="kw-2">self</span>.clone()</span></div>
+<div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">to_owned</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">T</span> {</span></div>
+<div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">clone</span>()</span></div>
 <div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code">    }</span></div>
 <div class="src-line" id="85"><a class="line-no" href="#85">85</a><span class="line-code">}</span></div>
 <div class="src-line" id="86"><a class="line-no" href="#86">86</a><span class="line-code"></span></div>
 <div class="src-line" id="87"><a class="line-no" href="#87">87</a><span class="line-code"><span class="doccomment">/// A clone-on-write value: borrowed, or owned once it had to change.</span></span></div>
-<div class="src-line" id="88"><a class="line-no" href="#88">88</a><span class="line-code"><span class="kw">pub</span> <span class="kw">enum</span> Cow&lt;<span class="lifetime">'a</span>, B: ?Sized + ToOwned&gt; {</span></div>
-<div class="src-line" id="89"><a class="line-no" href="#89">89</a><span class="line-code">    Borrowed(&amp;<span class="lifetime">'a</span> B),</span></div>
-<div class="src-line" id="90"><a class="line-no" href="#90">90</a><span class="line-code">    Owned(&lt;B <span class="kw">as</span> ToOwned&gt;::Owned),</span></div>
+<div class="src-line" id="88"><a class="line-no" href="#88">88</a><span class="line-code"><span class="kw">pub</span> <span class="kw">enum</span> <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>: ?<span class="type">Sized</span> + <span class="type">ToOwned</span>&gt; {</span></div>
+<div class="src-line" id="89"><a class="line-no" href="#89">89</a><span class="line-code">    <span class="type">Borrowed</span>(&amp;<span class="lifetime">'a</span> <span class="type">B</span>),</span></div>
+<div class="src-line" id="90"><a class="line-no" href="#90">90</a><span class="line-code">    <span class="type">Owned</span>(&lt;<span class="type">B</span> <span class="kw">as</span> <span class="type">ToOwned</span>&gt;::<span class="type">Owned</span>),</span></div>
 <div class="src-line" id="91"><a class="line-no" href="#91">91</a><span class="line-code">}</span></div>
 <div class="src-line" id="92"><a class="line-no" href="#92">92</a><span class="line-code"></span></div>
-<div class="src-line" id="93"><a class="line-no" href="#93">93</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, B: ?Sized + ToOwned&gt; Cow&lt;<span class="lifetime">'a</span>, B&gt; {</span></div>
+<div class="src-line" id="93"><a class="line-no" href="#93">93</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>: ?<span class="type">Sized</span> + <span class="type">ToOwned</span>&gt; <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>&gt; {</span></div>
 <div class="src-line" id="94"><a class="line-no" href="#94">94</a><span class="line-code">    <span class="doccomment">/// The value, owned (cloned if it was borrowed), mutably.</span></span></div>
-<div class="src-line" id="95"><a class="line-no" href="#95">95</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> to_mut(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) -&gt; &amp;<span class="kw">mut</span> &lt;B <span class="kw">as</span> ToOwned&gt;::Owned {</span></div>
-<div class="src-line" id="96"><a class="line-no" href="#96">96</a><span class="line-code">        <span class="kw">if</span> <span class="kw">let</span> Cow::Borrowed(b) = *<span class="kw-2">self</span> {</span></div>
-<div class="src-line" id="97"><a class="line-no" href="#97">97</a><span class="line-code">            *<span class="kw-2">self</span> = Cow::Owned(b.to_owned());</span></div>
+<div class="src-line" id="95"><a class="line-no" href="#95">95</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">to_mut</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; &amp;<span class="kw">mut</span> &lt;<span class="type">B</span> <span class="kw">as</span> <span class="type">ToOwned</span>&gt;::<span class="type">Owned</span> {</span></div>
+<div class="src-line" id="96"><a class="line-no" href="#96">96</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Cow</span>::<span class="type">Borrowed</span>(b) = *<span class="kw">self</span> {</span></div>
+<div class="src-line" id="97"><a class="line-no" href="#97">97</a><span class="line-code">            *<span class="kw">self</span> = <span class="type">Cow</span>::<span class="type">Owned</span>(b.<span class="fn">to_owned</span>());</span></div>
 <div class="src-line" id="98"><a class="line-no" href="#98">98</a><span class="line-code">        }</span></div>
-<div class="src-line" id="99"><a class="line-no" href="#99">99</a><span class="line-code">        <span class="kw">match</span> <span class="kw-2">self</span> {</span></div>
-<div class="src-line" id="100"><a class="line-no" href="#100">100</a><span class="line-code">            Cow::Owned(o) =&gt; o,</span></div>
-<div class="src-line" id="101"><a class="line-no" href="#101">101</a><span class="line-code">            Cow::Borrowed(_) =&gt; <span class="kw">crate</span>::panic::<span class="macro">unreachable</span>!(),</span></div>
+<div class="src-line" id="99"><a class="line-no" href="#99">99</a><span class="line-code">        <span class="kw-2">match</span> <span class="kw">self</span> {</span></div>
+<div class="src-line" id="100"><a class="line-no" href="#100">100</a><span class="line-code">            <span class="type">Cow</span>::<span class="type">Owned</span>(o) =&gt; o,</span></div>
+<div class="src-line" id="101"><a class="line-no" href="#101">101</a><span class="line-code">            <span class="type">Cow</span>::<span class="type">Borrowed</span>(_) =&gt; <span class="kw">crate</span>::panic::<span class="macro">unreachable!</span>(),</span></div>
 <div class="src-line" id="102"><a class="line-no" href="#102">102</a><span class="line-code">        }</span></div>
 <div class="src-line" id="103"><a class="line-no" href="#103">103</a><span class="line-code">    }</span></div>
 <div class="src-line" id="104"><a class="line-no" href="#104">104</a><span class="line-code"></span></div>
 <div class="src-line" id="105"><a class="line-no" href="#105">105</a><span class="line-code">    <span class="doccomment">/// The value, owned (cloned if it was borrowed).</span></span></div>
-<div class="src-line" id="106"><a class="line-no" href="#106">106</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> into_owned(<span class="kw-2">self</span>) -&gt; &lt;B <span class="kw">as</span> ToOwned&gt;::Owned {</span></div>
-<div class="src-line" id="107"><a class="line-no" href="#107">107</a><span class="line-code">        <span class="kw">match</span> <span class="kw-2">self</span> {</span></div>
-<div class="src-line" id="108"><a class="line-no" href="#108">108</a><span class="line-code">            Cow::Borrowed(b) =&gt; b.to_owned(),</span></div>
-<div class="src-line" id="109"><a class="line-no" href="#109">109</a><span class="line-code">            Cow::Owned(o) =&gt; o,</span></div>
+<div class="src-line" id="106"><a class="line-no" href="#106">106</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">into_owned</span>(<span class="kw">self</span>) -&gt; &lt;<span class="type">B</span> <span class="kw">as</span> <span class="type">ToOwned</span>&gt;::<span class="type">Owned</span> {</span></div>
+<div class="src-line" id="107"><a class="line-no" href="#107">107</a><span class="line-code">        <span class="kw-2">match</span> <span class="kw">self</span> {</span></div>
+<div class="src-line" id="108"><a class="line-no" href="#108">108</a><span class="line-code">            <span class="type">Cow</span>::<span class="type">Borrowed</span>(b) =&gt; b.<span class="fn">to_owned</span>(),</span></div>
+<div class="src-line" id="109"><a class="line-no" href="#109">109</a><span class="line-code">            <span class="type">Cow</span>::<span class="type">Owned</span>(o) =&gt; o,</span></div>
 <div class="src-line" id="110"><a class="line-no" href="#110">110</a><span class="line-code">        }</span></div>
 <div class="src-line" id="111"><a class="line-no" href="#111">111</a><span class="line-code">    }</span></div>
 <div class="src-line" id="112"><a class="line-no" href="#112">112</a><span class="line-code"></span></div>
 <div class="src-line" id="113"><a class="line-no" href="#113">113</a><span class="line-code">    <span class="doccomment">/// Whether it borrows.</span></span></div>
-<div class="src-line" id="114"><a class="line-no" href="#114">114</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> is_borrowed(&amp;<span class="kw-2">self</span>) -&gt; bool {</span></div>
-<div class="src-line" id="115"><a class="line-no" href="#115">115</a><span class="line-code">        <span class="kw">match</span> <span class="kw-2">self</span> {</span></div>
-<div class="src-line" id="116"><a class="line-no" href="#116">116</a><span class="line-code">            Cow::Borrowed(_) =&gt; <span class="kw-2">true</span>,</span></div>
-<div class="src-line" id="117"><a class="line-no" href="#117">117</a><span class="line-code">            Cow::Owned(_) =&gt; <span class="kw-2">false</span>,</span></div>
+<div class="src-line" id="114"><a class="line-no" href="#114">114</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">is_borrowed</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">bool</span> {</span></div>
+<div class="src-line" id="115"><a class="line-no" href="#115">115</a><span class="line-code">        <span class="kw-2">match</span> <span class="kw">self</span> {</span></div>
+<div class="src-line" id="116"><a class="line-no" href="#116">116</a><span class="line-code">            <span class="type">Cow</span>::<span class="type">Borrowed</span>(_) =&gt; <span class="constant">true</span>,</span></div>
+<div class="src-line" id="117"><a class="line-no" href="#117">117</a><span class="line-code">            <span class="type">Cow</span>::<span class="type">Owned</span>(_) =&gt; <span class="constant">false</span>,</span></div>
 <div class="src-line" id="118"><a class="line-no" href="#118">118</a><span class="line-code">        }</span></div>
 <div class="src-line" id="119"><a class="line-no" href="#119">119</a><span class="line-code">    }</span></div>
 <div class="src-line" id="120"><a class="line-no" href="#120">120</a><span class="line-code"></span></div>
 <div class="src-line" id="121"><a class="line-no" href="#121">121</a><span class="line-code">    <span class="doccomment">/// Whether it owns.</span></span></div>
-<div class="src-line" id="122"><a class="line-no" href="#122">122</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> is_owned(&amp;<span class="kw-2">self</span>) -&gt; bool {</span></div>
-<div class="src-line" id="123"><a class="line-no" href="#123">123</a><span class="line-code">        !<span class="kw-2">self</span>.is_borrowed()</span></div>
+<div class="src-line" id="122"><a class="line-no" href="#122">122</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">is_owned</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">bool</span> {</span></div>
+<div class="src-line" id="123"><a class="line-no" href="#123">123</a><span class="line-code">        !<span class="kw">self</span>.<span class="fn">is_borrowed</span>()</span></div>
 <div class="src-line" id="124"><a class="line-no" href="#124">124</a><span class="line-code">    }</span></div>
 <div class="src-line" id="125"><a class="line-no" href="#125">125</a><span class="line-code">}</span></div>
 <div class="src-line" id="126"><a class="line-no" href="#126">126</a><span class="line-code"></span></div>
-<div class="src-line" id="127"><a class="line-no" href="#127">127</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, B: ?Sized + ToOwned&gt; Deref <span class="kw">for</span> Cow&lt;<span class="lifetime">'a</span>, B&gt; {</span></div>
-<div class="src-line" id="128"><a class="line-no" href="#128">128</a><span class="line-code">    <span class="kw">type</span> Target = B;</span></div>
+<div class="src-line" id="127"><a class="line-no" href="#127">127</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>: ?<span class="type">Sized</span> + <span class="type">ToOwned</span>&gt; <span class="type">Deref</span> <span class="kw-2">for</span> <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>&gt; {</span></div>
+<div class="src-line" id="128"><a class="line-no" href="#128">128</a><span class="line-code">    <span class="kw">type</span> <span class="type">Target</span> = <span class="type">B</span>;</span></div>
 <div class="src-line" id="129"><a class="line-no" href="#129">129</a><span class="line-code"></span></div>
-<div class="src-line" id="130"><a class="line-no" href="#130">130</a><span class="line-code">    <span class="kw">fn</span> deref(&amp;<span class="kw-2">self</span>) -&gt; &amp;B {</span></div>
-<div class="src-line" id="131"><a class="line-no" href="#131">131</a><span class="line-code">        <span class="kw">match</span> <span class="kw-2">self</span> {</span></div>
-<div class="src-line" id="132"><a class="line-no" href="#132">132</a><span class="line-code">            Cow::Borrowed(b) =&gt; *b,</span></div>
-<div class="src-line" id="133"><a class="line-no" href="#133">133</a><span class="line-code">            Cow::Owned(o) =&gt; o.borrow(),</span></div>
+<div class="src-line" id="130"><a class="line-no" href="#130">130</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">deref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">B</span> {</span></div>
+<div class="src-line" id="131"><a class="line-no" href="#131">131</a><span class="line-code">        <span class="kw-2">match</span> <span class="kw">self</span> {</span></div>
+<div class="src-line" id="132"><a class="line-no" href="#132">132</a><span class="line-code">            <span class="type">Cow</span>::<span class="type">Borrowed</span>(b) =&gt; *b,</span></div>
+<div class="src-line" id="133"><a class="line-no" href="#133">133</a><span class="line-code">            <span class="type">Cow</span>::<span class="type">Owned</span>(o) =&gt; o.<span class="fn">borrow</span>(),</span></div>
 <div class="src-line" id="134"><a class="line-no" href="#134">134</a><span class="line-code">        }</span></div>
 <div class="src-line" id="135"><a class="line-no" href="#135">135</a><span class="line-code">    }</span></div>
 <div class="src-line" id="136"><a class="line-no" href="#136">136</a><span class="line-code">}</span></div>
 <div class="src-line" id="137"><a class="line-no" href="#137">137</a><span class="line-code"></span></div>
-<div class="src-line" id="138"><a class="line-no" href="#138">138</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, B: ?Sized + ToOwned&gt; Clone <span class="kw">for</span> Cow&lt;<span class="lifetime">'a</span>, B&gt; {</span></div>
-<div class="src-line" id="139"><a class="line-no" href="#139">139</a><span class="line-code">    <span class="kw">fn</span> clone(&amp;<span class="kw-2">self</span>) -&gt; Cow&lt;<span class="lifetime">'a</span>, B&gt; {</span></div>
-<div class="src-line" id="140"><a class="line-no" href="#140">140</a><span class="line-code">        <span class="kw">match</span> <span class="kw-2">self</span> {</span></div>
-<div class="src-line" id="141"><a class="line-no" href="#141">141</a><span class="line-code">            Cow::Borrowed(b) =&gt; Cow::Borrowed(*b),</span></div>
-<div class="src-line" id="142"><a class="line-no" href="#142">142</a><span class="line-code">            Cow::Owned(o) =&gt; {</span></div>
-<div class="src-line" id="143"><a class="line-no" href="#143">143</a><span class="line-code">                <span class="kw">let</span> b: &amp;B = o.borrow();</span></div>
-<div class="src-line" id="144"><a class="line-no" href="#144">144</a><span class="line-code">                Cow::Owned(b.to_owned())</span></div>
+<div class="src-line" id="138"><a class="line-no" href="#138">138</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>: ?<span class="type">Sized</span> + <span class="type">ToOwned</span>&gt; <span class="type">Clone</span> <span class="kw-2">for</span> <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>&gt; {</span></div>
+<div class="src-line" id="139"><a class="line-no" href="#139">139</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">clone</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>&gt; {</span></div>
+<div class="src-line" id="140"><a class="line-no" href="#140">140</a><span class="line-code">        <span class="kw-2">match</span> <span class="kw">self</span> {</span></div>
+<div class="src-line" id="141"><a class="line-no" href="#141">141</a><span class="line-code">            <span class="type">Cow</span>::<span class="type">Borrowed</span>(b) =&gt; <span class="type">Cow</span>::<span class="type">Borrowed</span>(*b),</span></div>
+<div class="src-line" id="142"><a class="line-no" href="#142">142</a><span class="line-code">            <span class="type">Cow</span>::<span class="type">Owned</span>(o) =&gt; {</span></div>
+<div class="src-line" id="143"><a class="line-no" href="#143">143</a><span class="line-code">                <span class="kw">let</span> b: &amp;<span class="type">B</span> = o.<span class="fn">borrow</span>();</span></div>
+<div class="src-line" id="144"><a class="line-no" href="#144">144</a><span class="line-code">                <span class="type">Cow</span>::<span class="type">Owned</span>(b.<span class="fn">to_owned</span>())</span></div>
 <div class="src-line" id="145"><a class="line-no" href="#145">145</a><span class="line-code">            }</span></div>
 <div class="src-line" id="146"><a class="line-no" href="#146">146</a><span class="line-code">        }</span></div>
 <div class="src-line" id="147"><a class="line-no" href="#147">147</a><span class="line-code">    }</span></div>
 <div class="src-line" id="148"><a class="line-no" href="#148">148</a><span class="line-code">}</span></div>
 <div class="src-line" id="149"><a class="line-no" href="#149">149</a><span class="line-code"></span></div>
-<div class="src-line" id="150"><a class="line-no" href="#150">150</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, B: ?Sized + ToOwned + fmt::Display&gt; fmt::Display <span class="kw">for</span> Cow&lt;<span class="lifetime">'a</span>, B&gt; {</span></div>
-<div class="src-line" id="151"><a class="line-no" href="#151">151</a><span class="line-code">    <span class="kw">fn</span> fmt(&amp;<span class="kw-2">self</span>, f: &amp;<span class="kw">mut</span> fmt::Formatter) -&gt; fmt::Result {</span></div>
-<div class="src-line" id="152"><a class="line-no" href="#152">152</a><span class="line-code">        <span class="kw">let</span> b: &amp;B = <span class="kw-2">self</span>;</span></div>
-<div class="src-line" id="153"><a class="line-no" href="#153">153</a><span class="line-code">        b.fmt(f)</span></div>
+<div class="src-line" id="150"><a class="line-no" href="#150">150</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>: ?<span class="type">Sized</span> + <span class="type">ToOwned</span> + fmt::<span class="type">Display</span>&gt; fmt::<span class="type">Display</span> <span class="kw-2">for</span> <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>&gt; {</span></div>
+<div class="src-line" id="151"><a class="line-no" href="#151">151</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
+<div class="src-line" id="152"><a class="line-no" href="#152">152</a><span class="line-code">        <span class="kw">let</span> b: &amp;<span class="type">B</span> = <span class="kw">self</span>;</span></div>
+<div class="src-line" id="153"><a class="line-no" href="#153">153</a><span class="line-code">        b.<span class="fn">fmt</span>(f)</span></div>
 <div class="src-line" id="154"><a class="line-no" href="#154">154</a><span class="line-code">    }</span></div>
 <div class="src-line" id="155"><a class="line-no" href="#155">155</a><span class="line-code">}</span></div>
 <div class="src-line" id="156"><a class="line-no" href="#156">156</a><span class="line-code"></span></div>
-<div class="src-line" id="157"><a class="line-no" href="#157">157</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, B: ?Sized + ToOwned + fmt::Debug&gt; fmt::Debug <span class="kw">for</span> Cow&lt;<span class="lifetime">'a</span>, B&gt; {</span></div>
-<div class="src-line" id="158"><a class="line-no" href="#158">158</a><span class="line-code">    <span class="kw">fn</span> fmt(&amp;<span class="kw-2">self</span>, f: &amp;<span class="kw">mut</span> fmt::Formatter) -&gt; fmt::Result {</span></div>
-<div class="src-line" id="159"><a class="line-no" href="#159">159</a><span class="line-code">        <span class="kw">let</span> b: &amp;B = <span class="kw-2">self</span>;</span></div>
-<div class="src-line" id="160"><a class="line-no" href="#160">160</a><span class="line-code">        b.fmt(f)</span></div>
+<div class="src-line" id="157"><a class="line-no" href="#157">157</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>: ?<span class="type">Sized</span> + <span class="type">ToOwned</span> + fmt::<span class="type">Debug</span>&gt; fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>&gt; {</span></div>
+<div class="src-line" id="158"><a class="line-no" href="#158">158</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
+<div class="src-line" id="159"><a class="line-no" href="#159">159</a><span class="line-code">        <span class="kw">let</span> b: &amp;<span class="type">B</span> = <span class="kw">self</span>;</span></div>
+<div class="src-line" id="160"><a class="line-no" href="#160">160</a><span class="line-code">        b.<span class="fn">fmt</span>(f)</span></div>
 <div class="src-line" id="161"><a class="line-no" href="#161">161</a><span class="line-code">    }</span></div>
 <div class="src-line" id="162"><a class="line-no" href="#162">162</a><span class="line-code">}</span></div>
 <div class="src-line" id="163"><a class="line-no" href="#163">163</a><span class="line-code"></span></div>
-<div class="src-line" id="164"><a class="line-no" href="#164">164</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="lifetime">'b</span>, B: ?Sized + ToOwned + PartialEq&gt; PartialEq&lt;Cow&lt;<span class="lifetime">'b</span>, B&gt;&gt; <span class="kw">for</span> Cow&lt;<span class="lifetime">'a</span>, B&gt; {</span></div>
-<div class="src-line" id="165"><a class="line-no" href="#165">165</a><span class="line-code">    <span class="kw">fn</span> eq(&amp;<span class="kw-2">self</span>, other: &amp;Cow&lt;<span class="lifetime">'b</span>, B&gt;) -&gt; bool {</span></div>
-<div class="src-line" id="166"><a class="line-no" href="#166">166</a><span class="line-code">        <span class="kw">let</span> a: &amp;B = <span class="kw-2">self</span>;</span></div>
-<div class="src-line" id="167"><a class="line-no" href="#167">167</a><span class="line-code">        <span class="kw">let</span> b: &amp;B = other;</span></div>
+<div class="src-line" id="164"><a class="line-no" href="#164">164</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="lifetime">'b</span>, <span class="type">B</span>: ?<span class="type">Sized</span> + <span class="type">ToOwned</span> + <span class="type">PartialEq</span>&gt; <span class="type">PartialEq</span>&lt;<span class="type">Cow</span>&lt;<span class="lifetime">'b</span>, <span class="type">B</span>&gt;&gt; <span class="kw-2">for</span> <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>&gt; {</span></div>
+<div class="src-line" id="165"><a class="line-no" href="#165">165</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">eq</span>(&amp;<span class="kw">self</span>, other: &amp;<span class="type">Cow</span>&lt;<span class="lifetime">'b</span>, <span class="type">B</span>&gt;) -&gt; <span class="type">bool</span> {</span></div>
+<div class="src-line" id="166"><a class="line-no" href="#166">166</a><span class="line-code">        <span class="kw">let</span> a: &amp;<span class="type">B</span> = <span class="kw">self</span>;</span></div>
+<div class="src-line" id="167"><a class="line-no" href="#167">167</a><span class="line-code">        <span class="kw">let</span> b: &amp;<span class="type">B</span> = other;</span></div>
 <div class="src-line" id="168"><a class="line-no" href="#168">168</a><span class="line-code">        a == b</span></div>
 <div class="src-line" id="169"><a class="line-no" href="#169">169</a><span class="line-code">    }</span></div>
 <div class="src-line" id="170"><a class="line-no" href="#170">170</a><span class="line-code">}</span></div>
 <div class="src-line" id="171"><a class="line-no" href="#171">171</a><span class="line-code"></span></div>
-<div class="src-line" id="172"><a class="line-no" href="#172">172</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, B: ?Sized + ToOwned + Eq&gt; Eq <span class="kw">for</span> Cow&lt;<span class="lifetime">'a</span>, B&gt; {}</span></div>
+<div class="src-line" id="172"><a class="line-no" href="#172">172</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>: ?<span class="type">Sized</span> + <span class="type">ToOwned</span> + <span class="type">Eq</span>&gt; <span class="type">Eq</span> <span class="kw-2">for</span> <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>&gt; {}</span></div>
 <div class="src-line" id="173"><a class="line-no" href="#173">173</a><span class="line-code"></span></div>
-<div class="src-line" id="174"><a class="line-no" href="#174">174</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, B: ?Sized + ToOwned + PartialOrd&gt; PartialOrd <span class="kw">for</span> Cow&lt;<span class="lifetime">'a</span>, B&gt; {</span></div>
-<div class="src-line" id="175"><a class="line-no" href="#175">175</a><span class="line-code">    <span class="kw">fn</span> partial_cmp(&amp;<span class="kw-2">self</span>, other: &amp;Cow&lt;<span class="lifetime">'a</span>, B&gt;) -&gt; Option&lt;Ordering&gt; {</span></div>
-<div class="src-line" id="176"><a class="line-no" href="#176">176</a><span class="line-code">        <span class="kw">let</span> a: &amp;B = <span class="kw-2">self</span>;</span></div>
-<div class="src-line" id="177"><a class="line-no" href="#177">177</a><span class="line-code">        <span class="kw">let</span> b: &amp;B = other;</span></div>
-<div class="src-line" id="178"><a class="line-no" href="#178">178</a><span class="line-code">        a.partial_cmp(b)</span></div>
+<div class="src-line" id="174"><a class="line-no" href="#174">174</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>: ?<span class="type">Sized</span> + <span class="type">ToOwned</span> + <span class="type">PartialOrd</span>&gt; <span class="type">PartialOrd</span> <span class="kw-2">for</span> <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>&gt; {</span></div>
+<div class="src-line" id="175"><a class="line-no" href="#175">175</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">partial_cmp</span>(&amp;<span class="kw">self</span>, other: &amp;<span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>&gt;) -&gt; <span class="type">Option</span>&lt;<span class="type">Ordering</span>&gt; {</span></div>
+<div class="src-line" id="176"><a class="line-no" href="#176">176</a><span class="line-code">        <span class="kw">let</span> a: &amp;<span class="type">B</span> = <span class="kw">self</span>;</span></div>
+<div class="src-line" id="177"><a class="line-no" href="#177">177</a><span class="line-code">        <span class="kw">let</span> b: &amp;<span class="type">B</span> = other;</span></div>
+<div class="src-line" id="178"><a class="line-no" href="#178">178</a><span class="line-code">        a.<span class="fn">partial_cmp</span>(b)</span></div>
 <div class="src-line" id="179"><a class="line-no" href="#179">179</a><span class="line-code">    }</span></div>
 <div class="src-line" id="180"><a class="line-no" href="#180">180</a><span class="line-code">}</span></div>
 <div class="src-line" id="181"><a class="line-no" href="#181">181</a><span class="line-code"></span></div>
-<div class="src-line" id="182"><a class="line-no" href="#182">182</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, B: ?Sized + ToOwned + Ord&gt; Ord <span class="kw">for</span> Cow&lt;<span class="lifetime">'a</span>, B&gt; {</span></div>
-<div class="src-line" id="183"><a class="line-no" href="#183">183</a><span class="line-code">    <span class="kw">fn</span> cmp(&amp;<span class="kw-2">self</span>, other: &amp;Cow&lt;<span class="lifetime">'a</span>, B&gt;) -&gt; Ordering {</span></div>
-<div class="src-line" id="184"><a class="line-no" href="#184">184</a><span class="line-code">        <span class="kw">let</span> a: &amp;B = <span class="kw-2">self</span>;</span></div>
-<div class="src-line" id="185"><a class="line-no" href="#185">185</a><span class="line-code">        <span class="kw">let</span> b: &amp;B = other;</span></div>
-<div class="src-line" id="186"><a class="line-no" href="#186">186</a><span class="line-code">        a.cmp(b)</span></div>
+<div class="src-line" id="182"><a class="line-no" href="#182">182</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>: ?<span class="type">Sized</span> + <span class="type">ToOwned</span> + <span class="type">Ord</span>&gt; <span class="type">Ord</span> <span class="kw-2">for</span> <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>&gt; {</span></div>
+<div class="src-line" id="183"><a class="line-no" href="#183">183</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">cmp</span>(&amp;<span class="kw">self</span>, other: &amp;<span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>&gt;) -&gt; <span class="type">Ordering</span> {</span></div>
+<div class="src-line" id="184"><a class="line-no" href="#184">184</a><span class="line-code">        <span class="kw">let</span> a: &amp;<span class="type">B</span> = <span class="kw">self</span>;</span></div>
+<div class="src-line" id="185"><a class="line-no" href="#185">185</a><span class="line-code">        <span class="kw">let</span> b: &amp;<span class="type">B</span> = other;</span></div>
+<div class="src-line" id="186"><a class="line-no" href="#186">186</a><span class="line-code">        a.<span class="fn">cmp</span>(b)</span></div>
 <div class="src-line" id="187"><a class="line-no" href="#187">187</a><span class="line-code">    }</span></div>
 <div class="src-line" id="188"><a class="line-no" href="#188">188</a><span class="line-code">}</span></div>
 <div class="src-line" id="189"><a class="line-no" href="#189">189</a><span class="line-code"></span></div>
-<div class="src-line" id="190"><a class="line-no" href="#190">190</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, B: ?Sized + ToOwned + <span class="kw">crate</span>::hash::Hash&gt; <span class="kw">crate</span>::hash::Hash <span class="kw">for</span> Cow&lt;<span class="lifetime">'a</span>, B&gt; {</span></div>
-<div class="src-line" id="191"><a class="line-no" href="#191">191</a><span class="line-code">    <span class="kw">fn</span> hash&lt;H: <span class="kw">crate</span>::hash::Hasher&gt;(&amp;<span class="kw-2">self</span>, state: &amp;<span class="kw">mut</span> H) {</span></div>
-<div class="src-line" id="192"><a class="line-no" href="#192">192</a><span class="line-code">        <span class="kw">let</span> b: &amp;B = <span class="kw-2">self</span>;</span></div>
-<div class="src-line" id="193"><a class="line-no" href="#193">193</a><span class="line-code">        b.hash(state)</span></div>
+<div class="src-line" id="190"><a class="line-no" href="#190">190</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>: ?<span class="type">Sized</span> + <span class="type">ToOwned</span> + <span class="kw">crate</span>::hash::<span class="type">Hash</span>&gt; <span class="kw">crate</span>::hash::<span class="type">Hash</span> <span class="kw-2">for</span> <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>&gt; {</span></div>
+<div class="src-line" id="191"><a class="line-no" href="#191">191</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">hash</span>&lt;<span class="type">H</span>: <span class="kw">crate</span>::hash::<span class="type">Hasher</span>&gt;(&amp;<span class="kw">self</span>, state: &amp;<span class="kw">mut</span> <span class="type">H</span>) {</span></div>
+<div class="src-line" id="192"><a class="line-no" href="#192">192</a><span class="line-code">        <span class="kw">let</span> b: &amp;<span class="type">B</span> = <span class="kw">self</span>;</span></div>
+<div class="src-line" id="193"><a class="line-no" href="#193">193</a><span class="line-code">        b.<span class="fn">hash</span>(state)</span></div>
 <div class="src-line" id="194"><a class="line-no" href="#194">194</a><span class="line-code">    }</span></div>
 <div class="src-line" id="195"><a class="line-no" href="#195">195</a><span class="line-code">}</span></div>
 <div class="src-line" id="196"><a class="line-no" href="#196">196</a><span class="line-code"></span></div>
-<div class="src-line" id="197"><a class="line-no" href="#197">197</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, B: ?Sized + ToOwned&gt; <span class="kw">crate</span>::convert::AsRef&lt;B&gt; <span class="kw">for</span> Cow&lt;<span class="lifetime">'a</span>, B&gt; {</span></div>
-<div class="src-line" id="198"><a class="line-no" href="#198">198</a><span class="line-code">    <span class="kw">fn</span> as_ref(&amp;<span class="kw-2">self</span>) -&gt; &amp;B {</span></div>
-<div class="src-line" id="199"><a class="line-no" href="#199">199</a><span class="line-code">        <span class="kw-2">self</span></span></div>
+<div class="src-line" id="197"><a class="line-no" href="#197">197</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>: ?<span class="type">Sized</span> + <span class="type">ToOwned</span>&gt; <span class="kw">crate</span>::convert::<span class="type">AsRef</span>&lt;<span class="type">B</span>&gt; <span class="kw-2">for</span> <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">B</span>&gt; {</span></div>
+<div class="src-line" id="198"><a class="line-no" href="#198">198</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">as_ref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">B</span> {</span></div>
+<div class="src-line" id="199"><a class="line-no" href="#199">199</a><span class="line-code">        <span class="kw">self</span></span></div>
 <div class="src-line" id="200"><a class="line-no" href="#200">200</a><span class="line-code">    }</span></div>
 <div class="src-line" id="201"><a class="line-no" href="#201">201</a><span class="line-code">}</span></div>
 <div class="src-line" id="202"><a class="line-no" href="#202">202</a><span class="line-code"></span></div>
-<div class="src-line" id="203"><a class="line-no" href="#203">203</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; PartialEq&lt;str&gt; <span class="kw">for</span> Cow&lt;<span class="lifetime">'a</span>, str&gt; {</span></div>
-<div class="src-line" id="204"><a class="line-no" href="#204">204</a><span class="line-code">    <span class="kw">fn</span> eq(&amp;<span class="kw-2">self</span>, other: &amp;str) -&gt; bool {</span></div>
-<div class="src-line" id="205"><a class="line-no" href="#205">205</a><span class="line-code">        <span class="kw">let</span> a: &amp;str = <span class="kw-2">self</span>;</span></div>
+<div class="src-line" id="203"><a class="line-no" href="#203">203</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="type">PartialEq</span>&lt;<span class="type">str</span>&gt; <span class="kw-2">for</span> <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">str</span>&gt; {</span></div>
+<div class="src-line" id="204"><a class="line-no" href="#204">204</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">eq</span>(&amp;<span class="kw">self</span>, other: &amp;<span class="type">str</span>) -&gt; <span class="type">bool</span> {</span></div>
+<div class="src-line" id="205"><a class="line-no" href="#205">205</a><span class="line-code">        <span class="kw">let</span> a: &amp;<span class="type">str</span> = <span class="kw">self</span>;</span></div>
 <div class="src-line" id="206"><a class="line-no" href="#206">206</a><span class="line-code">        a == other</span></div>
 <div class="src-line" id="207"><a class="line-no" href="#207">207</a><span class="line-code">    }</span></div>
 <div class="src-line" id="208"><a class="line-no" href="#208">208</a><span class="line-code">}</span></div>
 <div class="src-line" id="209"><a class="line-no" href="#209">209</a><span class="line-code"></span></div>
-<div class="src-line" id="210"><a class="line-no" href="#210">210</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="lifetime">'b</span>&gt; PartialEq&lt;&amp;<span class="lifetime">'b</span> str&gt; <span class="kw">for</span> Cow&lt;<span class="lifetime">'a</span>, str&gt; {</span></div>
-<div class="src-line" id="211"><a class="line-no" href="#211">211</a><span class="line-code">    <span class="kw">fn</span> eq(&amp;<span class="kw-2">self</span>, other: &amp;&amp;<span class="lifetime">'b</span> str) -&gt; bool {</span></div>
-<div class="src-line" id="212"><a class="line-no" href="#212">212</a><span class="line-code">        <span class="kw">let</span> a: &amp;str = <span class="kw-2">self</span>;</span></div>
+<div class="src-line" id="210"><a class="line-no" href="#210">210</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="lifetime">'b</span>&gt; <span class="type">PartialEq</span>&lt;&amp;<span class="lifetime">'b</span> <span class="type">str</span>&gt; <span class="kw-2">for</span> <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">str</span>&gt; {</span></div>
+<div class="src-line" id="211"><a class="line-no" href="#211">211</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">eq</span>(&amp;<span class="kw">self</span>, other: &amp;&amp;<span class="lifetime">'b</span> <span class="type">str</span>) -&gt; <span class="type">bool</span> {</span></div>
+<div class="src-line" id="212"><a class="line-no" href="#212">212</a><span class="line-code">        <span class="kw">let</span> a: &amp;<span class="type">str</span> = <span class="kw">self</span>;</span></div>
 <div class="src-line" id="213"><a class="line-no" href="#213">213</a><span class="line-code">        a == *other</span></div>
 <div class="src-line" id="214"><a class="line-no" href="#214">214</a><span class="line-code">    }</span></div>
 <div class="src-line" id="215"><a class="line-no" href="#215">215</a><span class="line-code">}</span></div>
 <div class="src-line" id="216"><a class="line-no" href="#216">216</a><span class="line-code"></span></div>
-<div class="src-line" id="217"><a class="line-no" href="#217">217</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="kw">crate</span>::convert::From&lt;&amp;<span class="lifetime">'a</span> str&gt; <span class="kw">for</span> Cow&lt;<span class="lifetime">'a</span>, str&gt; {</span></div>
-<div class="src-line" id="218"><a class="line-no" href="#218">218</a><span class="line-code">    <span class="kw">fn</span> from(s: &amp;<span class="lifetime">'a</span> str) -&gt; Cow&lt;<span class="lifetime">'a</span>, str&gt; {</span></div>
-<div class="src-line" id="219"><a class="line-no" href="#219">219</a><span class="line-code">        Cow::Borrowed(s)</span></div>
+<div class="src-line" id="217"><a class="line-no" href="#217">217</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="kw">crate</span>::convert::<span class="type">From</span>&lt;&amp;<span class="lifetime">'a</span> <span class="type">str</span>&gt; <span class="kw-2">for</span> <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">str</span>&gt; {</span></div>
+<div class="src-line" id="218"><a class="line-no" href="#218">218</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(s: &amp;<span class="lifetime">'a</span> <span class="type">str</span>) -&gt; <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">str</span>&gt; {</span></div>
+<div class="src-line" id="219"><a class="line-no" href="#219">219</a><span class="line-code">        <span class="type">Cow</span>::<span class="type">Borrowed</span>(s)</span></div>
 <div class="src-line" id="220"><a class="line-no" href="#220">220</a><span class="line-code">    }</span></div>
 <div class="src-line" id="221"><a class="line-no" href="#221">221</a><span class="line-code">}</span></div>
 <div class="src-line" id="222"><a class="line-no" href="#222">222</a><span class="line-code"></span></div>
-<div class="src-line" id="223"><a class="line-no" href="#223">223</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="kw">crate</span>::convert::From&lt;String&gt; <span class="kw">for</span> Cow&lt;<span class="lifetime">'a</span>, str&gt; {</span></div>
-<div class="src-line" id="224"><a class="line-no" href="#224">224</a><span class="line-code">    <span class="kw">fn</span> from(s: String) -&gt; Cow&lt;<span class="lifetime">'a</span>, str&gt; {</span></div>
-<div class="src-line" id="225"><a class="line-no" href="#225">225</a><span class="line-code">        Cow::Owned(s)</span></div>
+<div class="src-line" id="223"><a class="line-no" href="#223">223</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="kw">crate</span>::convert::<span class="type">From</span>&lt;<span class="type">String</span>&gt; <span class="kw-2">for</span> <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">str</span>&gt; {</span></div>
+<div class="src-line" id="224"><a class="line-no" href="#224">224</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(s: <span class="type">String</span>) -&gt; <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">str</span>&gt; {</span></div>
+<div class="src-line" id="225"><a class="line-no" href="#225">225</a><span class="line-code">        <span class="type">Cow</span>::<span class="type">Owned</span>(s)</span></div>
 <div class="src-line" id="226"><a class="line-no" href="#226">226</a><span class="line-code">    }</span></div>
 <div class="src-line" id="227"><a class="line-no" href="#227">227</a><span class="line-code">}</span></div>
 <div class="src-line" id="228"><a class="line-no" href="#228">228</a><span class="line-code"></span></div>
-<div class="src-line" id="229"><a class="line-no" href="#229">229</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="kw">crate</span>::convert::From&lt;&amp;<span class="lifetime">'a</span> String&gt; <span class="kw">for</span> Cow&lt;<span class="lifetime">'a</span>, str&gt; {</span></div>
-<div class="src-line" id="230"><a class="line-no" href="#230">230</a><span class="line-code">    <span class="kw">fn</span> from(s: &amp;<span class="lifetime">'a</span> String) -&gt; Cow&lt;<span class="lifetime">'a</span>, str&gt; {</span></div>
-<div class="src-line" id="231"><a class="line-no" href="#231">231</a><span class="line-code">        Cow::Borrowed(s.as_str())</span></div>
+<div class="src-line" id="229"><a class="line-no" href="#229">229</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="kw">crate</span>::convert::<span class="type">From</span>&lt;&amp;<span class="lifetime">'a</span> <span class="type">String</span>&gt; <span class="kw-2">for</span> <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">str</span>&gt; {</span></div>
+<div class="src-line" id="230"><a class="line-no" href="#230">230</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(s: &amp;<span class="lifetime">'a</span> <span class="type">String</span>) -&gt; <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">str</span>&gt; {</span></div>
+<div class="src-line" id="231"><a class="line-no" href="#231">231</a><span class="line-code">        <span class="type">Cow</span>::<span class="type">Borrowed</span>(s.<span class="fn">as_str</span>())</span></div>
 <div class="src-line" id="232"><a class="line-no" href="#232">232</a><span class="line-code">    }</span></div>
 <div class="src-line" id="233"><a class="line-no" href="#233">233</a><span class="line-code">}</span></div>
 <div class="src-line" id="234"><a class="line-no" href="#234">234</a><span class="line-code"></span></div>
-<div class="src-line" id="235"><a class="line-no" href="#235">235</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, T: Clone&gt; <span class="kw">crate</span>::convert::From&lt;&amp;<span class="lifetime">'a</span> [T]&gt; <span class="kw">for</span> Cow&lt;<span class="lifetime">'a</span>, [T]&gt; {</span></div>
-<div class="src-line" id="236"><a class="line-no" href="#236">236</a><span class="line-code">    <span class="kw">fn</span> from(s: &amp;<span class="lifetime">'a</span> [T]) -&gt; Cow&lt;<span class="lifetime">'a</span>, [T]&gt; {</span></div>
-<div class="src-line" id="237"><a class="line-no" href="#237">237</a><span class="line-code">        Cow::Borrowed(s)</span></div>
+<div class="src-line" id="235"><a class="line-no" href="#235">235</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>: <span class="type">Clone</span>&gt; <span class="kw">crate</span>::convert::<span class="type">From</span>&lt;&amp;<span class="lifetime">'a</span> [<span class="type">T</span>]&gt; <span class="kw-2">for</span> <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, [<span class="type">T</span>]&gt; {</span></div>
+<div class="src-line" id="236"><a class="line-no" href="#236">236</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(s: &amp;<span class="lifetime">'a</span> [<span class="type">T</span>]) -&gt; <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, [<span class="type">T</span>]&gt; {</span></div>
+<div class="src-line" id="237"><a class="line-no" href="#237">237</a><span class="line-code">        <span class="type">Cow</span>::<span class="type">Borrowed</span>(s)</span></div>
 <div class="src-line" id="238"><a class="line-no" href="#238">238</a><span class="line-code">    }</span></div>
 <div class="src-line" id="239"><a class="line-no" href="#239">239</a><span class="line-code">}</span></div>
 <div class="src-line" id="240"><a class="line-no" href="#240">240</a><span class="line-code"></span></div>
-<div class="src-line" id="241"><a class="line-no" href="#241">241</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, T: Clone&gt; <span class="kw">crate</span>::convert::From&lt;&amp;<span class="lifetime">'a</span> Vec&lt;T&gt;&gt; <span class="kw">for</span> Cow&lt;<span class="lifetime">'a</span>, [T]&gt; {</span></div>
-<div class="src-line" id="242"><a class="line-no" href="#242">242</a><span class="line-code">    <span class="kw">fn</span> from(v: &amp;<span class="lifetime">'a</span> Vec&lt;T&gt;) -&gt; Cow&lt;<span class="lifetime">'a</span>, [T]&gt; {</span></div>
-<div class="src-line" id="243"><a class="line-no" href="#243">243</a><span class="line-code">        Cow::Borrowed(v.as_slice())</span></div>
+<div class="src-line" id="241"><a class="line-no" href="#241">241</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>: <span class="type">Clone</span>&gt; <span class="kw">crate</span>::convert::<span class="type">From</span>&lt;&amp;<span class="lifetime">'a</span> <span class="type">Vec</span>&lt;<span class="type">T</span>&gt;&gt; <span class="kw-2">for</span> <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, [<span class="type">T</span>]&gt; {</span></div>
+<div class="src-line" id="242"><a class="line-no" href="#242">242</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(v: &amp;<span class="lifetime">'a</span> <span class="type">Vec</span>&lt;<span class="type">T</span>&gt;) -&gt; <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, [<span class="type">T</span>]&gt; {</span></div>
+<div class="src-line" id="243"><a class="line-no" href="#243">243</a><span class="line-code">        <span class="type">Cow</span>::<span class="type">Borrowed</span>(v.<span class="fn">as_slice</span>())</span></div>
 <div class="src-line" id="244"><a class="line-no" href="#244">244</a><span class="line-code">    }</span></div>
 <div class="src-line" id="245"><a class="line-no" href="#245">245</a><span class="line-code">}</span></div>
 <div class="src-line" id="246"><a class="line-no" href="#246">246</a><span class="line-code"></span></div>
-<div class="src-line" id="247"><a class="line-no" href="#247">247</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, T: Clone&gt; <span class="kw">crate</span>::convert::From&lt;Vec&lt;T&gt;&gt; <span class="kw">for</span> Cow&lt;<span class="lifetime">'a</span>, [T]&gt; {</span></div>
-<div class="src-line" id="248"><a class="line-no" href="#248">248</a><span class="line-code">    <span class="kw">fn</span> from(v: Vec&lt;T&gt;) -&gt; Cow&lt;<span class="lifetime">'a</span>, [T]&gt; {</span></div>
-<div class="src-line" id="249"><a class="line-no" href="#249">249</a><span class="line-code">        Cow::Owned(v)</span></div>
+<div class="src-line" id="247"><a class="line-no" href="#247">247</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>: <span class="type">Clone</span>&gt; <span class="kw">crate</span>::convert::<span class="type">From</span>&lt;<span class="type">Vec</span>&lt;<span class="type">T</span>&gt;&gt; <span class="kw-2">for</span> <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, [<span class="type">T</span>]&gt; {</span></div>
+<div class="src-line" id="248"><a class="line-no" href="#248">248</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(v: <span class="type">Vec</span>&lt;<span class="type">T</span>&gt;) -&gt; <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, [<span class="type">T</span>]&gt; {</span></div>
+<div class="src-line" id="249"><a class="line-no" href="#249">249</a><span class="line-code">        <span class="type">Cow</span>::<span class="type">Owned</span>(v)</span></div>
 <div class="src-line" id="250"><a class="line-no" href="#250">250</a><span class="line-code">    }</span></div>
 <div class="src-line" id="251"><a class="line-no" href="#251">251</a><span class="line-code">}</span></div>
 <div class="src-line" id="252"><a class="line-no" href="#252">252</a><span class="line-code"></span></div>
-<div class="src-line" id="253"><a class="line-no" href="#253">253</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="kw">crate</span>::convert::From&lt;Cow&lt;<span class="lifetime">'a</span>, str&gt;&gt; <span class="kw">for</span> String {</span></div>
-<div class="src-line" id="254"><a class="line-no" href="#254">254</a><span class="line-code">    <span class="kw">fn</span> from(c: Cow&lt;<span class="lifetime">'a</span>, str&gt;) -&gt; String {</span></div>
-<div class="src-line" id="255"><a class="line-no" href="#255">255</a><span class="line-code">        c.into_owned()</span></div>
+<div class="src-line" id="253"><a class="line-no" href="#253">253</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="kw">crate</span>::convert::<span class="type">From</span>&lt;<span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">str</span>&gt;&gt; <span class="kw-2">for</span> <span class="type">String</span> {</span></div>
+<div class="src-line" id="254"><a class="line-no" href="#254">254</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(c: <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">str</span>&gt;) -&gt; <span class="type">String</span> {</span></div>
+<div class="src-line" id="255"><a class="line-no" href="#255">255</a><span class="line-code">        c.<span class="fn">into_owned</span>()</span></div>
 <div class="src-line" id="256"><a class="line-no" href="#256">256</a><span class="line-code">    }</span></div>
 <div class="src-line" id="257"><a class="line-no" href="#257">257</a><span class="line-code">}</span></div>
 <div class="src-line" id="258"><a class="line-no" href="#258">258</a><span class="line-code"></span></div>
-<div class="src-line" id="259"><a class="line-no" href="#259">259</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; Add&lt;&amp;<span class="lifetime">'a</span> str&gt; <span class="kw">for</span> Cow&lt;<span class="lifetime">'a</span>, str&gt; {</span></div>
-<div class="src-line" id="260"><a class="line-no" href="#260">260</a><span class="line-code">    <span class="kw">type</span> Output = Cow&lt;<span class="lifetime">'a</span>, str&gt;;</span></div>
+<div class="src-line" id="259"><a class="line-no" href="#259">259</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="type">Add</span>&lt;&amp;<span class="lifetime">'a</span> <span class="type">str</span>&gt; <span class="kw-2">for</span> <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">str</span>&gt; {</span></div>
+<div class="src-line" id="260"><a class="line-no" href="#260">260</a><span class="line-code">    <span class="kw">type</span> <span class="type">Output</span> = <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">str</span>&gt;;</span></div>
 <div class="src-line" id="261"><a class="line-no" href="#261">261</a><span class="line-code"></span></div>
-<div class="src-line" id="262"><a class="line-no" href="#262">262</a><span class="line-code">    <span class="kw">fn</span> add(<span class="kw-2">self</span>, rhs: &amp;<span class="lifetime">'a</span> str) -&gt; Cow&lt;<span class="lifetime">'a</span>, str&gt; {</span></div>
-<div class="src-line" id="263"><a class="line-no" href="#263">263</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> c = <span class="kw-2">self</span>;</span></div>
+<div class="src-line" id="262"><a class="line-no" href="#262">262</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">add</span>(<span class="kw">self</span>, rhs: &amp;<span class="lifetime">'a</span> <span class="type">str</span>) -&gt; <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">str</span>&gt; {</span></div>
+<div class="src-line" id="263"><a class="line-no" href="#263">263</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> c = <span class="kw">self</span>;</span></div>
 <div class="src-line" id="264"><a class="line-no" href="#264">264</a><span class="line-code">        c += rhs;</span></div>
 <div class="src-line" id="265"><a class="line-no" href="#265">265</a><span class="line-code">        c</span></div>
 <div class="src-line" id="266"><a class="line-no" href="#266">266</a><span class="line-code">    }</span></div>
 <div class="src-line" id="267"><a class="line-no" href="#267">267</a><span class="line-code">}</span></div>
 <div class="src-line" id="268"><a class="line-no" href="#268">268</a><span class="line-code"></span></div>
-<div class="src-line" id="269"><a class="line-no" href="#269">269</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; AddAssign&lt;&amp;<span class="lifetime">'a</span> str&gt; <span class="kw">for</span> Cow&lt;<span class="lifetime">'a</span>, str&gt; {</span></div>
-<div class="src-line" id="270"><a class="line-no" href="#270">270</a><span class="line-code">    <span class="kw">fn</span> add_assign(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>, rhs: &amp;<span class="lifetime">'a</span> str) {</span></div>
-<div class="src-line" id="271"><a class="line-no" href="#271">271</a><span class="line-code">        <span class="kw">if</span> rhs.is_empty() {</span></div>
-<div class="src-line" id="272"><a class="line-no" href="#272">272</a><span class="line-code">            <span class="kw">return</span>;</span></div>
+<div class="src-line" id="269"><a class="line-no" href="#269">269</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="type">AddAssign</span>&lt;&amp;<span class="lifetime">'a</span> <span class="type">str</span>&gt; <span class="kw-2">for</span> <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">str</span>&gt; {</span></div>
+<div class="src-line" id="270"><a class="line-no" href="#270">270</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">add_assign</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, rhs: &amp;<span class="lifetime">'a</span> <span class="type">str</span>) {</span></div>
+<div class="src-line" id="271"><a class="line-no" href="#271">271</a><span class="line-code">        <span class="kw-2">if</span> rhs.<span class="fn">is_empty</span>() {</span></div>
+<div class="src-line" id="272"><a class="line-no" href="#272">272</a><span class="line-code">            <span class="kw-2">return</span>;</span></div>
 <div class="src-line" id="273"><a class="line-no" href="#273">273</a><span class="line-code">        }</span></div>
-<div class="src-line" id="274"><a class="line-no" href="#274">274</a><span class="line-code">        <span class="kw">let</span> s: &amp;str = <span class="kw-2">self</span>;</span></div>
-<div class="src-line" id="275"><a class="line-no" href="#275">275</a><span class="line-code">        <span class="kw">if</span> s.is_empty() {</span></div>
-<div class="src-line" id="276"><a class="line-no" href="#276">276</a><span class="line-code">            *<span class="kw-2">self</span> = Cow::Borrowed(rhs);</span></div>
-<div class="src-line" id="277"><a class="line-no" href="#277">277</a><span class="line-code">            <span class="kw">return</span>;</span></div>
+<div class="src-line" id="274"><a class="line-no" href="#274">274</a><span class="line-code">        <span class="kw">let</span> s: &amp;<span class="type">str</span> = <span class="kw">self</span>;</span></div>
+<div class="src-line" id="275"><a class="line-no" href="#275">275</a><span class="line-code">        <span class="kw-2">if</span> s.<span class="fn">is_empty</span>() {</span></div>
+<div class="src-line" id="276"><a class="line-no" href="#276">276</a><span class="line-code">            *<span class="kw">self</span> = <span class="type">Cow</span>::<span class="type">Borrowed</span>(rhs);</span></div>
+<div class="src-line" id="277"><a class="line-no" href="#277">277</a><span class="line-code">            <span class="kw-2">return</span>;</span></div>
 <div class="src-line" id="278"><a class="line-no" href="#278">278</a><span class="line-code">        }</span></div>
-<div class="src-line" id="279"><a class="line-no" href="#279">279</a><span class="line-code">        <span class="kw-2">self</span>.to_mut().push_str(rhs);</span></div>
+<div class="src-line" id="279"><a class="line-no" href="#279">279</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">to_mut</span>().<span class="fn">push_str</span>(rhs);</span></div>
 <div class="src-line" id="280"><a class="line-no" href="#280">280</a><span class="line-code">    }</span></div>
 <div class="src-line" id="281"><a class="line-no" href="#281">281</a><span class="line-code">}</span></div>
 </div>
 </section>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.8.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.9.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
 </body></html>

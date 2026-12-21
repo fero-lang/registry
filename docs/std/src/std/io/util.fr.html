@@ -14,6 +14,7 @@
 <li><a href="../../../src/std/alloc.fr.html">alloc.fr</a></li>
 <li><a href="../../../src/std/any.fr.html">any.fr</a></li>
 <li><a href="../../../src/std/array.fr.html">array.fr</a></li>
+<li><a href="../../../src/std/bench.fr.html">bench.fr</a></li>
 <li><a href="../../../src/std/borrow.fr.html">borrow.fr</a></li>
 <li><a href="../../../src/std/boxed.fr.html">boxed.fr</a></li>
 <li><a href="../../../src/std/build.fr.html">build.fr</a></li>
@@ -73,6 +74,7 @@
 <li><a href="../../../src/std/num/bits.fr.html">num/bits.fr</a></li>
 <li><a href="../../../src/std/num/ext.fr.html">num/ext.fr</a></li>
 <li><a href="../../../src/std/num/nonzero.fr.html">num/nonzero.fr</a></li>
+<li><a href="../../../src/std/num/wrapping.fr.html">num/wrapping.fr</a></li>
 <li><a href="../../../src/std/ops.fr.html">ops.fr</a></li>
 <li><a href="../../../src/std/option.fr.html">option.fr</a></li>
 <li><a href="../../../src/std/os/mod.fr.html">os/mod.fr</a></li>
@@ -140,108 +142,108 @@
 <div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"></span></div>
 <div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"><span class="kw">use</span> <span class="kw">crate</span>::{</span></div>
 <div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code">    fmt,</span></div>
-<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code">    io::{BufRead, ErrorKind, Read, Result, Write},</span></div>
-<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code">    result::Result::{Err, Ok},</span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code">    io::{<span class="type">BufRead</span>, <span class="type">ErrorKind</span>, <span class="type">Read</span>, <span class="type">Result</span>, <span class="type">Write</span>},</span></div>
+<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code">    result::<span class="type">Result</span>::{<span class="type">Err</span>, <span class="type">Ok</span>},</span></div>
 <div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code">};</span></div>
 <div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code"></span></div>
 <div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code"><span class="doccomment">/// Copies everything from reader to writer: how many bytes.</span></span></div>
-<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> copy&lt;R: Read + ?<span class="kw">crate</span>::marker::Sized, W: Write + ?<span class="kw">crate</span>::marker::Sized&gt;(</span></div>
-<div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code">    reader: &amp;<span class="kw">mut</span> R,</span></div>
-<div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code">    writer: &amp;<span class="kw">mut</span> W,</span></div>
-<div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code">) -&gt; Result&lt;u64&gt; {</span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">copy</span>&lt;<span class="type">R</span>: <span class="type">Read</span> + ?<span class="kw">crate</span>::marker::<span class="type">Sized</span>, <span class="type">W</span>: <span class="type">Write</span> + ?<span class="kw">crate</span>::marker::<span class="type">Sized</span>&gt;(</span></div>
+<div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code">    reader: &amp;<span class="kw">mut</span> <span class="type">R</span>,</span></div>
+<div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code">    writer: &amp;<span class="kw">mut</span> <span class="type">W</span>,</span></div>
+<div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code">) -&gt; <span class="type">Result</span>&lt;<span class="type">u64</span>&gt; {</span></div>
 <div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> buf = [<span class="number">0u8</span>; <span class="number">8192</span>];</span></div>
-<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> n: u64 = <span class="number">0</span>;</span></div>
-<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code">    <span class="kw">loop</span> {</span></div>
-<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code">        <span class="kw">let</span> k = <span class="kw">match</span> reader.read(&amp;<span class="kw">mut</span> buf) {</span></div>
-<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code">            Ok(<span class="number">0</span>) =&gt; <span class="kw">return</span> Ok(n),</span></div>
-<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code">            Ok(k) =&gt; k,</span></div>
-<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code">            Err(e) =&gt; {</span></div>
-<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code">                <span class="kw">if</span> e.kind() == ErrorKind::Interrupted {</span></div>
-<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code">                    <span class="kw">continue</span>;</span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> n: <span class="type">u64</span> = <span class="number">0</span>;</span></div>
+<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code">    <span class="kw-2">loop</span> {</span></div>
+<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code">        <span class="kw">let</span> k = <span class="kw-2">match</span> reader.<span class="fn">read</span>(&amp;<span class="kw">mut</span> buf) {</span></div>
+<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code">            <span class="type">Ok</span>(<span class="number">0</span>) =&gt; <span class="kw-2">return</span> <span class="type">Ok</span>(n),</span></div>
+<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code">            <span class="type">Ok</span>(k) =&gt; k,</span></div>
+<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code">            <span class="type">Err</span>(e) =&gt; {</span></div>
+<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code">                <span class="kw-2">if</span> e.<span class="fn">kind</span>() == <span class="type">ErrorKind</span>::<span class="type">Interrupted</span> {</span></div>
+<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code">                    <span class="kw-2">continue</span>;</span></div>
 <div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code">                }</span></div>
-<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code">                <span class="kw">return</span> Err(e);</span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code">                <span class="kw-2">return</span> <span class="type">Err</span>(e);</span></div>
 <div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code">            }</span></div>
 <div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code">        };</span></div>
-<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code">        writer.write_all(&amp;buf[..k])?;</span></div>
-<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code">        n += k <span class="kw">as</span> u64;</span></div>
+<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code">        writer.<span class="fn">write_all</span>(&amp;buf[..k])?;</span></div>
+<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code">        n += k <span class="kw">as</span> <span class="type">u64</span>;</span></div>
 <div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code">    }</span></div>
 <div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code">}</span></div>
 <div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code"></span></div>
 <div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code"><span class="doccomment">/// A reader at its end, a writer that takes everything.</span></span></div>
 <div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code"><span class="attr">#[derive(Clone, Copy, Debug, Default)]</span></span></div>
-<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> Empty;</span></div>
+<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">Empty</span>;</span></div>
 <div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code"></span></div>
-<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code"><span class="kw">pub</span> <span class="kw">const</span> <span class="kw">fn</span> empty() -&gt; Empty {</span></div>
-<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code">    Empty</span></div>
+<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code"><span class="kw">pub</span> <span class="kw">const</span> <span class="kw">fn</span> <span class="fn">empty</span>() -&gt; <span class="type">Empty</span> {</span></div>
+<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code">    <span class="type">Empty</span></span></div>
 <div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code">}</span></div>
 <div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code"></span></div>
-<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code"><span class="kw">impl</span> Read <span class="kw">for</span> Empty {</span></div>
-<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code">    <span class="kw">fn</span> read(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>, _buf: &amp;<span class="kw">mut</span> [u8]) -&gt; Result&lt;usize&gt; {</span></div>
-<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code">        Ok(<span class="number">0</span>)</span></div>
+<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code"><span class="kw">impl</span> <span class="type">Read</span> <span class="kw-2">for</span> <span class="type">Empty</span> {</span></div>
+<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">read</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, _buf: &amp;<span class="kw">mut</span> [<span class="type">u8</span>]) -&gt; <span class="type">Result</span>&lt;<span class="type">usize</span>&gt; {</span></div>
+<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code">        <span class="type">Ok</span>(<span class="number">0</span>)</span></div>
 <div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code">    }</span></div>
 <div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code">}</span></div>
 <div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code"></span></div>
-<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code"><span class="kw">impl</span> BufRead <span class="kw">for</span> Empty {</span></div>
-<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code">    <span class="kw">fn</span> fill_buf(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) -&gt; Result&lt;&amp;[u8]&gt; {</span></div>
-<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code">        Ok(<span class="string">b&quot;&quot;</span>)</span></div>
+<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code"><span class="kw">impl</span> <span class="type">BufRead</span> <span class="kw-2">for</span> <span class="type">Empty</span> {</span></div>
+<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fill_buf</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Result</span>&lt;&amp;[<span class="type">u8</span>]&gt; {</span></div>
+<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code">        <span class="type">Ok</span>(<span class="string">b&quot;&quot;</span>)</span></div>
 <div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code">    }</span></div>
 <div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code"></span></div>
-<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code">    <span class="kw">fn</span> consume(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>, _amt: usize) {}</span></div>
+<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">consume</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, _amt: <span class="type">usize</span>) {}</span></div>
 <div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code">}</span></div>
 <div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code"></span></div>
-<div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code"><span class="kw">impl</span> Write <span class="kw">for</span> Empty {</span></div>
-<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code">    <span class="kw">fn</span> write(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>, buf: &amp;[u8]) -&gt; Result&lt;usize&gt; {</span></div>
-<div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code">        Ok(buf.len())</span></div>
+<div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code"><span class="kw">impl</span> <span class="type">Write</span> <span class="kw-2">for</span> <span class="type">Empty</span> {</span></div>
+<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">write</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, buf: &amp;[<span class="type">u8</span>]) -&gt; <span class="type">Result</span>&lt;<span class="type">usize</span>&gt; {</span></div>
+<div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code">        <span class="type">Ok</span>(buf.<span class="fn">len</span>())</span></div>
 <div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code">    }</span></div>
 <div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code"></span></div>
-<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code">    <span class="kw">fn</span> flush(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) -&gt; Result&lt;()&gt; {</span></div>
-<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code">        Ok(())</span></div>
+<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">flush</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Result</span>&lt;()&gt; {</span></div>
+<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code">        <span class="type">Ok</span>(())</span></div>
 <div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code">    }</span></div>
 <div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code">}</span></div>
 <div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code"></span></div>
 <div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code"><span class="doccomment">/// A writer that takes everything (and keeps nothing).</span></span></div>
 <div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code"><span class="attr">#[derive(Clone, Copy, Debug, Default)]</span></span></div>
-<div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> Sink;</span></div>
+<div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">Sink</span>;</span></div>
 <div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code"></span></div>
-<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code"><span class="kw">pub</span> <span class="kw">const</span> <span class="kw">fn</span> sink() -&gt; Sink {</span></div>
-<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code">    Sink</span></div>
+<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code"><span class="kw">pub</span> <span class="kw">const</span> <span class="kw">fn</span> <span class="fn">sink</span>() -&gt; <span class="type">Sink</span> {</span></div>
+<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code">    <span class="type">Sink</span></span></div>
 <div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code">}</span></div>
 <div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code"></span></div>
-<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code"><span class="kw">impl</span> Write <span class="kw">for</span> Sink {</span></div>
-<div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code">    <span class="kw">fn</span> write(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>, buf: &amp;[u8]) -&gt; Result&lt;usize&gt; {</span></div>
-<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code">        Ok(buf.len())</span></div>
+<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code"><span class="kw">impl</span> <span class="type">Write</span> <span class="kw-2">for</span> <span class="type">Sink</span> {</span></div>
+<div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">write</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, buf: &amp;[<span class="type">u8</span>]) -&gt; <span class="type">Result</span>&lt;<span class="type">usize</span>&gt; {</span></div>
+<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code">        <span class="type">Ok</span>(buf.<span class="fn">len</span>())</span></div>
 <div class="src-line" id="75"><a class="line-no" href="#75">75</a><span class="line-code">    }</span></div>
 <div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code"></span></div>
-<div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code">    <span class="kw">fn</span> flush(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) -&gt; Result&lt;()&gt; {</span></div>
-<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code">        Ok(())</span></div>
+<div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">flush</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Result</span>&lt;()&gt; {</span></div>
+<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code">        <span class="type">Ok</span>(())</span></div>
 <div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code">    }</span></div>
 <div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code">}</span></div>
 <div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code"></span></div>
 <div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code"><span class="doccomment">/// A reader of one byte for ever.</span></span></div>
-<div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> Repeat {</span></div>
-<div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code">    byte: u8,</span></div>
+<div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">Repeat</span> {</span></div>
+<div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code">    byte: <span class="type">u8</span>,</span></div>
 <div class="src-line" id="85"><a class="line-no" href="#85">85</a><span class="line-code">}</span></div>
 <div class="src-line" id="86"><a class="line-no" href="#86">86</a><span class="line-code"></span></div>
-<div class="src-line" id="87"><a class="line-no" href="#87">87</a><span class="line-code"><span class="kw">pub</span> <span class="kw">const</span> <span class="kw">fn</span> repeat(byte: u8) -&gt; Repeat {</span></div>
-<div class="src-line" id="88"><a class="line-no" href="#88">88</a><span class="line-code">    Repeat { byte }</span></div>
+<div class="src-line" id="87"><a class="line-no" href="#87">87</a><span class="line-code"><span class="kw">pub</span> <span class="kw">const</span> <span class="kw">fn</span> <span class="fn">repeat</span>(byte: <span class="type">u8</span>) -&gt; <span class="type">Repeat</span> {</span></div>
+<div class="src-line" id="88"><a class="line-no" href="#88">88</a><span class="line-code">    <span class="type">Repeat</span> { byte }</span></div>
 <div class="src-line" id="89"><a class="line-no" href="#89">89</a><span class="line-code">}</span></div>
 <div class="src-line" id="90"><a class="line-no" href="#90">90</a><span class="line-code"></span></div>
-<div class="src-line" id="91"><a class="line-no" href="#91">91</a><span class="line-code"><span class="kw">impl</span> Read <span class="kw">for</span> Repeat {</span></div>
-<div class="src-line" id="92"><a class="line-no" href="#92">92</a><span class="line-code">    <span class="kw">fn</span> read(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>, buf: &amp;<span class="kw">mut</span> [u8]) -&gt; Result&lt;usize&gt; {</span></div>
-<div class="src-line" id="93"><a class="line-no" href="#93">93</a><span class="line-code">        <span class="kw">for</span> b <span class="kw">in</span> buf.iter_mut() {</span></div>
-<div class="src-line" id="94"><a class="line-no" href="#94">94</a><span class="line-code">            *b = <span class="kw-2">self</span>.byte;</span></div>
+<div class="src-line" id="91"><a class="line-no" href="#91">91</a><span class="line-code"><span class="kw">impl</span> <span class="type">Read</span> <span class="kw-2">for</span> <span class="type">Repeat</span> {</span></div>
+<div class="src-line" id="92"><a class="line-no" href="#92">92</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">read</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, buf: &amp;<span class="kw">mut</span> [<span class="type">u8</span>]) -&gt; <span class="type">Result</span>&lt;<span class="type">usize</span>&gt; {</span></div>
+<div class="src-line" id="93"><a class="line-no" href="#93">93</a><span class="line-code">        <span class="kw-2">for</span> b <span class="kw-2">in</span> buf.<span class="fn">iter_mut</span>() {</span></div>
+<div class="src-line" id="94"><a class="line-no" href="#94">94</a><span class="line-code">            *b = <span class="kw">self</span>.byte;</span></div>
 <div class="src-line" id="95"><a class="line-no" href="#95">95</a><span class="line-code">        }</span></div>
-<div class="src-line" id="96"><a class="line-no" href="#96">96</a><span class="line-code">        Ok(buf.len())</span></div>
+<div class="src-line" id="96"><a class="line-no" href="#96">96</a><span class="line-code">        <span class="type">Ok</span>(buf.<span class="fn">len</span>())</span></div>
 <div class="src-line" id="97"><a class="line-no" href="#97">97</a><span class="line-code">    }</span></div>
 <div class="src-line" id="98"><a class="line-no" href="#98">98</a><span class="line-code">}</span></div>
 <div class="src-line" id="99"><a class="line-no" href="#99">99</a><span class="line-code"></span></div>
-<div class="src-line" id="100"><a class="line-no" href="#100">100</a><span class="line-code"><span class="kw">impl</span> fmt::Debug <span class="kw">for</span> Repeat {</span></div>
-<div class="src-line" id="101"><a class="line-no" href="#101">101</a><span class="line-code">    <span class="kw">fn</span> fmt(&amp;<span class="kw-2">self</span>, f: &amp;<span class="kw">mut</span> fmt::Formatter) -&gt; fmt::Result {</span></div>
-<div class="src-line" id="102"><a class="line-no" href="#102">102</a><span class="line-code">        f.write_str(<span class="string">&quot;Repeat { .. }&quot;</span>)</span></div>
+<div class="src-line" id="100"><a class="line-no" href="#100">100</a><span class="line-code"><span class="kw">impl</span> fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">Repeat</span> {</span></div>
+<div class="src-line" id="101"><a class="line-no" href="#101">101</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
+<div class="src-line" id="102"><a class="line-no" href="#102">102</a><span class="line-code">        f.<span class="fn">write_str</span>(<span class="string">&quot;Repeat { .. }&quot;</span>)</span></div>
 <div class="src-line" id="103"><a class="line-no" href="#103">103</a><span class="line-code">    }</span></div>
 <div class="src-line" id="104"><a class="line-no" href="#104">104</a><span class="line-code">}</span></div>
 </div>
 </section>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.8.0" data-fero-registry-depth="3" src="../../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.9.0" data-fero-registry-depth="3" src="../../../../versions.js"></script>
 </body></html>

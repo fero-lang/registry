@@ -30,22 +30,22 @@ gzip member (RFC 1952) when read from. <a href="../../compress/read/struct.GzEnc
 default header; use <a href="../../compress/struct.GzBuilder.html#method.read"><code>crate::GzBuilder::read</code></a> for a custom
 one.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::Read;
+<pre class="fero"><code><span class="kw">use</span> std::io::<span class="type">Read</span>;
 <span class="kw">use</span> compress::{
-        Compression,
-        read::{GzDecoder, GzEncoder},
+        <span class="type">Compression</span>,
+        read::{<span class="type">GzDecoder</span>, <span class="type">GzEncoder</span>},
     };
 
-<span class="kw">let</span> <span class="kw">mut</span> e = GzEncoder::new(&amp;<span class="string">b&quot;Hello World&quot;</span>[..], Compression::<span class="kw">default</span>());
-<span class="kw">let</span> <span class="kw">mut</span> gz = Vec::new();
-e.read_to_end(&amp;<span class="kw">mut</span> gz).unwrap();
-<span class="macro">assert_eq</span>!(&amp;gz[<span class="number">0</span>..<span class="number">2</span>], <span class="string">b&quot;\x1f\x8b&quot;</span>);
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">GzEncoder</span>::<span class="fn">new</span>(&amp;<span class="string">b&quot;Hello World&quot;</span>[..], <span class="type">Compression</span>::<span class="fn">default</span>());
+<span class="kw">let</span> <span class="kw">mut</span> gz = <span class="type">Vec</span>::<span class="fn">new</span>();
+e.<span class="fn">read_to_end</span>(&amp;<span class="kw">mut</span> gz).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(&amp;gz[<span class="number">0</span>..<span class="number">2</span>], <span class="string">b&quot;</span><span class="escape">\x1f\x8b</span><span class="string">&quot;</span>);
 
-<span class="kw">let</span> <span class="kw">mut</span> s = String::new();
-GzDecoder::new(gz.as_slice())
-    .read_to_string(&amp;<span class="kw">mut</span> s)
-    .unwrap();
-<span class="macro">assert_eq</span>!(s, <span class="string">&quot;Hello World&quot;</span>);</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> s = <span class="type">String</span>::<span class="fn">new</span>();
+<span class="type">GzDecoder</span>::<span class="fn">new</span>(gz.<span class="fn">as_slice</span>())
+    .<span class="fn">read_to_string</span>(&amp;<span class="kw">mut</span> s)
+    .<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(s, <span class="string">&quot;Hello World&quot;</span>);</code></pre>
 </div>
 <h2 id="implementations" class="section">Implementations</h2>
 <details class="impl" open><summary><a class="src" href="../../src/compress/lib.fr.html#1382">source</a><h3 class="code-header"><span class="kw">impl</span>&lt;R: <a class="trait" href="../../../../std/std/io/trait.Read.html" title="trait std::std::io::Read">Read</a>&gt; <a class="struct" href="../../compress/read/struct.GzEncoder.html" title="struct compress::compress::read::GzEncoder">GzEncoder</a>&lt;R&gt;</h3></summary>
@@ -55,14 +55,14 @@ GzDecoder::new(gz.as_slice())
 given stream and emit a gzip member compressed at <code>level</code>, with a
 default header (no file name, mtime 0, operating system 255).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::Read;
-<span class="kw">use</span> compress::{Compression, read::GzEncoder};
+<pre class="fero"><code><span class="kw">use</span> std::io::<span class="type">Read</span>;
+<span class="kw">use</span> compress::{<span class="type">Compression</span>, read::<span class="type">GzEncoder</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> e = GzEncoder::new(&amp;<span class="string">b&quot;abc&quot;</span>[..], Compression::<span class="kw">default</span>());
-<span class="kw">let</span> <span class="kw">mut</span> gz = Vec::new();
-e.read_to_end(&amp;<span class="kw">mut</span> gz).unwrap();
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">GzEncoder</span>::<span class="fn">new</span>(&amp;<span class="string">b&quot;abc&quot;</span>[..], <span class="type">Compression</span>::<span class="fn">default</span>());
+<span class="kw">let</span> <span class="kw">mut</span> gz = <span class="type">Vec</span>::<span class="fn">new</span>();
+e.<span class="fn">read_to_end</span>(&amp;<span class="kw">mut</span> gz).<span class="fn">unwrap</span>();
 <span class="comment">// The trailer: CRC-32 of &quot;abc&quot; (0x352441c2) and the length, little-endian.</span>
-<span class="macro">assert_eq</span>!(&amp;gz[gz.len() - <span class="number">8</span>..], <span class="string">b&quot;\xc2\x41\x24\x35\x03\x00\x00\x00&quot;</span>);</code></pre>
+<span class="macro">assert_eq!</span>(&amp;gz[gz.<span class="fn">len</span>() - <span class="number">8</span>..], <span class="string">b&quot;</span><span class="escape">\xc2\x41\x24\x35\x03\x00\x00\x00</span><span class="string">&quot;</span>);</code></pre>
 </div>
 <section id="method.get_ref" class="method"><a href="#method.get_ref" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_ref">get_ref</a>(&amp;<span class="kw">self</span>) -&gt; &amp;R</h4><a class="src" href="../../src/compress/lib.fr.html#1404">source</a></section>
 <div class="docblock"><p>Acquires a reference to the underlying reader.</p>

@@ -27,22 +27,22 @@ in this struct.</p>
 compressing it, 1 is the fastest, 9 compresses the most. The default
 (<a href="../compress/struct.Compression.html#method.default"><code>Compression::default</code></a>) is 6, as zlib's. Levels above 9 compress as 9.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::Write;
-<span class="kw">use</span> compress::{Compression, write::ZlibEncoder};
+<pre class="fero"><code><span class="kw">use</span> std::io::<span class="type">Write</span>;
+<span class="kw">use</span> compress::{<span class="type">Compression</span>, write::<span class="type">ZlibEncoder</span>};
 
 <span class="kw">let</span> data = <span class="string">b&quot;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&quot;</span>;
 
-<span class="kw">let</span> <span class="kw">mut</span> stored = ZlibEncoder::new(Vec::new(), Compression::none());
-stored.write_all(data).unwrap();
-<span class="kw">let</span> stored = stored.finish().unwrap();
+<span class="kw">let</span> <span class="kw">mut</span> stored = <span class="type">ZlibEncoder</span>::<span class="fn">new</span>(<span class="type">Vec</span>::<span class="fn">new</span>(), <span class="type">Compression</span>::<span class="fn">none</span>());
+stored.<span class="fn">write_all</span>(data).<span class="fn">unwrap</span>();
+<span class="kw">let</span> stored = stored.<span class="fn">finish</span>().<span class="fn">unwrap</span>();
 
-<span class="kw">let</span> <span class="kw">mut</span> best = ZlibEncoder::new(Vec::new(), Compression::best());
-best.write_all(data).unwrap();
-<span class="kw">let</span> best = best.finish().unwrap();
+<span class="kw">let</span> <span class="kw">mut</span> best = <span class="type">ZlibEncoder</span>::<span class="fn">new</span>(<span class="type">Vec</span>::<span class="fn">new</span>(), <span class="type">Compression</span>::<span class="fn">best</span>());
+best.<span class="fn">write_all</span>(data).<span class="fn">unwrap</span>();
+<span class="kw">let</span> best = best.<span class="fn">finish</span>().<span class="fn">unwrap</span>();
 
 <span class="comment">// Stored data is larger than the input; compressed data much smaller.</span>
-<span class="macro">assert</span>!(stored.len() &gt; data.len());
-<span class="macro">assert</span>!(best.len() &lt; data.len() / <span class="number">2</span>);</code></pre>
+<span class="macro">assert!</span>(stored.<span class="fn">len</span>() &gt; data.<span class="fn">len</span>());
+<span class="macro">assert!</span>(best.<span class="fn">len</span>() &lt; data.<span class="fn">len</span>() / <span class="number">2</span>);</code></pre>
 </div>
 <h2 id="implementations" class="section">Implementations</h2>
 <details class="impl" open><summary><a class="src" href="../src/compress/lib.fr.html#148">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../compress/struct.Compression.html" title="struct compress::compress::Compression">Compression</a></h3></summary>
@@ -51,39 +51,39 @@ best.write_all(data).unwrap();
 <div class="docblock"><p>Creates a new compression level from an integer, 0 to 9 (higher
 values compress as 9).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> compress::Compression;
+<pre class="fero"><code><span class="kw">use</span> compress::<span class="type">Compression</span>;
 
-<span class="macro">assert_eq</span>!(Compression::new(<span class="number">9</span>), Compression::best());
-<span class="macro">assert_eq</span>!(Compression::new(<span class="number">5</span>).level(), <span class="number">5</span>);</code></pre>
+<span class="macro">assert_eq!</span>(<span class="type">Compression</span>::<span class="fn">new</span>(<span class="number">9</span>), <span class="type">Compression</span>::<span class="fn">best</span>());
+<span class="macro">assert_eq!</span>(<span class="type">Compression</span>::<span class="fn">new</span>(<span class="number">5</span>).<span class="fn">level</span>(), <span class="number">5</span>);</code></pre>
 </div>
 <section id="method.none" class="method"><a href="#method.none" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">const</span> <span class="kw">fn</span> <a class="fn" href="#method.none">none</a>() -&gt; <a class="struct" href="../compress/struct.Compression.html" title="struct compress::compress::Compression">Compression</a></h4><a class="src" href="../src/compress/lib.fr.html#174">source</a></section>
 <div class="docblock"><p>No compression: the data is stored in DEFLATE's stored blocks
 (level 0).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> compress::Compression;
+<pre class="fero"><code><span class="kw">use</span> compress::<span class="type">Compression</span>;
 
-<span class="macro">assert_eq</span>!(Compression::none().level(), <span class="number">0</span>);</code></pre>
+<span class="macro">assert_eq!</span>(<span class="type">Compression</span>::<span class="fn">none</span>().<span class="fn">level</span>(), <span class="number">0</span>);</code></pre>
 </div>
 <section id="method.fast" class="method"><a href="#method.fast" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">const</span> <span class="kw">fn</span> <a class="fn" href="#method.fast">fast</a>() -&gt; <a class="struct" href="../compress/struct.Compression.html" title="struct compress::compress::Compression">Compression</a></h4><a class="src" href="../src/compress/lib.fr.html#187">source</a></section>
 <div class="docblock"><p>Optimizes for speed (level 1).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> compress::Compression;
+<pre class="fero"><code><span class="kw">use</span> compress::<span class="type">Compression</span>;
 
-<span class="macro">assert_eq</span>!(Compression::fast().level(), <span class="number">1</span>);</code></pre>
+<span class="macro">assert_eq!</span>(<span class="type">Compression</span>::<span class="fn">fast</span>().<span class="fn">level</span>(), <span class="number">1</span>);</code></pre>
 </div>
 <section id="method.best" class="method"><a href="#method.best" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">const</span> <span class="kw">fn</span> <a class="fn" href="#method.best">best</a>() -&gt; <a class="struct" href="../compress/struct.Compression.html" title="struct compress::compress::Compression">Compression</a></h4><a class="src" href="../src/compress/lib.fr.html#200">source</a></section>
 <div class="docblock"><p>Optimizes for size (level 9).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> compress::Compression;
+<pre class="fero"><code><span class="kw">use</span> compress::<span class="type">Compression</span>;
 
-<span class="macro">assert_eq</span>!(Compression::best().level(), <span class="number">9</span>);</code></pre>
+<span class="macro">assert_eq!</span>(<span class="type">Compression</span>::<span class="fn">best</span>().<span class="fn">level</span>(), <span class="number">9</span>);</code></pre>
 </div>
 <section id="method.level" class="method"><a href="#method.level" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">const</span> <span class="kw">fn</span> <a class="fn" href="#method.level">level</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u32</span></h4><a class="src" href="../src/compress/lib.fr.html#213">source</a></section>
 <div class="docblock"><p>Returns the integer level of this compression setting.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> compress::Compression;
+<pre class="fero"><code><span class="kw">use</span> compress::<span class="type">Compression</span>;
 
-<span class="macro">assert_eq</span>!(Compression::<span class="kw">default</span>().level(), <span class="number">6</span>);</code></pre>
+<span class="macro">assert_eq!</span>(<span class="type">Compression</span>::<span class="fn">default</span>().<span class="fn">level</span>(), <span class="number">6</span>);</code></pre>
 </div>
 </div></details>
 <h2 id="trait-implementations" class="section">Trait Implementations</h2>

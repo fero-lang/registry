@@ -28,13 +28,13 @@
 <code>backslash_escape: true</code>, <code>case_insensitive: false</code>) or
 <a href="../glob/struct.Glob.html#method.with_options"><code>Glob::with_options</code></a> to customize matching behavior.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> glob::Glob;
+<pre class="fero"><code><span class="kw">use</span> glob::<span class="type">Glob</span>;
 
-<span class="kw">let</span> glob = Glob::new(<span class="string">&quot;src/**/*.fr&quot;</span>).unwrap();
-<span class="macro">assert_eq</span>!(glob.as_str(), <span class="string">&quot;src/**/*.fr&quot;</span>);
-<span class="macro">assert</span>!(glob.is_match(<span class="string">&quot;src/lib.fr&quot;</span>));
-<span class="macro">assert</span>!(glob.is_match(<span class="string">&quot;src/parser/ast.fr&quot;</span>));
-<span class="macro">assert</span>!(!glob.is_match(<span class="string">&quot;tests/lib.fr&quot;</span>));</code></pre>
+<span class="kw">let</span> glob = <span class="type">Glob</span>::<span class="fn">new</span>(<span class="string">&quot;src/**/*.fr&quot;</span>).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(glob.<span class="fn">as_str</span>(), <span class="string">&quot;src/**/*.fr&quot;</span>);
+<span class="macro">assert!</span>(glob.<span class="fn">is_match</span>(<span class="string">&quot;src/lib.fr&quot;</span>));
+<span class="macro">assert!</span>(glob.<span class="fn">is_match</span>(<span class="string">&quot;src/parser/ast.fr&quot;</span>));
+<span class="macro">assert!</span>(!glob.<span class="fn">is_match</span>(<span class="string">&quot;tests/lib.fr&quot;</span>));</code></pre>
 </div>
 <h2 id="implementations" class="section">Implementations</h2>
 <details class="impl" open><summary><a class="src" href="../src/glob/lib.fr.html#93">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../glob/struct.Glob.html" title="struct glob::glob::Glob">Glob</a></h3></summary>
@@ -49,17 +49,17 @@ backslash escape.</p>
 <section id="method.with_options" class="method"><a href="#method.with_options" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.with_options">with_options</a>(pattern: &amp;<span class="primitive">str</span>, opts: <a class="struct" href="../glob/struct.GlobOptions.html" title="struct glob::glob::ast::GlobOptions">GlobOptions</a>) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<a class="struct" href="../glob/struct.Glob.html" title="struct glob::glob::Glob">Glob</a>, <a class="struct" href="../glob/struct.Error.html" title="struct glob::glob::error::Error">Error</a>&gt;</h4><a class="src" href="../src/glob/lib.fr.html#121">source</a></section>
 <div class="docblock"><p>Compiles a glob pattern with explicit <a href="../glob/struct.GlobOptions.html"><code>GlobOptions</code></a>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> glob::{Glob, GlobOptions};
+<pre class="fero"><code><span class="kw">use</span> glob::{<span class="type">Glob</span>, <span class="type">GlobOptions</span>};
 
-<span class="kw">let</span> g = Glob::with_options(
+<span class="kw">let</span> g = <span class="type">Glob</span>::<span class="fn">with_options</span>(
     <span class="string">&quot;*.md&quot;</span>,
-    GlobOptions {
-        case_insensitive: <span class="kw-2">true</span>,
-        ..GlobOptions::<span class="kw">default</span>()
+    <span class="type">GlobOptions</span> {
+        case_insensitive: <span class="constant">true</span>,
+        ..<span class="type">GlobOptions</span>::<span class="fn">default</span>()
     },
 )
-.unwrap();
-<span class="macro">assert</span>!(g.is_match(<span class="string">&quot;README.MD&quot;</span>));</code></pre>
+.<span class="fn">unwrap</span>();
+<span class="macro">assert!</span>(g.<span class="fn">is_match</span>(<span class="string">&quot;README.MD&quot;</span>));</code></pre>
 </div>
 <section id="method.as_str" class="method"><a href="#method.as_str" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.as_str">as_str</a>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="primitive">str</span></h4><a class="src" href="../src/glob/lib.fr.html#131">source</a></section>
 <div class="docblock"><p>Returns the original glob pattern string.</p>
@@ -71,12 +71,12 @@ backslash escape.</p>
 <section id="method.is_match_path" class="method"><a href="#method.is_match_path" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.is_match_path">is_match_path</a>(&amp;<span class="kw">self</span>, path: &amp;<a class="struct" href="../../../std/std/path/struct.Path.html" title="struct std::std::path::Path">Path</a>) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../src/glob/lib.fr.html#154">source</a></section>
 <div class="docblock"><p>Returns <code>true</code> if <code>path</code> matches this glob pattern.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::path::Path;
+<pre class="fero"><code><span class="kw">use</span> std::path::<span class="type">Path</span>;
 
-<span class="kw">use</span> glob::Glob;
+<span class="kw">use</span> glob::<span class="type">Glob</span>;
 
-<span class="kw">let</span> g = Glob::new(<span class="string">&quot;src/*.fr&quot;</span>).unwrap();
-<span class="macro">assert</span>!(g.is_match_path(Path::new(<span class="string">&quot;src/main.fr&quot;</span>)));</code></pre>
+<span class="kw">let</span> g = <span class="type">Glob</span>::<span class="fn">new</span>(<span class="string">&quot;src/*.fr&quot;</span>).<span class="fn">unwrap</span>();
+<span class="macro">assert!</span>(g.<span class="fn">is_match_path</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;src/main.fr&quot;</span>)));</code></pre>
 </div>
 <section id="method.is_match_bytes" class="method"><a href="#method.is_match_bytes" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.is_match_bytes">is_match_bytes</a>(&amp;<span class="kw">self</span>, path: &amp;[<span class="primitive">u8</span>]) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../src/glob/lib.fr.html#161">source</a></section>
 <div class="docblock"><p>Returns <code>true</code> if the raw byte path matches this glob pattern.</p>

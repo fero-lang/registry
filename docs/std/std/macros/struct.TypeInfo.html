@@ -31,20 +31,20 @@ is one variant), and helpers that make the code derives usually need:
 <a href="../../std/macros/struct.TypeInfo.html#method.each_construct"><code>each_construct</code></a>,
 <a href="../../std/macros/struct.TypeInfo.html#method.each_pair"><code>each_pair</code></a>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::macros::TypeInfo;
+<pre class="fero"><code><span class="kw">use</span> std::macros::<span class="type">TypeInfo</span>;
 
-<span class="kw">struct</span> Point&lt;T: Clone&gt; {
-    <span class="kw">pub</span> x: T,
-    y: T,
+<span class="kw">struct</span> <span class="type">Point</span>&lt;<span class="type">T</span>: <span class="type">Clone</span>&gt; {
+    <span class="kw">pub</span> x: <span class="type">T</span>,
+    y: <span class="type">T</span>,
 }
 
-<span class="kw">let</span> t = TypeInfo::of::&lt;Point&lt;i32&gt;&gt;();
-<span class="macro">assert_eq</span>!(t.name().as_str(), <span class="string">&quot;Point&quot;</span>);
-<span class="macro">assert</span>!(!t.is_enum());
-<span class="macro">assert_eq</span>!(t.generics().params[<span class="number">0</span>].name.as_str(), <span class="string">&quot;T&quot;</span>);
-<span class="macro">assert_eq</span>!(t.generics().params[<span class="number">0</span>].bounds.as_str(), <span class="string">&quot;Clone&quot;</span>);
-<span class="macro">assert_eq</span>!(t.fields().len(), <span class="number">2</span>);
-<span class="macro">assert_eq</span>!(t.self_type().text(), <span class="string">&quot;Point&lt;T&gt;&quot;</span>);</code></pre>
+<span class="kw">let</span> t = <span class="type">TypeInfo</span>::of::&lt;<span class="type">Point</span>&lt;<span class="type">i32</span>&gt;&gt;();
+<span class="macro">assert_eq!</span>(t.<span class="fn">name</span>().<span class="fn">as_str</span>(), <span class="string">&quot;Point&quot;</span>);
+<span class="macro">assert!</span>(!t.<span class="fn">is_enum</span>());
+<span class="macro">assert_eq!</span>(t.<span class="fn">generics</span>().params[<span class="number">0</span>].name.<span class="fn">as_str</span>(), <span class="string">&quot;T&quot;</span>);
+<span class="macro">assert_eq!</span>(t.<span class="fn">generics</span>().params[<span class="number">0</span>].bounds.<span class="fn">as_str</span>(), <span class="string">&quot;Clone&quot;</span>);
+<span class="macro">assert_eq!</span>(t.<span class="fn">fields</span>().<span class="fn">len</span>(), <span class="number">2</span>);
+<span class="macro">assert_eq!</span>(t.<span class="fn">self_type</span>().<span class="fn">text</span>(), <span class="string">&quot;Point&lt;T&gt;&quot;</span>);</code></pre>
 </div>
 <h2 id="implementations" class="section">Implementations</h2>
 <details class="impl" open><summary><a class="src" href="../../src/std/macros.fr.html#1383">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../../std/macros/struct.TypeInfo.html" title="struct std::std::macros::TypeInfo">TypeInfo</a></h3></summary>
@@ -120,15 +120,15 @@ position in the declaration (<code>0</code> for a struct).</p>
 <div class="docblock"><p>Returns <code>impl&lt;...&gt; trait_path for Self&lt;...&gt; where ... { items }</code>,
 adding a bound for <code>trait_path</code> on every type parameter.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::macros::{TypeInfo, <span class="kw">quote</span>};
+<pre class="fero"><code><span class="kw">use</span> std::macros::{<span class="type">TypeInfo</span>, quote};
 
-<span class="kw">struct</span> Wrapper&lt;T&gt; {
-    inner: T,
+<span class="kw">struct</span> <span class="type">Wrapper</span>&lt;<span class="type">T</span>&gt; {
+    inner: <span class="type">T</span>,
 }
 
-<span class="kw">let</span> t = TypeInfo::of::&lt;Wrapper&lt;i32&gt;&gt;();
-<span class="kw">let</span> code = t.impl_for(<span class="string">&quot;Tr&quot;</span>, <span class="kw">quote</span>! { <span class="kw">fn</span> f() {} });
-<span class="macro">assert_eq</span>!(code.text(), <span class="string">&quot;impl&lt;T: Tr&gt; Tr for Wrapper&lt;T&gt; { fn f() {} }&quot;</span>);</code></pre>
+<span class="kw">let</span> t = <span class="type">TypeInfo</span>::of::&lt;<span class="type">Wrapper</span>&lt;<span class="type">i32</span>&gt;&gt;();
+<span class="kw">let</span> code = t.<span class="fn">impl_for</span>(<span class="string">&quot;Tr&quot;</span>, <span class="macro">quote!</span> { <span class="kw">fn</span> <span class="fn">f</span>() {} });
+<span class="macro">assert_eq!</span>(code.<span class="fn">text</span>(), <span class="string">&quot;impl&lt;T: Tr&gt; Tr for Wrapper&lt;T&gt; { fn f() {} }&quot;</span>);</code></pre>
 </div>
 <section id="method.impl_for_with" class="method"><a href="#method.impl_for_with" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.impl_for_with">impl_for_with</a>(&amp;<span class="kw">self</span>, trait_path: &amp;<span class="primitive">str</span>, bound: <a class="struct" href="../../std/macros/struct.Code.html" title="struct std::std::macros::Code">Code</a>, items: <a class="struct" href="../../std/macros/struct.Code.html" title="struct std::std::macros::Code">Code</a>) -&gt; <a class="struct" href="../../std/macros/struct.Code.html" title="struct std::std::macros::Code">Code</a></h4><a class="src" href="../../src/std/macros.fr.html#1543">source</a></section>
 <div class="docblock"><p><code>impl_for</code> with the bound for each type parameter given (<code>Code::new()</code>
@@ -166,15 +166,15 @@ lifetime parameter <code>lt</code> (e.g. <code>&quot;'de&quot;</code>).</p>
 <section id="method.each" class="method"><a href="#method.each" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.each">each</a>&lt;F: <a class="trait" href="../../std/ops/trait.FnMut.html" title="trait std::std::ops::FnMut">FnMut</a>&lt;(&amp;<a class="struct" href="../../std/macros/struct.Binding.html" title="struct std::std::macros::Binding">Binding</a>,), Output = <a class="struct" href="../../std/macros/struct.Code.html" title="struct std::std::macros::Code">Code</a>&gt;&gt;(&amp;<span class="kw">self</span>, <span class="kw">mut</span> f: F) -&gt; <a class="struct" href="../../std/macros/struct.Code.html" title="struct std::std::macros::Code">Code</a></h4><a class="src" href="../../src/std/macros.fr.html#1627">source</a></section>
 <div class="docblock"><p>Returns <code>match *self { each variant's pattern =&gt; { f(binding) for each field } }</code>; for a struct, <code>{ f(self.x) for each field }</code>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::macros::{Binding, TypeInfo, <span class="kw">quote</span>};
+<pre class="fero"><code><span class="kw">use</span> std::macros::{<span class="type">Binding</span>, <span class="type">TypeInfo</span>, quote};
 
-<span class="kw">enum</span> E {
-    A(i32),
-    B { x: i32, y: i32 },
+<span class="kw">enum</span> <span class="type">E</span> {
+    <span class="type">A</span>(<span class="type">i32</span>),
+    <span class="type">B</span> { x: <span class="type">i32</span>, y: <span class="type">i32</span> },
 }
 
-<span class="kw">let</span> code = TypeInfo::of::&lt;E&gt;().each(|b: &amp;Binding| <span class="kw">quote</span>! { f(#b); });
-<span class="macro">assert_eq</span>!(code.text(), <span class="string">&quot;match *self { E::A(__binding_0) =&gt; { f(__binding_0); } E::B { x: __binding_0, y: __binding_1 } =&gt; { f(__binding_0); f(__binding_1); } }&quot;</span>);</code></pre>
+<span class="kw">let</span> code = <span class="type">TypeInfo</span>::of::&lt;<span class="type">E</span>&gt;().<span class="fn">each</span>(|b: &amp;<span class="type">Binding</span>| <span class="macro">quote!</span> { <span class="fn">f</span>(#b); });
+<span class="macro">assert_eq!</span>(code.<span class="fn">text</span>(), <span class="string">&quot;match *self { E::A(__binding_0) =&gt; { f(__binding_0); } E::B { x: __binding_0, y: __binding_1 } =&gt; { f(__binding_0); f(__binding_1); } }&quot;</span>);</code></pre>
 </div>
 <section id="method.each_variant" class="method"><a href="#method.each_variant" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.each_variant">each_variant</a>&lt;F: <a class="trait" href="../../std/ops/trait.FnMut.html" title="trait std::std::ops::FnMut">FnMut</a>&lt;(&amp;<a class="struct" href="../../std/macros/struct.Variant.html" title="struct std::std::macros::Variant">Variant</a>,), Output = <a class="enum" href="../../std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<a class="struct" href="../../std/macros/struct.Code.html" title="struct std::std::macros::Code">Code</a>, <a class="struct" href="../../std/macros/struct.Error.html" title="struct std::std::macros::Error">Error</a>&gt;&gt;&gt;(&amp;<span class="kw">self</span>, <span class="kw">mut</span> f: F) -&gt; <a class="enum" href="../../std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<a class="struct" href="../../std/macros/struct.Code.html" title="struct std::std::macros::Code">Code</a>, <a class="struct" href="../../std/macros/struct.Error.html" title="struct std::std::macros::Error">Error</a>&gt;</h4><a class="src" href="../../src/std/macros.fr.html#1652">source</a></section>
 <div class="docblock"><p><code>match *self { each variant's pattern =&gt; { f(variant) } }</code>: the
@@ -212,5 +212,5 @@ the same variant <code>f(self's binding, other's binding)</code> for each field;
 </div></details>
 </section>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.8.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.9.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
 </body></html>

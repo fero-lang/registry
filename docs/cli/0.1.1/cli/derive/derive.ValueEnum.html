@@ -23,30 +23,30 @@ enum of unit variants.</p>
 <code>#[value(name = &quot;...&quot;)]</code>; <code>FromStr</code> accepts exactly those names, and
 <code>Display</code> writes them.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{CommandFactory, Parser, ValueEnum};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">CommandFactory</span>, <span class="type">Parser</span>, <span class="type">ValueEnum</span>};
 
 <span class="attr">#[derive(ValueEnum, Clone, Debug, PartialEq)]</span>
-<span class="kw">enum</span> Level {
-    Low,
-    High,
+<span class="kw">enum</span> <span class="type">Level</span> {
+    <span class="type">Low</span>,
+    <span class="type">High</span>,
     <span class="attr">#[value(name = &quot;max&quot;)]</span>
-    Maximum,
+    <span class="type">Maximum</span>,
 }
 
 <span class="attr">#[derive(Parser)]</span>
 <span class="attr">#[command(name = &quot;fan&quot;)]</span>
-<span class="kw">struct</span> Cli {
+<span class="kw">struct</span> <span class="type">Cli</span> {
     <span class="attr">#[arg(value_enum)]</span>
-    level: Level,
+    level: <span class="type">Level</span>,
 }
 
-<span class="macro">assert_eq</span>!(Cli::parse_from([<span class="string">&quot;fan&quot;</span>, <span class="string">&quot;max&quot;</span>]).level, Level::Maximum);
-<span class="macro">assert_eq</span>!(Level::value_names(), <span class="macro">vec</span>![<span class="string">&quot;low&quot;</span>, <span class="string">&quot;high&quot;</span>, <span class="string">&quot;max&quot;</span>]);
-<span class="macro">assert_eq</span>!(Level::High.to_string(), <span class="string">&quot;high&quot;</span>);
-<span class="macro">assert_eq</span>!(<span class="string">&quot;low&quot;</span>.parse::&lt;Level&gt;(), Ok(Level::Low));
-<span class="macro">assert</span>!(Cli::command()
-        .render_help()
-        .contains(<span class="string">&quot;[possible values: low, high, max]&quot;</span>));</code></pre>
+<span class="macro">assert_eq!</span>(<span class="type">Cli</span>::<span class="fn">parse_from</span>([<span class="string">&quot;fan&quot;</span>, <span class="string">&quot;max&quot;</span>]).level, <span class="type">Level</span>::<span class="type">Maximum</span>);
+<span class="macro">assert_eq!</span>(<span class="type">Level</span>::<span class="fn">value_names</span>(), <span class="macro">vec!</span>[<span class="string">&quot;low&quot;</span>, <span class="string">&quot;high&quot;</span>, <span class="string">&quot;max&quot;</span>]);
+<span class="macro">assert_eq!</span>(<span class="type">Level</span>::<span class="type">High</span>.<span class="fn">to_string</span>(), <span class="string">&quot;high&quot;</span>);
+<span class="macro">assert_eq!</span>(<span class="string">&quot;low&quot;</span>.parse::&lt;<span class="type">Level</span>&gt;(), <span class="type">Ok</span>(<span class="type">Level</span>::<span class="type">Low</span>));
+<span class="macro">assert!</span>(<span class="type">Cli</span>::<span class="fn">command</span>()
+        .<span class="fn">render_help</span>()
+        .<span class="fn">contains</span>(<span class="string">&quot;[possible values: low, high, max]&quot;</span>));</code></pre>
 </div>
 </section>
 </main>

@@ -43,43 +43,43 @@ or <code>$HOME/.gitignore_global</code>)</li>
 </ol>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
 <p>Matching paths directly with <a href="../ignore/gitignore/struct.GitignoreBuilder.html"><code>gitignore::GitignoreBuilder</code></a>:</p>
-<pre class="fero"><code><span class="kw">use</span> std::path::Path;
+<pre class="fero"><code><span class="kw">use</span> std::path::<span class="type">Path</span>;
 
-<span class="kw">use</span> ignore::gitignore::GitignoreBuilder;
+<span class="kw">use</span> ignore::gitignore::<span class="type">GitignoreBuilder</span>;
 
-<span class="kw">let</span> <span class="kw">mut</span> builder = GitignoreBuilder::new(Path::new(<span class="string">&quot;/project&quot;</span>));
-builder.add_line(None, <span class="string">&quot;*.log&quot;</span>).unwrap();
-builder.add_line(None, <span class="string">&quot;!keep.log&quot;</span>).unwrap();
-builder.add_line(None, <span class="string">&quot;target/&quot;</span>).unwrap();
-<span class="kw">let</span> gi = builder.build().unwrap();
+<span class="kw">let</span> <span class="kw">mut</span> builder = <span class="type">GitignoreBuilder</span>::<span class="fn">new</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;/project&quot;</span>));
+builder.<span class="fn">add_line</span>(<span class="type">None</span>, <span class="string">&quot;*.log&quot;</span>).<span class="fn">unwrap</span>();
+builder.<span class="fn">add_line</span>(<span class="type">None</span>, <span class="string">&quot;!keep.log&quot;</span>).<span class="fn">unwrap</span>();
+builder.<span class="fn">add_line</span>(<span class="type">None</span>, <span class="string">&quot;target/&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> gi = builder.<span class="fn">build</span>().<span class="fn">unwrap</span>();
 
-<span class="macro">assert</span>!(gi.matched(Path::new(<span class="string">&quot;/project/debug.log&quot;</span>), <span class="kw-2">false</span>).is_ignore());
-<span class="macro">assert</span>!(gi.matched(Path::new(<span class="string">&quot;/project/keep.log&quot;</span>), <span class="kw-2">false</span>).is_whitelist());
-<span class="macro">assert</span>!(gi.matched(Path::new(<span class="string">&quot;/project/target&quot;</span>), <span class="kw-2">true</span>).is_ignore());
-<span class="macro">assert</span>!(gi.matched(Path::new(<span class="string">&quot;/project/target&quot;</span>), <span class="kw-2">false</span>).is_none());</code></pre>
+<span class="macro">assert!</span>(gi.<span class="fn">matched</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;/project/debug.log&quot;</span>), <span class="constant">false</span>).<span class="fn">is_ignore</span>());
+<span class="macro">assert!</span>(gi.<span class="fn">matched</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;/project/keep.log&quot;</span>), <span class="constant">false</span>).<span class="fn">is_whitelist</span>());
+<span class="macro">assert!</span>(gi.<span class="fn">matched</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;/project/target&quot;</span>), <span class="constant">true</span>).<span class="fn">is_ignore</span>());
+<span class="macro">assert!</span>(gi.<span class="fn">matched</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;/project/target&quot;</span>), <span class="constant">false</span>).<span class="fn">is_none</span>());</code></pre>
 <p>Walking a directory tree with <a href="../ignore/struct.WalkBuilder.html"><code>WalkBuilder</code></a>:</p>
-<pre class="fero"><code><span class="kw">use</span> std::path::Path;
+<pre class="fero"><code><span class="kw">use</span> std::path::<span class="type">Path</span>;
 
-<span class="kw">use</span> ignore::{WalkBuilder, WalkState};
+<span class="kw">use</span> ignore::{<span class="type">WalkBuilder</span>, <span class="type">WalkState</span>};
 
 <span class="comment">// Single-threaded walk</span>
-<span class="kw">for</span> result <span class="kw">in</span> WalkBuilder::new(Path::new(<span class="string">&quot;.&quot;</span>)).build() {
-    <span class="kw">if</span> <span class="kw">let</span> Ok(entry) = result {
-        <span class="kw">let</span> _ = entry.path();
+<span class="kw-2">for</span> result <span class="kw-2">in</span> <span class="type">WalkBuilder</span>::<span class="fn">new</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;.&quot;</span>)).<span class="fn">build</span>() {
+    <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Ok</span>(entry) = result {
+        <span class="kw">let</span> _ = entry.<span class="fn">path</span>();
     }
 }
 
 <span class="comment">// Parallel walk with early termination</span>
-WalkBuilder::new(Path::new(<span class="string">&quot;.&quot;</span>))
-    .threads(<span class="number">4</span>)
-    .build_parallel()
-    .visit(|result| {
-        <span class="kw">if</span> <span class="kw">let</span> Ok(entry) = result {
-            <span class="kw">if</span> entry.file_name() == <span class="string">&quot;fero.toml&quot;</span> {
-                <span class="kw">return</span> WalkState::Quit;
+<span class="type">WalkBuilder</span>::<span class="fn">new</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;.&quot;</span>))
+    .<span class="fn">threads</span>(<span class="number">4</span>)
+    .<span class="fn">build_parallel</span>()
+    .<span class="fn">visit</span>(|result| {
+        <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Ok</span>(entry) = result {
+            <span class="kw-2">if</span> entry.<span class="fn">file_name</span>() == <span class="string">&quot;fero.toml&quot;</span> {
+                <span class="kw-2">return</span> <span class="type">WalkState</span>::<span class="type">Quit</span>;
             }
         }
-        WalkState::Continue
+        <span class="type">WalkState</span>::<span class="type">Continue</span>
     });</code></pre>
 </div>
 <h2 id="reexports" class="section">Re-exports</h2>

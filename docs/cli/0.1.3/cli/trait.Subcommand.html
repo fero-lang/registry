@@ -26,48 +26,48 @@
 variant; a <code>#[command(subcommand)]</code> field of that type (or an <code>Option</code>
 of it) holds the one given.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Parser, Subcommand};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Parser</span>, <span class="type">Subcommand</span>};
 
 <span class="attr">#[derive(Parser, Debug)]</span>
 <span class="attr">#[command(name = &quot;git&quot;)]</span>
-<span class="kw">struct</span> Cli {
+<span class="kw">struct</span> <span class="type">Cli</span> {
     <span class="attr">#[command(subcommand)]</span>
-    command: Commands,
+    command: <span class="type">Commands</span>,
 }
 
 <span class="attr">#[derive(Subcommand, Debug, PartialEq)]</span>
-<span class="kw">enum</span> Commands {
+<span class="kw">enum</span> <span class="type">Commands</span> {
     <span class="doccomment">/// Adds files</span>
-    Add { files: Vec&lt;String&gt; },
+    <span class="type">Add</span> { files: <span class="type">Vec</span>&lt;<span class="type">String</span>&gt; },
     <span class="doccomment">/// Shows the status</span>
-    Status,
+    <span class="type">Status</span>,
 }
 
-<span class="kw">let</span> cli = Cli::parse_from([<span class="string">&quot;git&quot;</span>, <span class="string">&quot;add&quot;</span>, <span class="string">&quot;a.txt&quot;</span>]);
-<span class="macro">assert_eq</span>!(cli.command, Commands::Add {
-        files: <span class="macro">vec</span>![<span class="string">&quot;a.txt&quot;</span>.to_string()],
+<span class="kw">let</span> cli = <span class="type">Cli</span>::<span class="fn">parse_from</span>([<span class="string">&quot;git&quot;</span>, <span class="string">&quot;add&quot;</span>, <span class="string">&quot;a.txt&quot;</span>]);
+<span class="macro">assert_eq!</span>(cli.command, <span class="type">Commands</span>::<span class="type">Add</span> {
+        files: <span class="macro">vec!</span>[<span class="string">&quot;a.txt&quot;</span>.<span class="fn">to_string</span>()],
     });
-<span class="macro">assert_eq</span>!(Cli::parse_from([<span class="string">&quot;git&quot;</span>, <span class="string">&quot;status&quot;</span>]).command, Commands::Status);</code></pre>
+<span class="macro">assert_eq!</span>(<span class="type">Cli</span>::<span class="fn">parse_from</span>([<span class="string">&quot;git&quot;</span>, <span class="string">&quot;status&quot;</span>]).command, <span class="type">Commands</span>::<span class="type">Status</span>);</code></pre>
 </div>
 <h2 id="required-methods" class="section">Required Methods</h2>
 <div class="methods">
 <section id="tymethod.augment_subcommands" class="method"><a href="#tymethod.augment_subcommands" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.augment_subcommands">augment_subcommands</a>(cmd: <a class="struct" href="../cli/struct.Command.html" title="struct cli::cli::Command">Command</a>) -&gt; <a class="struct" href="../cli/struct.Command.html" title="struct cli::cli::Command">Command</a></h4><a class="src" href="../src/cli/lib.fr.html#3419">source</a></section>
 <div class="docblock"><p>Adds the subcommands to <code>cmd</code> and returns it.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Command, Subcommand};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Command</span>, <span class="type">Subcommand</span>};
 
 <span class="attr">#[derive(Subcommand)]</span>
-<span class="kw">enum</span> Op {
+<span class="kw">enum</span> <span class="type">Op</span> {
     <span class="doccomment">/// Starts it</span>
-    Start,
+    <span class="type">Start</span>,
     <span class="doccomment">/// Stops it</span>
-    Stop,
+    <span class="type">Stop</span>,
 }
 
-<span class="kw">let</span> cmd = Op::augment_subcommands(Command::new(<span class="string">&quot;svc&quot;</span>));
-<span class="kw">let</span> help = cmd.render_help();
-<span class="macro">assert</span>!(help.contains(<span class="string">&quot;  start  Starts it\n&quot;</span>));
-<span class="macro">assert</span>!(help.contains(<span class="string">&quot;  stop   Stops it\n&quot;</span>));</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Op</span>::<span class="fn">augment_subcommands</span>(<span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;svc&quot;</span>));
+<span class="kw">let</span> help = cmd.<span class="fn">render_help</span>();
+<span class="macro">assert!</span>(help.<span class="fn">contains</span>(<span class="string">&quot;  start  Starts it</span><span class="escape">\n</span><span class="string">&quot;</span>));
+<span class="macro">assert!</span>(help.<span class="fn">contains</span>(<span class="string">&quot;  stop   Stops it</span><span class="escape">\n</span><span class="string">&quot;</span>));</code></pre>
 </div>
 </div>
 </section>

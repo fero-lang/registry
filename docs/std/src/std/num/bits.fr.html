@@ -14,6 +14,7 @@
 <li><a href="../../../src/std/alloc.fr.html">alloc.fr</a></li>
 <li><a href="../../../src/std/any.fr.html">any.fr</a></li>
 <li><a href="../../../src/std/array.fr.html">array.fr</a></li>
+<li><a href="../../../src/std/bench.fr.html">bench.fr</a></li>
 <li><a href="../../../src/std/borrow.fr.html">borrow.fr</a></li>
 <li><a href="../../../src/std/boxed.fr.html">boxed.fr</a></li>
 <li><a href="../../../src/std/build.fr.html">build.fr</a></li>
@@ -73,6 +74,7 @@
 <li><a class="current" href="../../../src/std/num/bits.fr.html">num/bits.fr</a></li>
 <li><a href="../../../src/std/num/ext.fr.html">num/ext.fr</a></li>
 <li><a href="../../../src/std/num/nonzero.fr.html">num/nonzero.fr</a></li>
+<li><a href="../../../src/std/num/wrapping.fr.html">num/wrapping.fr</a></li>
 <li><a href="../../../src/std/ops.fr.html">ops.fr</a></li>
 <li><a href="../../../src/std/option.fr.html">option.fr</a></li>
 <li><a href="../../../src/std/os/mod.fr.html">os/mod.fr</a></li>
@@ -140,52 +142,52 @@
 <div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"><span class="doccomment">//! search without lookup tables, backing `count_ones`, `leading_zeros`,</span></span></div>
 <div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"><span class="doccomment">//! `trailing_zeros`, `swap_bytes`, and `reverse_bits`.</span></span></div>
 <div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code"></span></div>
-<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code"><span class="kw">const</span> M1: u64 = <span class="number">0x5555555555555555</span>;</span></div>
-<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code"><span class="kw">const</span> M2: u64 = <span class="number">0x3333333333333333</span>;</span></div>
-<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code"><span class="kw">const</span> M4: u64 = <span class="number">0x0f0f0f0f0f0f0f0f</span>;</span></div>
-<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code"><span class="kw">const</span> M8: u64 = <span class="number">0x00ff00ff00ff00ff</span>;</span></div>
-<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code"><span class="kw">const</span> M16: u64 = <span class="number">0x0000ffff0000ffff</span>;</span></div>
-<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code"><span class="kw">const</span> H01: u64 = <span class="number">0x0101010101010101</span>;</span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code"><span class="kw">const</span> <span class="constant">M1</span>: <span class="type">u64</span> = <span class="number">0x5555555555555555</span>;</span></div>
+<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code"><span class="kw">const</span> <span class="constant">M2</span>: <span class="type">u64</span> = <span class="number">0x3333333333333333</span>;</span></div>
+<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code"><span class="kw">const</span> <span class="constant">M4</span>: <span class="type">u64</span> = <span class="number">0x0f0f0f0f0f0f0f0f</span>;</span></div>
+<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code"><span class="kw">const</span> <span class="constant">M8</span>: <span class="type">u64</span> = <span class="number">0x00ff00ff00ff00ff</span>;</span></div>
+<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code"><span class="kw">const</span> <span class="constant">M16</span>: <span class="type">u64</span> = <span class="number">0x0000ffff0000ffff</span>;</span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code"><span class="kw">const</span> <span class="constant">H01</span>: <span class="type">u64</span> = <span class="number">0x0101010101010101</span>;</span></div>
 <div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code"></span></div>
 <div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code"><span class="doccomment">/// The number of ones in x.</span></span></div>
 <div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code"><span class="attr">#[inline]</span></span></div>
-<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> pop64(x: u64) -&gt; u32 {</span></div>
-<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code">    <span class="kw">let</span> a = x - ((x &gt;&gt; <span class="number">1</span>) &amp; M1);</span></div>
-<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code">    <span class="kw">let</span> b = (a &amp; M2) + ((a &gt;&gt; <span class="number">2</span>) &amp; M2);</span></div>
-<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code">    <span class="kw">let</span> c = (b + (b &gt;&gt; <span class="number">4</span>)) &amp; M4;</span></div>
-<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code">    (c.wrapping_mul(H01) &gt;&gt; <span class="number">56</span>) <span class="kw">as</span> u32</span></div>
+<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">pop64</span>(x: <span class="type">u64</span>) -&gt; <span class="type">u32</span> {</span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code">    <span class="kw">let</span> a = x - ((x &gt;&gt; <span class="number">1</span>) &amp; <span class="type">M1</span>);</span></div>
+<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code">    <span class="kw">let</span> b = (a &amp; <span class="type">M2</span>) + ((a &gt;&gt; <span class="number">2</span>) &amp; <span class="type">M2</span>);</span></div>
+<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code">    <span class="kw">let</span> c = (b + (b &gt;&gt; <span class="number">4</span>)) &amp; <span class="type">M4</span>;</span></div>
+<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code">    (c.<span class="fn">wrapping_mul</span>(<span class="constant">H01</span>) &gt;&gt; <span class="number">56</span>) <span class="kw">as</span> <span class="type">u32</span></span></div>
 <div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code">}</span></div>
 <div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code"></span></div>
 <div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code"><span class="doccomment">/// The number of zeros above the highest one of x (64 for 0).</span></span></div>
 <div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code"><span class="attr">#[inline]</span></span></div>
 <div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code"><span class="attr">#[inline]</span></span></div>
-<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> clz64(x: u64) -&gt; u32 {</span></div>
-<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code">    <span class="kw">if</span> x == <span class="number">0</span> {</span></div>
-<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code">        <span class="kw">return</span> <span class="number">64</span>;</span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">clz64</span>(x: <span class="type">u64</span>) -&gt; <span class="type">u32</span> {</span></div>
+<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code">    <span class="kw-2">if</span> x == <span class="number">0</span> {</span></div>
+<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code">        <span class="kw-2">return</span> <span class="number">64</span>;</span></div>
 <div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code">    }</span></div>
 <div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> v = x;</span></div>
 <div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> n = <span class="number">0u32</span>;</span></div>
-<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code">    <span class="kw">if</span> v &gt;&gt; <span class="number">32</span> == <span class="number">0</span> {</span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code">    <span class="kw-2">if</span> v &gt;&gt; <span class="number">32</span> == <span class="number">0</span> {</span></div>
 <div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code">        n += <span class="number">32</span>;</span></div>
 <div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code">        v = v &lt;&lt; <span class="number">32</span>;</span></div>
 <div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code">    }</span></div>
-<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code">    <span class="kw">if</span> v &gt;&gt; <span class="number">48</span> == <span class="number">0</span> {</span></div>
+<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code">    <span class="kw-2">if</span> v &gt;&gt; <span class="number">48</span> == <span class="number">0</span> {</span></div>
 <div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code">        n += <span class="number">16</span>;</span></div>
 <div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code">        v = v &lt;&lt; <span class="number">16</span>;</span></div>
 <div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code">    }</span></div>
-<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code">    <span class="kw">if</span> v &gt;&gt; <span class="number">56</span> == <span class="number">0</span> {</span></div>
+<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code">    <span class="kw-2">if</span> v &gt;&gt; <span class="number">56</span> == <span class="number">0</span> {</span></div>
 <div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code">        n += <span class="number">8</span>;</span></div>
 <div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code">        v = v &lt;&lt; <span class="number">8</span>;</span></div>
 <div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code">    }</span></div>
-<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code">    <span class="kw">if</span> v &gt;&gt; <span class="number">60</span> == <span class="number">0</span> {</span></div>
+<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code">    <span class="kw-2">if</span> v &gt;&gt; <span class="number">60</span> == <span class="number">0</span> {</span></div>
 <div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code">        n += <span class="number">4</span>;</span></div>
 <div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code">        v = v &lt;&lt; <span class="number">4</span>;</span></div>
 <div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code">    }</span></div>
-<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code">    <span class="kw">if</span> v &gt;&gt; <span class="number">62</span> == <span class="number">0</span> {</span></div>
+<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code">    <span class="kw-2">if</span> v &gt;&gt; <span class="number">62</span> == <span class="number">0</span> {</span></div>
 <div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code">        n += <span class="number">2</span>;</span></div>
 <div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code">        v = v &lt;&lt; <span class="number">2</span>;</span></div>
 <div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code">    }</span></div>
-<div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code">    <span class="kw">if</span> v &gt;&gt; <span class="number">63</span> == <span class="number">0</span> {</span></div>
+<div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code">    <span class="kw-2">if</span> v &gt;&gt; <span class="number">63</span> == <span class="number">0</span> {</span></div>
 <div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code">        n += <span class="number">1</span>;</span></div>
 <div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code">    }</span></div>
 <div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code">    n</span></div>
@@ -194,32 +196,32 @@
 <div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code"><span class="doccomment">/// The number of zeros below the lowest one of x (64 for 0).</span></span></div>
 <div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code"><span class="attr">#[inline]</span></span></div>
 <div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code"><span class="attr">#[inline]</span></span></div>
-<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> ctz64(x: u64) -&gt; u32 {</span></div>
-<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code">    <span class="kw">if</span> x == <span class="number">0</span> {</span></div>
-<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code">        <span class="kw">return</span> <span class="number">64</span>;</span></div>
+<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">ctz64</span>(x: <span class="type">u64</span>) -&gt; <span class="type">u32</span> {</span></div>
+<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code">    <span class="kw-2">if</span> x == <span class="number">0</span> {</span></div>
+<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code">        <span class="kw-2">return</span> <span class="number">64</span>;</span></div>
 <div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code">    }</span></div>
 <div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code">    <span class="comment">// (The ones below the lowest one of x.)</span></span></div>
-<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code">    pop64((x &amp; x.wrapping_neg()) - <span class="number">1</span>)</span></div>
+<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code">    <span class="fn">pop64</span>((x &amp; x.<span class="fn">wrapping_neg</span>()) - <span class="number">1</span>)</span></div>
 <div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code">}</span></div>
 <div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code"></span></div>
 <div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code"><span class="doccomment">/// x's bytes in the reverse order.</span></span></div>
 <div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code"><span class="attr">#[inline]</span></span></div>
-<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> bswap64(x: u64) -&gt; u64 {</span></div>
-<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code">    <span class="kw">let</span> a = ((x &gt;&gt; <span class="number">8</span>) &amp; M8) | ((x &amp; M8) &lt;&lt; <span class="number">8</span>);</span></div>
-<div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code">    <span class="kw">let</span> b = ((a &gt;&gt; <span class="number">16</span>) &amp; M16) | ((a &amp; M16) &lt;&lt; <span class="number">16</span>);</span></div>
+<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">bswap64</span>(x: <span class="type">u64</span>) -&gt; <span class="type">u64</span> {</span></div>
+<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code">    <span class="kw">let</span> a = ((x &gt;&gt; <span class="number">8</span>) &amp; <span class="type">M8</span>) | ((x &amp; <span class="type">M8</span>) &lt;&lt; <span class="number">8</span>);</span></div>
+<div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code">    <span class="kw">let</span> b = ((a &gt;&gt; <span class="number">16</span>) &amp; <span class="constant">M16</span>) | ((a &amp; <span class="constant">M16</span>) &lt;&lt; <span class="number">16</span>);</span></div>
 <div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code">    (b &gt;&gt; <span class="number">32</span>) | (b &lt;&lt; <span class="number">32</span>)</span></div>
 <div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code">}</span></div>
 <div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code"></span></div>
 <div class="src-line" id="75"><a class="line-no" href="#75">75</a><span class="line-code"><span class="doccomment">/// x's bits in the reverse order.</span></span></div>
 <div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code"><span class="attr">#[inline]</span></span></div>
-<div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> rbit64(x: u64) -&gt; u64 {</span></div>
-<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code">    <span class="kw">let</span> a = ((x &gt;&gt; <span class="number">1</span>) &amp; M1) | ((x &amp; M1) &lt;&lt; <span class="number">1</span>);</span></div>
-<div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code">    <span class="kw">let</span> b = ((a &gt;&gt; <span class="number">2</span>) &amp; M2) | ((a &amp; M2) &lt;&lt; <span class="number">2</span>);</span></div>
-<div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code">    <span class="kw">let</span> c = ((b &gt;&gt; <span class="number">4</span>) &amp; M4) | ((b &amp; M4) &lt;&lt; <span class="number">4</span>);</span></div>
-<div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code">    bswap64(c)</span></div>
+<div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">rbit64</span>(x: <span class="type">u64</span>) -&gt; <span class="type">u64</span> {</span></div>
+<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code">    <span class="kw">let</span> a = ((x &gt;&gt; <span class="number">1</span>) &amp; <span class="type">M1</span>) | ((x &amp; <span class="type">M1</span>) &lt;&lt; <span class="number">1</span>);</span></div>
+<div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code">    <span class="kw">let</span> b = ((a &gt;&gt; <span class="number">2</span>) &amp; <span class="type">M2</span>) | ((a &amp; <span class="type">M2</span>) &lt;&lt; <span class="number">2</span>);</span></div>
+<div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code">    <span class="kw">let</span> c = ((b &gt;&gt; <span class="number">4</span>) &amp; <span class="type">M4</span>) | ((b &amp; <span class="type">M4</span>) &lt;&lt; <span class="number">4</span>);</span></div>
+<div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code">    <span class="fn">bswap64</span>(c)</span></div>
 <div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code">}</span></div>
 </div>
 </section>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.8.0" data-fero-registry-depth="3" src="../../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.9.0" data-fero-registry-depth="3" src="../../../../versions.js"></script>
 </body></html>

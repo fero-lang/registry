@@ -30,19 +30,19 @@ the argument's <a href="../cli/struct.ValueParser.html"><code>ValueParser</code>
 kept as the strings given; <a href="../cli/struct.ArgMatches.html#method.get_one"><code>ArgMatches::get_one</code></a> converts them to the
 type asked for with its <a href="../../../std/std/str/trait.FromStr.html"><code>FromStr</code></a>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, ArgAction, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">ArgAction</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>)
-    .arg(Arg::new(<span class="string">&quot;out&quot;</span>).short(<span class="string">'o'</span>))
-    .arg(Arg::new(<span class="string">&quot;verbose&quot;</span>).short(<span class="string">'v'</span>).action(ArgAction::SetTrue))
-    .subcommand(Command::new(<span class="string">&quot;build&quot;</span>).arg(Arg::new(<span class="string">&quot;target&quot;</span>)));
-<span class="kw">let</span> m = cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-v&quot;</span>, <span class="string">&quot;-o&quot;</span>, <span class="string">&quot;dist&quot;</span>, <span class="string">&quot;build&quot;</span>, <span class="string">&quot;wasm&quot;</span>]);
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>)
+    .<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;out&quot;</span>).<span class="fn">short</span>(<span class="string">'o'</span>))
+    .<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;verbose&quot;</span>).<span class="fn">short</span>(<span class="string">'v'</span>).<span class="fn">action</span>(<span class="type">ArgAction</span>::<span class="type">SetTrue</span>))
+    .<span class="fn">subcommand</span>(<span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;build&quot;</span>).<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;target&quot;</span>)));
+<span class="kw">let</span> m = cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-v&quot;</span>, <span class="string">&quot;-o&quot;</span>, <span class="string">&quot;dist&quot;</span>, <span class="string">&quot;build&quot;</span>, <span class="string">&quot;wasm&quot;</span>]);
 
-<span class="macro">assert_eq</span>!(m.get_one::&lt;String&gt;(<span class="string">&quot;out&quot;</span>), Some(<span class="string">&quot;dist&quot;</span>.to_string()));
-<span class="macro">assert</span>!(m.get_flag(<span class="string">&quot;verbose&quot;</span>));
-<span class="kw">let</span> (name, sub) = m.subcommand().unwrap();
-<span class="macro">assert_eq</span>!(name, <span class="string">&quot;build&quot;</span>);
-<span class="macro">assert_eq</span>!(sub.get_one::&lt;String&gt;(<span class="string">&quot;target&quot;</span>), Some(<span class="string">&quot;wasm&quot;</span>.to_string()));</code></pre>
+<span class="macro">assert_eq!</span>(m.get_one::&lt;<span class="type">String</span>&gt;(<span class="string">&quot;out&quot;</span>), <span class="type">Some</span>(<span class="string">&quot;dist&quot;</span>.<span class="fn">to_string</span>()));
+<span class="macro">assert!</span>(m.<span class="fn">get_flag</span>(<span class="string">&quot;verbose&quot;</span>));
+<span class="kw">let</span> (name, sub) = m.<span class="fn">subcommand</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(name, <span class="string">&quot;build&quot;</span>);
+<span class="macro">assert_eq!</span>(sub.get_one::&lt;<span class="type">String</span>&gt;(<span class="string">&quot;target&quot;</span>), <span class="type">Some</span>(<span class="string">&quot;wasm&quot;</span>.<span class="fn">to_string</span>()));</code></pre>
 </div>
 <h2 id="implementations" class="section">Implementations</h2>
 <details class="impl" open><summary><a class="src" href="../src/cli/lib.fr.html#1493">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../cli/struct.ArgMatches.html" title="struct cli::cli::ArgMatches">ArgMatches</a></h3></summary>
@@ -64,19 +64,19 @@ definition and this access disagree (as clap's <code>get_one</code> panics when
 the types differ). <a href="../cli/struct.ArgMatches.html#method.try_get_one"><code>ArgMatches::try_get_one</code></a> returns an error
 instead.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command, ValueParser};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>, <span class="type">ValueParser</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>)
-    .arg(
-        Arg::new(<span class="string">&quot;port&quot;</span>)
-            .long(<span class="string">&quot;port&quot;</span>)
-            .value_parser(ValueParser::of::&lt;u16&gt;()),
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>)
+    .<span class="fn">arg</span>(
+        <span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;port&quot;</span>)
+            .<span class="fn">long</span>(<span class="string">&quot;port&quot;</span>)
+            .<span class="fn">value_parser</span>(<span class="type">ValueParser</span>::of::&lt;<span class="type">u16</span>&gt;()),
     )
-    .arg(Arg::new(<span class="string">&quot;name&quot;</span>).long(<span class="string">&quot;name&quot;</span>));
-<span class="kw">let</span> m = cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--port&quot;</span>, <span class="string">&quot;8080&quot;</span>]);
-<span class="macro">assert_eq</span>!(m.get_one::&lt;u16&gt;(<span class="string">&quot;port&quot;</span>), Some(<span class="number">8080</span>));
-<span class="macro">assert_eq</span>!(m.get_one::&lt;String&gt;(<span class="string">&quot;port&quot;</span>), Some(<span class="string">&quot;8080&quot;</span>.to_string()));
-<span class="macro">assert_eq</span>!(m.get_one::&lt;String&gt;(<span class="string">&quot;name&quot;</span>), None);</code></pre>
+    .<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;name&quot;</span>).<span class="fn">long</span>(<span class="string">&quot;name&quot;</span>));
+<span class="kw">let</span> m = cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--port&quot;</span>, <span class="string">&quot;8080&quot;</span>]);
+<span class="macro">assert_eq!</span>(m.get_one::&lt;<span class="type">u16</span>&gt;(<span class="string">&quot;port&quot;</span>), <span class="type">Some</span>(<span class="number">8080</span>));
+<span class="macro">assert_eq!</span>(m.get_one::&lt;<span class="type">String</span>&gt;(<span class="string">&quot;port&quot;</span>), <span class="type">Some</span>(<span class="string">&quot;8080&quot;</span>.<span class="fn">to_string</span>()));
+<span class="macro">assert_eq!</span>(m.get_one::&lt;<span class="type">String</span>&gt;(<span class="string">&quot;name&quot;</span>), <span class="type">None</span>);</code></pre>
 </div>
 <section id="method.try_get_one" class="method"><a href="#method.try_get_one" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.try_get_one">try_get_one</a>&lt;T: <a class="trait" href="../../../std/std/str/trait.FromStr.html" title="trait std::std::str::FromStr">FromStr</a>&gt;(&amp;<span class="kw">self</span>, id: &amp;<span class="primitive">str</span>) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;T&gt;, <a class="struct" href="../cli/struct.MatchesError.html" title="struct cli::cli::MatchesError">MatchesError</a>&gt;</h4><a class="src" href="../src/cli/lib.fr.html#1569">source</a></section>
 <div class="docblock"><p>Returns the value of the argument <code>id</code> as a <code>T</code>, or an error if it
@@ -87,13 +87,13 @@ not an argument.</p>
 <p>Returns a <a href="../cli/struct.MatchesError.html"><code>MatchesError</code></a> when the value does not convert to <code>T</code>
 with its <a href="../../../std/std/str/trait.FromStr.html"><code>FromStr</code></a> (clap's <code>MatchesError::Downcast</code>).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>).arg(Arg::new(<span class="string">&quot;port&quot;</span>).long(<span class="string">&quot;port&quot;</span>));
-<span class="kw">let</span> m = cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--port&quot;</span>, <span class="string">&quot;http&quot;</span>]);
-<span class="macro">assert_eq</span>!(m.try_get_one::&lt;String&gt;(<span class="string">&quot;port&quot;</span>).unwrap(), Some(<span class="string">&quot;http&quot;</span>.to_string()));
-<span class="macro">assert</span>!(m.try_get_one::&lt;u16&gt;(<span class="string">&quot;port&quot;</span>).is_err());
-<span class="macro">assert_eq</span>!(m.try_get_one::&lt;u16&gt;(<span class="string">&quot;missing&quot;</span>).unwrap(), None);</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;port&quot;</span>).<span class="fn">long</span>(<span class="string">&quot;port&quot;</span>));
+<span class="kw">let</span> m = cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--port&quot;</span>, <span class="string">&quot;http&quot;</span>]);
+<span class="macro">assert_eq!</span>(m.try_get_one::&lt;<span class="type">String</span>&gt;(<span class="string">&quot;port&quot;</span>).<span class="fn">unwrap</span>(), <span class="type">Some</span>(<span class="string">&quot;http&quot;</span>.<span class="fn">to_string</span>()));
+<span class="macro">assert!</span>(m.try_get_one::&lt;<span class="type">u16</span>&gt;(<span class="string">&quot;port&quot;</span>).<span class="fn">is_err</span>());
+<span class="macro">assert_eq!</span>(m.try_get_one::&lt;<span class="type">u16</span>&gt;(<span class="string">&quot;missing&quot;</span>).<span class="fn">unwrap</span>(), <span class="type">None</span>);</code></pre>
 </div>
 <section id="method.get_many" class="method"><a href="#method.get_many" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_many">get_many</a>&lt;T: <a class="trait" href="../../../std/std/str/trait.FromStr.html" title="trait std::std::str::FromStr">FromStr</a>&gt;(&amp;<span class="kw">self</span>, id: &amp;<span class="primitive">str</span>) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<a class="struct" href="../../../std/std/vec/struct.IntoIter.html" title="struct std::std::vec::IntoIter">IntoIter</a>&lt;T&gt;&gt;</h4><a class="src" href="../src/cli/lib.fr.html#1621">source</a></section>
 <div class="docblock"><p>Returns an iterator over the values of the argument <code>id</code> as <code>T</code>s.</p>
@@ -103,136 +103,136 @@ order. Returns <code>None</code> when the argument has no values.</p>
 <p>Panics if a value does not convert to <code>T</code> (see
 <a href="../cli/struct.ArgMatches.html#method.get_one"><code>ArgMatches::get_one</code></a>).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, ArgAction, Command, ValueParser};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">ArgAction</span>, <span class="type">Command</span>, <span class="type">ValueParser</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>).arg(
-    Arg::new(<span class="string">&quot;n&quot;</span>)
-        .short(<span class="string">'n'</span>)
-        .action(ArgAction::Append)
-        .value_parser(ValueParser::of::&lt;i32&gt;()),
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">arg</span>(
+    <span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;n&quot;</span>)
+        .<span class="fn">short</span>(<span class="string">'n'</span>)
+        .<span class="fn">action</span>(<span class="type">ArgAction</span>::<span class="type">Append</span>)
+        .<span class="fn">value_parser</span>(<span class="type">ValueParser</span>::of::&lt;<span class="type">i32</span>&gt;()),
 );
-<span class="kw">let</span> m = cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-n&quot;</span>, <span class="string">&quot;1&quot;</span>, <span class="string">&quot;-n&quot;</span>, <span class="string">&quot;2&quot;</span>, <span class="string">&quot;-n&quot;</span>, <span class="string">&quot;3&quot;</span>]);
-<span class="kw">let</span> sum: i32 = m.get_many::&lt;i32&gt;(<span class="string">&quot;n&quot;</span>).unwrap().sum();
-<span class="macro">assert_eq</span>!(sum, <span class="number">6</span>);
+<span class="kw">let</span> m = cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-n&quot;</span>, <span class="string">&quot;1&quot;</span>, <span class="string">&quot;-n&quot;</span>, <span class="string">&quot;2&quot;</span>, <span class="string">&quot;-n&quot;</span>, <span class="string">&quot;3&quot;</span>]);
+<span class="kw">let</span> sum: <span class="type">i32</span> = m.get_many::&lt;<span class="type">i32</span>&gt;(<span class="string">&quot;n&quot;</span>).<span class="fn">unwrap</span>().<span class="fn">sum</span>();
+<span class="macro">assert_eq!</span>(sum, <span class="number">6</span>);
 
-<span class="macro">assert</span>!(cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>])
-        .get_many::&lt;i32&gt;(<span class="string">&quot;n&quot;</span>)
-        .is_none());</code></pre>
+<span class="macro">assert!</span>(cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>])
+        .get_many::&lt;<span class="type">i32</span>&gt;(<span class="string">&quot;n&quot;</span>)
+        .<span class="fn">is_none</span>());</code></pre>
 </div>
 <section id="method.get_raw" class="method"><a href="#method.get_raw" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_raw">get_raw</a>&lt;'a&gt;(&amp;'a <span class="kw">self</span>, id: &amp;<span class="primitive">str</span>) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<a class="struct" href="../../../std/std/vec/struct.IntoIter.html" title="struct std::std::vec::IntoIter">IntoIter</a>&lt;&amp;'a <span class="primitive">str</span>&gt;&gt;</h4><a class="src" href="../src/cli/lib.fr.html#1649">source</a></section>
 <div class="docblock"><p>Returns an iterator over the values of the argument <code>id</code> as they
 were given, or <code>None</code> if <code>id</code> was not matched.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>).arg(Arg::new(<span class="string">&quot;files&quot;</span>).num_args(<span class="number">1</span>..));
-<span class="kw">let</span> m = cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;a.txt&quot;</span>, <span class="string">&quot;b.txt&quot;</span>]);
-<span class="kw">let</span> raw: Vec&lt;&amp;str&gt; = m.get_raw(<span class="string">&quot;files&quot;</span>).unwrap().collect();
-<span class="macro">assert_eq</span>!(raw, <span class="macro">vec</span>![<span class="string">&quot;a.txt&quot;</span>, <span class="string">&quot;b.txt&quot;</span>]);</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;files&quot;</span>).<span class="fn">num_args</span>(<span class="number">1</span>..));
+<span class="kw">let</span> m = cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;a.txt&quot;</span>, <span class="string">&quot;b.txt&quot;</span>]);
+<span class="kw">let</span> raw: <span class="type">Vec</span>&lt;&amp;<span class="type">str</span>&gt; = m.<span class="fn">get_raw</span>(<span class="string">&quot;files&quot;</span>).<span class="fn">unwrap</span>().<span class="fn">collect</span>();
+<span class="macro">assert_eq!</span>(raw, <span class="macro">vec!</span>[<span class="string">&quot;a.txt&quot;</span>, <span class="string">&quot;b.txt&quot;</span>]);</code></pre>
 </div>
 <section id="method.get_flag" class="method"><a href="#method.get_flag" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_flag">get_flag</a>(&amp;<span class="kw">self</span>, id: &amp;<span class="primitive">str</span>) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../src/cli/lib.fr.html#1672">source</a></section>
 <div class="docblock"><p>Returns the value of the flag <code>id</code> (an argument with the action
 <a href="../cli/enum.ArgAction.html#variant.SetTrue"><code>ArgAction::SetTrue</code></a> or <a href="../cli/enum.ArgAction.html#variant.SetFalse"><code>ArgAction::SetFalse</code></a>).</p>
 <p>Returns <code>false</code> for an <code>id</code> that is not a flag (clap panics).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, ArgAction, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">ArgAction</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>).arg(Arg::new(<span class="string">&quot;all&quot;</span>).short(<span class="string">'a'</span>).action(ArgAction::SetTrue));
-<span class="macro">assert</span>!(cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-a&quot;</span>]).get_flag(<span class="string">&quot;all&quot;</span>));
-<span class="macro">assert</span>!(!cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>]).get_flag(<span class="string">&quot;all&quot;</span>));</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;all&quot;</span>).<span class="fn">short</span>(<span class="string">'a'</span>).<span class="fn">action</span>(<span class="type">ArgAction</span>::<span class="type">SetTrue</span>));
+<span class="macro">assert!</span>(cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-a&quot;</span>]).<span class="fn">get_flag</span>(<span class="string">&quot;all&quot;</span>));
+<span class="macro">assert!</span>(!cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>]).<span class="fn">get_flag</span>(<span class="string">&quot;all&quot;</span>));</code></pre>
 </div>
 <section id="method.get_count" class="method"><a href="#method.get_count" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_count">get_count</a>(&amp;<span class="kw">self</span>, id: &amp;<span class="primitive">str</span>) -&gt; <span class="primitive">u8</span></h4><a class="src" href="../src/cli/lib.fr.html#1699">source</a></section>
 <div class="docblock"><p>Returns how many times the argument <code>id</code>, of action
 <a href="../cli/enum.ArgAction.html#variant.Count"><code>ArgAction::Count</code></a>, was given (at most 255).</p>
 <p>Returns 0 for an <code>id</code> that is not a counter.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, ArgAction, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">ArgAction</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>).arg(
-    Arg::new(<span class="string">&quot;verbose&quot;</span>)
-        .short(<span class="string">'v'</span>)
-        .long(<span class="string">&quot;verbose&quot;</span>)
-        .action(ArgAction::Count),
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">arg</span>(
+    <span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;verbose&quot;</span>)
+        .<span class="fn">short</span>(<span class="string">'v'</span>)
+        .<span class="fn">long</span>(<span class="string">&quot;verbose&quot;</span>)
+        .<span class="fn">action</span>(<span class="type">ArgAction</span>::<span class="type">Count</span>),
 );
-<span class="macro">assert_eq</span>!(cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-vv&quot;</span>, <span class="string">&quot;--verbose&quot;</span>])
-        .get_count(<span class="string">&quot;verbose&quot;</span>), <span class="number">3</span>);
-<span class="macro">assert_eq</span>!(cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>]).get_count(<span class="string">&quot;verbose&quot;</span>), <span class="number">0</span>);</code></pre>
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-vv&quot;</span>, <span class="string">&quot;--verbose&quot;</span>])
+        .<span class="fn">get_count</span>(<span class="string">&quot;verbose&quot;</span>), <span class="number">3</span>);
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>]).<span class="fn">get_count</span>(<span class="string">&quot;verbose&quot;</span>), <span class="number">0</span>);</code></pre>
 </div>
 <section id="method.contains_id" class="method"><a href="#method.contains_id" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.contains_id">contains_id</a>(&amp;<span class="kw">self</span>, id: &amp;<span class="primitive">str</span>) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../src/cli/lib.fr.html#1729">source</a></section>
 <div class="docblock"><p>Returns <code>true</code> if the argument <code>id</code> has a value: from the command
 line, the environment or a default.</p>
 <p>Flags and counters always have one (<code>false</code> or 0 when not given).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>)
-    .arg(Arg::new(<span class="string">&quot;out&quot;</span>).short(<span class="string">'o'</span>))
-    .arg(Arg::new(<span class="string">&quot;level&quot;</span>).short(<span class="string">'l'</span>).default_value(<span class="string">&quot;1&quot;</span>));
-<span class="kw">let</span> m = cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>]);
-<span class="macro">assert</span>!(!m.contains_id(<span class="string">&quot;out&quot;</span>));
-<span class="macro">assert</span>!(m.contains_id(<span class="string">&quot;level&quot;</span>));</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>)
+    .<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;out&quot;</span>).<span class="fn">short</span>(<span class="string">'o'</span>))
+    .<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;level&quot;</span>).<span class="fn">short</span>(<span class="string">'l'</span>).<span class="fn">default_value</span>(<span class="string">&quot;1&quot;</span>));
+<span class="kw">let</span> m = cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>]);
+<span class="macro">assert!</span>(!m.<span class="fn">contains_id</span>(<span class="string">&quot;out&quot;</span>));
+<span class="macro">assert!</span>(m.<span class="fn">contains_id</span>(<span class="string">&quot;level&quot;</span>));</code></pre>
 </div>
 <section id="method.value_source" class="method"><a href="#method.value_source" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.value_source">value_source</a>(&amp;<span class="kw">self</span>, id: &amp;<span class="primitive">str</span>) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<a class="enum" href="../cli/enum.ValueSource.html" title="enum cli::cli::ValueSource">ValueSource</a>&gt;</h4><a class="src" href="../src/cli/lib.fr.html#1747">source</a></section>
 <div class="docblock"><p>Returns where the value of the argument <code>id</code> came from, or <code>None</code>
 if it has none.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command, ValueSource};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>, <span class="type">ValueSource</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>).arg(Arg::new(<span class="string">&quot;level&quot;</span>).short(<span class="string">'l'</span>).default_value(<span class="string">&quot;1&quot;</span>));
-<span class="macro">assert_eq</span>!(cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>]).value_source(<span class="string">&quot;level&quot;</span>), Some(ValueSource::DefaultValue));
-<span class="macro">assert_eq</span>!(cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-l&quot;</span>, <span class="string">&quot;2&quot;</span>])
-        .value_source(<span class="string">&quot;level&quot;</span>), Some(ValueSource::CommandLine));
-<span class="macro">assert_eq</span>!(cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>]).value_source(<span class="string">&quot;other&quot;</span>), None);</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;level&quot;</span>).<span class="fn">short</span>(<span class="string">'l'</span>).<span class="fn">default_value</span>(<span class="string">&quot;1&quot;</span>));
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>]).<span class="fn">value_source</span>(<span class="string">&quot;level&quot;</span>), <span class="type">Some</span>(<span class="type">ValueSource</span>::<span class="type">DefaultValue</span>));
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-l&quot;</span>, <span class="string">&quot;2&quot;</span>])
+        .<span class="fn">value_source</span>(<span class="string">&quot;level&quot;</span>), <span class="type">Some</span>(<span class="type">ValueSource</span>::<span class="type">CommandLine</span>));
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>]).<span class="fn">value_source</span>(<span class="string">&quot;other&quot;</span>), <span class="type">None</span>);</code></pre>
 </div>
 <section id="method.subcommand" class="method"><a href="#method.subcommand" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.subcommand">subcommand</a>(&amp;<span class="kw">self</span>) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;(&amp;<span class="primitive">str</span>, &amp;<a class="struct" href="../cli/struct.ArgMatches.html" title="struct cli::cli::ArgMatches">ArgMatches</a>)&gt;</h4><a class="src" href="../src/cli/lib.fr.html#1773">source</a></section>
 <div class="docblock"><p>Returns the name and matches of the subcommand given, if any.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;git&quot;</span>)
-    .subcommand(Command::new(<span class="string">&quot;clone&quot;</span>).arg(Arg::new(<span class="string">&quot;repo&quot;</span>).required(<span class="kw-2">true</span>)))
-    .subcommand(Command::new(<span class="string">&quot;push&quot;</span>));
-<span class="kw">let</span> m = cmd.get_matches_from([<span class="string">&quot;git&quot;</span>, <span class="string">&quot;clone&quot;</span>, <span class="string">&quot;https://example.com/r.git&quot;</span>]);
-<span class="kw">match</span> m.subcommand() {
-    Some((<span class="string">&quot;clone&quot;</span>, sub)) =&gt; {
-        <span class="macro">assert_eq</span>!(sub.get_one::&lt;String&gt;(<span class="string">&quot;repo&quot;</span>), Some(<span class="string">&quot;https://example.com/r.git&quot;</span>.to_string()))
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;git&quot;</span>)
+    .<span class="fn">subcommand</span>(<span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;clone&quot;</span>).<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;repo&quot;</span>).<span class="fn">required</span>(<span class="constant">true</span>)))
+    .<span class="fn">subcommand</span>(<span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;push&quot;</span>));
+<span class="kw">let</span> m = cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;git&quot;</span>, <span class="string">&quot;clone&quot;</span>, <span class="string">&quot;https://example.com/r.git&quot;</span>]);
+<span class="kw-2">match</span> m.<span class="fn">subcommand</span>() {
+    <span class="type">Some</span>((<span class="string">&quot;clone&quot;</span>, sub)) =&gt; {
+        <span class="macro">assert_eq!</span>(sub.get_one::&lt;<span class="type">String</span>&gt;(<span class="string">&quot;repo&quot;</span>), <span class="type">Some</span>(<span class="string">&quot;https://example.com/r.git&quot;</span>.<span class="fn">to_string</span>()))
     }
-    Some((<span class="string">&quot;push&quot;</span>, _)) =&gt; <span class="macro">panic</span>!(<span class="string">&quot;not pushed&quot;</span>),
-    _ =&gt; <span class="macro">panic</span>!(<span class="string">&quot;no subcommand&quot;</span>),
+    <span class="type">Some</span>((<span class="string">&quot;push&quot;</span>, _)) =&gt; <span class="macro">panic!</span>(<span class="string">&quot;not pushed&quot;</span>),
+    _ =&gt; <span class="macro">panic!</span>(<span class="string">&quot;no subcommand&quot;</span>),
 }</code></pre>
 </div>
 <section id="method.subcommand_name" class="method"><a href="#method.subcommand_name" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.subcommand_name">subcommand_name</a>(&amp;<span class="kw">self</span>) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;&amp;<span class="primitive">str</span>&gt;</h4><a class="src" href="../src/cli/lib.fr.html#1791">source</a></section>
 <div class="docblock"><p>Returns the name of the subcommand given, if any.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::Command;
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Command</span>;
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;git&quot;</span>).subcommand(Command::new(<span class="string">&quot;status&quot;</span>));
-<span class="macro">assert_eq</span>!(cmd.get_matches_from([<span class="string">&quot;git&quot;</span>, <span class="string">&quot;status&quot;</span>]).subcommand_name(), Some(<span class="string">&quot;status&quot;</span>));
-<span class="macro">assert_eq</span>!(cmd.get_matches_from([<span class="string">&quot;git&quot;</span>]).subcommand_name(), None);</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;git&quot;</span>).<span class="fn">subcommand</span>(<span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;status&quot;</span>));
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;git&quot;</span>, <span class="string">&quot;status&quot;</span>]).<span class="fn">subcommand_name</span>(), <span class="type">Some</span>(<span class="string">&quot;status&quot;</span>));
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;git&quot;</span>]).<span class="fn">subcommand_name</span>(), <span class="type">None</span>);</code></pre>
 </div>
 <section id="method.subcommand_matches" class="method"><a href="#method.subcommand_matches" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.subcommand_matches">subcommand_matches</a>(&amp;<span class="kw">self</span>, name: &amp;<span class="primitive">str</span>) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;&amp;<a class="struct" href="../cli/struct.ArgMatches.html" title="struct cli::cli::ArgMatches">ArgMatches</a>&gt;</h4><a class="src" href="../src/cli/lib.fr.html#1812">source</a></section>
 <div class="docblock"><p>Returns the matches of the subcommand <code>name</code> if it is the one given.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, ArgAction, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">ArgAction</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;git&quot;</span>).subcommand(
-    Command::new(<span class="string">&quot;commit&quot;</span>).arg(Arg::new(<span class="string">&quot;all&quot;</span>).short(<span class="string">'a'</span>).action(ArgAction::SetTrue)),
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;git&quot;</span>).<span class="fn">subcommand</span>(
+    <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;commit&quot;</span>).<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;all&quot;</span>).<span class="fn">short</span>(<span class="string">'a'</span>).<span class="fn">action</span>(<span class="type">ArgAction</span>::<span class="type">SetTrue</span>)),
 );
-<span class="kw">let</span> m = cmd.get_matches_from([<span class="string">&quot;git&quot;</span>, <span class="string">&quot;commit&quot;</span>, <span class="string">&quot;-a&quot;</span>]);
-<span class="macro">assert</span>!(m.subcommand_matches(<span class="string">&quot;commit&quot;</span>).unwrap().get_flag(<span class="string">&quot;all&quot;</span>));
-<span class="macro">assert</span>!(m.subcommand_matches(<span class="string">&quot;push&quot;</span>).is_none());</code></pre>
+<span class="kw">let</span> m = cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;git&quot;</span>, <span class="string">&quot;commit&quot;</span>, <span class="string">&quot;-a&quot;</span>]);
+<span class="macro">assert!</span>(m.<span class="fn">subcommand_matches</span>(<span class="string">&quot;commit&quot;</span>).<span class="fn">unwrap</span>().<span class="fn">get_flag</span>(<span class="string">&quot;all&quot;</span>));
+<span class="macro">assert!</span>(m.<span class="fn">subcommand_matches</span>(<span class="string">&quot;push&quot;</span>).<span class="fn">is_none</span>());</code></pre>
 </div>
 <section id="method.ids" class="method"><a href="#method.ids" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.ids">ids</a>&lt;'a&gt;(&amp;'a <span class="kw">self</span>) -&gt; <a class="struct" href="../../../std/std/vec/struct.IntoIter.html" title="struct std::std::vec::IntoIter">IntoIter</a>&lt;&amp;'a <span class="primitive">str</span>&gt;</h4><a class="src" href="../src/cli/lib.fr.html#1839">source</a></section>
 <div class="docblock"><p>Returns an iterator over the ids of the arguments that have values.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>)
-    .arg(Arg::new(<span class="string">&quot;a&quot;</span>).short(<span class="string">'a'</span>))
-    .arg(Arg::new(<span class="string">&quot;b&quot;</span>).short(<span class="string">'b'</span>));
-<span class="kw">let</span> m = cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-b&quot;</span>, <span class="string">&quot;1&quot;</span>]);
-<span class="kw">let</span> ids: Vec&lt;&amp;str&gt; = m.ids().collect();
-<span class="macro">assert_eq</span>!(ids, <span class="macro">vec</span>![<span class="string">&quot;b&quot;</span>]);</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>)
+    .<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;a&quot;</span>).<span class="fn">short</span>(<span class="string">'a'</span>))
+    .<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;b&quot;</span>).<span class="fn">short</span>(<span class="string">'b'</span>));
+<span class="kw">let</span> m = cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-b&quot;</span>, <span class="string">&quot;1&quot;</span>]);
+<span class="kw">let</span> ids: <span class="type">Vec</span>&lt;&amp;<span class="type">str</span>&gt; = m.<span class="fn">ids</span>().<span class="fn">collect</span>();
+<span class="macro">assert_eq!</span>(ids, <span class="macro">vec!</span>[<span class="string">&quot;b&quot;</span>]);</code></pre>
 </div>
 </div></details>
 <h2 id="trait-implementations" class="section">Trait Implementations</h2>

@@ -62,31 +62,31 @@ all at <code>finish</code>/<code>try_finish</code> (or <code>Drop</code>).</li>
 </ul>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
 <p>A gzip round trip:</p>
-<pre class="fero"><code><span class="kw">use</span> std::io::{Read, Write};
-<span class="kw">use</span> compress::{Compression, read::GzDecoder, write::GzEncoder};
+<pre class="fero"><code><span class="kw">use</span> std::io::{<span class="type">Read</span>, <span class="type">Write</span>};
+<span class="kw">use</span> compress::{<span class="type">Compression</span>, read::<span class="type">GzDecoder</span>, write::<span class="type">GzEncoder</span>};
 
-<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
-    <span class="kw">let</span> <span class="kw">mut</span> e = GzEncoder::new(Vec::new(), Compression::<span class="kw">default</span>());
-    e.write_all(<span class="string">b&quot;hello, hello, hello&quot;</span>)?;
-    <span class="kw">let</span> gz: Vec&lt;u8&gt; = e.finish()?;
-    <span class="macro">assert_eq</span>!(&amp;gz[<span class="number">0</span>..<span class="number">2</span>], <span class="string">b&quot;\x1f\x8b&quot;</span>);
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">GzEncoder</span>::<span class="fn">new</span>(<span class="type">Vec</span>::<span class="fn">new</span>(), <span class="type">Compression</span>::<span class="fn">default</span>());
+    e.<span class="fn">write_all</span>(<span class="string">b&quot;hello, hello, hello&quot;</span>)?;
+    <span class="kw">let</span> gz: <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt; = e.<span class="fn">finish</span>()?;
+    <span class="macro">assert_eq!</span>(&amp;gz[<span class="number">0</span>..<span class="number">2</span>], <span class="string">b&quot;</span><span class="escape">\x1f\x8b</span><span class="string">&quot;</span>);
 
-    <span class="kw">let</span> <span class="kw">mut</span> d = GzDecoder::new(gz.as_slice());
-    <span class="kw">let</span> <span class="kw">mut</span> s = String::new();
-    d.read_to_string(&amp;<span class="kw">mut</span> s)?;
-    <span class="macro">assert_eq</span>!(s, <span class="string">&quot;hello, hello, hello&quot;</span>);
-    Ok(())
+    <span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">GzDecoder</span>::<span class="fn">new</span>(gz.<span class="fn">as_slice</span>());
+    <span class="kw">let</span> <span class="kw">mut</span> s = <span class="type">String</span>::<span class="fn">new</span>();
+    d.<span class="fn">read_to_string</span>(&amp;<span class="kw">mut</span> s)?;
+    <span class="macro">assert_eq!</span>(s, <span class="string">&quot;hello, hello, hello&quot;</span>);
+    <span class="type">Ok</span>(())
 }</code></pre>
 <p>Decoding a zlib stream made by Python's <code>zlib.compress(b&quot;Hello, world!&quot;)</code>:</p>
-<pre class="fero"><code><span class="kw">use</span> std::{hex, io::Read};
-<span class="kw">use</span> compress::read::ZlibDecoder;
+<pre class="fero"><code><span class="kw">use</span> std::{hex, io::<span class="type">Read</span>};
+<span class="kw">use</span> compress::read::<span class="type">ZlibDecoder</span>;
 
-<span class="kw">let</span> z = hex::decode(<span class="string">&quot;789cf348cdc9c9d75128cf2fca49510400205e048a&quot;</span>).unwrap();
-<span class="kw">let</span> <span class="kw">mut</span> s = String::new();
-ZlibDecoder::new(z.as_slice())
-    .read_to_string(&amp;<span class="kw">mut</span> s)
-    .unwrap();
-<span class="macro">assert_eq</span>!(s, <span class="string">&quot;Hello, world!&quot;</span>);</code></pre>
+<span class="kw">let</span> z = hex::<span class="fn">decode</span>(<span class="string">&quot;789cf348cdc9c9d75128cf2fca49510400205e048a&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> <span class="kw">mut</span> s = <span class="type">String</span>::<span class="fn">new</span>();
+<span class="type">ZlibDecoder</span>::<span class="fn">new</span>(z.<span class="fn">as_slice</span>())
+    .<span class="fn">read_to_string</span>(&amp;<span class="kw">mut</span> s)
+    .<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(s, <span class="string">&quot;Hello, world!&quot;</span>);</code></pre>
 </div>
 <h2 id="reexports" class="section">Re-exports</h2>
 <ul class="reexports">

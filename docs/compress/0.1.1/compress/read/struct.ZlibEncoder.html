@@ -29,23 +29,23 @@ takes a stream of uncompressed data from the inner reader and gives a
 zlib stream (RFC 1950: a 2-byte header, the DEFLATE data and an
 Adler-32 checksum) when read from.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::Read;
+<pre class="fero"><code><span class="kw">use</span> std::io::<span class="type">Read</span>;
 
 <span class="kw">use</span> compress::{
-    Compression,
-    read::{ZlibDecoder, ZlibEncoder},
+    <span class="type">Compression</span>,
+    read::{<span class="type">ZlibDecoder</span>, <span class="type">ZlibEncoder</span>},
 };
 
-<span class="kw">let</span> <span class="kw">mut</span> e = ZlibEncoder::new(&amp;<span class="string">b&quot;Hello World&quot;</span>[..], Compression::<span class="kw">default</span>());
-<span class="kw">let</span> <span class="kw">mut</span> z = Vec::new();
-e.read_to_end(&amp;<span class="kw">mut</span> z).unwrap();
-<span class="macro">assert_eq</span>!(&amp;z[<span class="number">0</span>..<span class="number">2</span>], <span class="string">b&quot;\x78\x9c&quot;</span>); <span class="comment">// the header zlib writes for level 6</span>
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">ZlibEncoder</span>::<span class="fn">new</span>(&amp;<span class="string">b&quot;Hello World&quot;</span>[..], <span class="type">Compression</span>::<span class="fn">default</span>());
+<span class="kw">let</span> <span class="kw">mut</span> z = <span class="type">Vec</span>::<span class="fn">new</span>();
+e.<span class="fn">read_to_end</span>(&amp;<span class="kw">mut</span> z).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(&amp;z[<span class="number">0</span>..<span class="number">2</span>], <span class="string">b&quot;</span><span class="escape">\x78\x9c</span><span class="string">&quot;</span>); <span class="comment">// the header zlib writes for level 6</span>
 
-<span class="kw">let</span> <span class="kw">mut</span> s = String::new();
-ZlibDecoder::new(z.as_slice())
-    .read_to_string(&amp;<span class="kw">mut</span> s)
-    .unwrap();
-<span class="macro">assert_eq</span>!(s, <span class="string">&quot;Hello World&quot;</span>);</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> s = <span class="type">String</span>::<span class="fn">new</span>();
+<span class="type">ZlibDecoder</span>::<span class="fn">new</span>(z.<span class="fn">as_slice</span>())
+    .<span class="fn">read_to_string</span>(&amp;<span class="kw">mut</span> s)
+    .<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(s, <span class="string">&quot;Hello World&quot;</span>);</code></pre>
 </div>
 <h2 id="implementations" class="section">Implementations</h2>
 <details class="impl" open><summary><a class="src" href="../../src/compress/lib.fr.html#1330">source</a><h3 class="code-header"><span class="kw">impl</span>&lt;R: <a class="trait" href="../../../../std/std/io/trait.Read.html" title="trait std::std::io::Read">Read</a>&gt; <a class="struct" href="../../compress/read/struct.ZlibEncoder.html" title="struct compress::compress::read::ZlibEncoder">ZlibEncoder</a>&lt;R&gt;</h3></summary>
@@ -54,16 +54,16 @@ ZlibDecoder::new(z.as_slice())
 <div class="docblock"><p>Creates a new encoder which will read uncompressed data from the
 given stream and emit a zlib stream compressed at <code>level</code>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::Read;
+<pre class="fero"><code><span class="kw">use</span> std::io::<span class="type">Read</span>;
 
-<span class="kw">use</span> compress::{Compression, read::ZlibEncoder};
+<span class="kw">use</span> compress::{<span class="type">Compression</span>, read::<span class="type">ZlibEncoder</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> e = ZlibEncoder::new(&amp;<span class="string">b&quot;abc&quot;</span>[..], Compression::best());
-<span class="kw">let</span> <span class="kw">mut</span> z = Vec::new();
-e.read_to_end(&amp;<span class="kw">mut</span> z).unwrap();
-<span class="macro">assert_eq</span>!(&amp;z[<span class="number">0</span>..<span class="number">2</span>], <span class="string">b&quot;\x78\xda&quot;</span>); <span class="comment">// the header for levels 7 to 9</span>
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">ZlibEncoder</span>::<span class="fn">new</span>(&amp;<span class="string">b&quot;abc&quot;</span>[..], <span class="type">Compression</span>::<span class="fn">best</span>());
+<span class="kw">let</span> <span class="kw">mut</span> z = <span class="type">Vec</span>::<span class="fn">new</span>();
+e.<span class="fn">read_to_end</span>(&amp;<span class="kw">mut</span> z).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(&amp;z[<span class="number">0</span>..<span class="number">2</span>], <span class="string">b&quot;</span><span class="escape">\x78\xda</span><span class="string">&quot;</span>); <span class="comment">// the header for levels 7 to 9</span>
 <span class="comment">// The trailer: the Adler-32 checksum of &quot;abc&quot;, big-endian.</span>
-<span class="macro">assert_eq</span>!(&amp;z[z.len() - <span class="number">4</span>..], <span class="string">b&quot;\x02\x4d\x01\x27&quot;</span>);</code></pre>
+<span class="macro">assert_eq!</span>(&amp;z[z.<span class="fn">len</span>() - <span class="number">4</span>..], <span class="string">b&quot;</span><span class="escape">\x02\x4d\x01\x27</span><span class="string">&quot;</span>);</code></pre>
 </div>
 <section id="method.get_ref" class="method"><a href="#method.get_ref" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_ref">get_ref</a>(&amp;<span class="kw">self</span>) -&gt; &amp;R</h4><a class="src" href="../../src/compress/lib.fr.html#1355">source</a></section>
 <div class="docblock"><p>Acquires a reference to the underlying reader.</p>
@@ -82,15 +82,15 @@ reader may be positioned past the data compressed so far.</p>
 <div class="docblock"><p>Returns the number of bytes that have been read from the inner
 reader (and fed to the compressor) so far.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::Read;
+<pre class="fero"><code><span class="kw">use</span> std::io::<span class="type">Read</span>;
 
-<span class="kw">use</span> compress::{Compression, read::ZlibEncoder};
+<span class="kw">use</span> compress::{<span class="type">Compression</span>, read::<span class="type">ZlibEncoder</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> e = ZlibEncoder::new(&amp;<span class="string">b&quot;Hello World&quot;</span>[..], Compression::<span class="kw">default</span>());
-<span class="kw">let</span> <span class="kw">mut</span> z = Vec::new();
-e.read_to_end(&amp;<span class="kw">mut</span> z).unwrap();
-<span class="macro">assert_eq</span>!(e.total_in(), <span class="number">11</span>);
-<span class="macro">assert_eq</span>!(e.total_out(), z.len() <span class="kw">as</span> u64);</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">ZlibEncoder</span>::<span class="fn">new</span>(&amp;<span class="string">b&quot;Hello World&quot;</span>[..], <span class="type">Compression</span>::<span class="fn">default</span>());
+<span class="kw">let</span> <span class="kw">mut</span> z = <span class="type">Vec</span>::<span class="fn">new</span>();
+e.<span class="fn">read_to_end</span>(&amp;<span class="kw">mut</span> z).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(e.<span class="fn">total_in</span>(), <span class="number">11</span>);
+<span class="macro">assert_eq!</span>(e.<span class="fn">total_out</span>(), z.<span class="fn">len</span>() <span class="kw">as</span> <span class="type">u64</span>);</code></pre>
 </div>
 <section id="method.total_out" class="method"><a href="#method.total_out" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.total_out">total_out</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u64</span></h4><a class="src" href="../../src/compress/lib.fr.html#1399">source</a></section>
 <div class="docblock"><p>Returns the number of compressed bytes (header and trailer

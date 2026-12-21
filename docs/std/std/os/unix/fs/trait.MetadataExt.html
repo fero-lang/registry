@@ -41,17 +41,17 @@
 <p>The times are split into whole seconds since the Unix epoch and nanoseconds,
 as in <code>stat</code>'s <code>timespec</code>s.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::MetadataExt};
+<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::<span class="type">MetadataExt</span>};
 
-<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
-    <span class="kw">let</span> path = std::env::temp_dir().join(<span class="string">&quot;fero-doc-unix-metadata-ext.txt&quot;</span>);
-    fs::write(&amp;path, <span class="string">&quot;hello&quot;</span>)?;
-    <span class="kw">let</span> meta = fs::metadata(&amp;path)?;
-    <span class="macro">assert_eq</span>!(meta.size(), <span class="number">5</span>);
-    <span class="macro">assert_eq</span>!(meta.nlink(), <span class="number">1</span>);
-    <span class="macro">assert_eq</span>!(meta.mode() &amp; <span class="number">0o170000</span>, <span class="number">0o100000</span>); <span class="comment">// a regular file</span>
-    fs::remove_file(&amp;path)?;
-    Ok(())
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> path = std::env::<span class="fn">temp_dir</span>().<span class="fn">join</span>(<span class="string">&quot;fero-doc-unix-metadata-ext.txt&quot;</span>);
+    fs::<span class="fn">write</span>(&amp;path, <span class="string">&quot;hello&quot;</span>)?;
+    <span class="kw">let</span> meta = fs::<span class="fn">metadata</span>(&amp;path)?;
+    <span class="macro">assert_eq!</span>(meta.<span class="fn">size</span>(), <span class="number">5</span>);
+    <span class="macro">assert_eq!</span>(meta.<span class="fn">nlink</span>(), <span class="number">1</span>);
+    <span class="macro">assert_eq!</span>(meta.<span class="fn">mode</span>() &amp; <span class="number">0o170000</span>, <span class="number">0o100000</span>); <span class="comment">// a regular file</span>
+    fs::<span class="fn">remove_file</span>(&amp;path)?;
+    <span class="type">Ok</span>(())
 }</code></pre>
 </div>
 <h2 id="required-methods" class="section">Required Methods</h2>
@@ -59,35 +59,35 @@ as in <code>stat</code>'s <code>timespec</code>s.</p>
 <section id="tymethod.dev" class="method"><a href="#tymethod.dev" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.dev">dev</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u64</span></h4><a class="src" href="../../../../src/std/os/unix/fs.fr.html#313">source</a></section>
 <div class="docblock"><p>Returns the ID of the device containing the file.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::MetadataExt};
+<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::<span class="type">MetadataExt</span>};
 
-<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
-    <span class="kw">let</span> dir = std::env::temp_dir();
-    <span class="kw">let</span> path = dir.join(<span class="string">&quot;fero-doc-unix-metadata-dev.txt&quot;</span>);
-    fs::write(&amp;path, <span class="string">&quot;x&quot;</span>)?;
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> dir = std::env::<span class="fn">temp_dir</span>();
+    <span class="kw">let</span> path = dir.<span class="fn">join</span>(<span class="string">&quot;fero-doc-unix-metadata-dev.txt&quot;</span>);
+    fs::<span class="fn">write</span>(&amp;path, <span class="string">&quot;x&quot;</span>)?;
     <span class="comment">// A file is on the same device as its directory (unless one is mounted there).</span>
-    <span class="macro">assert_eq</span>!(fs::metadata(&amp;path)?.dev(), fs::metadata(&amp;dir)?.dev());
-    fs::remove_file(&amp;path)?;
-    Ok(())
+    <span class="macro">assert_eq!</span>(fs::<span class="fn">metadata</span>(&amp;path)?.<span class="fn">dev</span>(), fs::<span class="fn">metadata</span>(&amp;dir)?.<span class="fn">dev</span>());
+    fs::<span class="fn">remove_file</span>(&amp;path)?;
+    <span class="type">Ok</span>(())
 }</code></pre>
 </div>
 <section id="tymethod.ino" class="method"><a href="#tymethod.ino" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.ino">ino</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u64</span></h4><a class="src" href="../../../../src/std/os/unix/fs.fr.html#335">source</a></section>
 <div class="docblock"><p>Returns the inode number.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::MetadataExt};
+<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::<span class="type">MetadataExt</span>};
 
-<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
-    <span class="kw">let</span> dir = std::env::temp_dir().join(<span class="string">&quot;fero-doc-unix-metadata-ino&quot;</span>);
-    <span class="kw">let</span> _ = fs::remove_dir_all(&amp;dir);
-    fs::create_dir(&amp;dir)?;
-    fs::write(dir.join(<span class="string">&quot;a&quot;</span>), <span class="string">&quot;x&quot;</span>)?;
-    fs::write(dir.join(<span class="string">&quot;b&quot;</span>), <span class="string">&quot;x&quot;</span>)?;
-    fs::hard_link(dir.join(<span class="string">&quot;a&quot;</span>), dir.join(<span class="string">&quot;c&quot;</span>))?;
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> dir = std::env::<span class="fn">temp_dir</span>().<span class="fn">join</span>(<span class="string">&quot;fero-doc-unix-metadata-ino&quot;</span>);
+    <span class="kw">let</span> _ = fs::<span class="fn">remove_dir_all</span>(&amp;dir);
+    fs::<span class="fn">create_dir</span>(&amp;dir)?;
+    fs::<span class="fn">write</span>(dir.<span class="fn">join</span>(<span class="string">&quot;a&quot;</span>), <span class="string">&quot;x&quot;</span>)?;
+    fs::<span class="fn">write</span>(dir.<span class="fn">join</span>(<span class="string">&quot;b&quot;</span>), <span class="string">&quot;x&quot;</span>)?;
+    fs::<span class="fn">hard_link</span>(dir.<span class="fn">join</span>(<span class="string">&quot;a&quot;</span>), dir.<span class="fn">join</span>(<span class="string">&quot;c&quot;</span>))?;
     <span class="comment">// Hard links share the inode; other files do not.</span>
-    <span class="macro">assert_eq</span>!(fs::metadata(dir.join(<span class="string">&quot;a&quot;</span>))?.ino(), fs::metadata(dir.join(<span class="string">&quot;c&quot;</span>))?.ino());
-    <span class="macro">assert_ne</span>!(fs::metadata(dir.join(<span class="string">&quot;a&quot;</span>))?.ino(), fs::metadata(dir.join(<span class="string">&quot;b&quot;</span>))?.ino());
-    fs::remove_dir_all(&amp;dir)?;
-    Ok(())
+    <span class="macro">assert_eq!</span>(fs::<span class="fn">metadata</span>(dir.<span class="fn">join</span>(<span class="string">&quot;a&quot;</span>))?.<span class="fn">ino</span>(), fs::<span class="fn">metadata</span>(dir.<span class="fn">join</span>(<span class="string">&quot;c&quot;</span>))?.<span class="fn">ino</span>());
+    <span class="macro">assert_ne!</span>(fs::<span class="fn">metadata</span>(dir.<span class="fn">join</span>(<span class="string">&quot;a&quot;</span>))?.<span class="fn">ino</span>(), fs::<span class="fn">metadata</span>(dir.<span class="fn">join</span>(<span class="string">&quot;b&quot;</span>))?.<span class="fn">ino</span>());
+    fs::<span class="fn">remove_dir_all</span>(&amp;dir)?;
+    <span class="type">Ok</span>(())
 }</code></pre>
 </div>
 <section id="tymethod.mode" class="method"><a href="#tymethod.mode" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.mode">mode</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u32</span></h4><a class="src" href="../../../../src/std/os/unix/fs.fr.html#363">source</a></section>
@@ -98,116 +98,116 @@ as in <code>stat</code>'s <code>timespec</code>s.</p>
 for a symbolic link, ...).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
 <pre class="fero"><code><span class="kw">use</span> std::{
-    fs::{<span class="kw-2">self</span>, Permissions},
-    os::unix::fs::{MetadataExt, PermissionsExt},
+    fs::{<span class="kw">self</span>, <span class="type">Permissions</span>},
+    os::unix::fs::{<span class="type">MetadataExt</span>, <span class="type">PermissionsExt</span>},
 };
 
-<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
-    <span class="kw">let</span> path = std::env::temp_dir().join(<span class="string">&quot;fero-doc-unix-metadata-mode.txt&quot;</span>);
-    fs::write(&amp;path, <span class="string">&quot;x&quot;</span>)?;
-    fs::set_permissions(&amp;path, Permissions::from_mode(<span class="number">0o640</span>))?;
-    <span class="kw">let</span> mode = fs::metadata(&amp;path)?.mode();
-    <span class="macro">assert_eq</span>!(mode &amp; <span class="number">0o777</span>, <span class="number">0o640</span>);
-    <span class="macro">assert_eq</span>!(mode &amp; <span class="number">0o170000</span>, <span class="number">0o100000</span>);
-    <span class="macro">assert_eq</span>!(fs::metadata(std::env::temp_dir())?.mode() &amp; <span class="number">0o170000</span>, <span class="number">0o040000</span>);
-    fs::remove_file(&amp;path)?;
-    Ok(())
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> path = std::env::<span class="fn">temp_dir</span>().<span class="fn">join</span>(<span class="string">&quot;fero-doc-unix-metadata-mode.txt&quot;</span>);
+    fs::<span class="fn">write</span>(&amp;path, <span class="string">&quot;x&quot;</span>)?;
+    fs::<span class="fn">set_permissions</span>(&amp;path, <span class="type">Permissions</span>::<span class="fn">from_mode</span>(<span class="number">0o640</span>))?;
+    <span class="kw">let</span> mode = fs::<span class="fn">metadata</span>(&amp;path)?.<span class="fn">mode</span>();
+    <span class="macro">assert_eq!</span>(mode &amp; <span class="number">0o777</span>, <span class="number">0o640</span>);
+    <span class="macro">assert_eq!</span>(mode &amp; <span class="number">0o170000</span>, <span class="number">0o100000</span>);
+    <span class="macro">assert_eq!</span>(fs::<span class="fn">metadata</span>(std::env::<span class="fn">temp_dir</span>())?.<span class="fn">mode</span>() &amp; <span class="number">0o170000</span>, <span class="number">0o040000</span>);
+    fs::<span class="fn">remove_file</span>(&amp;path)?;
+    <span class="type">Ok</span>(())
 }</code></pre>
 </div>
 <section id="tymethod.nlink" class="method"><a href="#tymethod.nlink" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.nlink">nlink</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u64</span></h4><a class="src" href="../../../../src/std/os/unix/fs.fr.html#383">source</a></section>
 <div class="docblock"><p>Returns the number of hard links pointing to this file.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::MetadataExt};
+<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::<span class="type">MetadataExt</span>};
 
-<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
-    <span class="kw">let</span> dir = std::env::temp_dir().join(<span class="string">&quot;fero-doc-unix-metadata-nlink&quot;</span>);
-    <span class="kw">let</span> _ = fs::remove_dir_all(&amp;dir);
-    fs::create_dir(&amp;dir)?;
-    fs::write(dir.join(<span class="string">&quot;a&quot;</span>), <span class="string">&quot;x&quot;</span>)?;
-    <span class="macro">assert_eq</span>!(fs::metadata(dir.join(<span class="string">&quot;a&quot;</span>))?.nlink(), <span class="number">1</span>);
-    fs::hard_link(dir.join(<span class="string">&quot;a&quot;</span>), dir.join(<span class="string">&quot;b&quot;</span>))?;
-    <span class="macro">assert_eq</span>!(fs::metadata(dir.join(<span class="string">&quot;a&quot;</span>))?.nlink(), <span class="number">2</span>);
-    fs::remove_dir_all(&amp;dir)?;
-    Ok(())
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> dir = std::env::<span class="fn">temp_dir</span>().<span class="fn">join</span>(<span class="string">&quot;fero-doc-unix-metadata-nlink&quot;</span>);
+    <span class="kw">let</span> _ = fs::<span class="fn">remove_dir_all</span>(&amp;dir);
+    fs::<span class="fn">create_dir</span>(&amp;dir)?;
+    fs::<span class="fn">write</span>(dir.<span class="fn">join</span>(<span class="string">&quot;a&quot;</span>), <span class="string">&quot;x&quot;</span>)?;
+    <span class="macro">assert_eq!</span>(fs::<span class="fn">metadata</span>(dir.<span class="fn">join</span>(<span class="string">&quot;a&quot;</span>))?.<span class="fn">nlink</span>(), <span class="number">1</span>);
+    fs::<span class="fn">hard_link</span>(dir.<span class="fn">join</span>(<span class="string">&quot;a&quot;</span>), dir.<span class="fn">join</span>(<span class="string">&quot;b&quot;</span>))?;
+    <span class="macro">assert_eq!</span>(fs::<span class="fn">metadata</span>(dir.<span class="fn">join</span>(<span class="string">&quot;a&quot;</span>))?.<span class="fn">nlink</span>(), <span class="number">2</span>);
+    fs::<span class="fn">remove_dir_all</span>(&amp;dir)?;
+    <span class="type">Ok</span>(())
 }</code></pre>
 </div>
 <section id="tymethod.uid" class="method"><a href="#tymethod.uid" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.uid">uid</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u32</span></h4><a class="src" href="../../../../src/std/os/unix/fs.fr.html#404">source</a></section>
 <div class="docblock"><p>Returns the user ID of the owner of this file.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::MetadataExt};
+<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::<span class="type">MetadataExt</span>};
 
-<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
-    <span class="kw">let</span> dir = std::env::temp_dir();
-    <span class="kw">let</span> a = dir.join(<span class="string">&quot;fero-doc-unix-metadata-uid-a&quot;</span>);
-    <span class="kw">let</span> b = dir.join(<span class="string">&quot;fero-doc-unix-metadata-uid-b&quot;</span>);
-    fs::write(&amp;a, <span class="string">&quot;&quot;</span>)?;
-    fs::write(&amp;b, <span class="string">&quot;&quot;</span>)?;
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> dir = std::env::<span class="fn">temp_dir</span>();
+    <span class="kw">let</span> a = dir.<span class="fn">join</span>(<span class="string">&quot;fero-doc-unix-metadata-uid-a&quot;</span>);
+    <span class="kw">let</span> b = dir.<span class="fn">join</span>(<span class="string">&quot;fero-doc-unix-metadata-uid-b&quot;</span>);
+    fs::<span class="fn">write</span>(&amp;a, <span class="string">&quot;&quot;</span>)?;
+    fs::<span class="fn">write</span>(&amp;b, <span class="string">&quot;&quot;</span>)?;
     <span class="comment">// Files the process creates belong to its user.</span>
-    <span class="macro">assert_eq</span>!(fs::metadata(&amp;a)?.uid(), fs::metadata(&amp;b)?.uid());
-    fs::remove_file(&amp;a)?;
-    fs::remove_file(&amp;b)?;
-    Ok(())
+    <span class="macro">assert_eq!</span>(fs::<span class="fn">metadata</span>(&amp;a)?.<span class="fn">uid</span>(), fs::<span class="fn">metadata</span>(&amp;b)?.<span class="fn">uid</span>());
+    fs::<span class="fn">remove_file</span>(&amp;a)?;
+    fs::<span class="fn">remove_file</span>(&amp;b)?;
+    <span class="type">Ok</span>(())
 }</code></pre>
 </div>
 <section id="tymethod.gid" class="method"><a href="#tymethod.gid" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.gid">gid</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u32</span></h4><a class="src" href="../../../../src/std/os/unix/fs.fr.html#419">source</a></section>
 <div class="docblock"><p>Returns the group ID of the owner of this file.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::MetadataExt};
+<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::<span class="type">MetadataExt</span>};
 
-<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
-    <span class="kw">let</span> meta = fs::metadata(<span class="string">&quot;/&quot;</span>)?;
-    <span class="kw">let</span> gid = meta.gid();
-    Ok(())
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> meta = fs::<span class="fn">metadata</span>(<span class="string">&quot;/&quot;</span>)?;
+    <span class="kw">let</span> gid = meta.<span class="fn">gid</span>();
+    <span class="type">Ok</span>(())
 }</code></pre>
 </div>
 <section id="tymethod.rdev" class="method"><a href="#tymethod.rdev" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.rdev">rdev</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u64</span></h4><a class="src" href="../../../../src/std/os/unix/fs.fr.html#437">source</a></section>
 <div class="docblock"><p>Returns the device ID of this file (if it is a special one).</p>
 <p>It is 0 for a file that is not a device.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::MetadataExt};
+<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::<span class="type">MetadataExt</span>};
 
-<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
-    <span class="kw">let</span> path = std::env::temp_dir().join(<span class="string">&quot;fero-doc-unix-metadata-rdev.txt&quot;</span>);
-    fs::write(&amp;path, <span class="string">&quot;x&quot;</span>)?;
-    <span class="macro">assert_eq</span>!(fs::metadata(&amp;path)?.rdev(), <span class="number">0</span>);
-    fs::remove_file(&amp;path)?;
-    Ok(())
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> path = std::env::<span class="fn">temp_dir</span>().<span class="fn">join</span>(<span class="string">&quot;fero-doc-unix-metadata-rdev.txt&quot;</span>);
+    fs::<span class="fn">write</span>(&amp;path, <span class="string">&quot;x&quot;</span>)?;
+    <span class="macro">assert_eq!</span>(fs::<span class="fn">metadata</span>(&amp;path)?.<span class="fn">rdev</span>(), <span class="number">0</span>);
+    fs::<span class="fn">remove_file</span>(&amp;path)?;
+    <span class="type">Ok</span>(())
 }</code></pre>
 </div>
 <section id="tymethod.size" class="method"><a href="#tymethod.size" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.size">size</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u64</span></h4><a class="src" href="../../../../src/std/os/unix/fs.fr.html#457">source</a></section>
 <div class="docblock"><p>Returns the total size of this file in bytes.</p>
 <p>It is the same as <a href="../../../../std/fs/struct.Metadata.html#method.len"><code>Metadata::len</code></a>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::MetadataExt};
+<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::<span class="type">MetadataExt</span>};
 
-<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
-    <span class="kw">let</span> path = std::env::temp_dir().join(<span class="string">&quot;fero-doc-unix-metadata-size.txt&quot;</span>);
-    fs::write(&amp;path, <span class="string">&quot;12345&quot;</span>)?;
-    <span class="kw">let</span> meta = fs::metadata(&amp;path)?;
-    <span class="macro">assert_eq</span>!(meta.size(), <span class="number">5</span>);
-    <span class="macro">assert_eq</span>!(meta.size(), meta.len());
-    fs::remove_file(&amp;path)?;
-    Ok(())
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> path = std::env::<span class="fn">temp_dir</span>().<span class="fn">join</span>(<span class="string">&quot;fero-doc-unix-metadata-size.txt&quot;</span>);
+    fs::<span class="fn">write</span>(&amp;path, <span class="string">&quot;12345&quot;</span>)?;
+    <span class="kw">let</span> meta = fs::<span class="fn">metadata</span>(&amp;path)?;
+    <span class="macro">assert_eq!</span>(meta.<span class="fn">size</span>(), <span class="number">5</span>);
+    <span class="macro">assert_eq!</span>(meta.<span class="fn">size</span>(), meta.<span class="fn">len</span>());
+    fs::<span class="fn">remove_file</span>(&amp;path)?;
+    <span class="type">Ok</span>(())
 }</code></pre>
 </div>
 <section id="tymethod.atime" class="method"><a href="#tymethod.atime" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.atime">atime</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">i64</span></h4><a class="src" href="../../../../src/std/os/unix/fs.fr.html#480">source</a></section>
 <div class="docblock"><p>Returns the last access time of the file, in seconds since Unix Epoch.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
 <pre class="fero"><code><span class="kw">use</span> std::{
-    fs::{<span class="kw-2">self</span>, File, FileTimes},
-    os::unix::fs::MetadataExt,
-    time::{Duration, UNIX_EPOCH},
+    fs::{<span class="kw">self</span>, <span class="type">File</span>, <span class="type">FileTimes</span>},
+    os::unix::fs::<span class="type">MetadataExt</span>,
+    time::{<span class="type">Duration</span>, <span class="constant">UNIX_EPOCH</span>},
 };
 
-<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
-    <span class="kw">let</span> path = std::env::temp_dir().join(<span class="string">&quot;fero-doc-unix-metadata-atime.txt&quot;</span>);
-    fs::write(&amp;path, <span class="string">&quot;x&quot;</span>)?;
-    <span class="kw">let</span> f = File::options().write(<span class="kw-2">true</span>).open(&amp;path)?;
-    f.set_times(FileTimes::new().set_accessed(UNIX_EPOCH + Duration::from_secs(<span class="number">1000</span>)))?;
-    drop(f);
-    <span class="macro">assert_eq</span>!(fs::metadata(&amp;path)?.atime(), <span class="number">1000</span>);
-    fs::remove_file(&amp;path)?;
-    Ok(())
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> path = std::env::<span class="fn">temp_dir</span>().<span class="fn">join</span>(<span class="string">&quot;fero-doc-unix-metadata-atime.txt&quot;</span>);
+    fs::<span class="fn">write</span>(&amp;path, <span class="string">&quot;x&quot;</span>)?;
+    <span class="kw">let</span> f = <span class="type">File</span>::<span class="fn">options</span>().<span class="fn">write</span>(<span class="constant">true</span>).<span class="fn">open</span>(&amp;path)?;
+    f.<span class="fn">set_times</span>(<span class="type">FileTimes</span>::<span class="fn">new</span>().<span class="fn">set_accessed</span>(<span class="constant">UNIX_EPOCH</span> + <span class="type">Duration</span>::<span class="fn">from_secs</span>(<span class="number">1000</span>)))?;
+    <span class="fn">drop</span>(f);
+    <span class="macro">assert_eq!</span>(fs::<span class="fn">metadata</span>(&amp;path)?.<span class="fn">atime</span>(), <span class="number">1000</span>);
+    fs::<span class="fn">remove_file</span>(&amp;path)?;
+    <span class="type">Ok</span>(())
 }</code></pre>
 </div>
 <section id="tymethod.atime_nsec" class="method"><a href="#tymethod.atime_nsec" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.atime_nsec">atime_nsec</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">i64</span></h4><a class="src" href="../../../../src/std/os/unix/fs.fr.html#497">source</a></section>
@@ -215,12 +215,12 @@ for a symbolic link, ...).</p>
 <a href="../../../../std/os/unix/fs/trait.MetadataExt.html#tymethod.atime"><code>MetadataExt::atime</code></a>.</p>
 <p>It is in <code>0..1_000_000_000</code>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::MetadataExt};
+<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::<span class="type">MetadataExt</span>};
 
-<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
-    <span class="kw">let</span> nanos = fs::metadata(std::env::temp_dir())?.atime_nsec();
-    <span class="macro">assert</span>!(nanos &gt;= <span class="number">0</span> &amp;&amp; nanos &lt; <span class="number">1000000000</span>);
-    Ok(())
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> nanos = fs::<span class="fn">metadata</span>(std::env::<span class="fn">temp_dir</span>())?.<span class="fn">atime_nsec</span>();
+    <span class="macro">assert!</span>(nanos &gt;= <span class="number">0</span> &amp;&amp; nanos &lt; <span class="number">1000000000</span>);
+    <span class="type">Ok</span>(())
 }</code></pre>
 </div>
 <section id="tymethod.mtime" class="method"><a href="#tymethod.mtime" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.mtime">mtime</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">i64</span></h4><a class="src" href="../../../../src/std/os/unix/fs.fr.html#523">source</a></section>
@@ -228,22 +228,22 @@ for a symbolic link, ...).</p>
 Epoch.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
 <pre class="fero"><code><span class="kw">use</span> std::{
-    fs::{<span class="kw-2">self</span>, File},
-    os::unix::fs::MetadataExt,
-    time::{Duration, UNIX_EPOCH},
+    fs::{<span class="kw">self</span>, <span class="type">File</span>},
+    os::unix::fs::<span class="type">MetadataExt</span>,
+    time::{<span class="type">Duration</span>, <span class="constant">UNIX_EPOCH</span>},
 };
 
-<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
-    <span class="kw">let</span> path = std::env::temp_dir().join(<span class="string">&quot;fero-doc-unix-metadata-mtime.txt&quot;</span>);
-    fs::write(&amp;path, <span class="string">&quot;x&quot;</span>)?;
-    <span class="kw">let</span> f = File::options().write(<span class="kw-2">true</span>).open(&amp;path)?;
-    f.set_modified(UNIX_EPOCH + Duration::from_secs(<span class="number">1500000000</span>))?;
-    drop(f);
-    <span class="kw">let</span> meta = fs::metadata(&amp;path)?;
-    <span class="macro">assert_eq</span>!(meta.mtime(), <span class="number">1500000000</span>);
-    <span class="macro">assert_eq</span>!(meta.mtime_nsec(), <span class="number">0</span>);
-    fs::remove_file(&amp;path)?;
-    Ok(())
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> path = std::env::<span class="fn">temp_dir</span>().<span class="fn">join</span>(<span class="string">&quot;fero-doc-unix-metadata-mtime.txt&quot;</span>);
+    fs::<span class="fn">write</span>(&amp;path, <span class="string">&quot;x&quot;</span>)?;
+    <span class="kw">let</span> f = <span class="type">File</span>::<span class="fn">options</span>().<span class="fn">write</span>(<span class="constant">true</span>).<span class="fn">open</span>(&amp;path)?;
+    f.<span class="fn">set_modified</span>(<span class="constant">UNIX_EPOCH</span> + <span class="type">Duration</span>::<span class="fn">from_secs</span>(<span class="number">1500000000</span>))?;
+    <span class="fn">drop</span>(f);
+    <span class="kw">let</span> meta = fs::<span class="fn">metadata</span>(&amp;path)?;
+    <span class="macro">assert_eq!</span>(meta.<span class="fn">mtime</span>(), <span class="number">1500000000</span>);
+    <span class="macro">assert_eq!</span>(meta.<span class="fn">mtime_nsec</span>(), <span class="number">0</span>);
+    fs::<span class="fn">remove_file</span>(&amp;path)?;
+    <span class="type">Ok</span>(())
 }</code></pre>
 </div>
 <section id="tymethod.mtime_nsec" class="method"><a href="#tymethod.mtime_nsec" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.mtime_nsec">mtime_nsec</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">i64</span></h4><a class="src" href="../../../../src/std/os/unix/fs.fr.html#540">source</a></section>
@@ -251,12 +251,12 @@ Epoch.</p>
 <a href="../../../../std/os/unix/fs/trait.MetadataExt.html#tymethod.mtime"><code>MetadataExt::mtime</code></a>.</p>
 <p>It is in <code>0..1_000_000_000</code>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::MetadataExt};
+<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::<span class="type">MetadataExt</span>};
 
-<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
-    <span class="kw">let</span> nanos = fs::metadata(std::env::temp_dir())?.mtime_nsec();
-    <span class="macro">assert</span>!(nanos &gt;= <span class="number">0</span> &amp;&amp; nanos &lt; <span class="number">1000000000</span>);
-    Ok(())
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> nanos = fs::<span class="fn">metadata</span>(std::env::<span class="fn">temp_dir</span>())?.<span class="fn">mtime_nsec</span>();
+    <span class="macro">assert!</span>(nanos &gt;= <span class="number">0</span> &amp;&amp; nanos &lt; <span class="number">1000000000</span>);
+    <span class="type">Ok</span>(())
 }</code></pre>
 </div>
 <section id="tymethod.ctime" class="method"><a href="#tymethod.ctime" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.ctime">ctime</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">i64</span></h4><a class="src" href="../../../../src/std/os/unix/fs.fr.html#568">source</a></section>
@@ -267,20 +267,20 @@ owner, links...) change; unlike the other times, it cannot be set.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
 <pre class="fero"><code><span class="kw">use</span> std::{
     fs,
-    os::unix::fs::MetadataExt,
-    time::{SystemTime, UNIX_EPOCH},
+    os::unix::fs::<span class="type">MetadataExt</span>,
+    time::{<span class="type">SystemTime</span>, <span class="constant">UNIX_EPOCH</span>},
 };
 
-<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
-    <span class="kw">let</span> path = std::env::temp_dir().join(<span class="string">&quot;fero-doc-unix-metadata-ctime.txt&quot;</span>);
-    fs::write(&amp;path, <span class="string">&quot;x&quot;</span>)?;
-    <span class="kw">let</span> now = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap()
-        .as_secs() <span class="kw">as</span> i64;
-    <span class="macro">assert</span>!((fs::metadata(&amp;path)?.ctime() - now).abs() &lt; <span class="number">60</span>);
-    fs::remove_file(&amp;path)?;
-    Ok(())
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> path = std::env::<span class="fn">temp_dir</span>().<span class="fn">join</span>(<span class="string">&quot;fero-doc-unix-metadata-ctime.txt&quot;</span>);
+    fs::<span class="fn">write</span>(&amp;path, <span class="string">&quot;x&quot;</span>)?;
+    <span class="kw">let</span> now = <span class="type">SystemTime</span>::<span class="fn">now</span>()
+        .<span class="fn">duration_since</span>(<span class="constant">UNIX_EPOCH</span>)
+        .<span class="fn">unwrap</span>()
+        .<span class="fn">as_secs</span>() <span class="kw">as</span> <span class="type">i64</span>;
+    <span class="macro">assert!</span>((fs::<span class="fn">metadata</span>(&amp;path)?.<span class="fn">ctime</span>() - now).<span class="fn">abs</span>() &lt; <span class="number">60</span>);
+    fs::<span class="fn">remove_file</span>(&amp;path)?;
+    <span class="type">Ok</span>(())
 }</code></pre>
 </div>
 <section id="tymethod.ctime_nsec" class="method"><a href="#tymethod.ctime_nsec" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.ctime_nsec">ctime_nsec</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">i64</span></h4><a class="src" href="../../../../src/std/os/unix/fs.fr.html#585">source</a></section>
@@ -288,23 +288,23 @@ owner, links...) change; unlike the other times, it cannot be set.</p>
 <a href="../../../../std/os/unix/fs/trait.MetadataExt.html#tymethod.ctime"><code>MetadataExt::ctime</code></a>.</p>
 <p>It is in <code>0..1_000_000_000</code>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::MetadataExt};
+<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::<span class="type">MetadataExt</span>};
 
-<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
-    <span class="kw">let</span> nanos = fs::metadata(std::env::temp_dir())?.ctime_nsec();
-    <span class="macro">assert</span>!(nanos &gt;= <span class="number">0</span> &amp;&amp; nanos &lt; <span class="number">1000000000</span>);
-    Ok(())
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> nanos = fs::<span class="fn">metadata</span>(std::env::<span class="fn">temp_dir</span>())?.<span class="fn">ctime_nsec</span>();
+    <span class="macro">assert!</span>(nanos &gt;= <span class="number">0</span> &amp;&amp; nanos &lt; <span class="number">1000000000</span>);
+    <span class="type">Ok</span>(())
 }</code></pre>
 </div>
 <section id="tymethod.blksize" class="method"><a href="#tymethod.blksize" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.blksize">blksize</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u64</span></h4><a class="src" href="../../../../src/std/os/unix/fs.fr.html#599">source</a></section>
 <div class="docblock"><p>Returns the block size for filesystem I/O.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::MetadataExt};
+<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::<span class="type">MetadataExt</span>};
 
-<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
-    <span class="kw">let</span> blocksize = fs::metadata(std::env::temp_dir())?.blksize();
-    <span class="macro">assert</span>!(blocksize &gt; <span class="number">0</span>);
-    Ok(())
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> blocksize = fs::<span class="fn">metadata</span>(std::env::<span class="fn">temp_dir</span>())?.<span class="fn">blksize</span>();
+    <span class="macro">assert!</span>(blocksize &gt; <span class="number">0</span>);
+    <span class="type">Ok</span>(())
 }</code></pre>
 </div>
 <section id="tymethod.blocks" class="method"><a href="#tymethod.blocks" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.blocks">blocks</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u64</span></h4><a class="src" href="../../../../src/std/os/unix/fs.fr.html#619">source</a></section>
@@ -312,14 +312,14 @@ owner, links...) change; unlike the other times, it cannot be set.</p>
 <p>Please note that this may be smaller than <code>st_size / 512</code> when the file
 has holes.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::MetadataExt};
+<pre class="fero"><code><span class="kw">use</span> std::{fs, os::unix::fs::<span class="type">MetadataExt</span>};
 
-<span class="kw">fn</span> main() -&gt; std::io::Result&lt;()&gt; {
-    <span class="kw">let</span> path = std::env::temp_dir().join(<span class="string">&quot;fero-doc-unix-metadata-blocks.txt&quot;</span>);
-    fs::write(&amp;path, <span class="string">&quot;&quot;</span>)?;
-    <span class="kw">let</span> blocks = fs::metadata(&amp;path)?.blocks();
-    fs::remove_file(&amp;path)?;
-    Ok(())
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> path = std::env::<span class="fn">temp_dir</span>().<span class="fn">join</span>(<span class="string">&quot;fero-doc-unix-metadata-blocks.txt&quot;</span>);
+    fs::<span class="fn">write</span>(&amp;path, <span class="string">&quot;&quot;</span>)?;
+    <span class="kw">let</span> blocks = fs::<span class="fn">metadata</span>(&amp;path)?.<span class="fn">blocks</span>();
+    fs::<span class="fn">remove_file</span>(&amp;path)?;
+    <span class="type">Ok</span>(())
 }</code></pre>
 </div>
 </div>
@@ -329,5 +329,5 @@ has holes.</p>
 </div>
 </section>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.8.0" data-fero-registry-depth="4" src="../../../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.9.0" data-fero-registry-depth="4" src="../../../../../versions.js"></script>
 </body></html>

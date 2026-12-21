@@ -1,6 +1,7 @@
 :root { --bg: #fff; --fg: #000; --side: #f5f5f5; --border: #e0e0e0; --code-bg: #f5f5f5; --link: #3873ad; --target-bg: #fff3b0;
   --struct: #ad378a; --enum: #ad378a; --trait: #6e4fc9; --fn: #ad7c37; --mod: #3873ad; --type: #ad378a; --constant: #3873ad; --macro: #068000;
-  --kw: #8959a8; --string: #718c00; --comment: #8e908c; --number: #c82829; --attr: #c82829; --primitive: #ad378a; }
+  --kw: #8959a8; --string: #718c00; --comment: #8e908c; --number: #c82829; --attr: #c82829; --primitive: #ad378a;
+  --escape: #3e999f; --prop: #3873ad; --tag: #c82829; --diff-add: #068000; --diff-del: #c82829; }
 * { box-sizing: border-box; }
 body { margin: 0; font: 16px/1.5 "Source Serif 4", "Georgia", serif; color: var(--fg); background: var(--bg); display: flex; }
 code, pre, .code-header, .sidebar, .search, h1, h2, h3, h4, .items dt { font-family: "Source Code Pro", "SFMono-Regular", Menlo, Consolas, monospace; }
@@ -55,10 +56,12 @@ section.variant, span.structfield { position: relative; display: block; margin-t
 a.anchor { position: absolute; left: -16px; color: var(--comment); visibility: hidden; text-decoration: none; }
 section:hover > a.anchor, h2:hover > a.anchor, h3:hover > a.anchor, span.structfield:hover > a.anchor { visibility: visible; }
 .docblock h1 a.anchor, .docblock h2 a.anchor, .docblock h3 a.anchor, .docblock h4 a.anchor { position: static; margin-right: 4px; }
-a.struct, a.enum, a.type, a.primitive, span.primitive { color: var(--struct); } a.trait { color: var(--trait); } a.fn, span.fn { color: var(--fn); }
-a.mod { color: var(--mod); } a.constant, a.static { color: var(--constant); } a.derive, a.attr, a.macro { color: var(--macro); }
-.kw { color: var(--kw); } .kw-2 { color: var(--number); } .string { color: var(--string); } .comment, .doccomment { color: var(--comment); }
+a.struct, a.enum, a.type, a.primitive, span.primitive, span.type { color: var(--struct); } a.trait { color: var(--trait); } a.fn, span.fn { color: var(--fn); }
+a.mod, span.mod { color: var(--mod); } a.constant, a.static, span.constant { color: var(--constant); } a.derive, a.attr, a.macro { color: var(--macro); }
+.kw, .kw-2 { color: var(--kw); } .string { color: var(--string); } .escape { color: var(--escape); } .comment, .doccomment { color: var(--comment); }
 .number { color: var(--number); } .attr { color: var(--attr); } .lifetime { color: var(--fn); } .macro { color: var(--macro); }
+.prop { color: var(--prop); } .tag { color: var(--tag); } .heading { color: var(--link); font-weight: 600; } .emphasis { font-style: italic; } .strong { font-weight: 700; } .link { color: var(--link); }
+.diff-add { color: var(--diff-add); } .diff-del { color: var(--diff-del); }
 .where { font-size: 0.95em; }
 pre.ignore { border-left: 3px solid #ff9800; } pre.should-panic, pre.compile-fail { border-left: 3px solid #f44336; }
 #results table { border-collapse: collapse; width: 100%; } #results td { padding: 4px 8px; vertical-align: top; border-bottom: 1px solid var(--border); }
@@ -67,13 +70,15 @@ ul.reexports { list-style: none; padding: 0; }
 @media (max-width: 700px) { body { display: block; } .sidebar { position: static; width: auto; height: auto; min-height: 0; } main { padding: 8px 12px; } }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { --bg: #1e1e1e; --fg: #ddd; --side: #2a2a2a; --border: #444; --code-bg: #2a2a2a; --link: #79aee8; --target-bg: #3f3a1d;
-    --struct: #e57fc7; --enum: #e57fc7; --trait: #b78cf2; --fn: #e5c07b; --mod: #79aee8; --type: #e57fc7; --constant: #79aee8;
-    --kw: #c792ea; --string: #b5d07a; --comment: #8a8a8a; --number: #f78c6c; --attr: #f78c6c; }
+    --struct: #e57fc7; --enum: #e57fc7; --trait: #b78cf2; --fn: #e5c07b; --mod: #79aee8; --type: #e57fc7; --constant: #79aee8; --macro: #98c379;
+    --kw: #c792ea; --string: #b5d07a; --comment: #8a8a8a; --number: #f78c6c; --attr: #f78c6c;
+    --escape: #56b6c2; --prop: #79aee8; --tag: #e06c75; --diff-add: #98c379; --diff-del: #e06c75; }
   :root:not([data-theme="light"]) .docblock blockquote { color: #aaa; }
   :root:not([data-theme="light"]) #results .path { color: #999; }
 }
 :root[data-theme="dark"] { --bg: #1e1e1e; --fg: #ddd; --side: #2a2a2a; --border: #444; --code-bg: #2a2a2a; --link: #79aee8; --target-bg: #3f3a1d;
-  --struct: #e57fc7; --enum: #e57fc7; --trait: #b78cf2; --fn: #e5c07b; --mod: #79aee8; --type: #e57fc7; --constant: #79aee8;
-  --kw: #c792ea; --string: #b5d07a; --comment: #8a8a8a; --number: #f78c6c; --attr: #f78c6c; }
+  --struct: #e57fc7; --enum: #e57fc7; --trait: #b78cf2; --fn: #e5c07b; --mod: #79aee8; --type: #e57fc7; --constant: #79aee8; --macro: #98c379;
+  --kw: #c792ea; --string: #b5d07a; --comment: #8a8a8a; --number: #f78c6c; --attr: #f78c6c;
+  --escape: #56b6c2; --prop: #79aee8; --tag: #e06c75; --diff-add: #98c379; --diff-del: #e06c75; }
 :root[data-theme="dark"] .docblock blockquote { color: #aaa; }
 :root[data-theme="dark"] #results .path { color: #999; }

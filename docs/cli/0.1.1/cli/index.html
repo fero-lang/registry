@@ -36,60 +36,60 @@ environment variables, and generates help, version, and error messages
 which are queried for each argument's value by its id. Builder methods
 consume <code>self</code> and return <code>Self</code>, so they chain directly without extra
 clones:</p>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, ArgAction, Command, ValueParser};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">ArgAction</span>, <span class="type">Command</span>, <span class="type">ValueParser</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>)
-    .version(<span class="string">&quot;1.0&quot;</span>)
-    .about(<span class="string">&quot;Does things&quot;</span>)
-    .arg(Arg::new(<span class="string">&quot;file&quot;</span>).required(<span class="kw-2">true</span>).help(<span class="string">&quot;The input&quot;</span>))
-    .arg(
-        Arg::new(<span class="string">&quot;verbose&quot;</span>)
-            .short(<span class="string">'v'</span>)
-            .long(<span class="string">&quot;verbose&quot;</span>)
-            .action(ArgAction::Count),
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>)
+    .<span class="fn">version</span>(<span class="string">&quot;1.0&quot;</span>)
+    .<span class="fn">about</span>(<span class="string">&quot;Does things&quot;</span>)
+    .<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;file&quot;</span>).<span class="fn">required</span>(<span class="constant">true</span>).<span class="fn">help</span>(<span class="string">&quot;The input&quot;</span>))
+    .<span class="fn">arg</span>(
+        <span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;verbose&quot;</span>)
+            .<span class="fn">short</span>(<span class="string">'v'</span>)
+            .<span class="fn">long</span>(<span class="string">&quot;verbose&quot;</span>)
+            .<span class="fn">action</span>(<span class="type">ArgAction</span>::<span class="type">Count</span>),
     )
-    .arg(
-        Arg::new(<span class="string">&quot;port&quot;</span>)
-            .short(<span class="string">'p'</span>)
-            .long(<span class="string">&quot;port&quot;</span>)
-            .default_value(<span class="string">&quot;80&quot;</span>)
-            .value_parser(ValueParser::of::&lt;u16&gt;()),
+    .<span class="fn">arg</span>(
+        <span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;port&quot;</span>)
+            .<span class="fn">short</span>(<span class="string">'p'</span>)
+            .<span class="fn">long</span>(<span class="string">&quot;port&quot;</span>)
+            .<span class="fn">default_value</span>(<span class="string">&quot;80&quot;</span>)
+            .<span class="fn">value_parser</span>(<span class="type">ValueParser</span>::of::&lt;<span class="type">u16</span>&gt;()),
     );
 
 <span class="comment">// A real program calls `cmd.get_matches()`, which reads the process's</span>
 <span class="comment">// arguments and exits with the help, the version or an error.</span>
-<span class="kw">let</span> m = cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-vv&quot;</span>, <span class="string">&quot;--port&quot;</span>, <span class="string">&quot;8080&quot;</span>, <span class="string">&quot;in.txt&quot;</span>]);
+<span class="kw">let</span> m = cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-vv&quot;</span>, <span class="string">&quot;--port&quot;</span>, <span class="string">&quot;8080&quot;</span>, <span class="string">&quot;in.txt&quot;</span>]);
 
-<span class="kw">let</span> file: String = m.get_one(<span class="string">&quot;file&quot;</span>).unwrap();
-<span class="kw">let</span> port: u16 = m.get_one(<span class="string">&quot;port&quot;</span>).unwrap(); <span class="comment">// parsed with u16's FromStr</span>
-<span class="macro">assert_eq</span>!(file, <span class="string">&quot;in.txt&quot;</span>);
-<span class="macro">assert_eq</span>!(port, <span class="number">8080</span>);
-<span class="macro">assert_eq</span>!(m.get_count(<span class="string">&quot;verbose&quot;</span>), <span class="number">2</span>);</code></pre>
+<span class="kw">let</span> file: <span class="type">String</span> = m.<span class="fn">get_one</span>(<span class="string">&quot;file&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> port: <span class="type">u16</span> = m.<span class="fn">get_one</span>(<span class="string">&quot;port&quot;</span>).<span class="fn">unwrap</span>(); <span class="comment">// parsed with u16's FromStr</span>
+<span class="macro">assert_eq!</span>(file, <span class="string">&quot;in.txt&quot;</span>);
+<span class="macro">assert_eq!</span>(port, <span class="number">8080</span>);
+<span class="macro">assert_eq!</span>(m.<span class="fn">get_count</span>(<span class="string">&quot;verbose&quot;</span>), <span class="number">2</span>);</code></pre>
 <h2 id="derive-api"><a class="anchor" href="#derive-api">§</a>Derive API</h2>
 <p><code>#[derive(Parser)]</code> on a struct builds the <a href="../cli/struct.Command.html"><code>Command</code></a> from its fields
 (their types say what kind of argument each is, their <code>///</code> comments are
 the help) and fills the struct from the matches:</p>
-<pre class="fero"><code><span class="kw">use</span> cli::Parser;
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Parser</span>;
 
 <span class="attr">#[derive(Parser, Debug)]</span>
 <span class="attr">#[command(name = &quot;copy&quot;, version = &quot;1.0&quot;)]</span>
 <span class="doccomment">/// Copies files.</span>
-<span class="kw">struct</span> Cli {
+<span class="kw">struct</span> <span class="type">Cli</span> {
     <span class="doccomment">/// Say more</span>
     <span class="attr">#[arg(short, long)]</span>
-    verbose: bool,
+    verbose: <span class="type">bool</span>,
     <span class="doccomment">/// The port to use</span>
     <span class="attr">#[arg(short, long, default_value = &quot;8080&quot;)]</span>
-    port: u16,
+    port: <span class="type">u16</span>,
     <span class="doccomment">/// The files to copy</span>
-    files: Vec&lt;String&gt;,
+    files: <span class="type">Vec</span>&lt;<span class="type">String</span>&gt;,
 }
 
 <span class="comment">// A real program calls `Cli::parse()`.</span>
-<span class="kw">let</span> cli = Cli::parse_from([<span class="string">&quot;copy&quot;</span>, <span class="string">&quot;-v&quot;</span>, <span class="string">&quot;a.txt&quot;</span>, <span class="string">&quot;b.txt&quot;</span>]);
-<span class="macro">assert</span>!(cli.verbose);
-<span class="macro">assert_eq</span>!(cli.port, <span class="number">8080</span>);
-<span class="macro">assert_eq</span>!(cli.files, <span class="macro">vec</span>![<span class="string">&quot;a.txt&quot;</span>.to_string(), <span class="string">&quot;b.txt&quot;</span>.to_string()]);</code></pre>
+<span class="kw">let</span> cli = <span class="type">Cli</span>::<span class="fn">parse_from</span>([<span class="string">&quot;copy&quot;</span>, <span class="string">&quot;-v&quot;</span>, <span class="string">&quot;a.txt&quot;</span>, <span class="string">&quot;b.txt&quot;</span>]);
+<span class="macro">assert!</span>(cli.verbose);
+<span class="macro">assert_eq!</span>(cli.port, <span class="number">8080</span>);
+<span class="macro">assert_eq!</span>(cli.files, <span class="macro">vec!</span>[<span class="string">&quot;a.txt&quot;</span>.<span class="fn">to_string</span>(), <span class="string">&quot;b.txt&quot;</span>.<span class="fn">to_string</span>()]);</code></pre>
 <p>See the <a href="../cli/derive/index.html"><code>derive</code></a> module for the attributes the derives take.</p>
 <h2 id="help-version-and-errors"><a class="anchor" href="#help-version-and-errors">§</a>Help, version and errors</h2>
 <p><a href="../cli/struct.Command.html#method.try_get_matches_from"><code>Command::try_get_matches_from</code></a> and <a href="../cli/trait.Parser.html#method.try_parse_from"><code>Parser::try_parse_from</code></a> return
@@ -98,16 +98,16 @@ an <a href="../cli/struct.Error.html"><code>Error</code></a> for bad arguments, 
 <a href="../cli/struct.Error.html#method.exit"><code>Error::exit</code></a> prints help or version text to stdout (exit code 0) and
 errors to stderr (exit code 2). The non-<code>try_</code> functions do that
 themselves.</p>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command, ErrorKind};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>, <span class="type">ErrorKind</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>).arg(Arg::new(<span class="string">&quot;name&quot;</span>).long(<span class="string">&quot;name&quot;</span>));
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;name&quot;</span>).<span class="fn">long</span>(<span class="string">&quot;name&quot;</span>));
 <span class="kw">let</span> err = cmd
-    .try_get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--nme&quot;</span>, <span class="string">&quot;x&quot;</span>])
-    .unwrap_err();
-<span class="macro">assert_eq</span>!(err.kind(), ErrorKind::UnknownArgument);
-<span class="macro">assert</span>!(err.render()
-        .contains(<span class="string">&quot;tip: a similar argument exists: '--name'&quot;</span>));
-<span class="macro">assert_eq</span>!(err.exit_code(), <span class="number">2</span>);</code></pre>
+    .<span class="fn">try_get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--nme&quot;</span>, <span class="string">&quot;x&quot;</span>])
+    .<span class="fn">unwrap_err</span>();
+<span class="macro">assert_eq!</span>(err.<span class="fn">kind</span>(), <span class="type">ErrorKind</span>::<span class="type">UnknownArgument</span>);
+<span class="macro">assert!</span>(err.<span class="fn">render</span>()
+        .<span class="fn">contains</span>(<span class="string">&quot;tip: a similar argument exists: '--name'&quot;</span>));
+<span class="macro">assert_eq!</span>(err.<span class="fn">exit_code</span>(), <span class="number">2</span>);</code></pre>
 </div>
 <h2 id="reexports" class="section">Re-exports</h2>
 <ul class="reexports">

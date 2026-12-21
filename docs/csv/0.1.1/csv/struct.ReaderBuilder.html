@@ -29,16 +29,16 @@ delimiter, a header row, records of equal lengths, quoting with <code>&quot;</co
 (doubled inside a quoted field), no escape character, no comments, no
 trimming and <code>\r</code>, <code>\n</code> or <code>\r\n</code> as the terminator.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> csv::ReaderBuilder;
+<pre class="fero"><code><span class="kw">use</span> csv::<span class="type">ReaderBuilder</span>;
 
-<span class="kw">let</span> data = <span class="string">&quot;# a comment\nx;y\n1;2\n&quot;</span>;
-<span class="kw">let</span> <span class="kw">mut</span> rdr = ReaderBuilder::new()
-    .delimiter(b<span class="string">';'</span>)
-    .comment(Some(b<span class="string">'#'</span>))
-    .from_reader(data.as_bytes());
-<span class="macro">assert_eq</span>!(rdr.headers().unwrap().get(<span class="number">1</span>), Some(<span class="string">&quot;y&quot;</span>));
-<span class="kw">let</span> record = rdr.records().next().unwrap().unwrap();
-<span class="macro">assert_eq</span>!(record.get(<span class="number">0</span>), Some(<span class="string">&quot;1&quot;</span>));</code></pre>
+<span class="kw">let</span> data = <span class="string">&quot;# a comment</span><span class="escape">\n</span><span class="string">x;y</span><span class="escape">\n</span><span class="string">1;2</span><span class="escape">\n</span><span class="string">&quot;</span>;
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">ReaderBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">delimiter</span>(<span class="string">b';'</span>)
+    .<span class="fn">comment</span>(<span class="type">Some</span>(<span class="string">b'#'</span>))
+    .<span class="fn">from_reader</span>(data.<span class="fn">as_bytes</span>());
+<span class="macro">assert_eq!</span>(rdr.<span class="fn">headers</span>().<span class="fn">unwrap</span>().<span class="fn">get</span>(<span class="number">1</span>), <span class="type">Some</span>(<span class="string">&quot;y&quot;</span>));
+<span class="kw">let</span> record = rdr.<span class="fn">records</span>().<span class="fn">next</span>().<span class="fn">unwrap</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(record.<span class="fn">get</span>(<span class="number">0</span>), <span class="type">Some</span>(<span class="string">&quot;1&quot;</span>));</code></pre>
 </div>
 <h2 id="implementations" class="section">Implementations</h2>
 <details class="impl" open><summary><a class="src" href="../src/csv/lib.fr.html#1263">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../csv/struct.ReaderBuilder.html" title="struct csv::csv::ReaderBuilder">ReaderBuilder</a></h3></summary>
@@ -49,14 +49,14 @@ trimming and <code>\r</code>, <code>\n</code> or <code>\r\n</code> as the termin
 <section id="method.delimiter" class="method"><a href="#method.delimiter" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.delimiter">delimiter</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, d: <span class="primitive">u8</span>) -&gt; &amp;mut <a class="struct" href="../csv/struct.ReaderBuilder.html" title="struct csv::csv::ReaderBuilder">ReaderBuilder</a></h4><a class="src" href="../src/csv/lib.fr.html#1294">source</a></section>
 <div class="docblock"><p>Sets the field delimiter (<code>b','</code> by default).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> csv::ReaderBuilder;
+<pre class="fero"><code><span class="kw">use</span> csv::<span class="type">ReaderBuilder</span>;
 
-<span class="kw">let</span> <span class="kw">mut</span> rdr = ReaderBuilder::new()
-    .delimiter(b<span class="string">'\t'</span>)
-    .has_headers(<span class="kw-2">false</span>)
-    .from_reader(<span class="string">&quot;a\tb,c\n&quot;</span>.as_bytes());
-<span class="kw">let</span> record = rdr.records().next().unwrap().unwrap();
-<span class="macro">assert_eq</span>!(record.get(<span class="number">1</span>), Some(<span class="string">&quot;b,c&quot;</span>));</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">ReaderBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">delimiter</span>(<span class="string">b'\t'</span>)
+    .<span class="fn">has_headers</span>(<span class="constant">false</span>)
+    .<span class="fn">from_reader</span>(<span class="string">&quot;a</span><span class="escape">\t</span><span class="string">b,c</span><span class="escape">\n</span><span class="string">&quot;</span>.<span class="fn">as_bytes</span>());
+<span class="kw">let</span> record = rdr.<span class="fn">records</span>().<span class="fn">next</span>().<span class="fn">unwrap</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(record.<span class="fn">get</span>(<span class="number">1</span>), <span class="type">Some</span>(<span class="string">&quot;b,c&quot;</span>));</code></pre>
 </div>
 <section id="method.has_headers" class="method"><a href="#method.has_headers" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.has_headers">has_headers</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, yes: <span class="primitive">bool</span>) -&gt; &amp;mut <a class="struct" href="../csv/struct.ReaderBuilder.html" title="struct csv::csv::ReaderBuilder">ReaderBuilder</a></h4><a class="src" href="../src/csv/lib.fr.html#1316">source</a></section>
 <div class="docblock"><p>Sets whether the first record is a header row (<code>true</code> by default).</p>
@@ -65,12 +65,12 @@ trimming and <code>\r</code>, <code>\n</code> or <code>\r\n</code> as the termin
 with a struct's field names. Without it, every row is a record and
 structs take the fields in order.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> csv::ReaderBuilder;
+<pre class="fero"><code><span class="kw">use</span> csv::<span class="type">ReaderBuilder</span>;
 
-<span class="kw">let</span> <span class="kw">mut</span> rdr = ReaderBuilder::new()
-    .has_headers(<span class="kw-2">false</span>)
-    .from_reader(<span class="string">&quot;a,b\n1,2\n&quot;</span>.as_bytes());
-<span class="macro">assert_eq</span>!(rdr.records().count(), <span class="number">2</span>);</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">ReaderBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">has_headers</span>(<span class="constant">false</span>)
+    .<span class="fn">from_reader</span>(<span class="string">&quot;a,b</span><span class="escape">\n</span><span class="string">1,2</span><span class="escape">\n</span><span class="string">&quot;</span>.<span class="fn">as_bytes</span>());
+<span class="macro">assert_eq!</span>(rdr.<span class="fn">records</span>().<span class="fn">count</span>(), <span class="number">2</span>);</code></pre>
 </div>
 <section id="method.flexible" class="method"><a href="#method.flexible" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.flexible">flexible</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, yes: <span class="primitive">bool</span>) -&gt; &amp;mut <a class="struct" href="../csv/struct.ReaderBuilder.html" title="struct csv::csv::ReaderBuilder">ReaderBuilder</a></h4><a class="src" href="../src/csv/lib.fr.html#1339">source</a></section>
 <div class="docblock"><p>Sets whether records may have different numbers of fields (<code>false</code> by
@@ -78,40 +78,40 @@ default).</p>
 <p>When not flexible, a record whose length differs from the first
 record's is an <a href="../csv/enum.ErrorKind.html#variant.UnequalLengths"><code>ErrorKind::UnequalLengths</code></a> error.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> csv::ReaderBuilder;
+<pre class="fero"><code><span class="kw">use</span> csv::<span class="type">ReaderBuilder</span>;
 
-<span class="kw">let</span> data = <span class="string">&quot;a,b\n1\n2,3,4\n&quot;</span>;
-<span class="kw">let</span> <span class="kw">mut</span> rdr = ReaderBuilder::new()
-    .flexible(<span class="kw-2">true</span>)
-    .from_reader(data.as_bytes());
-<span class="kw">let</span> lens: Vec&lt;usize&gt; = rdr.records().map(|r| r.unwrap().len()).collect();
-<span class="macro">assert_eq</span>!(lens, <span class="macro">vec</span>![<span class="number">1</span>, <span class="number">3</span>]);</code></pre>
+<span class="kw">let</span> data = <span class="string">&quot;a,b</span><span class="escape">\n</span><span class="string">1</span><span class="escape">\n</span><span class="string">2,3,4</span><span class="escape">\n</span><span class="string">&quot;</span>;
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">ReaderBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">flexible</span>(<span class="constant">true</span>)
+    .<span class="fn">from_reader</span>(data.<span class="fn">as_bytes</span>());
+<span class="kw">let</span> lens: <span class="type">Vec</span>&lt;<span class="type">usize</span>&gt; = rdr.<span class="fn">records</span>().<span class="fn">map</span>(|r| r.<span class="fn">unwrap</span>().<span class="fn">len</span>()).<span class="fn">collect</span>();
+<span class="macro">assert_eq!</span>(lens, <span class="macro">vec!</span>[<span class="number">1</span>, <span class="number">3</span>]);</code></pre>
 </div>
 <section id="method.quoting" class="method"><a href="#method.quoting" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.quoting">quoting</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, yes: <span class="primitive">bool</span>) -&gt; &amp;mut <a class="struct" href="../csv/struct.ReaderBuilder.html" title="struct csv::csv::ReaderBuilder">ReaderBuilder</a></h4><a class="src" href="../src/csv/lib.fr.html#1361">source</a></section>
 <div class="docblock"><p>Sets whether quotes are special (<code>true</code> by default).</p>
 <p>When off, a quote character is read as any other byte.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> csv::ReaderBuilder;
+<pre class="fero"><code><span class="kw">use</span> csv::<span class="type">ReaderBuilder</span>;
 
-<span class="kw">let</span> <span class="kw">mut</span> rdr = ReaderBuilder::new()
-    .quoting(<span class="kw-2">false</span>)
-    .has_headers(<span class="kw-2">false</span>)
-    .from_reader(<span class="string">&quot;\&quot;a,b\&quot;\n&quot;</span>.as_bytes());
-<span class="kw">let</span> record = rdr.records().next().unwrap().unwrap();
-<span class="macro">assert_eq</span>!(record.get(<span class="number">0</span>), Some(<span class="string">&quot;\&quot;a&quot;</span>));
-<span class="macro">assert_eq</span>!(record.get(<span class="number">1</span>), Some(<span class="string">&quot;b\&quot;&quot;</span>));</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">ReaderBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">quoting</span>(<span class="constant">false</span>)
+    .<span class="fn">has_headers</span>(<span class="constant">false</span>)
+    .<span class="fn">from_reader</span>(<span class="string">&quot;</span><span class="escape">\&quot;</span><span class="string">a,b</span><span class="escape">\&quot;\n</span><span class="string">&quot;</span>.<span class="fn">as_bytes</span>());
+<span class="kw">let</span> record = rdr.<span class="fn">records</span>().<span class="fn">next</span>().<span class="fn">unwrap</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(record.<span class="fn">get</span>(<span class="number">0</span>), <span class="type">Some</span>(<span class="string">&quot;</span><span class="escape">\&quot;</span><span class="string">a&quot;</span>));
+<span class="macro">assert_eq!</span>(record.<span class="fn">get</span>(<span class="number">1</span>), <span class="type">Some</span>(<span class="string">&quot;b</span><span class="escape">\&quot;</span><span class="string">&quot;</span>));</code></pre>
 </div>
 <section id="method.quote" class="method"><a href="#method.quote" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.quote">quote</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, q: <span class="primitive">u8</span>) -&gt; &amp;mut <a class="struct" href="../csv/struct.ReaderBuilder.html" title="struct csv::csv::ReaderBuilder">ReaderBuilder</a></h4><a class="src" href="../src/csv/lib.fr.html#1380">source</a></section>
 <div class="docblock"><p>Sets the quote character (<code>b'&quot;'</code> by default).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> csv::ReaderBuilder;
+<pre class="fero"><code><span class="kw">use</span> csv::<span class="type">ReaderBuilder</span>;
 
-<span class="kw">let</span> <span class="kw">mut</span> rdr = ReaderBuilder::new()
-    .<span class="kw">quote</span>(b<span class="string">'\'</span><span class="lifetime">'</span>)
-    .has_headers(<span class="kw-2">false</span>)
-    .from_reader(<span class="string">&quot;'a,b',c\n&quot;</span>.as_bytes());
-<span class="kw">let</span> record = rdr.records().next().unwrap().unwrap();
-<span class="macro">assert_eq</span>!(record.get(<span class="number">0</span>), Some(<span class="string">&quot;a,b&quot;</span>));</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">ReaderBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">quote</span>(<span class="string">b'\''</span>)
+    .<span class="fn">has_headers</span>(<span class="constant">false</span>)
+    .<span class="fn">from_reader</span>(<span class="string">&quot;'a,b',c</span><span class="escape">\n</span><span class="string">&quot;</span>.<span class="fn">as_bytes</span>());
+<span class="kw">let</span> record = rdr.<span class="fn">records</span>().<span class="fn">next</span>().<span class="fn">unwrap</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(record.<span class="fn">get</span>(<span class="number">0</span>), <span class="type">Some</span>(<span class="string">&quot;a,b&quot;</span>));</code></pre>
 </div>
 <section id="method.escape" class="method"><a href="#method.escape" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.escape">escape</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, e: <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<span class="primitive">u8</span>&gt;) -&gt; &amp;mut <a class="struct" href="../csv/struct.ReaderBuilder.html" title="struct csv::csv::ReaderBuilder">ReaderBuilder</a></h4><a class="src" href="../src/csv/lib.fr.html#1403">source</a></section>
 <div class="docblock"><p>Sets the escape character of quoted fields (<code>None</code> by default).</p>
@@ -119,14 +119,14 @@ record's is an <a href="../csv/enum.ErrorKind.html#variant.UnequalLengths"><code
 it is, so an escaped quote does not end the field. Quotes can still be
 doubled unless <a href="../csv/struct.ReaderBuilder.html#structfield.double_quote"><code>double_quote</code></a> is off.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> csv::ReaderBuilder;
+<pre class="fero"><code><span class="kw">use</span> csv::<span class="type">ReaderBuilder</span>;
 
-<span class="kw">let</span> <span class="kw">mut</span> rdr = ReaderBuilder::new()
-    .escape(Some(b<span class="string">'\\'</span>))
-    .has_headers(<span class="kw-2">false</span>)
-    .from_reader(<span class="string">&quot;\&quot;say \\\&quot;hi\\\&quot;\&quot;,x\n&quot;</span>.as_bytes());
-<span class="kw">let</span> record = rdr.records().next().unwrap().unwrap();
-<span class="macro">assert_eq</span>!(record.get(<span class="number">0</span>), Some(<span class="string">&quot;say \&quot;hi\&quot;&quot;</span>));</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">ReaderBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">escape</span>(<span class="type">Some</span>(<span class="string">b'\\'</span>))
+    .<span class="fn">has_headers</span>(<span class="constant">false</span>)
+    .<span class="fn">from_reader</span>(<span class="string">&quot;</span><span class="escape">\&quot;</span><span class="string">say </span><span class="escape">\\\&quot;</span><span class="string">hi</span><span class="escape">\\\&quot;\&quot;</span><span class="string">,x</span><span class="escape">\n</span><span class="string">&quot;</span>.<span class="fn">as_bytes</span>());
+<span class="kw">let</span> record = rdr.<span class="fn">records</span>().<span class="fn">next</span>().<span class="fn">unwrap</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(record.<span class="fn">get</span>(<span class="number">0</span>), <span class="type">Some</span>(<span class="string">&quot;say </span><span class="escape">\&quot;</span><span class="string">hi</span><span class="escape">\&quot;</span><span class="string">&quot;</span>));</code></pre>
 </div>
 <section id="method.double_quote" class="method"><a href="#method.double_quote" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.double_quote">double_quote</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, yes: <span class="primitive">bool</span>) -&gt; &amp;mut <a class="struct" href="../csv/struct.ReaderBuilder.html" title="struct csv::csv::ReaderBuilder">ReaderBuilder</a></h4><a class="src" href="../src/csv/lib.fr.html#1410">source</a></section>
 <div class="docblock"><p>Sets whether two quotes in a quoted field are one quote (<code>true</code> by
@@ -136,50 +136,50 @@ default).</p>
 <div class="docblock"><p>Sets the comment character (<code>None</code> by default).</p>
 <p>A line that starts with it is skipped.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> csv::ReaderBuilder;
+<pre class="fero"><code><span class="kw">use</span> csv::<span class="type">ReaderBuilder</span>;
 
-<span class="kw">let</span> data = <span class="string">&quot;a,b\n#1,2\n3,4\n&quot;</span>;
-<span class="kw">let</span> <span class="kw">mut</span> rdr = ReaderBuilder::new()
-    .comment(Some(b<span class="string">'#'</span>))
-    .from_reader(data.as_bytes());
-<span class="kw">let</span> record = rdr.records().next().unwrap().unwrap();
-<span class="macro">assert_eq</span>!(record.get(<span class="number">0</span>), Some(<span class="string">&quot;3&quot;</span>));</code></pre>
+<span class="kw">let</span> data = <span class="string">&quot;a,b</span><span class="escape">\n</span><span class="string">#1,2</span><span class="escape">\n</span><span class="string">3,4</span><span class="escape">\n</span><span class="string">&quot;</span>;
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">ReaderBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">comment</span>(<span class="type">Some</span>(<span class="string">b'#'</span>))
+    .<span class="fn">from_reader</span>(data.<span class="fn">as_bytes</span>());
+<span class="kw">let</span> record = rdr.<span class="fn">records</span>().<span class="fn">next</span>().<span class="fn">unwrap</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(record.<span class="fn">get</span>(<span class="number">0</span>), <span class="type">Some</span>(<span class="string">&quot;3&quot;</span>));</code></pre>
 </div>
 <section id="method.trim" class="method"><a href="#method.trim" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.trim">trim</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, t: <a class="enum" href="../csv/enum.Trim.html" title="enum csv::csv::Trim">Trim</a>) -&gt; &amp;mut <a class="struct" href="../csv/struct.ReaderBuilder.html" title="struct csv::csv::ReaderBuilder">ReaderBuilder</a></h4><a class="src" href="../src/csv/lib.fr.html#1452">source</a></section>
 <div class="docblock"><p>Sets which fields lose their leading and trailing whitespace
 (<a href="../csv/enum.Trim.html#variant.None"><code>Trim::None</code></a> by default).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> csv::{ReaderBuilder, Trim};
+<pre class="fero"><code><span class="kw">use</span> csv::{<span class="type">ReaderBuilder</span>, <span class="type">Trim</span>};
 
-<span class="kw">let</span> data = <span class="string">&quot; name , age \n ann , 30 \n&quot;</span>;
-<span class="kw">let</span> <span class="kw">mut</span> rdr = ReaderBuilder::new()
-    .trim(Trim::All)
-    .from_reader(data.as_bytes());
-<span class="macro">assert_eq</span>!(rdr.headers().unwrap().get(<span class="number">0</span>), Some(<span class="string">&quot;name&quot;</span>));
-<span class="kw">let</span> record = rdr.records().next().unwrap().unwrap();
-<span class="macro">assert_eq</span>!(record.get(<span class="number">1</span>), Some(<span class="string">&quot;30&quot;</span>));</code></pre>
+<span class="kw">let</span> data = <span class="string">&quot; name , age </span><span class="escape">\n</span><span class="string"> ann , 30 </span><span class="escape">\n</span><span class="string">&quot;</span>;
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">ReaderBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">trim</span>(<span class="type">Trim</span>::<span class="type">All</span>)
+    .<span class="fn">from_reader</span>(data.<span class="fn">as_bytes</span>());
+<span class="macro">assert_eq!</span>(rdr.<span class="fn">headers</span>().<span class="fn">unwrap</span>().<span class="fn">get</span>(<span class="number">0</span>), <span class="type">Some</span>(<span class="string">&quot;name&quot;</span>));
+<span class="kw">let</span> record = rdr.<span class="fn">records</span>().<span class="fn">next</span>().<span class="fn">unwrap</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(record.<span class="fn">get</span>(<span class="number">1</span>), <span class="type">Some</span>(<span class="string">&quot;30&quot;</span>));</code></pre>
 </div>
 <section id="method.terminator" class="method"><a href="#method.terminator" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.terminator">terminator</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, t: <a class="enum" href="../csv/enum.Terminator.html" title="enum csv::csv::Terminator">Terminator</a>) -&gt; &amp;mut <a class="struct" href="../csv/struct.ReaderBuilder.html" title="struct csv::csv::ReaderBuilder">ReaderBuilder</a></h4><a class="src" href="../src/csv/lib.fr.html#1471">source</a></section>
 <div class="docblock"><p>Sets what ends a record (<a href="../csv/enum.Terminator.html#variant.CRLF"><code>Terminator::CRLF</code></a> by default: <code>\r</code>, <code>\n</code> or
 <code>\r\n</code>).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> csv::{ReaderBuilder, Terminator};
+<pre class="fero"><code><span class="kw">use</span> csv::{<span class="type">ReaderBuilder</span>, <span class="type">Terminator</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> rdr = ReaderBuilder::new()
-    .terminator(Terminator::Any(b<span class="string">';'</span>))
-    .has_headers(<span class="kw-2">false</span>)
-    .from_reader(<span class="string">&quot;a,b;c,d;&quot;</span>.as_bytes());
-<span class="macro">assert_eq</span>!(rdr.records().count(), <span class="number">2</span>);</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">ReaderBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">terminator</span>(<span class="type">Terminator</span>::<span class="type">Any</span>(<span class="string">b';'</span>))
+    .<span class="fn">has_headers</span>(<span class="constant">false</span>)
+    .<span class="fn">from_reader</span>(<span class="string">&quot;a,b;c,d;&quot;</span>.<span class="fn">as_bytes</span>());
+<span class="macro">assert_eq!</span>(rdr.<span class="fn">records</span>().<span class="fn">count</span>(), <span class="number">2</span>);</code></pre>
 </div>
 <section id="method.from_reader" class="method"><a href="#method.from_reader" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.from_reader">from_reader</a>&lt;R: <a class="trait" href="../../../std/std/io/trait.Read.html" title="trait std::std::io::Read">Read</a>&gt;(&amp;<span class="kw">self</span>, rdr: R) -&gt; <a class="struct" href="../csv/struct.Reader.html" title="struct csv::csv::Reader">Reader</a>&lt;R&gt;</h4><a class="src" href="../src/csv/lib.fr.html#1489">source</a></section>
 <div class="docblock"><p>Builds a <a href="../csv/struct.Reader.html"><code>Reader</code></a> with this configuration that reads from <code>rdr</code>.</p>
 <p>The reader is buffered: there is no need to wrap <code>rdr</code> in a
 <a href="../../../std/std/io/struct.BufReader.html"><code>BufReader</code></a>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> csv::ReaderBuilder;
+<pre class="fero"><code><span class="kw">use</span> csv::<span class="type">ReaderBuilder</span>;
 
-<span class="kw">let</span> <span class="kw">mut</span> rdr = ReaderBuilder::new().from_reader(<span class="string">&quot;a\n1\n&quot;</span>.as_bytes());
-<span class="macro">assert_eq</span>!(rdr.records().count(), <span class="number">1</span>);</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">ReaderBuilder</span>::<span class="fn">new</span>().<span class="fn">from_reader</span>(<span class="string">&quot;a</span><span class="escape">\n</span><span class="string">1</span><span class="escape">\n</span><span class="string">&quot;</span>.<span class="fn">as_bytes</span>());
+<span class="macro">assert_eq!</span>(rdr.<span class="fn">records</span>().<span class="fn">count</span>(), <span class="number">1</span>);</code></pre>
 </div>
 <section id="method.from_path" class="method"><a href="#method.from_path" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.from_path">from_path</a>&lt;P: <a class="trait" href="../../../std/std/convert/trait.AsRef.html" title="trait std::std::convert::AsRef">AsRef</a>&lt;<a class="struct" href="../../../std/std/path/struct.Path.html" title="struct std::std::path::Path">Path</a>&gt;&gt;(&amp;<span class="kw">self</span>, path: P) -&gt; <a class="type" href="../csv/type.Result.html" title="type csv::csv::Result">Result</a>&lt;<a class="struct" href="../csv/struct.Reader.html" title="struct csv::csv::Reader">Reader</a>&lt;<a class="struct" href="../../../std/std/fs/struct.File.html" title="struct std::std::fs::File">File</a>&gt;&gt;</h4><a class="src" href="../src/csv/lib.fr.html#1530">source</a></section>
 <div class="docblock"><p>Builds a <a href="../csv/struct.Reader.html"><code>Reader</code></a> with this configuration that reads the file at
@@ -187,14 +187,14 @@ default).</p>
 <h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
 <p>Returns an <a href="../csv/enum.ErrorKind.html#variant.Io"><code>ErrorKind::Io</code></a> error if the file cannot be opened.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> csv::ReaderBuilder;
+<pre class="fero"><code><span class="kw">use</span> csv::<span class="type">ReaderBuilder</span>;
 
-<span class="kw">let</span> <span class="kw">mut</span> rdr = ReaderBuilder::new()
-    .delimiter(b<span class="string">';'</span>)
-    .from_path(<span class="string">&quot;data.csv&quot;</span>)
-    .unwrap();
-<span class="kw">for</span> result <span class="kw">in</span> rdr.records() {
-    <span class="macro">println</span>!(<span class="string">&quot;{:?}&quot;</span>, result.unwrap());
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">ReaderBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">delimiter</span>(<span class="string">b';'</span>)
+    .<span class="fn">from_path</span>(<span class="string">&quot;data.csv&quot;</span>)
+    .<span class="fn">unwrap</span>();
+<span class="kw-2">for</span> result <span class="kw-2">in</span> rdr.<span class="fn">records</span>() {
+    <span class="macro">println!</span>(<span class="string">&quot;{:?}&quot;</span>, result.<span class="fn">unwrap</span>());
 }</code></pre>
 </div>
 </div></details>

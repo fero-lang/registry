@@ -30,26 +30,26 @@ modification time of 0 (unknown) and an operating system of 255
 <a href="../compress/struct.GzBuilder.html#method.write"><code>GzBuilder::write</code></a> and <a href="../compress/struct.GzBuilder.html#method.read"><code>GzBuilder::read</code></a> then make an encoder that
 writes this header.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::{Read, Write};
+<pre class="fero"><code><span class="kw">use</span> std::io::{<span class="type">Read</span>, <span class="type">Write</span>};
 
-<span class="kw">use</span> compress::{Compression, GzBuilder, read::GzDecoder};
+<span class="kw">use</span> compress::{<span class="type">Compression</span>, <span class="type">GzBuilder</span>, read::<span class="type">GzDecoder</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> e = GzBuilder::new()
-    .filename(<span class="string">&quot;hello_world.txt&quot;</span>)
-    .comment(<span class="string">&quot;test file, please delete&quot;</span>)
-    .mtime(<span class="number">1700000000</span>)
-    .write(Vec::new(), Compression::<span class="kw">default</span>());
-e.write_all(<span class="string">b&quot;hello world&quot;</span>).unwrap();
-<span class="kw">let</span> gz = e.finish().unwrap();
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">GzBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">filename</span>(<span class="string">&quot;hello_world.txt&quot;</span>)
+    .<span class="fn">comment</span>(<span class="string">&quot;test file, please delete&quot;</span>)
+    .<span class="fn">mtime</span>(<span class="number">1700000000</span>)
+    .<span class="fn">write</span>(<span class="type">Vec</span>::<span class="fn">new</span>(), <span class="type">Compression</span>::<span class="fn">default</span>());
+e.<span class="fn">write_all</span>(<span class="string">b&quot;hello world&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> gz = e.<span class="fn">finish</span>().<span class="fn">unwrap</span>();
 
-<span class="kw">let</span> <span class="kw">mut</span> d = GzDecoder::new(gz.as_slice());
-<span class="kw">let</span> <span class="kw">mut</span> s = String::new();
-d.read_to_string(&amp;<span class="kw">mut</span> s).unwrap();
-<span class="macro">assert_eq</span>!(s, <span class="string">&quot;hello world&quot;</span>);
-<span class="kw">let</span> h = d.header().unwrap();
-<span class="macro">assert_eq</span>!(h.filename(), Some(&amp;<span class="string">b&quot;hello_world.txt&quot;</span>[..]));
-<span class="macro">assert_eq</span>!(h.comment(), Some(&amp;<span class="string">b&quot;test file, please delete&quot;</span>[..]));
-<span class="macro">assert_eq</span>!(h.mtime(), <span class="number">1700000000</span>);</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">GzDecoder</span>::<span class="fn">new</span>(gz.<span class="fn">as_slice</span>());
+<span class="kw">let</span> <span class="kw">mut</span> s = <span class="type">String</span>::<span class="fn">new</span>();
+d.<span class="fn">read_to_string</span>(&amp;<span class="kw">mut</span> s).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(s, <span class="string">&quot;hello world&quot;</span>);
+<span class="kw">let</span> h = d.<span class="fn">header</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(h.<span class="fn">filename</span>(), <span class="type">Some</span>(&amp;<span class="string">b&quot;hello_world.txt&quot;</span>[..]));
+<span class="macro">assert_eq!</span>(h.<span class="fn">comment</span>(), <span class="type">Some</span>(&amp;<span class="string">b&quot;test file, please delete&quot;</span>[..]));
+<span class="macro">assert_eq!</span>(h.<span class="fn">mtime</span>(), <span class="number">1700000000</span>);</code></pre>
 </div>
 <h2 id="implementations" class="section">Implementations</h2>
 <details class="impl" open><summary><a class="src" href="../src/compress/lib.fr.html#846">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../compress/struct.GzBuilder.html" title="struct compress::compress::GzBuilder">GzBuilder</a></h3></summary>
@@ -57,96 +57,96 @@ d.read_to_string(&amp;<span class="kw">mut</span> s).unwrap();
 <section id="method.new" class="method"><a href="#method.new" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.new">new</a>() -&gt; <a class="struct" href="../compress/struct.GzBuilder.html" title="struct compress::compress::GzBuilder">GzBuilder</a></h4><a class="src" href="../src/compress/lib.fr.html#862">source</a></section>
 <div class="docblock"><p>Creates a new blank builder with no header by default.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::Write;
+<pre class="fero"><code><span class="kw">use</span> std::io::<span class="type">Write</span>;
 
-<span class="kw">use</span> compress::{Compression, GzBuilder};
+<span class="kw">use</span> compress::{<span class="type">Compression</span>, <span class="type">GzBuilder</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> e = GzBuilder::new().write(Vec::new(), Compression::<span class="kw">default</span>());
-e.write_all(<span class="string">b&quot;x&quot;</span>).unwrap();
-<span class="kw">let</span> gz = e.finish().unwrap();
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">GzBuilder</span>::<span class="fn">new</span>().<span class="fn">write</span>(<span class="type">Vec</span>::<span class="fn">new</span>(), <span class="type">Compression</span>::<span class="fn">default</span>());
+e.<span class="fn">write_all</span>(<span class="string">b&quot;x&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> gz = e.<span class="fn">finish</span>().<span class="fn">unwrap</span>();
 <span class="comment">// Magic, method 8 (DEFLATE), no flags, mtime 0, XFL 0, OS 255.</span>
-<span class="macro">assert_eq</span>!(&amp;gz[<span class="number">0</span>..<span class="number">10</span>], <span class="string">b&quot;\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\xff&quot;</span>);</code></pre>
+<span class="macro">assert_eq!</span>(&amp;gz[<span class="number">0</span>..<span class="number">10</span>], <span class="string">b&quot;</span><span class="escape">\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\xff</span><span class="string">&quot;</span>);</code></pre>
 </div>
 <section id="method.filename" class="method"><a href="#method.filename" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.filename">filename</a>&lt;S: <a class="trait" href="../../../std/std/convert/trait.Into.html" title="trait std::std::convert::Into">Into</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<span class="primitive">u8</span>&gt;&gt;&gt;(<span class="kw">mut</span> <span class="kw">self</span>, name: S) -&gt; <a class="struct" href="../compress/struct.GzBuilder.html" title="struct compress::compress::GzBuilder">GzBuilder</a></h4><a class="src" href="../src/compress/lib.fr.html#884">source</a></section>
 <div class="docblock"><p>Configures the file name in the gzip header (written with a
 terminating zero; it should not contain one itself).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::Write;
+<pre class="fero"><code><span class="kw">use</span> std::io::<span class="type">Write</span>;
 
-<span class="kw">use</span> compress::{Compression, GzBuilder};
+<span class="kw">use</span> compress::{<span class="type">Compression</span>, <span class="type">GzBuilder</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> e = GzBuilder::new()
-    .filename(<span class="string">&quot;a.txt&quot;</span>)
-    .write(Vec::new(), Compression::<span class="kw">default</span>());
-e.write_all(<span class="string">b&quot;x&quot;</span>).unwrap();
-<span class="kw">let</span> gz = e.finish().unwrap();
-<span class="macro">assert_eq</span>!(gz[<span class="number">3</span>], <span class="number">0x08</span>); <span class="comment">// FNAME</span>
-<span class="macro">assert_eq</span>!(&amp;gz[<span class="number">10</span>..<span class="number">16</span>], <span class="string">b&quot;a.txt\x00&quot;</span>);</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">GzBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">filename</span>(<span class="string">&quot;a.txt&quot;</span>)
+    .<span class="fn">write</span>(<span class="type">Vec</span>::<span class="fn">new</span>(), <span class="type">Compression</span>::<span class="fn">default</span>());
+e.<span class="fn">write_all</span>(<span class="string">b&quot;x&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> gz = e.<span class="fn">finish</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(gz[<span class="number">3</span>], <span class="number">0x08</span>); <span class="comment">// FNAME</span>
+<span class="macro">assert_eq!</span>(&amp;gz[<span class="number">10</span>..<span class="number">16</span>], <span class="string">b&quot;a.txt</span><span class="escape">\x00</span><span class="string">&quot;</span>);</code></pre>
 </div>
 <section id="method.comment" class="method"><a href="#method.comment" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.comment">comment</a>&lt;S: <a class="trait" href="../../../std/std/convert/trait.Into.html" title="trait std::std::convert::Into">Into</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<span class="primitive">u8</span>&gt;&gt;&gt;(<span class="kw">mut</span> <span class="kw">self</span>, c: S) -&gt; <a class="struct" href="../compress/struct.GzBuilder.html" title="struct compress::compress::GzBuilder">GzBuilder</a></h4><a class="src" href="../src/compress/lib.fr.html#907">source</a></section>
 <div class="docblock"><p>Configures the comment in the gzip header (written with a terminating
 zero; it should not contain one itself).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::Write;
+<pre class="fero"><code><span class="kw">use</span> std::io::<span class="type">Write</span>;
 
-<span class="kw">use</span> compress::{Compression, GzBuilder};
+<span class="kw">use</span> compress::{<span class="type">Compression</span>, <span class="type">GzBuilder</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> e = GzBuilder::new()
-    .comment(<span class="string">&quot;hi&quot;</span>)
-    .write(Vec::new(), Compression::<span class="kw">default</span>());
-e.write_all(<span class="string">b&quot;x&quot;</span>).unwrap();
-<span class="kw">let</span> gz = e.finish().unwrap();
-<span class="macro">assert_eq</span>!(gz[<span class="number">3</span>], <span class="number">0x10</span>); <span class="comment">// FCOMMENT</span>
-<span class="macro">assert_eq</span>!(&amp;gz[<span class="number">10</span>..<span class="number">13</span>], <span class="string">b&quot;hi\x00&quot;</span>);</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">GzBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">comment</span>(<span class="string">&quot;hi&quot;</span>)
+    .<span class="fn">write</span>(<span class="type">Vec</span>::<span class="fn">new</span>(), <span class="type">Compression</span>::<span class="fn">default</span>());
+e.<span class="fn">write_all</span>(<span class="string">b&quot;x&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> gz = e.<span class="fn">finish</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(gz[<span class="number">3</span>], <span class="number">0x10</span>); <span class="comment">// FCOMMENT</span>
+<span class="macro">assert_eq!</span>(&amp;gz[<span class="number">10</span>..<span class="number">13</span>], <span class="string">b&quot;hi</span><span class="escape">\x00</span><span class="string">&quot;</span>);</code></pre>
 </div>
 <section id="method.extra" class="method"><a href="#method.extra" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.extra">extra</a>&lt;S: <a class="trait" href="../../../std/std/convert/trait.Into.html" title="trait std::std::convert::Into">Into</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<span class="primitive">u8</span>&gt;&gt;&gt;(<span class="kw">mut</span> <span class="kw">self</span>, x: S) -&gt; <a class="struct" href="../compress/struct.GzBuilder.html" title="struct compress::compress::GzBuilder">GzBuilder</a></h4><a class="src" href="../src/compress/lib.fr.html#932">source</a></section>
 <div class="docblock"><p>Configures the <code>extra</code> field in the gzip header (at most 65535
 bytes; RFC 1952 makes it a list of subfields, each a 2-byte id, a
 2-byte little-endian length and the data).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::Write;
+<pre class="fero"><code><span class="kw">use</span> std::io::<span class="type">Write</span>;
 
-<span class="kw">use</span> compress::{Compression, GzBuilder};
+<span class="kw">use</span> compress::{<span class="type">Compression</span>, <span class="type">GzBuilder</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> e = GzBuilder::new()
-    .extra(<span class="string">b&quot;AB\x01\x00z&quot;</span>)
-    .write(Vec::new(), Compression::<span class="kw">default</span>());
-e.write_all(<span class="string">b&quot;x&quot;</span>).unwrap();
-<span class="kw">let</span> gz = e.finish().unwrap();
-<span class="macro">assert_eq</span>!(gz[<span class="number">3</span>], <span class="number">0x04</span>); <span class="comment">// FEXTRA</span>
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">GzBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">extra</span>(<span class="string">b&quot;AB</span><span class="escape">\x01\x00</span><span class="string">z&quot;</span>)
+    .<span class="fn">write</span>(<span class="type">Vec</span>::<span class="fn">new</span>(), <span class="type">Compression</span>::<span class="fn">default</span>());
+e.<span class="fn">write_all</span>(<span class="string">b&quot;x&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> gz = e.<span class="fn">finish</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(gz[<span class="number">3</span>], <span class="number">0x04</span>); <span class="comment">// FEXTRA</span>
 <span class="comment">// The length (little-endian), then the field.</span>
-<span class="macro">assert_eq</span>!(&amp;gz[<span class="number">10</span>..<span class="number">17</span>], <span class="string">b&quot;\x05\x00AB\x01\x00z&quot;</span>);</code></pre>
+<span class="macro">assert_eq!</span>(&amp;gz[<span class="number">10</span>..<span class="number">17</span>], <span class="string">b&quot;</span><span class="escape">\x05\x00</span><span class="string">AB</span><span class="escape">\x01\x00</span><span class="string">z&quot;</span>);</code></pre>
 </div>
 <section id="method.mtime" class="method"><a href="#method.mtime" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.mtime">mtime</a>(<span class="kw">mut</span> <span class="kw">self</span>, t: <span class="primitive">u32</span>) -&gt; <a class="struct" href="../compress/struct.GzBuilder.html" title="struct compress::compress::GzBuilder">GzBuilder</a></h4><a class="src" href="../src/compress/lib.fr.html#954">source</a></section>
 <div class="docblock"><p>Configures the <code>mtime</code> field in the gzip header: the modification
 time in seconds since the Unix epoch (0, the default, means unknown).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::Write;
+<pre class="fero"><code><span class="kw">use</span> std::io::<span class="type">Write</span>;
 
-<span class="kw">use</span> compress::{Compression, GzBuilder};
+<span class="kw">use</span> compress::{<span class="type">Compression</span>, <span class="type">GzBuilder</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> e = GzBuilder::new()
-    .mtime(<span class="number">0x01020304</span>)
-    .write(Vec::new(), Compression::<span class="kw">default</span>());
-e.write_all(<span class="string">b&quot;x&quot;</span>).unwrap();
-<span class="kw">let</span> gz = e.finish().unwrap();
-<span class="macro">assert_eq</span>!(&amp;gz[<span class="number">4</span>..<span class="number">8</span>], <span class="string">b&quot;\x04\x03\x02\x01&quot;</span>); <span class="comment">// little-endian</span></code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">GzBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">mtime</span>(<span class="number">0x01020304</span>)
+    .<span class="fn">write</span>(<span class="type">Vec</span>::<span class="fn">new</span>(), <span class="type">Compression</span>::<span class="fn">default</span>());
+e.<span class="fn">write_all</span>(<span class="string">b&quot;x&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> gz = e.<span class="fn">finish</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(&amp;gz[<span class="number">4</span>..<span class="number">8</span>], <span class="string">b&quot;</span><span class="escape">\x04\x03\x02\x01</span><span class="string">&quot;</span>); <span class="comment">// little-endian</span></code></pre>
 </div>
 <section id="method.operating_system" class="method"><a href="#method.operating_system" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.operating_system">operating_system</a>(<span class="kw">mut</span> <span class="kw">self</span>, os: <span class="primitive">u8</span>) -&gt; <a class="struct" href="../compress/struct.GzBuilder.html" title="struct compress::compress::GzBuilder">GzBuilder</a></h4><a class="src" href="../src/compress/lib.fr.html#977">source</a></section>
 <div class="docblock"><p>Configures the <code>operating_system</code> field in the gzip header (RFC 1952
 values: 0 FAT, 3 Unix, 7 Macintosh, 11 NTFS, 255 unknown, ...;
 255 if not set).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::Write;
+<pre class="fero"><code><span class="kw">use</span> std::io::<span class="type">Write</span>;
 
-<span class="kw">use</span> compress::{Compression, GzBuilder};
+<span class="kw">use</span> compress::{<span class="type">Compression</span>, <span class="type">GzBuilder</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> e = GzBuilder::new()
-    .operating_system(<span class="number">3</span>)
-    .write(Vec::new(), Compression::<span class="kw">default</span>());
-e.write_all(<span class="string">b&quot;x&quot;</span>).unwrap();
-<span class="kw">let</span> gz = e.finish().unwrap();
-<span class="macro">assert_eq</span>!(gz[<span class="number">9</span>], <span class="number">3</span>);</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">GzBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">operating_system</span>(<span class="number">3</span>)
+    .<span class="fn">write</span>(<span class="type">Vec</span>::<span class="fn">new</span>(), <span class="type">Compression</span>::<span class="fn">default</span>());
+e.<span class="fn">write_all</span>(<span class="string">b&quot;x&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> gz = e.<span class="fn">finish</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(gz[<span class="number">9</span>], <span class="number">3</span>);</code></pre>
 </div>
 <section id="method.write" class="method"><a href="#method.write" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.write">write</a>&lt;W: <a class="trait" href="../../../std/std/io/trait.Write.html" title="trait std::std::io::Write">Write</a>&gt;(<span class="kw">self</span>, w: W, level: <a class="struct" href="../compress/struct.Compression.html" title="struct compress::compress::Compression">Compression</a>) -&gt; <a class="struct" href="../compress/write/struct.GzEncoder.html" title="struct compress::compress::write::GzEncoder">GzEncoder</a>&lt;W&gt;</h4><a class="src" href="../src/compress/lib.fr.html#1051">source</a></section>
 <div class="docblock"><p>Consumes this builder, creating a writer encoder in the process.</p>
@@ -155,41 +155,41 @@ at <code>level</code> into a gzip member with this header, written to <code>w</c
 XFL byte of the header is 2 for level 9 and 4 for levels 0 and 1, as
 zlib writes it.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::{Read, Write};
+<pre class="fero"><code><span class="kw">use</span> std::io::{<span class="type">Read</span>, <span class="type">Write</span>};
 
-<span class="kw">use</span> compress::{Compression, GzBuilder, read::GzDecoder};
+<span class="kw">use</span> compress::{<span class="type">Compression</span>, <span class="type">GzBuilder</span>, read::<span class="type">GzDecoder</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> e = GzBuilder::new()
-    .filename(<span class="string">&quot;data.bin&quot;</span>)
-    .write(Vec::new(), Compression::best());
-e.write_all(<span class="string">b&quot;some data&quot;</span>).unwrap();
-<span class="kw">let</span> gz = e.finish().unwrap();
-<span class="macro">assert_eq</span>!(gz[<span class="number">8</span>], <span class="number">2</span>); <span class="comment">// XFL: maximum compression</span>
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">GzBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">filename</span>(<span class="string">&quot;data.bin&quot;</span>)
+    .<span class="fn">write</span>(<span class="type">Vec</span>::<span class="fn">new</span>(), <span class="type">Compression</span>::<span class="fn">best</span>());
+e.<span class="fn">write_all</span>(<span class="string">b&quot;some data&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> gz = e.<span class="fn">finish</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(gz[<span class="number">8</span>], <span class="number">2</span>); <span class="comment">// XFL: maximum compression</span>
 
-<span class="kw">let</span> <span class="kw">mut</span> out = Vec::new();
-GzDecoder::new(gz.as_slice()).read_to_end(&amp;<span class="kw">mut</span> out).unwrap();
-<span class="macro">assert_eq</span>!(out, <span class="string">b&quot;some data&quot;</span>);</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> out = <span class="type">Vec</span>::<span class="fn">new</span>();
+<span class="type">GzDecoder</span>::<span class="fn">new</span>(gz.<span class="fn">as_slice</span>()).<span class="fn">read_to_end</span>(&amp;<span class="kw">mut</span> out).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(out, <span class="string">b&quot;some data&quot;</span>);</code></pre>
 </div>
 <section id="method.read" class="method"><a href="#method.read" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.read">read</a>&lt;R: <a class="trait" href="../../../std/std/io/trait.Read.html" title="trait std::std::io::Read">Read</a>&gt;(<span class="kw">self</span>, r: R, level: <a class="struct" href="../compress/struct.Compression.html" title="struct compress::compress::Compression">Compression</a>) -&gt; <a class="struct" href="../compress/read/struct.GzEncoder.html" title="struct compress::compress::read::GzEncoder">GzEncoder</a>&lt;R&gt;</h4><a class="src" href="../src/compress/lib.fr.html#1086">source</a></section>
 <div class="docblock"><p>Consumes this builder, creating a reader encoder in the process.</p>
 <p>Reading from the returned <a href="../compress/read/struct.GzEncoder.html"><code>read::GzEncoder</code></a> gives a gzip member with
 this header holding what <code>r</code> gives, compressed at <code>level</code>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::Read;
+<pre class="fero"><code><span class="kw">use</span> std::io::<span class="type">Read</span>;
 
-<span class="kw">use</span> compress::{Compression, GzBuilder, read::GzDecoder};
+<span class="kw">use</span> compress::{<span class="type">Compression</span>, <span class="type">GzBuilder</span>, read::<span class="type">GzDecoder</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> e = GzBuilder::new()
-    .comment(<span class="string">&quot;from a reader&quot;</span>)
-    .read(&amp;<span class="string">b&quot;some data&quot;</span>[..], Compression::fast());
-<span class="kw">let</span> <span class="kw">mut</span> gz = Vec::new();
-e.read_to_end(&amp;<span class="kw">mut</span> gz).unwrap();
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">GzBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">comment</span>(<span class="string">&quot;from a reader&quot;</span>)
+    .<span class="fn">read</span>(&amp;<span class="string">b&quot;some data&quot;</span>[..], <span class="type">Compression</span>::<span class="fn">fast</span>());
+<span class="kw">let</span> <span class="kw">mut</span> gz = <span class="type">Vec</span>::<span class="fn">new</span>();
+e.<span class="fn">read_to_end</span>(&amp;<span class="kw">mut</span> gz).<span class="fn">unwrap</span>();
 
-<span class="kw">let</span> <span class="kw">mut</span> d = GzDecoder::new(gz.as_slice());
-<span class="kw">let</span> <span class="kw">mut</span> s = String::new();
-d.read_to_string(&amp;<span class="kw">mut</span> s).unwrap();
-<span class="macro">assert_eq</span>!(s, <span class="string">&quot;some data&quot;</span>);
-<span class="macro">assert_eq</span>!(d.header().unwrap().comment(), Some(&amp;<span class="string">b&quot;from a reader&quot;</span>[..]));</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">GzDecoder</span>::<span class="fn">new</span>(gz.<span class="fn">as_slice</span>());
+<span class="kw">let</span> <span class="kw">mut</span> s = <span class="type">String</span>::<span class="fn">new</span>();
+d.<span class="fn">read_to_string</span>(&amp;<span class="kw">mut</span> s).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(s, <span class="string">&quot;some data&quot;</span>);
+<span class="macro">assert_eq!</span>(d.<span class="fn">header</span>().<span class="fn">unwrap</span>().<span class="fn">comment</span>(), <span class="type">Some</span>(&amp;<span class="string">b&quot;from a reader&quot;</span>[..]));</code></pre>
 </div>
 </div></details>
 <h2 id="trait-implementations" class="section">Trait Implementations</h2>

@@ -40,17 +40,17 @@ hand (<code>From</code> many types, <code>v[&quot;key&quot;] = ...</code>) and w
 <code>Deserializer</code>, which <a href="../json/fn.from_value.html"><code>from_value</code></a> reads other types from. Object
 members are kept in a <code>BTreeMap</code>, so they are written sorted by key.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw-2">self</span>, Value};
+<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw">self</span>, <span class="type">Value</span>};
 
-<span class="kw">let</span> v: Value =
-    json::from_str(<span class="string">&quot;{\&quot;name\&quot;: \&quot;Ann\&quot;, \&quot;age\&quot;: 30, \&quot;tags\&quot;: [\&quot;a\&quot;, \&quot;b\&quot;]}&quot;</span>).unwrap();
-<span class="macro">assert_eq</span>!(v.get(<span class="string">&quot;name&quot;</span>).unwrap().as_str(), Some(<span class="string">&quot;Ann&quot;</span>));
-<span class="macro">assert_eq</span>!(v.get(<span class="string">&quot;age&quot;</span>).unwrap().as_i64(), Some(<span class="number">30</span>));
-<span class="macro">assert_eq</span>!(v.get(<span class="string">&quot;tags&quot;</span>).unwrap().as_array().unwrap().len(), <span class="number">2</span>);
-<span class="macro">assert</span>!(v.get(<span class="string">&quot;missing&quot;</span>).is_none());
+<span class="kw">let</span> v: <span class="type">Value</span> =
+    json::<span class="fn">from_str</span>(<span class="string">&quot;{</span><span class="escape">\&quot;</span><span class="string">name</span><span class="escape">\&quot;</span><span class="string">: </span><span class="escape">\&quot;</span><span class="string">Ann</span><span class="escape">\&quot;</span><span class="string">, </span><span class="escape">\&quot;</span><span class="string">age</span><span class="escape">\&quot;</span><span class="string">: 30, </span><span class="escape">\&quot;</span><span class="string">tags</span><span class="escape">\&quot;</span><span class="string">: [</span><span class="escape">\&quot;</span><span class="string">a</span><span class="escape">\&quot;</span><span class="string">, </span><span class="escape">\&quot;</span><span class="string">b</span><span class="escape">\&quot;</span><span class="string">]}&quot;</span>).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(v.<span class="fn">get</span>(<span class="string">&quot;name&quot;</span>).<span class="fn">unwrap</span>().<span class="fn">as_str</span>(), <span class="type">Some</span>(<span class="string">&quot;Ann&quot;</span>));
+<span class="macro">assert_eq!</span>(v.<span class="fn">get</span>(<span class="string">&quot;age&quot;</span>).<span class="fn">unwrap</span>().<span class="fn">as_i64</span>(), <span class="type">Some</span>(<span class="number">30</span>));
+<span class="macro">assert_eq!</span>(v.<span class="fn">get</span>(<span class="string">&quot;tags&quot;</span>).<span class="fn">unwrap</span>().<span class="fn">as_array</span>().<span class="fn">unwrap</span>().<span class="fn">len</span>(), <span class="number">2</span>);
+<span class="macro">assert!</span>(v.<span class="fn">get</span>(<span class="string">&quot;missing&quot;</span>).<span class="fn">is_none</span>());
 
 <span class="comment">// Display writes compact JSON, with the keys sorted.</span>
-<span class="macro">assert_eq</span>!(v.to_string(), <span class="string">&quot;{\&quot;age\&quot;:30,\&quot;name\&quot;:\&quot;Ann\&quot;,\&quot;tags\&quot;:[\&quot;a\&quot;,\&quot;b\&quot;]}&quot;</span>);</code></pre>
+<span class="macro">assert_eq!</span>(v.<span class="fn">to_string</span>(), <span class="string">&quot;{</span><span class="escape">\&quot;</span><span class="string">age</span><span class="escape">\&quot;</span><span class="string">:30,</span><span class="escape">\&quot;</span><span class="string">name</span><span class="escape">\&quot;</span><span class="string">:</span><span class="escape">\&quot;</span><span class="string">Ann</span><span class="escape">\&quot;</span><span class="string">,</span><span class="escape">\&quot;</span><span class="string">tags</span><span class="escape">\&quot;</span><span class="string">:[</span><span class="escape">\&quot;</span><span class="string">a</span><span class="escape">\&quot;</span><span class="string">,</span><span class="escape">\&quot;</span><span class="string">b</span><span class="escape">\&quot;</span><span class="string">]}&quot;</span>);</code></pre>
 </div>
 <h2 id="variants" class="section">Variants</h2>
 <section id="variant.Null" class="variant"><a href="#variant.Null" class="anchor">§</a><h3 class="code-header"><a class="variant" href="#variant.Null">Null</a></h3></section>
@@ -77,84 +77,84 @@ members are kept in a <code>BTreeMap</code>, so they are written sorted by key.<
 <section id="method.is_null" class="method"><a href="#method.is_null" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.is_null">is_null</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../src/json/lib.fr.html#1513">source</a></section>
 <div class="docblock"><p>Returns <code>true</code> if the value is <code>null</code>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw-2">self</span>, Value};
+<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw">self</span>, <span class="type">Value</span>};
 
-<span class="kw">let</span> v: Value = json::from_str(<span class="string">&quot;{\&quot;a\&quot;: null, \&quot;b\&quot;: false}&quot;</span>).unwrap();
-<span class="macro">assert</span>!(v.get(<span class="string">&quot;a&quot;</span>).unwrap().is_null());
-<span class="macro">assert</span>!(!v.get(<span class="string">&quot;b&quot;</span>).unwrap().is_null());</code></pre>
+<span class="kw">let</span> v: <span class="type">Value</span> = json::<span class="fn">from_str</span>(<span class="string">&quot;{</span><span class="escape">\&quot;</span><span class="string">a</span><span class="escape">\&quot;</span><span class="string">: null, </span><span class="escape">\&quot;</span><span class="string">b</span><span class="escape">\&quot;</span><span class="string">: false}&quot;</span>).<span class="fn">unwrap</span>();
+<span class="macro">assert!</span>(v.<span class="fn">get</span>(<span class="string">&quot;a&quot;</span>).<span class="fn">unwrap</span>().<span class="fn">is_null</span>());
+<span class="macro">assert!</span>(!v.<span class="fn">get</span>(<span class="string">&quot;b&quot;</span>).<span class="fn">unwrap</span>().<span class="fn">is_null</span>());</code></pre>
 </div>
 <section id="method.as_bool" class="method"><a href="#method.as_bool" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.as_bool">as_bool</a>(&amp;<span class="kw">self</span>) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<span class="primitive">bool</span>&gt;</h4><a class="src" href="../src/json/lib.fr.html#1530">source</a></section>
 <div class="docblock"><p>Returns the boolean if the value is one.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> json::Value;
+<pre class="fero"><code><span class="kw">use</span> json::<span class="type">Value</span>;
 
-<span class="macro">assert_eq</span>!(Value::Bool(<span class="kw-2">true</span>).as_bool(), Some(<span class="kw-2">true</span>));
-<span class="macro">assert_eq</span>!(Value::Null.as_bool(), None);</code></pre>
+<span class="macro">assert_eq!</span>(<span class="type">Value</span>::<span class="type">Bool</span>(<span class="constant">true</span>).<span class="fn">as_bool</span>(), <span class="type">Some</span>(<span class="constant">true</span>));
+<span class="macro">assert_eq!</span>(<span class="type">Value</span>::<span class="type">Null</span>.<span class="fn">as_bool</span>(), <span class="type">None</span>);</code></pre>
 </div>
 <section id="method.as_i64" class="method"><a href="#method.as_i64" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.as_i64">as_i64</a>(&amp;<span class="kw">self</span>) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<span class="primitive">i64</span>&gt;</h4><a class="src" href="../src/json/lib.fr.html#1551">source</a></section>
 <div class="docblock"><p>Returns the number as an <code>i64</code> if the value is an integer that fits
 in one.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw-2">self</span>, Value};
+<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw">self</span>, <span class="type">Value</span>};
 
-<span class="kw">let</span> v: Value = json::from_str(<span class="string">&quot;[-5, 1.5, \&quot;7\&quot;]&quot;</span>).unwrap();
-<span class="kw">let</span> a = v.as_array().unwrap();
-<span class="macro">assert_eq</span>!(a[<span class="number">0</span>].as_i64(), Some(-<span class="number">5</span>));
-<span class="macro">assert_eq</span>!(a[<span class="number">1</span>].as_i64(), None);
-<span class="macro">assert_eq</span>!(a[<span class="number">2</span>].as_i64(), None);</code></pre>
+<span class="kw">let</span> v: <span class="type">Value</span> = json::<span class="fn">from_str</span>(<span class="string">&quot;[-5, 1.5, </span><span class="escape">\&quot;</span><span class="string">7</span><span class="escape">\&quot;</span><span class="string">]&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> a = v.<span class="fn">as_array</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(a[<span class="number">0</span>].<span class="fn">as_i64</span>(), <span class="type">Some</span>(-<span class="number">5</span>));
+<span class="macro">assert_eq!</span>(a[<span class="number">1</span>].<span class="fn">as_i64</span>(), <span class="type">None</span>);
+<span class="macro">assert_eq!</span>(a[<span class="number">2</span>].<span class="fn">as_i64</span>(), <span class="type">None</span>);</code></pre>
 </div>
 <section id="method.as_u64" class="method"><a href="#method.as_u64" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.as_u64">as_u64</a>(&amp;<span class="kw">self</span>) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<span class="primitive">u64</span>&gt;</h4><a class="src" href="../src/json/lib.fr.html#1571">source</a></section>
 <div class="docblock"><p>Returns the number as a <code>u64</code> if the value is a non-negative
 integer.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw-2">self</span>, Value};
+<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw">self</span>, <span class="type">Value</span>};
 
-<span class="kw">let</span> v: Value = json::from_str(<span class="string">&quot;[18446744073709551615, -1]&quot;</span>).unwrap();
-<span class="kw">let</span> a = v.as_array().unwrap();
-<span class="macro">assert_eq</span>!(a[<span class="number">0</span>].as_u64(), Some(u64::MAX));
-<span class="macro">assert_eq</span>!(a[<span class="number">1</span>].as_u64(), None);</code></pre>
+<span class="kw">let</span> v: <span class="type">Value</span> = json::<span class="fn">from_str</span>(<span class="string">&quot;[18446744073709551615, -1]&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> a = v.<span class="fn">as_array</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(a[<span class="number">0</span>].<span class="fn">as_u64</span>(), <span class="type">Some</span>(<span class="type">u64</span>::<span class="constant">MAX</span>));
+<span class="macro">assert_eq!</span>(a[<span class="number">1</span>].<span class="fn">as_u64</span>(), <span class="type">None</span>);</code></pre>
 </div>
 <section id="method.as_f64" class="method"><a href="#method.as_f64" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.as_f64">as_f64</a>(&amp;<span class="kw">self</span>) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<span class="primitive">f64</span>&gt;</h4><a class="src" href="../src/json/lib.fr.html#1592">source</a></section>
 <div class="docblock"><p>Returns the number as an <code>f64</code> if the value is a number (integers
 are converted).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw-2">self</span>, Value};
+<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw">self</span>, <span class="type">Value</span>};
 
-<span class="kw">let</span> v: Value = json::from_str(<span class="string">&quot;[2, 0.25, null]&quot;</span>).unwrap();
-<span class="kw">let</span> a = v.as_array().unwrap();
-<span class="macro">assert_eq</span>!(a[<span class="number">0</span>].as_f64(), Some(<span class="number">2.0</span>));
-<span class="macro">assert_eq</span>!(a[<span class="number">1</span>].as_f64(), Some(<span class="number">0.25</span>));
-<span class="macro">assert_eq</span>!(a[<span class="number">2</span>].as_f64(), None);</code></pre>
+<span class="kw">let</span> v: <span class="type">Value</span> = json::<span class="fn">from_str</span>(<span class="string">&quot;[2, 0.25, null]&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> a = v.<span class="fn">as_array</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(a[<span class="number">0</span>].<span class="fn">as_f64</span>(), <span class="type">Some</span>(<span class="number">2.0</span>));
+<span class="macro">assert_eq!</span>(a[<span class="number">1</span>].<span class="fn">as_f64</span>(), <span class="type">Some</span>(<span class="number">0.25</span>));
+<span class="macro">assert_eq!</span>(a[<span class="number">2</span>].<span class="fn">as_f64</span>(), <span class="type">None</span>);</code></pre>
 </div>
 <section id="method.as_str" class="method"><a href="#method.as_str" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.as_str">as_str</a>(&amp;<span class="kw">self</span>) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;&amp;<span class="primitive">str</span>&gt;</h4><a class="src" href="../src/json/lib.fr.html#1610">source</a></section>
 <div class="docblock"><p>Returns the string if the value is one.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw-2">self</span>, Value};
+<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw">self</span>, <span class="type">Value</span>};
 
-<span class="kw">let</span> v: Value = json::from_str(<span class="string">&quot;{\&quot;s\&quot;: \&quot;hi\&quot;, \&quot;n\&quot;: 1}&quot;</span>).unwrap();
-<span class="macro">assert_eq</span>!(v.get(<span class="string">&quot;s&quot;</span>).unwrap().as_str(), Some(<span class="string">&quot;hi&quot;</span>));
-<span class="macro">assert_eq</span>!(v.get(<span class="string">&quot;n&quot;</span>).unwrap().as_str(), None);</code></pre>
+<span class="kw">let</span> v: <span class="type">Value</span> = json::<span class="fn">from_str</span>(<span class="string">&quot;{</span><span class="escape">\&quot;</span><span class="string">s</span><span class="escape">\&quot;</span><span class="string">: </span><span class="escape">\&quot;</span><span class="string">hi</span><span class="escape">\&quot;</span><span class="string">, </span><span class="escape">\&quot;</span><span class="string">n</span><span class="escape">\&quot;</span><span class="string">: 1}&quot;</span>).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(v.<span class="fn">get</span>(<span class="string">&quot;s&quot;</span>).<span class="fn">unwrap</span>().<span class="fn">as_str</span>(), <span class="type">Some</span>(<span class="string">&quot;hi&quot;</span>));
+<span class="macro">assert_eq!</span>(v.<span class="fn">get</span>(<span class="string">&quot;n&quot;</span>).<span class="fn">unwrap</span>().<span class="fn">as_str</span>(), <span class="type">None</span>);</code></pre>
 </div>
 <section id="method.as_array" class="method"><a href="#method.as_array" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.as_array">as_array</a>(&amp;<span class="kw">self</span>) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;&amp;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<a class="enum" href="../json/enum.Value.html" title="enum json::json::Value">Value</a>&gt;&gt;</h4><a class="src" href="../src/json/lib.fr.html#1630">source</a></section>
 <div class="docblock"><p>Returns the elements if the value is an array.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw-2">self</span>, Value};
+<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw">self</span>, <span class="type">Value</span>};
 
-<span class="kw">let</span> v: Value = json::from_str(<span class="string">&quot;[1, \&quot;two\&quot;, [3]]&quot;</span>).unwrap();
-<span class="kw">let</span> a = v.as_array().unwrap();
-<span class="macro">assert_eq</span>!(a.len(), <span class="number">3</span>);
-<span class="macro">assert_eq</span>!(a[<span class="number">1</span>].as_str(), Some(<span class="string">&quot;two&quot;</span>));
-<span class="macro">assert</span>!(Value::Null.as_array().is_none());</code></pre>
+<span class="kw">let</span> v: <span class="type">Value</span> = json::<span class="fn">from_str</span>(<span class="string">&quot;[1, </span><span class="escape">\&quot;</span><span class="string">two</span><span class="escape">\&quot;</span><span class="string">, [3]]&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> a = v.<span class="fn">as_array</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(a.<span class="fn">len</span>(), <span class="number">3</span>);
+<span class="macro">assert_eq!</span>(a[<span class="number">1</span>].<span class="fn">as_str</span>(), <span class="type">Some</span>(<span class="string">&quot;two&quot;</span>));
+<span class="macro">assert!</span>(<span class="type">Value</span>::<span class="type">Null</span>.<span class="fn">as_array</span>().<span class="fn">is_none</span>());</code></pre>
 </div>
 <section id="method.as_object" class="method"><a href="#method.as_object" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.as_object">as_object</a>(&amp;<span class="kw">self</span>) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;&amp;<a class="struct" href="../../../std/std/collections/btree_map/struct.BTreeMap.html" title="struct std::std::collections::btree_map::BTreeMap">BTreeMap</a>&lt;<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>, <a class="enum" href="../json/enum.Value.html" title="enum json::json::Value">Value</a>&gt;&gt;</h4><a class="src" href="../src/json/lib.fr.html#1649">source</a></section>
 <div class="docblock"><p>Returns the members if the value is an object.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw-2">self</span>, Value};
+<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw">self</span>, <span class="type">Value</span>};
 
-<span class="kw">let</span> v: Value = json::from_str(<span class="string">&quot;{\&quot;b\&quot;: 2, \&quot;a\&quot;: 1}&quot;</span>).unwrap();
-<span class="kw">let</span> o = v.as_object().unwrap();
-<span class="macro">assert_eq</span>!(o.len(), <span class="number">2</span>);
-<span class="macro">assert_eq</span>!(o.get(<span class="string">&quot;a&quot;</span>).unwrap().as_i64(), Some(<span class="number">1</span>));</code></pre>
+<span class="kw">let</span> v: <span class="type">Value</span> = json::<span class="fn">from_str</span>(<span class="string">&quot;{</span><span class="escape">\&quot;</span><span class="string">b</span><span class="escape">\&quot;</span><span class="string">: 2, </span><span class="escape">\&quot;</span><span class="string">a</span><span class="escape">\&quot;</span><span class="string">: 1}&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> o = v.<span class="fn">as_object</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(o.<span class="fn">len</span>(), <span class="number">2</span>);
+<span class="macro">assert_eq!</span>(o.<span class="fn">get</span>(<span class="string">&quot;a&quot;</span>).<span class="fn">unwrap</span>().<span class="fn">as_i64</span>(), <span class="type">Some</span>(<span class="number">1</span>));</code></pre>
 </div>
 <section id="method.get" class="method"><a href="#method.get" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get">get</a>&lt;I: <a class="trait" href="../json/trait.Index.html" title="trait json::json::Index">Index</a>&gt;(&amp;<span class="kw">self</span>, index: I) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;&amp;<a class="enum" href="../json/enum.Value.html" title="enum json::json::Value">Value</a>&gt;</h4><a class="src" href="../src/json/lib.fr.html#1680">source</a></section>
 <div class="docblock"><p>Returns the member of an object a key (<code>&amp;str</code>, <code>String</code>) names, or
@@ -162,30 +162,30 @@ the element of an array at a position (<code>usize</code>): see <a href="../json
 <p>Returns <code>None</code> if the value is not an object (an array) or has no such
 member (element). <code>v[&quot;key&quot;]</code> and <code>v[i]</code> give <code>null</code> instead.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw-2">self</span>, Value};
+<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw">self</span>, <span class="type">Value</span>};
 
-<span class="kw">let</span> v: Value = json::from_str(<span class="string">&quot;{\&quot;user\&quot;: {\&quot;id\&quot;: 7, \&quot;tags\&quot;: [\&quot;a\&quot;]}}&quot;</span>).unwrap();
-<span class="macro">assert_eq</span>!(v.get(<span class="string">&quot;user&quot;</span>).unwrap().get(<span class="string">&quot;id&quot;</span>).unwrap().as_u64(), Some(<span class="number">7</span>));
-<span class="macro">assert_eq</span>!(v.get(<span class="string">&quot;user&quot;</span>)
-        .unwrap()
-        .get(<span class="string">&quot;tags&quot;</span>)
-        .unwrap()
-        .get(<span class="number">0</span>)
-        .unwrap()
-        .as_str(), Some(<span class="string">&quot;a&quot;</span>));
-<span class="macro">assert</span>!(v.get(<span class="string">&quot;id&quot;</span>).is_none());
-<span class="macro">assert</span>!(v.get(<span class="number">0</span>).is_none());
-<span class="macro">assert</span>!(Value::Bool(<span class="kw-2">true</span>).get(<span class="string">&quot;user&quot;</span>).is_none());</code></pre>
+<span class="kw">let</span> v: <span class="type">Value</span> = json::<span class="fn">from_str</span>(<span class="string">&quot;{</span><span class="escape">\&quot;</span><span class="string">user</span><span class="escape">\&quot;</span><span class="string">: {</span><span class="escape">\&quot;</span><span class="string">id</span><span class="escape">\&quot;</span><span class="string">: 7, </span><span class="escape">\&quot;</span><span class="string">tags</span><span class="escape">\&quot;</span><span class="string">: [</span><span class="escape">\&quot;</span><span class="string">a</span><span class="escape">\&quot;</span><span class="string">]}}&quot;</span>).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(v.<span class="fn">get</span>(<span class="string">&quot;user&quot;</span>).<span class="fn">unwrap</span>().<span class="fn">get</span>(<span class="string">&quot;id&quot;</span>).<span class="fn">unwrap</span>().<span class="fn">as_u64</span>(), <span class="type">Some</span>(<span class="number">7</span>));
+<span class="macro">assert_eq!</span>(v.<span class="fn">get</span>(<span class="string">&quot;user&quot;</span>)
+        .<span class="fn">unwrap</span>()
+        .<span class="fn">get</span>(<span class="string">&quot;tags&quot;</span>)
+        .<span class="fn">unwrap</span>()
+        .<span class="fn">get</span>(<span class="number">0</span>)
+        .<span class="fn">unwrap</span>()
+        .<span class="fn">as_str</span>(), <span class="type">Some</span>(<span class="string">&quot;a&quot;</span>));
+<span class="macro">assert!</span>(v.<span class="fn">get</span>(<span class="string">&quot;id&quot;</span>).<span class="fn">is_none</span>());
+<span class="macro">assert!</span>(v.<span class="fn">get</span>(<span class="number">0</span>).<span class="fn">is_none</span>());
+<span class="macro">assert!</span>(<span class="type">Value</span>::<span class="type">Bool</span>(<span class="constant">true</span>).<span class="fn">get</span>(<span class="string">&quot;user&quot;</span>).<span class="fn">is_none</span>());</code></pre>
 </div>
 <section id="method.get_mut" class="method"><a href="#method.get_mut" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_mut">get_mut</a>&lt;I: <a class="trait" href="../json/trait.Index.html" title="trait json::json::Index">Index</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, index: I) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;&amp;mut <a class="enum" href="../json/enum.Value.html" title="enum json::json::Value">Value</a>&gt;</h4><a class="src" href="../src/json/lib.fr.html#2934">source</a></section>
 <div class="docblock"><p>The member or element <code>index</code> leads to, to change: see
 <a href="../json/enum.Value.html#method.get"><code>get</code></a>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw-2">self</span>, Value};
+<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw">self</span>, <span class="type">Value</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> v: Value = json::from_str(<span class="string">&quot;{\&quot;a\&quot;: [1, 2]}&quot;</span>).unwrap();
-*v.get_mut(<span class="string">&quot;a&quot;</span>).unwrap().get_mut(<span class="number">1</span>).unwrap() = Value::from(<span class="string">&quot;two&quot;</span>);
-<span class="macro">assert_eq</span>!(v.to_string(), <span class="string">&quot;{\&quot;a\&quot;:[1,\&quot;two\&quot;]}&quot;</span>);</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> v: <span class="type">Value</span> = json::<span class="fn">from_str</span>(<span class="string">&quot;{</span><span class="escape">\&quot;</span><span class="string">a</span><span class="escape">\&quot;</span><span class="string">: [1, 2]}&quot;</span>).<span class="fn">unwrap</span>();
+*v.<span class="fn">get_mut</span>(<span class="string">&quot;a&quot;</span>).<span class="fn">unwrap</span>().<span class="fn">get_mut</span>(<span class="number">1</span>).<span class="fn">unwrap</span>() = <span class="type">Value</span>::<span class="fn">from</span>(<span class="string">&quot;two&quot;</span>);
+<span class="macro">assert_eq!</span>(v.<span class="fn">to_string</span>(), <span class="string">&quot;{</span><span class="escape">\&quot;</span><span class="string">a</span><span class="escape">\&quot;</span><span class="string">:[1,</span><span class="escape">\&quot;</span><span class="string">two</span><span class="escape">\&quot;</span><span class="string">]}&quot;</span>);</code></pre>
 </div>
 <section id="method.as_array_mut" class="method"><a href="#method.as_array_mut" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.as_array_mut">as_array_mut</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;&amp;mut <a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<a class="enum" href="../json/enum.Value.html" title="enum json::json::Value">Value</a>&gt;&gt;</h4><a class="src" href="../src/json/lib.fr.html#2939">source</a></section>
 <div class="docblock"><p>The elements if the value is an array, to change.</p>
@@ -212,12 +212,12 @@ member (element). <code>v[&quot;key&quot;]</code> and <code>v[i]</code> give <co
 <div class="docblock"><p>The value a JSON Pointer (RFC 6901: &quot;/a/0/b&quot;, <code>~1</code> for <code>/</code> and <code>~0</code>
 for <code>~</code> in a key) leads to; &quot;&quot; is the value itself.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw-2">self</span>, Value};
+<pre class="fero"><code><span class="kw">use</span> json::{<span class="kw">self</span>, <span class="type">Value</span>};
 
-<span class="kw">let</span> v: Value = json::from_str(<span class="string">&quot;{\&quot;a/b\&quot;: [1, {\&quot;c\&quot;: true}]}&quot;</span>).unwrap();
-<span class="macro">assert_eq</span>!(v.pointer(<span class="string">&quot;/a~1b/1/c&quot;</span>), Some(&amp;Value::Bool(<span class="kw-2">true</span>)));
-<span class="macro">assert</span>!(v.pointer(<span class="string">&quot;/a~1b/5&quot;</span>).is_none());
-<span class="macro">assert</span>!(v.pointer(<span class="string">&quot;&quot;</span>).is_some());</code></pre>
+<span class="kw">let</span> v: <span class="type">Value</span> = json::<span class="fn">from_str</span>(<span class="string">&quot;{</span><span class="escape">\&quot;</span><span class="string">a/b</span><span class="escape">\&quot;</span><span class="string">: [1, {</span><span class="escape">\&quot;</span><span class="string">c</span><span class="escape">\&quot;</span><span class="string">: true}]}&quot;</span>).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(v.<span class="fn">pointer</span>(<span class="string">&quot;/a~1b/1/c&quot;</span>), <span class="type">Some</span>(&amp;<span class="type">Value</span>::<span class="type">Bool</span>(<span class="constant">true</span>)));
+<span class="macro">assert!</span>(v.<span class="fn">pointer</span>(<span class="string">&quot;/a~1b/5&quot;</span>).<span class="fn">is_none</span>());
+<span class="macro">assert!</span>(v.<span class="fn">pointer</span>(<span class="string">&quot;&quot;</span>).<span class="fn">is_some</span>());</code></pre>
 </div>
 <section id="method.is_boolean" class="method"><a href="#method.is_boolean" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.is_boolean">is_boolean</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../src/json/lib.fr.html#3108">source</a></section>
 <section id="method.is_number" class="method"><a href="#method.is_number" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.is_number">is_number</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../src/json/lib.fr.html#3115">source</a></section>

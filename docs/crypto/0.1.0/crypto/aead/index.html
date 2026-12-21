@@ -37,43 +37,43 @@ wrong length an <code>Error</code>.</p>
 <p>A nonce must never be used twice with the same key.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
 <pre class="fero"><code><span class="kw">use</span> crypto::{
-    aead::{Aead, KeyInit, Payload},
-    aes_gcm::Aes256Gcm,
+    aead::{<span class="type">Aead</span>, <span class="type">KeyInit</span>, <span class="type">Payload</span>},
+    aes_gcm::<span class="type">Aes256Gcm</span>,
 };
 
 <span class="kw">let</span> key = [<span class="number">7u8</span>; <span class="number">32</span>];
 <span class="kw">let</span> nonce = [<span class="number">1u8</span>; <span class="number">12</span>]; <span class="comment">// unique per message</span>
-<span class="kw">let</span> cipher = Aes256Gcm::new_from_slice(&amp;key).unwrap();
+<span class="kw">let</span> cipher = <span class="type">Aes256Gcm</span>::<span class="fn">new_from_slice</span>(&amp;key).<span class="fn">unwrap</span>();
 <span class="kw">let</span> ct = cipher
-    .encrypt(
+    .<span class="fn">encrypt</span>(
         &amp;nonce,
-        Payload {
+        <span class="type">Payload</span> {
             msg: <span class="string">b&quot;plaintext&quot;</span>,
             aad: <span class="string">b&quot;header&quot;</span>,
         },
     )
-    .unwrap();
-<span class="macro">assert_eq</span>!(ct.len(), <span class="number">9</span> + <span class="number">16</span>); <span class="comment">// the ciphertext, then the tag</span>
+    .<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(ct.<span class="fn">len</span>(), <span class="number">9</span> + <span class="number">16</span>); <span class="comment">// the ciphertext, then the tag</span>
 
 <span class="kw">let</span> pt = cipher
-    .decrypt(
+    .<span class="fn">decrypt</span>(
         &amp;nonce,
-        Payload {
-            msg: ct.as_slice(),
+        <span class="type">Payload</span> {
+            msg: ct.<span class="fn">as_slice</span>(),
             aad: <span class="string">b&quot;header&quot;</span>,
         },
     )
-    .unwrap();
-<span class="macro">assert_eq</span>!(pt, <span class="string">b&quot;plaintext&quot;</span>);
-<span class="macro">assert</span>!(cipher
-        .decrypt(
+    .<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(pt, <span class="string">b&quot;plaintext&quot;</span>);
+<span class="macro">assert!</span>(cipher
+        .<span class="fn">decrypt</span>(
             &amp;nonce,
-            Payload {
-                msg: ct.as_slice(),
+            <span class="type">Payload</span> {
+                msg: ct.<span class="fn">as_slice</span>(),
                 aad: <span class="string">b&quot;other&quot;</span>,
             },
         )
-        .is_err());</code></pre>
+        .<span class="fn">is_err</span>());</code></pre>
 </div>
 <h2 id="structs" class="section">Structs</h2>
 <dl class="items">

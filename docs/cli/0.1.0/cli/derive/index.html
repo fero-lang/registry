@@ -93,56 +93,56 @@ possible values;</li>
 <li><code>skip</code>: not an argument; the field is <code>Default::default()</code>.</li>
 </ul>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Args, Parser, Subcommand, ValueEnum};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Args</span>, <span class="type">Parser</span>, <span class="type">Subcommand</span>, <span class="type">ValueEnum</span>};
 
 <span class="attr">#[derive(Parser, Debug)]</span>
 <span class="attr">#[command(name = &quot;tool&quot;, version = &quot;1.0&quot;)]</span>
 <span class="doccomment">/// A build tool.</span>
-<span class="kw">struct</span> Cli {
+<span class="kw">struct</span> <span class="type">Cli</span> {
     <span class="doccomment">/// Print more (repeat for even more)</span>
     <span class="attr">#[arg(short, action = cli::ArgAction::Count)]</span>
-    verbose: u8,
+    verbose: <span class="type">u8</span>,
     <span class="attr">#[command(subcommand)]</span>
-    command: Commands,
+    command: <span class="type">Commands</span>,
 }
 
 <span class="attr">#[derive(Subcommand, Debug, PartialEq)]</span>
-<span class="kw">enum</span> Commands {
+<span class="kw">enum</span> <span class="type">Commands</span> {
     <span class="doccomment">/// Builds the project</span>
-    Build {
+    <span class="type">Build</span> {
         <span class="attr">#[arg(long, value_enum, default_value = &quot;debug&quot;)]</span>
-        profile: Profile,
+        profile: <span class="type">Profile</span>,
         <span class="doccomment">/// Only these packages</span>
-        packages: Vec&lt;String&gt;,
+        packages: <span class="type">Vec</span>&lt;<span class="type">String</span>&gt;,
     },
     <span class="doccomment">/// Runs the tests</span>
-    Test(TestArgs),
+    <span class="type">Test</span>(<span class="type">TestArgs</span>),
 }
 
 <span class="attr">#[derive(Args, Debug, PartialEq)]</span>
-<span class="kw">struct</span> TestArgs {
+<span class="kw">struct</span> <span class="type">TestArgs</span> {
     <span class="attr">#[arg(long, default_value = &quot;60&quot;)]</span>
-    timeout: u32,
-    filter: Option&lt;String&gt;,
+    timeout: <span class="type">u32</span>,
+    filter: <span class="type">Option</span>&lt;<span class="type">String</span>&gt;,
 }
 
 <span class="attr">#[derive(ValueEnum, Clone, Debug, PartialEq)]</span>
-<span class="kw">enum</span> Profile {
-    Debug,
-    Release,
+<span class="kw">enum</span> <span class="type">Profile</span> {
+    <span class="type">Debug</span>,
+    <span class="type">Release</span>,
 }
 
-<span class="kw">let</span> cli = Cli::parse_from([<span class="string">&quot;tool&quot;</span>, <span class="string">&quot;-vv&quot;</span>, <span class="string">&quot;build&quot;</span>, <span class="string">&quot;--profile&quot;</span>, <span class="string">&quot;release&quot;</span>, <span class="string">&quot;core&quot;</span>]);
-<span class="macro">assert_eq</span>!(cli.verbose, <span class="number">2</span>);
-<span class="macro">assert_eq</span>!(cli.command, Commands::Build {
-        profile: Profile::Release,
-        packages: <span class="macro">vec</span>![<span class="string">&quot;core&quot;</span>.to_string()],
+<span class="kw">let</span> cli = <span class="type">Cli</span>::<span class="fn">parse_from</span>([<span class="string">&quot;tool&quot;</span>, <span class="string">&quot;-vv&quot;</span>, <span class="string">&quot;build&quot;</span>, <span class="string">&quot;--profile&quot;</span>, <span class="string">&quot;release&quot;</span>, <span class="string">&quot;core&quot;</span>]);
+<span class="macro">assert_eq!</span>(cli.verbose, <span class="number">2</span>);
+<span class="macro">assert_eq!</span>(cli.command, <span class="type">Commands</span>::<span class="type">Build</span> {
+        profile: <span class="type">Profile</span>::<span class="type">Release</span>,
+        packages: <span class="macro">vec!</span>[<span class="string">&quot;core&quot;</span>.<span class="fn">to_string</span>()],
     });
 
-<span class="kw">let</span> cli = Cli::parse_from([<span class="string">&quot;tool&quot;</span>, <span class="string">&quot;test&quot;</span>, <span class="string">&quot;parse&quot;</span>]);
-<span class="macro">assert_eq</span>!(cli.command, Commands::Test(TestArgs {
+<span class="kw">let</span> cli = <span class="type">Cli</span>::<span class="fn">parse_from</span>([<span class="string">&quot;tool&quot;</span>, <span class="string">&quot;test&quot;</span>, <span class="string">&quot;parse&quot;</span>]);
+<span class="macro">assert_eq!</span>(cli.command, <span class="type">Commands</span>::<span class="type">Test</span>(<span class="type">TestArgs</span> {
         timeout: <span class="number">60</span>,
-        filter: Some(<span class="string">&quot;parse&quot;</span>.to_string()),
+        filter: <span class="type">Some</span>(<span class="string">&quot;parse&quot;</span>.<span class="fn">to_string</span>()),
     }));</code></pre>
 </div>
 <h2 id="functions" class="section">Functions</h2>

@@ -30,14 +30,14 @@ template's holes keep their positions (an <a href="../../std/macros/struct.Ident
 <a href="../../std/macros/struct.Binding.html"><code>Binding</code></a>), so a compile error in the generated code points at the
 user's code they come from.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::macros::{Code, Ident, <span class="kw">quote</span>};
+<pre class="fero"><code><span class="kw">use</span> std::macros::{<span class="type">Code</span>, <span class="type">Ident</span>, quote};
 
-<span class="kw">let</span> name = Ident::new(<span class="string">&quot;Point&quot;</span>);
-<span class="kw">let</span> <span class="kw">mut</span> c = <span class="kw">quote</span>! { <span class="kw">impl</span> Default <span class="kw">for</span> #name };
-c.push(&amp;<span class="kw">quote</span>! { { <span class="kw">fn</span> <span class="kw">default</span>() -&gt; #name { #name { x: <span class="number">0</span> } } } });
-<span class="macro">assert_eq</span>!(c.text(), <span class="string">&quot;impl Default for Point { fn default() -&gt; Point { Point { x: 0 } } }&quot;</span>);
-<span class="macro">assert</span>!(!c.is_empty());
-<span class="macro">assert</span>!(Code::new().is_empty());</code></pre>
+<span class="kw">let</span> name = <span class="type">Ident</span>::<span class="fn">new</span>(<span class="string">&quot;Point&quot;</span>);
+<span class="kw">let</span> <span class="kw">mut</span> c = <span class="macro">quote!</span> { <span class="kw">impl</span> <span class="type">Default</span> <span class="kw-2">for</span> #name };
+c.<span class="fn">push</span>(&amp;<span class="macro">quote!</span> { { <span class="kw">fn</span> <span class="fn">default</span>() -&gt; #name { #name { x: <span class="number">0</span> } } } });
+<span class="macro">assert_eq!</span>(c.<span class="fn">text</span>(), <span class="string">&quot;impl Default for Point { fn default() -&gt; Point { Point { x: 0 } } }&quot;</span>);
+<span class="macro">assert!</span>(!c.<span class="fn">is_empty</span>());
+<span class="macro">assert!</span>(<span class="type">Code</span>::<span class="fn">new</span>().<span class="fn">is_empty</span>());</code></pre>
 </div>
 <h2 id="implementations" class="section">Implementations</h2>
 <details class="impl" open><summary><a class="src" href="../../src/std/macros.fr.html#119">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../../std/macros/struct.Code.html" title="struct std::std::macros::Code">Code</a></h3></summary>
@@ -48,9 +48,9 @@ c.push(&amp;<span class="kw">quote</span>! { { <span class="kw">fn</span> <span 
 <section id="method.from_text" class="method"><a href="#method.from_text" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.from_text">from_text</a>(text: &amp;<span class="primitive">str</span>) -&gt; <a class="struct" href="../../std/macros/struct.Code.html" title="struct std::std::macros::Code">Code</a></h4><a class="src" href="../../src/std/macros.fr.html#137">source</a></section>
 <div class="docblock"><p>Returns code with the given text, at the default position.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::macros::Code;
+<pre class="fero"><code><span class="kw">use</span> std::macros::<span class="type">Code</span>;
 
-<span class="macro">assert_eq</span>!(Code::from_text(<span class="string">&quot;::std::fmt::Debug&quot;</span>).text(), <span class="string">&quot;::std::fmt::Debug&quot;</span>);</code></pre>
+<span class="macro">assert_eq!</span>(<span class="type">Code</span>::<span class="fn">from_text</span>(<span class="string">&quot;::std::fmt::Debug&quot;</span>).<span class="fn">text</span>(), <span class="string">&quot;::std::fmt::Debug&quot;</span>);</code></pre>
 </div>
 <section id="method.spanned" class="method"><a href="#method.spanned" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.spanned">spanned</a>(text: &amp;<span class="primitive">str</span>, pos: <span class="primitive">i32</span>) -&gt; <a class="struct" href="../../std/macros/struct.Code.html" title="struct std::std::macros::Code">Code</a></h4><a class="src" href="../../src/std/macros.fr.html#146">source</a></section>
 <div class="docblock"><p>Returns code with the given text, from position <code>pos</code> of the user's
@@ -71,12 +71,12 @@ file.</p>
 without one (there is always one where two tokens would run
 together).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::macros::Code;
+<pre class="fero"><code><span class="kw">use</span> std::macros::<span class="type">Code</span>;
 
-<span class="kw">let</span> <span class="kw">mut</span> c = Code::from_text(<span class="string">&quot;fn f()&quot;</span>);
-c.push(&amp;Code::from_text(<span class="string">&quot;{}&quot;</span>));
-c.push_str(<span class="string">&quot;fn g() {}&quot;</span>);
-<span class="macro">assert_eq</span>!(c.text(), <span class="string">&quot;fn f() {} fn g() {}&quot;</span>);</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> c = <span class="type">Code</span>::<span class="fn">from_text</span>(<span class="string">&quot;fn f()&quot;</span>);
+c.<span class="fn">push</span>(&amp;<span class="type">Code</span>::<span class="fn">from_text</span>(<span class="string">&quot;{}&quot;</span>));
+c.<span class="fn">push_str</span>(<span class="string">&quot;fn g() {}&quot;</span>);
+<span class="macro">assert_eq!</span>(c.<span class="fn">text</span>(), <span class="string">&quot;fn f() {} fn g() {}&quot;</span>);</code></pre>
 </div>
 <section id="method.push_str" class="method"><a href="#method.push_str" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.push_str">push_str</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, text: &amp;<span class="primitive">str</span>)</h4><a class="src" href="../../src/std/macros.fr.html#232">source</a></section>
 <div class="docblock"><p>Appends <code>text</code>, at the default position (see <a href="../../std/macros/struct.Code.html#method.push"><code>push</code></a>).</p>
@@ -114,5 +114,5 @@ not claimed by an inner part point at <code>x</code>.</p>
 </div></details>
 </section>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.8.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.9.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
 </body></html>

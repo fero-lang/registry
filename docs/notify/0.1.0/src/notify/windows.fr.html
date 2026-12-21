@@ -29,109 +29,109 @@
 <div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"><span class="doccomment">//! `OVERLAPPED` I/O and `WaitForMultipleObjects` wake signaling.</span></span></div>
 <div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"></span></div>
 <div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code"><span class="kw">use</span> std::{</span></div>
-<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code">    path::{Path, PathBuf},</span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code">    path::{<span class="type">Path</span>, <span class="type">PathBuf</span>},</span></div>
 <div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code">    sync::mpsc,</span></div>
-<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code">    thread::{<span class="kw-2">self</span>, JoinHandle},</span></div>
+<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code">    thread::{<span class="kw">self</span>, <span class="type">JoinHandle</span>},</span></div>
 <div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code">};</span></div>
 <div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code"></span></div>
-<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code"><span class="kw">use</span> <span class="kw">crate</span>::{Error, Event, EventKind, EventSink, RecursiveMode, canonical_key, normalize_path};</span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code"><span class="kw">use</span> <span class="kw">crate</span>::{<span class="type">Error</span>, <span class="type">Event</span>, <span class="type">EventKind</span>, <span class="type">EventSink</span>, <span class="type">RecursiveMode</span>, canonical_key, normalize_path};</span></div>
 <div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code"></span></div>
 <div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code"><span class="attr">#[link(name = &quot;kernel32&quot;)]</span></span></div>
 <div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code"><span class="kw">extern</span> <span class="string">&quot;C&quot;</span> {</span></div>
-<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code">    <span class="kw">fn</span> CreateFileW(</span></div>
-<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code">        lp_file_name: *<span class="kw">const</span> u16,</span></div>
-<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code">        dw_desired_access: u32,</span></div>
-<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code">        dw_share_mode: u32,</span></div>
-<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code">        lp_security_attributes: *<span class="kw">const</span> u8,</span></div>
-<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code">        dw_creation_disposition: u32,</span></div>
-<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code">        dw_flags_and_attributes: u32,</span></div>
-<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code">        h_template_file: usize,</span></div>
-<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code">    ) -&gt; usize;</span></div>
-<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code">    <span class="kw">fn</span> ReadDirectoryChangesW(</span></div>
-<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code">        h_directory: usize,</span></div>
-<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code">        lp_buffer: *<span class="kw">mut</span> u8,</span></div>
-<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code">        n_buffer_length: u32,</span></div>
-<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code">        b_watch_subtree: i32,</span></div>
-<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code">        dw_notify_filter: u32,</span></div>
-<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code">        lp_bytes_returned: *<span class="kw">mut</span> u32,</span></div>
-<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code">        lp_overlapped: *<span class="kw">mut</span> Overlapped,</span></div>
-<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code">        lp_completion_routine: *<span class="kw">const</span> u8,</span></div>
-<div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code">    ) -&gt; i32;</span></div>
-<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code">    <span class="kw">fn</span> CreateEventW(</span></div>
-<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code">        lp_event_attributes: *<span class="kw">const</span> u8,</span></div>
-<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code">        b_manual_reset: i32,</span></div>
-<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code">        b_initial_state: i32,</span></div>
-<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code">        lp_name: *<span class="kw">const</span> u16,</span></div>
-<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code">    ) -&gt; usize;</span></div>
-<div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code">    <span class="kw">fn</span> SetEvent(h_event: usize) -&gt; i32;</span></div>
-<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code">    <span class="kw">fn</span> ResetEvent(h_event: usize) -&gt; i32;</span></div>
-<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code">    <span class="kw">fn</span> WaitForMultipleObjects(</span></div>
-<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code">        n_count: u32,</span></div>
-<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code">        lp_handles: *<span class="kw">const</span> usize,</span></div>
-<div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code">        b_wait_all: i32,</span></div>
-<div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code">        dw_milliseconds: u32,</span></div>
-<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code">    ) -&gt; u32;</span></div>
-<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code">    <span class="kw">fn</span> GetOverlappedResult(</span></div>
-<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code">        h_file: usize,</span></div>
-<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code">        lp_overlapped: *<span class="kw">mut</span> Overlapped,</span></div>
-<div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code">        lp_number_of_bytes_transferred: *<span class="kw">mut</span> u32,</span></div>
-<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code">        b_wait: i32,</span></div>
-<div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code">    ) -&gt; i32;</span></div>
-<div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code">    <span class="kw">fn</span> CancelIoEx(h_file: usize, lp_overlapped: *<span class="kw">mut</span> Overlapped) -&gt; i32;</span></div>
-<div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code">    <span class="kw">fn</span> CloseHandle(h_object: usize) -&gt; i32;</span></div>
-<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code">    <span class="kw">fn</span> GetLastError() -&gt; u32;</span></div>
+<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">CreateFileW</span>(</span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code">        lp_file_name: *<span class="kw">const</span> <span class="type">u16</span>,</span></div>
+<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code">        dw_desired_access: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code">        dw_share_mode: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code">        lp_security_attributes: *<span class="kw">const</span> <span class="type">u8</span>,</span></div>
+<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code">        dw_creation_disposition: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code">        dw_flags_and_attributes: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code">        h_template_file: <span class="type">usize</span>,</span></div>
+<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code">    ) -&gt; <span class="type">usize</span>;</span></div>
+<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">ReadDirectoryChangesW</span>(</span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code">        h_directory: <span class="type">usize</span>,</span></div>
+<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code">        lp_buffer: *<span class="kw">mut</span> <span class="type">u8</span>,</span></div>
+<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code">        n_buffer_length: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code">        b_watch_subtree: <span class="type">i32</span>,</span></div>
+<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code">        dw_notify_filter: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code">        lp_bytes_returned: *<span class="kw">mut</span> <span class="type">u32</span>,</span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code">        lp_overlapped: *<span class="kw">mut</span> <span class="type">Overlapped</span>,</span></div>
+<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code">        lp_completion_routine: *<span class="kw">const</span> <span class="type">u8</span>,</span></div>
+<div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code">    ) -&gt; <span class="type">i32</span>;</span></div>
+<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">CreateEventW</span>(</span></div>
+<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code">        lp_event_attributes: *<span class="kw">const</span> <span class="type">u8</span>,</span></div>
+<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code">        b_manual_reset: <span class="type">i32</span>,</span></div>
+<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code">        b_initial_state: <span class="type">i32</span>,</span></div>
+<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code">        lp_name: *<span class="kw">const</span> <span class="type">u16</span>,</span></div>
+<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code">    ) -&gt; <span class="type">usize</span>;</span></div>
+<div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">SetEvent</span>(h_event: <span class="type">usize</span>) -&gt; <span class="type">i32</span>;</span></div>
+<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">ResetEvent</span>(h_event: <span class="type">usize</span>) -&gt; <span class="type">i32</span>;</span></div>
+<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">WaitForMultipleObjects</span>(</span></div>
+<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code">        n_count: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code">        lp_handles: *<span class="kw">const</span> <span class="type">usize</span>,</span></div>
+<div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code">        b_wait_all: <span class="type">i32</span>,</span></div>
+<div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code">        dw_milliseconds: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code">    ) -&gt; <span class="type">u32</span>;</span></div>
+<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">GetOverlappedResult</span>(</span></div>
+<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code">        h_file: <span class="type">usize</span>,</span></div>
+<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code">        lp_overlapped: *<span class="kw">mut</span> <span class="type">Overlapped</span>,</span></div>
+<div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code">        lp_number_of_bytes_transferred: *<span class="kw">mut</span> <span class="type">u32</span>,</span></div>
+<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code">        b_wait: <span class="type">i32</span>,</span></div>
+<div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code">    ) -&gt; <span class="type">i32</span>;</span></div>
+<div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">CancelIoEx</span>(h_file: <span class="type">usize</span>, lp_overlapped: *<span class="kw">mut</span> <span class="type">Overlapped</span>) -&gt; <span class="type">i32</span>;</span></div>
+<div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">CloseHandle</span>(h_object: <span class="type">usize</span>) -&gt; <span class="type">i32</span>;</span></div>
+<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">GetLastError</span>() -&gt; <span class="type">u32</span>;</span></div>
 <div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code">}</span></div>
 <div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code"></span></div>
-<div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code"><span class="kw">const</span> INVALID_HANDLE_VALUE: usize = !<span class="number">0usize</span>;</span></div>
-<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code"><span class="kw">const</span> FILE_LIST_DIRECTORY: u32 = <span class="number">0x0001</span>;</span></div>
-<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code"><span class="kw">const</span> FILE_SHARE_READ: u32 = <span class="number">0x0000_0001</span>;</span></div>
-<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code"><span class="kw">const</span> FILE_SHARE_WRITE: u32 = <span class="number">0x0000_0002</span>;</span></div>
-<div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code"><span class="kw">const</span> FILE_SHARE_DELETE: u32 = <span class="number">0x0000_0004</span>;</span></div>
-<div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code"><span class="kw">const</span> OPEN_EXISTING: u32 = <span class="number">3</span>;</span></div>
-<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code"><span class="kw">const</span> FILE_FLAG_BACKUP_SEMANTICS: u32 = <span class="number">0x0200_0000</span>;</span></div>
-<div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code"><span class="kw">const</span> FILE_FLAG_OVERLAPPED: u32 = <span class="number">0x4000_0000</span>;</span></div>
+<div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code"><span class="kw">const</span> <span class="constant">INVALID_HANDLE_VALUE</span>: <span class="type">usize</span> = !<span class="number">0usize</span>;</span></div>
+<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code"><span class="kw">const</span> <span class="constant">FILE_LIST_DIRECTORY</span>: <span class="type">u32</span> = <span class="number">0x0001</span>;</span></div>
+<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code"><span class="kw">const</span> <span class="constant">FILE_SHARE_READ</span>: <span class="type">u32</span> = <span class="number">0x0000_0001</span>;</span></div>
+<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code"><span class="kw">const</span> <span class="constant">FILE_SHARE_WRITE</span>: <span class="type">u32</span> = <span class="number">0x0000_0002</span>;</span></div>
+<div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code"><span class="kw">const</span> <span class="constant">FILE_SHARE_DELETE</span>: <span class="type">u32</span> = <span class="number">0x0000_0004</span>;</span></div>
+<div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code"><span class="kw">const</span> <span class="constant">OPEN_EXISTING</span>: <span class="type">u32</span> = <span class="number">3</span>;</span></div>
+<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code"><span class="kw">const</span> <span class="constant">FILE_FLAG_BACKUP_SEMANTICS</span>: <span class="type">u32</span> = <span class="number">0x0200_0000</span>;</span></div>
+<div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code"><span class="kw">const</span> <span class="constant">FILE_FLAG_OVERLAPPED</span>: <span class="type">u32</span> = <span class="number">0x4000_0000</span>;</span></div>
 <div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code"></span></div>
-<div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code"><span class="kw">const</span> FILE_NOTIFY_CHANGE_FILE_NAME: u32 = <span class="number">0x0000_0001</span>;</span></div>
-<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code"><span class="kw">const</span> FILE_NOTIFY_CHANGE_DIR_NAME: u32 = <span class="number">0x0000_0002</span>;</span></div>
-<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code"><span class="kw">const</span> FILE_NOTIFY_CHANGE_ATTRIBUTES: u32 = <span class="number">0x0000_0004</span>;</span></div>
-<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code"><span class="kw">const</span> FILE_NOTIFY_CHANGE_SIZE: u32 = <span class="number">0x0000_0008</span>;</span></div>
-<div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code"><span class="kw">const</span> FILE_NOTIFY_CHANGE_LAST_WRITE: u32 = <span class="number">0x0000_0010</span>;</span></div>
-<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code"><span class="kw">const</span> FILE_NOTIFY_CHANGE_CREATION: u32 = <span class="number">0x0000_0040</span>;</span></div>
+<div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code"><span class="kw">const</span> <span class="constant">FILE_NOTIFY_CHANGE_FILE_NAME</span>: <span class="type">u32</span> = <span class="number">0x0000_0001</span>;</span></div>
+<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code"><span class="kw">const</span> <span class="constant">FILE_NOTIFY_CHANGE_DIR_NAME</span>: <span class="type">u32</span> = <span class="number">0x0000_0002</span>;</span></div>
+<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code"><span class="kw">const</span> <span class="constant">FILE_NOTIFY_CHANGE_ATTRIBUTES</span>: <span class="type">u32</span> = <span class="number">0x0000_0004</span>;</span></div>
+<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code"><span class="kw">const</span> <span class="constant">FILE_NOTIFY_CHANGE_SIZE</span>: <span class="type">u32</span> = <span class="number">0x0000_0008</span>;</span></div>
+<div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code"><span class="kw">const</span> <span class="constant">FILE_NOTIFY_CHANGE_LAST_WRITE</span>: <span class="type">u32</span> = <span class="number">0x0000_0010</span>;</span></div>
+<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code"><span class="kw">const</span> <span class="constant">FILE_NOTIFY_CHANGE_CREATION</span>: <span class="type">u32</span> = <span class="number">0x0000_0040</span>;</span></div>
 <div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code"></span></div>
-<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code"><span class="kw">const</span> NOTIFY_FILTER: u32 = FILE_NOTIFY_CHANGE_FILE_NAME</span></div>
-<div class="src-line" id="75"><a class="line-no" href="#75">75</a><span class="line-code">    | FILE_NOTIFY_CHANGE_DIR_NAME</span></div>
-<div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code">    | FILE_NOTIFY_CHANGE_ATTRIBUTES</span></div>
-<div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code">    | FILE_NOTIFY_CHANGE_SIZE</span></div>
-<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code">    | FILE_NOTIFY_CHANGE_LAST_WRITE</span></div>
-<div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code">    | FILE_NOTIFY_CHANGE_CREATION;</span></div>
+<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code"><span class="kw">const</span> <span class="constant">NOTIFY_FILTER</span>: <span class="type">u32</span> = <span class="constant">FILE_NOTIFY_CHANGE_FILE_NAME</span></span></div>
+<div class="src-line" id="75"><a class="line-no" href="#75">75</a><span class="line-code">    | <span class="constant">FILE_NOTIFY_CHANGE_DIR_NAME</span></span></div>
+<div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code">    | <span class="constant">FILE_NOTIFY_CHANGE_ATTRIBUTES</span></span></div>
+<div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code">    | <span class="constant">FILE_NOTIFY_CHANGE_SIZE</span></span></div>
+<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code">    | <span class="constant">FILE_NOTIFY_CHANGE_LAST_WRITE</span></span></div>
+<div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code">    | <span class="constant">FILE_NOTIFY_CHANGE_CREATION</span>;</span></div>
 <div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code"></span></div>
-<div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code"><span class="kw">const</span> FILE_ACTION_ADDED: u32 = <span class="number">1</span>;</span></div>
-<div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code"><span class="kw">const</span> FILE_ACTION_REMOVED: u32 = <span class="number">2</span>;</span></div>
-<div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code"><span class="kw">const</span> FILE_ACTION_MODIFIED: u32 = <span class="number">3</span>;</span></div>
-<div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code"><span class="kw">const</span> FILE_ACTION_RENAMED_OLD_NAME: u32 = <span class="number">4</span>;</span></div>
-<div class="src-line" id="85"><a class="line-no" href="#85">85</a><span class="line-code"><span class="kw">const</span> FILE_ACTION_RENAMED_NEW_NAME: u32 = <span class="number">5</span>;</span></div>
+<div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code"><span class="kw">const</span> <span class="constant">FILE_ACTION_ADDED</span>: <span class="type">u32</span> = <span class="number">1</span>;</span></div>
+<div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code"><span class="kw">const</span> <span class="constant">FILE_ACTION_REMOVED</span>: <span class="type">u32</span> = <span class="number">2</span>;</span></div>
+<div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code"><span class="kw">const</span> <span class="constant">FILE_ACTION_MODIFIED</span>: <span class="type">u32</span> = <span class="number">3</span>;</span></div>
+<div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code"><span class="kw">const</span> <span class="constant">FILE_ACTION_RENAMED_OLD_NAME</span>: <span class="type">u32</span> = <span class="number">4</span>;</span></div>
+<div class="src-line" id="85"><a class="line-no" href="#85">85</a><span class="line-code"><span class="kw">const</span> <span class="constant">FILE_ACTION_RENAMED_NEW_NAME</span>: <span class="type">u32</span> = <span class="number">5</span>;</span></div>
 <div class="src-line" id="86"><a class="line-no" href="#86">86</a><span class="line-code"></span></div>
-<div class="src-line" id="87"><a class="line-no" href="#87">87</a><span class="line-code"><span class="kw">const</span> WAIT_OBJECT_0: u32 = <span class="number">0</span>;</span></div>
-<div class="src-line" id="88"><a class="line-no" href="#88">88</a><span class="line-code"><span class="kw">const</span> INFINITE: u32 = <span class="number">0xFFFF_FFFF</span>;</span></div>
-<div class="src-line" id="89"><a class="line-no" href="#89">89</a><span class="line-code"><span class="kw">const</span> ERROR_IO_PENDING: u32 = <span class="number">997</span>;</span></div>
+<div class="src-line" id="87"><a class="line-no" href="#87">87</a><span class="line-code"><span class="kw">const</span> <span class="constant">WAIT_OBJECT_0</span>: <span class="type">u32</span> = <span class="number">0</span>;</span></div>
+<div class="src-line" id="88"><a class="line-no" href="#88">88</a><span class="line-code"><span class="kw">const</span> <span class="constant">INFINITE</span>: <span class="type">u32</span> = <span class="number">0xFFFF_FFFF</span>;</span></div>
+<div class="src-line" id="89"><a class="line-no" href="#89">89</a><span class="line-code"><span class="kw">const</span> <span class="constant">ERROR_IO_PENDING</span>: <span class="type">u32</span> = <span class="number">997</span>;</span></div>
 <div class="src-line" id="90"><a class="line-no" href="#90">90</a><span class="line-code"></span></div>
 <div class="src-line" id="91"><a class="line-no" href="#91">91</a><span class="line-code"><span class="comment">// WaitForMultipleObjects supports up to 64 handles; slot 0 is the wake event.</span></span></div>
-<div class="src-line" id="92"><a class="line-no" href="#92">92</a><span class="line-code"><span class="kw">const</span> MAX_WATCHES: usize = <span class="number">63</span>;</span></div>
+<div class="src-line" id="92"><a class="line-no" href="#92">92</a><span class="line-code"><span class="kw">const</span> <span class="constant">MAX_WATCHES</span>: <span class="type">usize</span> = <span class="number">63</span>;</span></div>
 <div class="src-line" id="93"><a class="line-no" href="#93">93</a><span class="line-code"><span class="comment">// 64 KiB buffer (16384 u32 words) for FILE_NOTIFY_INFORMATION records.</span></span></div>
-<div class="src-line" id="94"><a class="line-no" href="#94">94</a><span class="line-code"><span class="kw">const</span> NOTIFY_BUF_WORDS: usize = <span class="number">16384</span>;</span></div>
+<div class="src-line" id="94"><a class="line-no" href="#94">94</a><span class="line-code"><span class="kw">const</span> <span class="constant">NOTIFY_BUF_WORDS</span>: <span class="type">usize</span> = <span class="number">16384</span>;</span></div>
 <div class="src-line" id="95"><a class="line-no" href="#95">95</a><span class="line-code"></span></div>
 <div class="src-line" id="96"><a class="line-no" href="#96">96</a><span class="line-code"><span class="attr">#[repr(C)]</span></span></div>
-<div class="src-line" id="97"><a class="line-no" href="#97">97</a><span class="line-code"><span class="kw">struct</span> Overlapped {</span></div>
-<div class="src-line" id="98"><a class="line-no" href="#98">98</a><span class="line-code">    internal: usize,</span></div>
-<div class="src-line" id="99"><a class="line-no" href="#99">99</a><span class="line-code">    internal_high: usize,</span></div>
-<div class="src-line" id="100"><a class="line-no" href="#100">100</a><span class="line-code">    offset: u32,</span></div>
-<div class="src-line" id="101"><a class="line-no" href="#101">101</a><span class="line-code">    offset_high: u32,</span></div>
-<div class="src-line" id="102"><a class="line-no" href="#102">102</a><span class="line-code">    h_event: usize,</span></div>
+<div class="src-line" id="97"><a class="line-no" href="#97">97</a><span class="line-code"><span class="kw">struct</span> <span class="type">Overlapped</span> {</span></div>
+<div class="src-line" id="98"><a class="line-no" href="#98">98</a><span class="line-code">    internal: <span class="type">usize</span>,</span></div>
+<div class="src-line" id="99"><a class="line-no" href="#99">99</a><span class="line-code">    internal_high: <span class="type">usize</span>,</span></div>
+<div class="src-line" id="100"><a class="line-no" href="#100">100</a><span class="line-code">    offset: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="101"><a class="line-no" href="#101">101</a><span class="line-code">    offset_high: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="102"><a class="line-no" href="#102">102</a><span class="line-code">    h_event: <span class="type">usize</span>,</span></div>
 <div class="src-line" id="103"><a class="line-no" href="#103">103</a><span class="line-code">}</span></div>
 <div class="src-line" id="104"><a class="line-no" href="#104">104</a><span class="line-code"></span></div>
-<div class="src-line" id="105"><a class="line-no" href="#105">105</a><span class="line-code"><span class="kw">impl</span> Overlapped {</span></div>
-<div class="src-line" id="106"><a class="line-no" href="#106">106</a><span class="line-code">    <span class="kw">fn</span> new(h_event: usize) -&gt; Overlapped {</span></div>
-<div class="src-line" id="107"><a class="line-no" href="#107">107</a><span class="line-code">        Overlapped {</span></div>
+<div class="src-line" id="105"><a class="line-no" href="#105">105</a><span class="line-code"><span class="kw">impl</span> <span class="type">Overlapped</span> {</span></div>
+<div class="src-line" id="106"><a class="line-no" href="#106">106</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">new</span>(h_event: <span class="type">usize</span>) -&gt; <span class="type">Overlapped</span> {</span></div>
+<div class="src-line" id="107"><a class="line-no" href="#107">107</a><span class="line-code">        <span class="type">Overlapped</span> {</span></div>
 <div class="src-line" id="108"><a class="line-no" href="#108">108</a><span class="line-code">            internal: <span class="number">0</span>,</span></div>
 <div class="src-line" id="109"><a class="line-no" href="#109">109</a><span class="line-code">            internal_high: <span class="number">0</span>,</span></div>
 <div class="src-line" id="110"><a class="line-no" href="#110">110</a><span class="line-code">            offset: <span class="number">0</span>,</span></div>
@@ -141,77 +141,77 @@
 <div class="src-line" id="114"><a class="line-no" href="#114">114</a><span class="line-code">    }</span></div>
 <div class="src-line" id="115"><a class="line-no" href="#115">115</a><span class="line-code">}</span></div>
 <div class="src-line" id="116"><a class="line-no" href="#116">116</a><span class="line-code"></span></div>
-<div class="src-line" id="117"><a class="line-no" href="#117">117</a><span class="line-code"><span class="kw">enum</span> Command {</span></div>
-<div class="src-line" id="118"><a class="line-no" href="#118">118</a><span class="line-code">    Watch {</span></div>
-<div class="src-line" id="119"><a class="line-no" href="#119">119</a><span class="line-code">        root_path: PathBuf,</span></div>
-<div class="src-line" id="120"><a class="line-no" href="#120">120</a><span class="line-code">        canonical_path: PathBuf,</span></div>
-<div class="src-line" id="121"><a class="line-no" href="#121">121</a><span class="line-code">        watch_dir: PathBuf,</span></div>
-<div class="src-line" id="122"><a class="line-no" href="#122">122</a><span class="line-code">        target_file: Option&lt;String&gt;,</span></div>
-<div class="src-line" id="123"><a class="line-no" href="#123">123</a><span class="line-code">        watch_subtree: bool,</span></div>
-<div class="src-line" id="124"><a class="line-no" href="#124">124</a><span class="line-code">        reply: mpsc::Sender&lt;Result&lt;(), Error&gt;&gt;,</span></div>
+<div class="src-line" id="117"><a class="line-no" href="#117">117</a><span class="line-code"><span class="kw">enum</span> <span class="type">Command</span> {</span></div>
+<div class="src-line" id="118"><a class="line-no" href="#118">118</a><span class="line-code">    <span class="type">Watch</span> {</span></div>
+<div class="src-line" id="119"><a class="line-no" href="#119">119</a><span class="line-code">        root_path: <span class="type">PathBuf</span>,</span></div>
+<div class="src-line" id="120"><a class="line-no" href="#120">120</a><span class="line-code">        canonical_path: <span class="type">PathBuf</span>,</span></div>
+<div class="src-line" id="121"><a class="line-no" href="#121">121</a><span class="line-code">        watch_dir: <span class="type">PathBuf</span>,</span></div>
+<div class="src-line" id="122"><a class="line-no" href="#122">122</a><span class="line-code">        target_file: <span class="type">Option</span>&lt;<span class="type">String</span>&gt;,</span></div>
+<div class="src-line" id="123"><a class="line-no" href="#123">123</a><span class="line-code">        watch_subtree: <span class="type">bool</span>,</span></div>
+<div class="src-line" id="124"><a class="line-no" href="#124">124</a><span class="line-code">        reply: mpsc::<span class="type">Sender</span>&lt;<span class="type">Result</span>&lt;(), <span class="type">Error</span>&gt;&gt;,</span></div>
 <div class="src-line" id="125"><a class="line-no" href="#125">125</a><span class="line-code">    },</span></div>
-<div class="src-line" id="126"><a class="line-no" href="#126">126</a><span class="line-code">    Unwatch {</span></div>
-<div class="src-line" id="127"><a class="line-no" href="#127">127</a><span class="line-code">        root_path: PathBuf,</span></div>
-<div class="src-line" id="128"><a class="line-no" href="#128">128</a><span class="line-code">        canonical_path: PathBuf,</span></div>
-<div class="src-line" id="129"><a class="line-no" href="#129">129</a><span class="line-code">        reply: mpsc::Sender&lt;Result&lt;(), Error&gt;&gt;,</span></div>
+<div class="src-line" id="126"><a class="line-no" href="#126">126</a><span class="line-code">    <span class="type">Unwatch</span> {</span></div>
+<div class="src-line" id="127"><a class="line-no" href="#127">127</a><span class="line-code">        root_path: <span class="type">PathBuf</span>,</span></div>
+<div class="src-line" id="128"><a class="line-no" href="#128">128</a><span class="line-code">        canonical_path: <span class="type">PathBuf</span>,</span></div>
+<div class="src-line" id="129"><a class="line-no" href="#129">129</a><span class="line-code">        reply: mpsc::<span class="type">Sender</span>&lt;<span class="type">Result</span>&lt;(), <span class="type">Error</span>&gt;&gt;,</span></div>
 <div class="src-line" id="130"><a class="line-no" href="#130">130</a><span class="line-code">    },</span></div>
-<div class="src-line" id="131"><a class="line-no" href="#131">131</a><span class="line-code">    Stop,</span></div>
+<div class="src-line" id="131"><a class="line-no" href="#131">131</a><span class="line-code">    <span class="type">Stop</span>,</span></div>
 <div class="src-line" id="132"><a class="line-no" href="#132">132</a><span class="line-code">}</span></div>
 <div class="src-line" id="133"><a class="line-no" href="#133">133</a><span class="line-code"></span></div>
-<div class="src-line" id="134"><a class="line-no" href="#134">134</a><span class="line-code"><span class="kw">struct</span> WatchEntry {</span></div>
-<div class="src-line" id="135"><a class="line-no" href="#135">135</a><span class="line-code">    root_path: PathBuf,</span></div>
-<div class="src-line" id="136"><a class="line-no" href="#136">136</a><span class="line-code">    canonical_path: PathBuf,</span></div>
-<div class="src-line" id="137"><a class="line-no" href="#137">137</a><span class="line-code">    watch_dir: PathBuf,</span></div>
-<div class="src-line" id="138"><a class="line-no" href="#138">138</a><span class="line-code">    target_file: Option&lt;String&gt;,</span></div>
-<div class="src-line" id="139"><a class="line-no" href="#139">139</a><span class="line-code">    watch_subtree: bool,</span></div>
-<div class="src-line" id="140"><a class="line-no" href="#140">140</a><span class="line-code">    dir_handle: usize,</span></div>
-<div class="src-line" id="141"><a class="line-no" href="#141">141</a><span class="line-code">    event_handle: usize,</span></div>
+<div class="src-line" id="134"><a class="line-no" href="#134">134</a><span class="line-code"><span class="kw">struct</span> <span class="type">WatchEntry</span> {</span></div>
+<div class="src-line" id="135"><a class="line-no" href="#135">135</a><span class="line-code">    root_path: <span class="type">PathBuf</span>,</span></div>
+<div class="src-line" id="136"><a class="line-no" href="#136">136</a><span class="line-code">    canonical_path: <span class="type">PathBuf</span>,</span></div>
+<div class="src-line" id="137"><a class="line-no" href="#137">137</a><span class="line-code">    watch_dir: <span class="type">PathBuf</span>,</span></div>
+<div class="src-line" id="138"><a class="line-no" href="#138">138</a><span class="line-code">    target_file: <span class="type">Option</span>&lt;<span class="type">String</span>&gt;,</span></div>
+<div class="src-line" id="139"><a class="line-no" href="#139">139</a><span class="line-code">    watch_subtree: <span class="type">bool</span>,</span></div>
+<div class="src-line" id="140"><a class="line-no" href="#140">140</a><span class="line-code">    dir_handle: <span class="type">usize</span>,</span></div>
+<div class="src-line" id="141"><a class="line-no" href="#141">141</a><span class="line-code">    event_handle: <span class="type">usize</span>,</span></div>
 <div class="src-line" id="142"><a class="line-no" href="#142">142</a><span class="line-code">    <span class="comment">// Heap-allocated so moving WatchEntry in Vec never invalidates kernel I/O pointers.</span></span></div>
-<div class="src-line" id="143"><a class="line-no" href="#143">143</a><span class="line-code">    overlapped: Box&lt;Overlapped&gt;,</span></div>
-<div class="src-line" id="144"><a class="line-no" href="#144">144</a><span class="line-code">    buffer: Vec&lt;u32&gt;,</span></div>
-<div class="src-line" id="145"><a class="line-no" href="#145">145</a><span class="line-code">    pending: bool,</span></div>
+<div class="src-line" id="143"><a class="line-no" href="#143">143</a><span class="line-code">    overlapped: <span class="type">Box</span>&lt;<span class="type">Overlapped</span>&gt;,</span></div>
+<div class="src-line" id="144"><a class="line-no" href="#144">144</a><span class="line-code">    buffer: <span class="type">Vec</span>&lt;<span class="type">u32</span>&gt;,</span></div>
+<div class="src-line" id="145"><a class="line-no" href="#145">145</a><span class="line-code">    pending: <span class="type">bool</span>,</span></div>
 <div class="src-line" id="146"><a class="line-no" href="#146">146</a><span class="line-code">}</span></div>
 <div class="src-line" id="147"><a class="line-no" href="#147">147</a><span class="line-code"></span></div>
-<div class="src-line" id="148"><a class="line-no" href="#148">148</a><span class="line-code"><span class="kw">impl</span> WatchEntry {</span></div>
-<div class="src-line" id="149"><a class="line-no" href="#149">149</a><span class="line-code">    <span class="kw">fn</span> open(</span></div>
-<div class="src-line" id="150"><a class="line-no" href="#150">150</a><span class="line-code">        root_path: PathBuf,</span></div>
-<div class="src-line" id="151"><a class="line-no" href="#151">151</a><span class="line-code">        canonical_path: PathBuf,</span></div>
-<div class="src-line" id="152"><a class="line-no" href="#152">152</a><span class="line-code">        watch_dir: PathBuf,</span></div>
-<div class="src-line" id="153"><a class="line-no" href="#153">153</a><span class="line-code">        target_file: Option&lt;String&gt;,</span></div>
-<div class="src-line" id="154"><a class="line-no" href="#154">154</a><span class="line-code">        watch_subtree: bool,</span></div>
-<div class="src-line" id="155"><a class="line-no" href="#155">155</a><span class="line-code">    ) -&gt; Result&lt;WatchEntry, Error&gt; {</span></div>
-<div class="src-line" id="156"><a class="line-no" href="#156">156</a><span class="line-code">        <span class="kw">let</span> dir_str = watch_dir.to_string_lossy().into_owned();</span></div>
-<div class="src-line" id="157"><a class="line-no" href="#157">157</a><span class="line-code">        <span class="kw">let</span> wide = encode_utf16_nul(dir_str.as_str());</span></div>
+<div class="src-line" id="148"><a class="line-no" href="#148">148</a><span class="line-code"><span class="kw">impl</span> <span class="type">WatchEntry</span> {</span></div>
+<div class="src-line" id="149"><a class="line-no" href="#149">149</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">open</span>(</span></div>
+<div class="src-line" id="150"><a class="line-no" href="#150">150</a><span class="line-code">        root_path: <span class="type">PathBuf</span>,</span></div>
+<div class="src-line" id="151"><a class="line-no" href="#151">151</a><span class="line-code">        canonical_path: <span class="type">PathBuf</span>,</span></div>
+<div class="src-line" id="152"><a class="line-no" href="#152">152</a><span class="line-code">        watch_dir: <span class="type">PathBuf</span>,</span></div>
+<div class="src-line" id="153"><a class="line-no" href="#153">153</a><span class="line-code">        target_file: <span class="type">Option</span>&lt;<span class="type">String</span>&gt;,</span></div>
+<div class="src-line" id="154"><a class="line-no" href="#154">154</a><span class="line-code">        watch_subtree: <span class="type">bool</span>,</span></div>
+<div class="src-line" id="155"><a class="line-no" href="#155">155</a><span class="line-code">    ) -&gt; <span class="type">Result</span>&lt;<span class="type">WatchEntry</span>, <span class="type">Error</span>&gt; {</span></div>
+<div class="src-line" id="156"><a class="line-no" href="#156">156</a><span class="line-code">        <span class="kw">let</span> dir_str = watch_dir.<span class="fn">to_string_lossy</span>().<span class="fn">into_owned</span>();</span></div>
+<div class="src-line" id="157"><a class="line-no" href="#157">157</a><span class="line-code">        <span class="kw">let</span> wide = <span class="fn">encode_utf16_nul</span>(dir_str.<span class="fn">as_str</span>());</span></div>
 <div class="src-line" id="158"><a class="line-no" href="#158">158</a><span class="line-code">        <span class="kw">let</span> dir_handle = <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="159"><a class="line-no" href="#159">159</a><span class="line-code">            CreateFileW(</span></div>
-<div class="src-line" id="160"><a class="line-no" href="#160">160</a><span class="line-code">                wide.as_ptr(),</span></div>
-<div class="src-line" id="161"><a class="line-no" href="#161">161</a><span class="line-code">                FILE_LIST_DIRECTORY,</span></div>
-<div class="src-line" id="162"><a class="line-no" href="#162">162</a><span class="line-code">                FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,</span></div>
-<div class="src-line" id="163"><a class="line-no" href="#163">163</a><span class="line-code">                std::ptr::null(),</span></div>
-<div class="src-line" id="164"><a class="line-no" href="#164">164</a><span class="line-code">                OPEN_EXISTING,</span></div>
-<div class="src-line" id="165"><a class="line-no" href="#165">165</a><span class="line-code">                FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OVERLAPPED,</span></div>
+<div class="src-line" id="159"><a class="line-no" href="#159">159</a><span class="line-code">            <span class="type">CreateFileW</span>(</span></div>
+<div class="src-line" id="160"><a class="line-no" href="#160">160</a><span class="line-code">                wide.<span class="fn">as_ptr</span>(),</span></div>
+<div class="src-line" id="161"><a class="line-no" href="#161">161</a><span class="line-code">                <span class="constant">FILE_LIST_DIRECTORY</span>,</span></div>
+<div class="src-line" id="162"><a class="line-no" href="#162">162</a><span class="line-code">                <span class="constant">FILE_SHARE_READ</span> | <span class="constant">FILE_SHARE_WRITE</span> | <span class="constant">FILE_SHARE_DELETE</span>,</span></div>
+<div class="src-line" id="163"><a class="line-no" href="#163">163</a><span class="line-code">                std::ptr::<span class="fn">null</span>(),</span></div>
+<div class="src-line" id="164"><a class="line-no" href="#164">164</a><span class="line-code">                <span class="constant">OPEN_EXISTING</span>,</span></div>
+<div class="src-line" id="165"><a class="line-no" href="#165">165</a><span class="line-code">                <span class="constant">FILE_FLAG_BACKUP_SEMANTICS</span> | <span class="constant">FILE_FLAG_OVERLAPPED</span>,</span></div>
 <div class="src-line" id="166"><a class="line-no" href="#166">166</a><span class="line-code">                <span class="number">0</span>,</span></div>
 <div class="src-line" id="167"><a class="line-no" href="#167">167</a><span class="line-code">            )</span></div>
 <div class="src-line" id="168"><a class="line-no" href="#168">168</a><span class="line-code">        };</span></div>
-<div class="src-line" id="169"><a class="line-no" href="#169">169</a><span class="line-code">        <span class="kw">if</span> dir_handle == INVALID_HANDLE_VALUE || dir_handle == <span class="number">0</span> {</span></div>
-<div class="src-line" id="170"><a class="line-no" href="#170">170</a><span class="line-code">            <span class="kw">let</span> code = <span class="kw">unsafe</span> { GetLastError() };</span></div>
-<div class="src-line" id="171"><a class="line-no" href="#171">171</a><span class="line-code">            <span class="kw">return</span> Err(Error::io(</span></div>
-<div class="src-line" id="172"><a class="line-no" href="#172">172</a><span class="line-code">                <span class="macro">format</span>!(<span class="string">&quot;CreateFileW failed (error {})&quot;</span>, code),</span></div>
-<div class="src-line" id="173"><a class="line-no" href="#173">173</a><span class="line-code">                Some(watch_dir),</span></div>
+<div class="src-line" id="169"><a class="line-no" href="#169">169</a><span class="line-code">        <span class="kw-2">if</span> dir_handle == <span class="constant">INVALID_HANDLE_VALUE</span> || dir_handle == <span class="number">0</span> {</span></div>
+<div class="src-line" id="170"><a class="line-no" href="#170">170</a><span class="line-code">            <span class="kw">let</span> code = <span class="kw">unsafe</span> { <span class="type">GetLastError</span>() };</span></div>
+<div class="src-line" id="171"><a class="line-no" href="#171">171</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">Error</span>::<span class="fn">io</span>(</span></div>
+<div class="src-line" id="172"><a class="line-no" href="#172">172</a><span class="line-code">                <span class="macro">format!</span>(<span class="string">&quot;CreateFileW failed (error {})&quot;</span>, code),</span></div>
+<div class="src-line" id="173"><a class="line-no" href="#173">173</a><span class="line-code">                <span class="type">Some</span>(watch_dir),</span></div>
 <div class="src-line" id="174"><a class="line-no" href="#174">174</a><span class="line-code">            ));</span></div>
 <div class="src-line" id="175"><a class="line-no" href="#175">175</a><span class="line-code">        }</span></div>
 <div class="src-line" id="176"><a class="line-no" href="#176">176</a><span class="line-code"></span></div>
-<div class="src-line" id="177"><a class="line-no" href="#177">177</a><span class="line-code">        <span class="kw">let</span> event_handle = <span class="kw">unsafe</span> { CreateEventW(std::ptr::null(), <span class="number">1</span>, <span class="number">0</span>, std::ptr::null()) };</span></div>
-<div class="src-line" id="178"><a class="line-no" href="#178">178</a><span class="line-code">        <span class="kw">if</span> event_handle == <span class="number">0</span> {</span></div>
-<div class="src-line" id="179"><a class="line-no" href="#179">179</a><span class="line-code">            <span class="kw">let</span> code = <span class="kw">unsafe</span> { GetLastError() };</span></div>
-<div class="src-line" id="180"><a class="line-no" href="#180">180</a><span class="line-code">            <span class="kw">unsafe</span> { CloseHandle(dir_handle) };</span></div>
-<div class="src-line" id="181"><a class="line-no" href="#181">181</a><span class="line-code">            <span class="kw">return</span> Err(Error::io(</span></div>
-<div class="src-line" id="182"><a class="line-no" href="#182">182</a><span class="line-code">                <span class="macro">format</span>!(<span class="string">&quot;CreateEventW failed (error {})&quot;</span>, code),</span></div>
-<div class="src-line" id="183"><a class="line-no" href="#183">183</a><span class="line-code">                Some(watch_dir),</span></div>
+<div class="src-line" id="177"><a class="line-no" href="#177">177</a><span class="line-code">        <span class="kw">let</span> event_handle = <span class="kw">unsafe</span> { <span class="type">CreateEventW</span>(std::ptr::<span class="fn">null</span>(), <span class="number">1</span>, <span class="number">0</span>, std::ptr::<span class="fn">null</span>()) };</span></div>
+<div class="src-line" id="178"><a class="line-no" href="#178">178</a><span class="line-code">        <span class="kw-2">if</span> event_handle == <span class="number">0</span> {</span></div>
+<div class="src-line" id="179"><a class="line-no" href="#179">179</a><span class="line-code">            <span class="kw">let</span> code = <span class="kw">unsafe</span> { <span class="type">GetLastError</span>() };</span></div>
+<div class="src-line" id="180"><a class="line-no" href="#180">180</a><span class="line-code">            <span class="kw">unsafe</span> { <span class="type">CloseHandle</span>(dir_handle) };</span></div>
+<div class="src-line" id="181"><a class="line-no" href="#181">181</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">Error</span>::<span class="fn">io</span>(</span></div>
+<div class="src-line" id="182"><a class="line-no" href="#182">182</a><span class="line-code">                <span class="macro">format!</span>(<span class="string">&quot;CreateEventW failed (error {})&quot;</span>, code),</span></div>
+<div class="src-line" id="183"><a class="line-no" href="#183">183</a><span class="line-code">                <span class="type">Some</span>(watch_dir),</span></div>
 <div class="src-line" id="184"><a class="line-no" href="#184">184</a><span class="line-code">            ));</span></div>
 <div class="src-line" id="185"><a class="line-no" href="#185">185</a><span class="line-code">        }</span></div>
 <div class="src-line" id="186"><a class="line-no" href="#186">186</a><span class="line-code"></span></div>
-<div class="src-line" id="187"><a class="line-no" href="#187">187</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> entry = WatchEntry {</span></div>
+<div class="src-line" id="187"><a class="line-no" href="#187">187</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> entry = <span class="type">WatchEntry</span> {</span></div>
 <div class="src-line" id="188"><a class="line-no" href="#188">188</a><span class="line-code">            root_path,</span></div>
 <div class="src-line" id="189"><a class="line-no" href="#189">189</a><span class="line-code">            canonical_path,</span></div>
 <div class="src-line" id="190"><a class="line-no" href="#190">190</a><span class="line-code">            watch_dir,</span></div>
@@ -219,141 +219,141 @@
 <div class="src-line" id="192"><a class="line-no" href="#192">192</a><span class="line-code">            watch_subtree,</span></div>
 <div class="src-line" id="193"><a class="line-no" href="#193">193</a><span class="line-code">            dir_handle,</span></div>
 <div class="src-line" id="194"><a class="line-no" href="#194">194</a><span class="line-code">            event_handle,</span></div>
-<div class="src-line" id="195"><a class="line-no" href="#195">195</a><span class="line-code">            overlapped: Box::new(Overlapped::new(event_handle)),</span></div>
-<div class="src-line" id="196"><a class="line-no" href="#196">196</a><span class="line-code">            buffer: <span class="macro">vec</span>![<span class="number">0u32</span>; NOTIFY_BUF_WORDS],</span></div>
-<div class="src-line" id="197"><a class="line-no" href="#197">197</a><span class="line-code">            pending: <span class="kw-2">false</span>,</span></div>
+<div class="src-line" id="195"><a class="line-no" href="#195">195</a><span class="line-code">            overlapped: <span class="type">Box</span>::<span class="fn">new</span>(<span class="type">Overlapped</span>::<span class="fn">new</span>(event_handle)),</span></div>
+<div class="src-line" id="196"><a class="line-no" href="#196">196</a><span class="line-code">            buffer: <span class="macro">vec!</span>[<span class="number">0u32</span>; <span class="constant">NOTIFY_BUF_WORDS</span>],</span></div>
+<div class="src-line" id="197"><a class="line-no" href="#197">197</a><span class="line-code">            pending: <span class="constant">false</span>,</span></div>
 <div class="src-line" id="198"><a class="line-no" href="#198">198</a><span class="line-code">        };</span></div>
 <div class="src-line" id="199"><a class="line-no" href="#199">199</a><span class="line-code"></span></div>
-<div class="src-line" id="200"><a class="line-no" href="#200">200</a><span class="line-code">        <span class="kw">if</span> <span class="kw">let</span> Err(err) = entry.arm() {</span></div>
-<div class="src-line" id="201"><a class="line-no" href="#201">201</a><span class="line-code">            entry.close();</span></div>
-<div class="src-line" id="202"><a class="line-no" href="#202">202</a><span class="line-code">            <span class="kw">return</span> Err(err);</span></div>
+<div class="src-line" id="200"><a class="line-no" href="#200">200</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Err</span>(err) = entry.<span class="fn">arm</span>() {</span></div>
+<div class="src-line" id="201"><a class="line-no" href="#201">201</a><span class="line-code">            entry.<span class="fn">close</span>();</span></div>
+<div class="src-line" id="202"><a class="line-no" href="#202">202</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Err</span>(err);</span></div>
 <div class="src-line" id="203"><a class="line-no" href="#203">203</a><span class="line-code">        }</span></div>
-<div class="src-line" id="204"><a class="line-no" href="#204">204</a><span class="line-code">        Ok(entry)</span></div>
+<div class="src-line" id="204"><a class="line-no" href="#204">204</a><span class="line-code">        <span class="type">Ok</span>(entry)</span></div>
 <div class="src-line" id="205"><a class="line-no" href="#205">205</a><span class="line-code">    }</span></div>
 <div class="src-line" id="206"><a class="line-no" href="#206">206</a><span class="line-code"></span></div>
-<div class="src-line" id="207"><a class="line-no" href="#207">207</a><span class="line-code">    <span class="kw">fn</span> arm(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) -&gt; Result&lt;(), Error&gt; {</span></div>
+<div class="src-line" id="207"><a class="line-no" href="#207">207</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">arm</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Result</span>&lt;(), <span class="type">Error</span>&gt; {</span></div>
 <div class="src-line" id="208"><a class="line-no" href="#208">208</a><span class="line-code">        <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="209"><a class="line-no" href="#209">209</a><span class="line-code">            ResetEvent(<span class="kw-2">self</span>.event_handle);</span></div>
+<div class="src-line" id="209"><a class="line-no" href="#209">209</a><span class="line-code">            <span class="type">ResetEvent</span>(<span class="kw">self</span>.event_handle);</span></div>
 <div class="src-line" id="210"><a class="line-no" href="#210">210</a><span class="line-code">        }</span></div>
-<div class="src-line" id="211"><a class="line-no" href="#211">211</a><span class="line-code">        <span class="kw-2">self</span>.overlapped.internal = <span class="number">0</span>;</span></div>
-<div class="src-line" id="212"><a class="line-no" href="#212">212</a><span class="line-code">        <span class="kw-2">self</span>.overlapped.internal_high = <span class="number">0</span>;</span></div>
-<div class="src-line" id="213"><a class="line-no" href="#213">213</a><span class="line-code">        <span class="kw-2">self</span>.overlapped.offset = <span class="number">0</span>;</span></div>
-<div class="src-line" id="214"><a class="line-no" href="#214">214</a><span class="line-code">        <span class="kw-2">self</span>.overlapped.offset_high = <span class="number">0</span>;</span></div>
-<div class="src-line" id="215"><a class="line-no" href="#215">215</a><span class="line-code">        <span class="kw-2">self</span>.overlapped.h_event = <span class="kw-2">self</span>.event_handle;</span></div>
+<div class="src-line" id="211"><a class="line-no" href="#211">211</a><span class="line-code">        <span class="kw">self</span>.overlapped.internal = <span class="number">0</span>;</span></div>
+<div class="src-line" id="212"><a class="line-no" href="#212">212</a><span class="line-code">        <span class="kw">self</span>.overlapped.internal_high = <span class="number">0</span>;</span></div>
+<div class="src-line" id="213"><a class="line-no" href="#213">213</a><span class="line-code">        <span class="kw">self</span>.overlapped.offset = <span class="number">0</span>;</span></div>
+<div class="src-line" id="214"><a class="line-no" href="#214">214</a><span class="line-code">        <span class="kw">self</span>.overlapped.offset_high = <span class="number">0</span>;</span></div>
+<div class="src-line" id="215"><a class="line-no" href="#215">215</a><span class="line-code">        <span class="kw">self</span>.overlapped.h_event = <span class="kw">self</span>.event_handle;</span></div>
 <div class="src-line" id="216"><a class="line-no" href="#216">216</a><span class="line-code"></span></div>
-<div class="src-line" id="217"><a class="line-no" href="#217">217</a><span class="line-code">        <span class="kw">let</span> buf_bytes = (<span class="kw-2">self</span>.buffer.len() * <span class="number">4</span>) <span class="kw">as</span> u32;</span></div>
-<div class="src-line" id="218"><a class="line-no" href="#218">218</a><span class="line-code">        <span class="kw">let</span> subtree = <span class="kw">if</span> <span class="kw-2">self</span>.watch_subtree { <span class="number">1</span> } <span class="kw">else</span> { <span class="number">0</span> };</span></div>
+<div class="src-line" id="217"><a class="line-no" href="#217">217</a><span class="line-code">        <span class="kw">let</span> buf_bytes = (<span class="kw">self</span>.buffer.<span class="fn">len</span>() * <span class="number">4</span>) <span class="kw">as</span> <span class="type">u32</span>;</span></div>
+<div class="src-line" id="218"><a class="line-no" href="#218">218</a><span class="line-code">        <span class="kw">let</span> subtree = <span class="kw-2">if</span> <span class="kw">self</span>.watch_subtree { <span class="number">1</span> } <span class="kw-2">else</span> { <span class="number">0</span> };</span></div>
 <div class="src-line" id="219"><a class="line-no" href="#219">219</a><span class="line-code">        <span class="kw">let</span> ok = <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="220"><a class="line-no" href="#220">220</a><span class="line-code">            ReadDirectoryChangesW(</span></div>
-<div class="src-line" id="221"><a class="line-no" href="#221">221</a><span class="line-code">                <span class="kw-2">self</span>.dir_handle,</span></div>
-<div class="src-line" id="222"><a class="line-no" href="#222">222</a><span class="line-code">                <span class="kw-2">self</span>.buffer.as_mut_ptr() <span class="kw">as</span> *<span class="kw">mut</span> u8,</span></div>
+<div class="src-line" id="220"><a class="line-no" href="#220">220</a><span class="line-code">            <span class="type">ReadDirectoryChangesW</span>(</span></div>
+<div class="src-line" id="221"><a class="line-no" href="#221">221</a><span class="line-code">                <span class="kw">self</span>.dir_handle,</span></div>
+<div class="src-line" id="222"><a class="line-no" href="#222">222</a><span class="line-code">                <span class="kw">self</span>.buffer.<span class="fn">as_mut_ptr</span>() <span class="kw">as</span> *<span class="kw">mut</span> <span class="type">u8</span>,</span></div>
 <div class="src-line" id="223"><a class="line-no" href="#223">223</a><span class="line-code">                buf_bytes,</span></div>
 <div class="src-line" id="224"><a class="line-no" href="#224">224</a><span class="line-code">                subtree,</span></div>
-<div class="src-line" id="225"><a class="line-no" href="#225">225</a><span class="line-code">                NOTIFY_FILTER,</span></div>
-<div class="src-line" id="226"><a class="line-no" href="#226">226</a><span class="line-code">                std::ptr::null_mut(),</span></div>
-<div class="src-line" id="227"><a class="line-no" href="#227">227</a><span class="line-code">                &amp;<span class="kw">mut</span> *<span class="kw-2">self</span>.overlapped <span class="kw">as</span> *<span class="kw">mut</span> Overlapped,</span></div>
-<div class="src-line" id="228"><a class="line-no" href="#228">228</a><span class="line-code">                std::ptr::null(),</span></div>
+<div class="src-line" id="225"><a class="line-no" href="#225">225</a><span class="line-code">                <span class="constant">NOTIFY_FILTER</span>,</span></div>
+<div class="src-line" id="226"><a class="line-no" href="#226">226</a><span class="line-code">                std::ptr::<span class="fn">null_mut</span>(),</span></div>
+<div class="src-line" id="227"><a class="line-no" href="#227">227</a><span class="line-code">                &amp;<span class="kw">mut</span> *<span class="kw">self</span>.overlapped <span class="kw">as</span> *<span class="kw">mut</span> <span class="type">Overlapped</span>,</span></div>
+<div class="src-line" id="228"><a class="line-no" href="#228">228</a><span class="line-code">                std::ptr::<span class="fn">null</span>(),</span></div>
 <div class="src-line" id="229"><a class="line-no" href="#229">229</a><span class="line-code">            )</span></div>
 <div class="src-line" id="230"><a class="line-no" href="#230">230</a><span class="line-code">        };</span></div>
-<div class="src-line" id="231"><a class="line-no" href="#231">231</a><span class="line-code">        <span class="kw">if</span> ok == <span class="number">0</span> {</span></div>
-<div class="src-line" id="232"><a class="line-no" href="#232">232</a><span class="line-code">            <span class="kw">let</span> code = <span class="kw">unsafe</span> { GetLastError() };</span></div>
-<div class="src-line" id="233"><a class="line-no" href="#233">233</a><span class="line-code">            <span class="kw">if</span> code != ERROR_IO_PENDING {</span></div>
-<div class="src-line" id="234"><a class="line-no" href="#234">234</a><span class="line-code">                <span class="kw-2">self</span>.pending = <span class="kw-2">false</span>;</span></div>
-<div class="src-line" id="235"><a class="line-no" href="#235">235</a><span class="line-code">                <span class="kw">return</span> Err(Error::io(</span></div>
-<div class="src-line" id="236"><a class="line-no" href="#236">236</a><span class="line-code">                    <span class="macro">format</span>!(<span class="string">&quot;ReadDirectoryChangesW failed (error {})&quot;</span>, code),</span></div>
-<div class="src-line" id="237"><a class="line-no" href="#237">237</a><span class="line-code">                    Some(<span class="kw-2">self</span>.watch_dir.clone()),</span></div>
+<div class="src-line" id="231"><a class="line-no" href="#231">231</a><span class="line-code">        <span class="kw-2">if</span> ok == <span class="number">0</span> {</span></div>
+<div class="src-line" id="232"><a class="line-no" href="#232">232</a><span class="line-code">            <span class="kw">let</span> code = <span class="kw">unsafe</span> { <span class="type">GetLastError</span>() };</span></div>
+<div class="src-line" id="233"><a class="line-no" href="#233">233</a><span class="line-code">            <span class="kw-2">if</span> code != <span class="constant">ERROR_IO_PENDING</span> {</span></div>
+<div class="src-line" id="234"><a class="line-no" href="#234">234</a><span class="line-code">                <span class="kw">self</span>.pending = <span class="constant">false</span>;</span></div>
+<div class="src-line" id="235"><a class="line-no" href="#235">235</a><span class="line-code">                <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">Error</span>::<span class="fn">io</span>(</span></div>
+<div class="src-line" id="236"><a class="line-no" href="#236">236</a><span class="line-code">                    <span class="macro">format!</span>(<span class="string">&quot;ReadDirectoryChangesW failed (error {})&quot;</span>, code),</span></div>
+<div class="src-line" id="237"><a class="line-no" href="#237">237</a><span class="line-code">                    <span class="type">Some</span>(<span class="kw">self</span>.watch_dir.<span class="fn">clone</span>()),</span></div>
 <div class="src-line" id="238"><a class="line-no" href="#238">238</a><span class="line-code">                ));</span></div>
 <div class="src-line" id="239"><a class="line-no" href="#239">239</a><span class="line-code">            }</span></div>
 <div class="src-line" id="240"><a class="line-no" href="#240">240</a><span class="line-code">        }</span></div>
-<div class="src-line" id="241"><a class="line-no" href="#241">241</a><span class="line-code">        <span class="kw-2">self</span>.pending = <span class="kw-2">true</span>;</span></div>
-<div class="src-line" id="242"><a class="line-no" href="#242">242</a><span class="line-code">        Ok(())</span></div>
+<div class="src-line" id="241"><a class="line-no" href="#241">241</a><span class="line-code">        <span class="kw">self</span>.pending = <span class="constant">true</span>;</span></div>
+<div class="src-line" id="242"><a class="line-no" href="#242">242</a><span class="line-code">        <span class="type">Ok</span>(())</span></div>
 <div class="src-line" id="243"><a class="line-no" href="#243">243</a><span class="line-code">    }</span></div>
 <div class="src-line" id="244"><a class="line-no" href="#244">244</a><span class="line-code"></span></div>
-<div class="src-line" id="245"><a class="line-no" href="#245">245</a><span class="line-code">    <span class="kw">fn</span> close(<span class="kw">mut</span> <span class="kw-2">self</span>) {</span></div>
-<div class="src-line" id="246"><a class="line-no" href="#246">246</a><span class="line-code">        <span class="kw">if</span> <span class="kw-2">self</span>.pending {</span></div>
+<div class="src-line" id="245"><a class="line-no" href="#245">245</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">close</span>(<span class="kw">mut</span> <span class="kw">self</span>) {</span></div>
+<div class="src-line" id="246"><a class="line-no" href="#246">246</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">self</span>.pending {</span></div>
 <div class="src-line" id="247"><a class="line-no" href="#247">247</a><span class="line-code">            <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="248"><a class="line-no" href="#248">248</a><span class="line-code">                CancelIoEx(<span class="kw-2">self</span>.dir_handle, &amp;<span class="kw">mut</span> *<span class="kw-2">self</span>.overlapped <span class="kw">as</span> *<span class="kw">mut</span> Overlapped);</span></div>
-<div class="src-line" id="249"><a class="line-no" href="#249">249</a><span class="line-code">                <span class="kw">let</span> <span class="kw">mut</span> transferred: u32 = <span class="number">0</span>;</span></div>
-<div class="src-line" id="250"><a class="line-no" href="#250">250</a><span class="line-code">                GetOverlappedResult(</span></div>
-<div class="src-line" id="251"><a class="line-no" href="#251">251</a><span class="line-code">                    <span class="kw-2">self</span>.dir_handle,</span></div>
-<div class="src-line" id="252"><a class="line-no" href="#252">252</a><span class="line-code">                    &amp;<span class="kw">mut</span> *<span class="kw-2">self</span>.overlapped <span class="kw">as</span> *<span class="kw">mut</span> Overlapped,</span></div>
-<div class="src-line" id="253"><a class="line-no" href="#253">253</a><span class="line-code">                    &amp;<span class="kw">mut</span> transferred <span class="kw">as</span> *<span class="kw">mut</span> u32,</span></div>
+<div class="src-line" id="248"><a class="line-no" href="#248">248</a><span class="line-code">                <span class="type">CancelIoEx</span>(<span class="kw">self</span>.dir_handle, &amp;<span class="kw">mut</span> *<span class="kw">self</span>.overlapped <span class="kw">as</span> *<span class="kw">mut</span> <span class="type">Overlapped</span>);</span></div>
+<div class="src-line" id="249"><a class="line-no" href="#249">249</a><span class="line-code">                <span class="kw">let</span> <span class="kw">mut</span> transferred: <span class="type">u32</span> = <span class="number">0</span>;</span></div>
+<div class="src-line" id="250"><a class="line-no" href="#250">250</a><span class="line-code">                <span class="type">GetOverlappedResult</span>(</span></div>
+<div class="src-line" id="251"><a class="line-no" href="#251">251</a><span class="line-code">                    <span class="kw">self</span>.dir_handle,</span></div>
+<div class="src-line" id="252"><a class="line-no" href="#252">252</a><span class="line-code">                    &amp;<span class="kw">mut</span> *<span class="kw">self</span>.overlapped <span class="kw">as</span> *<span class="kw">mut</span> <span class="type">Overlapped</span>,</span></div>
+<div class="src-line" id="253"><a class="line-no" href="#253">253</a><span class="line-code">                    &amp;<span class="kw">mut</span> transferred <span class="kw">as</span> *<span class="kw">mut</span> <span class="type">u32</span>,</span></div>
 <div class="src-line" id="254"><a class="line-no" href="#254">254</a><span class="line-code">                    <span class="number">1</span>,</span></div>
 <div class="src-line" id="255"><a class="line-no" href="#255">255</a><span class="line-code">                );</span></div>
 <div class="src-line" id="256"><a class="line-no" href="#256">256</a><span class="line-code">            }</span></div>
-<div class="src-line" id="257"><a class="line-no" href="#257">257</a><span class="line-code">            <span class="kw-2">self</span>.pending = <span class="kw-2">false</span>;</span></div>
+<div class="src-line" id="257"><a class="line-no" href="#257">257</a><span class="line-code">            <span class="kw">self</span>.pending = <span class="constant">false</span>;</span></div>
 <div class="src-line" id="258"><a class="line-no" href="#258">258</a><span class="line-code">        }</span></div>
 <div class="src-line" id="259"><a class="line-no" href="#259">259</a><span class="line-code">        <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="260"><a class="line-no" href="#260">260</a><span class="line-code">            CloseHandle(<span class="kw-2">self</span>.event_handle);</span></div>
-<div class="src-line" id="261"><a class="line-no" href="#261">261</a><span class="line-code">            CloseHandle(<span class="kw-2">self</span>.dir_handle);</span></div>
+<div class="src-line" id="260"><a class="line-no" href="#260">260</a><span class="line-code">            <span class="type">CloseHandle</span>(<span class="kw">self</span>.event_handle);</span></div>
+<div class="src-line" id="261"><a class="line-no" href="#261">261</a><span class="line-code">            <span class="type">CloseHandle</span>(<span class="kw">self</span>.dir_handle);</span></div>
 <div class="src-line" id="262"><a class="line-no" href="#262">262</a><span class="line-code">        }</span></div>
 <div class="src-line" id="263"><a class="line-no" href="#263">263</a><span class="line-code">    }</span></div>
 <div class="src-line" id="264"><a class="line-no" href="#264">264</a><span class="line-code"></span></div>
-<div class="src-line" id="265"><a class="line-no" href="#265">265</a><span class="line-code">    <span class="kw">fn</span> matches_path(&amp;<span class="kw-2">self</span>, norm: &amp;Path, canon: &amp;Path) -&gt; bool {</span></div>
-<div class="src-line" id="266"><a class="line-no" href="#266">266</a><span class="line-code">        paths_eq_ci(&amp;<span class="kw-2">self</span>.root_path, norm) || paths_eq_ci(&amp;<span class="kw-2">self</span>.canonical_path, canon)</span></div>
+<div class="src-line" id="265"><a class="line-no" href="#265">265</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">matches_path</span>(&amp;<span class="kw">self</span>, norm: &amp;<span class="type">Path</span>, canon: &amp;<span class="type">Path</span>) -&gt; <span class="type">bool</span> {</span></div>
+<div class="src-line" id="266"><a class="line-no" href="#266">266</a><span class="line-code">        <span class="fn">paths_eq_ci</span>(&amp;<span class="kw">self</span>.root_path, norm) || <span class="fn">paths_eq_ci</span>(&amp;<span class="kw">self</span>.canonical_path, canon)</span></div>
 <div class="src-line" id="267"><a class="line-no" href="#267">267</a><span class="line-code">    }</span></div>
 <div class="src-line" id="268"><a class="line-no" href="#268">268</a><span class="line-code"></span></div>
-<div class="src-line" id="269"><a class="line-no" href="#269">269</a><span class="line-code">    <span class="kw">fn</span> matches_rel_name(&amp;<span class="kw-2">self</span>, rel: &amp;str) -&gt; bool {</span></div>
-<div class="src-line" id="270"><a class="line-no" href="#270">270</a><span class="line-code">        <span class="kw">match</span> &amp;<span class="kw-2">self</span>.target_file {</span></div>
-<div class="src-line" id="271"><a class="line-no" href="#271">271</a><span class="line-code">            None =&gt; <span class="kw-2">true</span>,</span></div>
-<div class="src-line" id="272"><a class="line-no" href="#272">272</a><span class="line-code">            Some(target) =&gt; rel.eq_ignore_ascii_case(target.as_str()),</span></div>
+<div class="src-line" id="269"><a class="line-no" href="#269">269</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">matches_rel_name</span>(&amp;<span class="kw">self</span>, rel: &amp;<span class="type">str</span>) -&gt; <span class="type">bool</span> {</span></div>
+<div class="src-line" id="270"><a class="line-no" href="#270">270</a><span class="line-code">        <span class="kw-2">match</span> &amp;<span class="kw">self</span>.target_file {</span></div>
+<div class="src-line" id="271"><a class="line-no" href="#271">271</a><span class="line-code">            <span class="type">None</span> =&gt; <span class="constant">true</span>,</span></div>
+<div class="src-line" id="272"><a class="line-no" href="#272">272</a><span class="line-code">            <span class="type">Some</span>(target) =&gt; rel.<span class="fn">eq_ignore_ascii_case</span>(target.<span class="fn">as_str</span>()),</span></div>
 <div class="src-line" id="273"><a class="line-no" href="#273">273</a><span class="line-code">        }</span></div>
 <div class="src-line" id="274"><a class="line-no" href="#274">274</a><span class="line-code">    }</span></div>
 <div class="src-line" id="275"><a class="line-no" href="#275">275</a><span class="line-code">}</span></div>
 <div class="src-line" id="276"><a class="line-no" href="#276">276</a><span class="line-code"></span></div>
-<div class="src-line" id="277"><a class="line-no" href="#277">277</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">struct</span> Backend {</span></div>
-<div class="src-line" id="278"><a class="line-no" href="#278">278</a><span class="line-code">    cmd_tx: mpsc::Sender&lt;Command&gt;,</span></div>
-<div class="src-line" id="279"><a class="line-no" href="#279">279</a><span class="line-code">    wake_event: usize,</span></div>
-<div class="src-line" id="280"><a class="line-no" href="#280">280</a><span class="line-code">    thread: Option&lt;JoinHandle&lt;()&gt;&gt;,</span></div>
+<div class="src-line" id="277"><a class="line-no" href="#277">277</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">struct</span> <span class="type">Backend</span> {</span></div>
+<div class="src-line" id="278"><a class="line-no" href="#278">278</a><span class="line-code">    cmd_tx: mpsc::<span class="type">Sender</span>&lt;<span class="type">Command</span>&gt;,</span></div>
+<div class="src-line" id="279"><a class="line-no" href="#279">279</a><span class="line-code">    wake_event: <span class="type">usize</span>,</span></div>
+<div class="src-line" id="280"><a class="line-no" href="#280">280</a><span class="line-code">    thread: <span class="type">Option</span>&lt;<span class="type">JoinHandle</span>&lt;()&gt;&gt;,</span></div>
 <div class="src-line" id="281"><a class="line-no" href="#281">281</a><span class="line-code">}</span></div>
 <div class="src-line" id="282"><a class="line-no" href="#282">282</a><span class="line-code"></span></div>
-<div class="src-line" id="283"><a class="line-no" href="#283">283</a><span class="line-code"><span class="kw">impl</span> Backend {</span></div>
-<div class="src-line" id="284"><a class="line-no" href="#284">284</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> new(sink: EventSink) -&gt; Result&lt;Backend, Error&gt; {</span></div>
-<div class="src-line" id="285"><a class="line-no" href="#285">285</a><span class="line-code">        <span class="kw">let</span> wake_event = <span class="kw">unsafe</span> { CreateEventW(std::ptr::null(), <span class="number">1</span>, <span class="number">0</span>, std::ptr::null()) };</span></div>
-<div class="src-line" id="286"><a class="line-no" href="#286">286</a><span class="line-code">        <span class="kw">if</span> wake_event == <span class="number">0</span> {</span></div>
-<div class="src-line" id="287"><a class="line-no" href="#287">287</a><span class="line-code">            <span class="kw">let</span> code = <span class="kw">unsafe</span> { GetLastError() };</span></div>
-<div class="src-line" id="288"><a class="line-no" href="#288">288</a><span class="line-code">            <span class="kw">return</span> Err(Error::io(</span></div>
-<div class="src-line" id="289"><a class="line-no" href="#289">289</a><span class="line-code">                <span class="macro">format</span>!(<span class="string">&quot;CreateEventW failed (error {})&quot;</span>, code),</span></div>
-<div class="src-line" id="290"><a class="line-no" href="#290">290</a><span class="line-code">                None,</span></div>
+<div class="src-line" id="283"><a class="line-no" href="#283">283</a><span class="line-code"><span class="kw">impl</span> <span class="type">Backend</span> {</span></div>
+<div class="src-line" id="284"><a class="line-no" href="#284">284</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">new</span>(sink: <span class="type">EventSink</span>) -&gt; <span class="type">Result</span>&lt;<span class="type">Backend</span>, <span class="type">Error</span>&gt; {</span></div>
+<div class="src-line" id="285"><a class="line-no" href="#285">285</a><span class="line-code">        <span class="kw">let</span> wake_event = <span class="kw">unsafe</span> { <span class="type">CreateEventW</span>(std::ptr::<span class="fn">null</span>(), <span class="number">1</span>, <span class="number">0</span>, std::ptr::<span class="fn">null</span>()) };</span></div>
+<div class="src-line" id="286"><a class="line-no" href="#286">286</a><span class="line-code">        <span class="kw-2">if</span> wake_event == <span class="number">0</span> {</span></div>
+<div class="src-line" id="287"><a class="line-no" href="#287">287</a><span class="line-code">            <span class="kw">let</span> code = <span class="kw">unsafe</span> { <span class="type">GetLastError</span>() };</span></div>
+<div class="src-line" id="288"><a class="line-no" href="#288">288</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">Error</span>::<span class="fn">io</span>(</span></div>
+<div class="src-line" id="289"><a class="line-no" href="#289">289</a><span class="line-code">                <span class="macro">format!</span>(<span class="string">&quot;CreateEventW failed (error {})&quot;</span>, code),</span></div>
+<div class="src-line" id="290"><a class="line-no" href="#290">290</a><span class="line-code">                <span class="type">None</span>,</span></div>
 <div class="src-line" id="291"><a class="line-no" href="#291">291</a><span class="line-code">            ));</span></div>
 <div class="src-line" id="292"><a class="line-no" href="#292">292</a><span class="line-code">        }</span></div>
 <div class="src-line" id="293"><a class="line-no" href="#293">293</a><span class="line-code"></span></div>
-<div class="src-line" id="294"><a class="line-no" href="#294">294</a><span class="line-code">        <span class="kw">let</span> (cmd_tx, cmd_rx) = mpsc::channel::&lt;Command&gt;();</span></div>
-<div class="src-line" id="295"><a class="line-no" href="#295">295</a><span class="line-code">        <span class="kw">let</span> handle = thread::spawn(<span class="kw">move</span> || {</span></div>
-<div class="src-line" id="296"><a class="line-no" href="#296">296</a><span class="line-code">            watcher_loop(cmd_rx, wake_event, sink);</span></div>
+<div class="src-line" id="294"><a class="line-no" href="#294">294</a><span class="line-code">        <span class="kw">let</span> (cmd_tx, cmd_rx) = mpsc::channel::&lt;<span class="type">Command</span>&gt;();</span></div>
+<div class="src-line" id="295"><a class="line-no" href="#295">295</a><span class="line-code">        <span class="kw">let</span> handle = thread::<span class="fn">spawn</span>(<span class="kw">move</span> || {</span></div>
+<div class="src-line" id="296"><a class="line-no" href="#296">296</a><span class="line-code">            <span class="fn">watcher_loop</span>(cmd_rx, wake_event, sink);</span></div>
 <div class="src-line" id="297"><a class="line-no" href="#297">297</a><span class="line-code">        });</span></div>
 <div class="src-line" id="298"><a class="line-no" href="#298">298</a><span class="line-code"></span></div>
-<div class="src-line" id="299"><a class="line-no" href="#299">299</a><span class="line-code">        Ok(Backend {</span></div>
+<div class="src-line" id="299"><a class="line-no" href="#299">299</a><span class="line-code">        <span class="type">Ok</span>(<span class="type">Backend</span> {</span></div>
 <div class="src-line" id="300"><a class="line-no" href="#300">300</a><span class="line-code">            cmd_tx,</span></div>
 <div class="src-line" id="301"><a class="line-no" href="#301">301</a><span class="line-code">            wake_event,</span></div>
-<div class="src-line" id="302"><a class="line-no" href="#302">302</a><span class="line-code">            thread: Some(handle),</span></div>
+<div class="src-line" id="302"><a class="line-no" href="#302">302</a><span class="line-code">            thread: <span class="type">Some</span>(handle),</span></div>
 <div class="src-line" id="303"><a class="line-no" href="#303">303</a><span class="line-code">        })</span></div>
 <div class="src-line" id="304"><a class="line-no" href="#304">304</a><span class="line-code">    }</span></div>
 <div class="src-line" id="305"><a class="line-no" href="#305">305</a><span class="line-code"></span></div>
-<div class="src-line" id="306"><a class="line-no" href="#306">306</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> watch(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>, path: &amp;Path, mode: RecursiveMode) -&gt; Result&lt;(), Error&gt; {</span></div>
+<div class="src-line" id="306"><a class="line-no" href="#306">306</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">watch</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, path: &amp;<span class="type">Path</span>, mode: <span class="type">RecursiveMode</span>) -&gt; <span class="type">Result</span>&lt;(), <span class="type">Error</span>&gt; {</span></div>
 <div class="src-line" id="307"><a class="line-no" href="#307">307</a><span class="line-code">        <span class="kw">let</span> meta =</span></div>
-<div class="src-line" id="308"><a class="line-no" href="#308">308</a><span class="line-code">            std::fs::metadata(path).map_err(|_| Error::path_not_found(path.to_path_buf()))?;</span></div>
-<div class="src-line" id="309"><a class="line-no" href="#309">309</a><span class="line-code">        <span class="kw">let</span> norm_path = normalize_path(path)?;</span></div>
-<div class="src-line" id="310"><a class="line-no" href="#310">310</a><span class="line-code">        <span class="kw">let</span> canon_path = canonical_key(path);</span></div>
+<div class="src-line" id="308"><a class="line-no" href="#308">308</a><span class="line-code">            std::fs::<span class="fn">metadata</span>(path).<span class="fn">map_err</span>(|_| <span class="type">Error</span>::<span class="fn">path_not_found</span>(path.<span class="fn">to_path_buf</span>()))?;</span></div>
+<div class="src-line" id="309"><a class="line-no" href="#309">309</a><span class="line-code">        <span class="kw">let</span> norm_path = <span class="fn">normalize_path</span>(path)?;</span></div>
+<div class="src-line" id="310"><a class="line-no" href="#310">310</a><span class="line-code">        <span class="kw">let</span> canon_path = <span class="fn">canonical_key</span>(path);</span></div>
 <div class="src-line" id="311"><a class="line-no" href="#311">311</a><span class="line-code"></span></div>
-<div class="src-line" id="312"><a class="line-no" href="#312">312</a><span class="line-code">        <span class="kw">let</span> (watch_dir, target_file, watch_subtree) = <span class="kw">if</span> meta.is_dir() {</span></div>
-<div class="src-line" id="313"><a class="line-no" href="#313">313</a><span class="line-code">            (norm_path.clone(), None, mode == RecursiveMode::Recursive)</span></div>
-<div class="src-line" id="314"><a class="line-no" href="#314">314</a><span class="line-code">        } <span class="kw">else</span> {</span></div>
+<div class="src-line" id="312"><a class="line-no" href="#312">312</a><span class="line-code">        <span class="kw">let</span> (watch_dir, target_file, watch_subtree) = <span class="kw-2">if</span> meta.<span class="fn">is_dir</span>() {</span></div>
+<div class="src-line" id="313"><a class="line-no" href="#313">313</a><span class="line-code">            (norm_path.<span class="fn">clone</span>(), <span class="type">None</span>, mode == <span class="type">RecursiveMode</span>::<span class="type">Recursive</span>)</span></div>
+<div class="src-line" id="314"><a class="line-no" href="#314">314</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
 <div class="src-line" id="315"><a class="line-no" href="#315">315</a><span class="line-code">            <span class="kw">let</span> parent = norm_path</span></div>
-<div class="src-line" id="316"><a class="line-no" href="#316">316</a><span class="line-code">                .parent()</span></div>
-<div class="src-line" id="317"><a class="line-no" href="#317">317</a><span class="line-code">                .ok_or_else(|| Error::path_not_found(norm_path.clone()))?</span></div>
-<div class="src-line" id="318"><a class="line-no" href="#318">318</a><span class="line-code">                .to_path_buf();</span></div>
+<div class="src-line" id="316"><a class="line-no" href="#316">316</a><span class="line-code">                .<span class="fn">parent</span>()</span></div>
+<div class="src-line" id="317"><a class="line-no" href="#317">317</a><span class="line-code">                .<span class="fn">ok_or_else</span>(|| <span class="type">Error</span>::<span class="fn">path_not_found</span>(norm_path.<span class="fn">clone</span>()))?</span></div>
+<div class="src-line" id="318"><a class="line-no" href="#318">318</a><span class="line-code">                .<span class="fn">to_path_buf</span>();</span></div>
 <div class="src-line" id="319"><a class="line-no" href="#319">319</a><span class="line-code">            <span class="kw">let</span> file_name = norm_path</span></div>
-<div class="src-line" id="320"><a class="line-no" href="#320">320</a><span class="line-code">                .file_name()</span></div>
-<div class="src-line" id="321"><a class="line-no" href="#321">321</a><span class="line-code">                .ok_or_else(|| Error::path_not_found(norm_path.clone()))?</span></div>
-<div class="src-line" id="322"><a class="line-no" href="#322">322</a><span class="line-code">                .to_string_lossy()</span></div>
-<div class="src-line" id="323"><a class="line-no" href="#323">323</a><span class="line-code">                .into_owned();</span></div>
-<div class="src-line" id="324"><a class="line-no" href="#324">324</a><span class="line-code">            (parent, Some(file_name), <span class="kw-2">false</span>)</span></div>
+<div class="src-line" id="320"><a class="line-no" href="#320">320</a><span class="line-code">                .<span class="fn">file_name</span>()</span></div>
+<div class="src-line" id="321"><a class="line-no" href="#321">321</a><span class="line-code">                .<span class="fn">ok_or_else</span>(|| <span class="type">Error</span>::<span class="fn">path_not_found</span>(norm_path.<span class="fn">clone</span>()))?</span></div>
+<div class="src-line" id="322"><a class="line-no" href="#322">322</a><span class="line-code">                .<span class="fn">to_string_lossy</span>()</span></div>
+<div class="src-line" id="323"><a class="line-no" href="#323">323</a><span class="line-code">                .<span class="fn">into_owned</span>();</span></div>
+<div class="src-line" id="324"><a class="line-no" href="#324">324</a><span class="line-code">            (parent, <span class="type">Some</span>(file_name), <span class="constant">false</span>)</span></div>
 <div class="src-line" id="325"><a class="line-no" href="#325">325</a><span class="line-code">        };</span></div>
 <div class="src-line" id="326"><a class="line-no" href="#326">326</a><span class="line-code"></span></div>
-<div class="src-line" id="327"><a class="line-no" href="#327">327</a><span class="line-code">        <span class="kw">let</span> (reply_tx, reply_rx) = mpsc::channel::&lt;Result&lt;(), Error&gt;&gt;();</span></div>
-<div class="src-line" id="328"><a class="line-no" href="#328">328</a><span class="line-code">        <span class="kw-2">self</span>.cmd_tx</span></div>
-<div class="src-line" id="329"><a class="line-no" href="#329">329</a><span class="line-code">            .send(Command::Watch {</span></div>
+<div class="src-line" id="327"><a class="line-no" href="#327">327</a><span class="line-code">        <span class="kw">let</span> (reply_tx, reply_rx) = mpsc::channel::&lt;<span class="type">Result</span>&lt;(), <span class="type">Error</span>&gt;&gt;();</span></div>
+<div class="src-line" id="328"><a class="line-no" href="#328">328</a><span class="line-code">        <span class="kw">self</span>.cmd_tx</span></div>
+<div class="src-line" id="329"><a class="line-no" href="#329">329</a><span class="line-code">            .<span class="fn">send</span>(<span class="type">Command</span>::<span class="type">Watch</span> {</span></div>
 <div class="src-line" id="330"><a class="line-no" href="#330">330</a><span class="line-code">                root_path: norm_path,</span></div>
 <div class="src-line" id="331"><a class="line-no" href="#331">331</a><span class="line-code">                canonical_path: canon_path,</span></div>
 <div class="src-line" id="332"><a class="line-no" href="#332">332</a><span class="line-code">                watch_dir,</span></div>
@@ -361,69 +361,69 @@
 <div class="src-line" id="334"><a class="line-no" href="#334">334</a><span class="line-code">                watch_subtree,</span></div>
 <div class="src-line" id="335"><a class="line-no" href="#335">335</a><span class="line-code">                reply: reply_tx,</span></div>
 <div class="src-line" id="336"><a class="line-no" href="#336">336</a><span class="line-code">            })</span></div>
-<div class="src-line" id="337"><a class="line-no" href="#337">337</a><span class="line-code">            .map_err(|_| Error::closed())?;</span></div>
+<div class="src-line" id="337"><a class="line-no" href="#337">337</a><span class="line-code">            .<span class="fn">map_err</span>(|_| <span class="type">Error</span>::<span class="fn">closed</span>())?;</span></div>
 <div class="src-line" id="338"><a class="line-no" href="#338">338</a><span class="line-code">        <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="339"><a class="line-no" href="#339">339</a><span class="line-code">            SetEvent(<span class="kw-2">self</span>.wake_event);</span></div>
+<div class="src-line" id="339"><a class="line-no" href="#339">339</a><span class="line-code">            <span class="type">SetEvent</span>(<span class="kw">self</span>.wake_event);</span></div>
 <div class="src-line" id="340"><a class="line-no" href="#340">340</a><span class="line-code">        }</span></div>
-<div class="src-line" id="341"><a class="line-no" href="#341">341</a><span class="line-code">        reply_rx.recv().map_err(|_| Error::closed())?</span></div>
+<div class="src-line" id="341"><a class="line-no" href="#341">341</a><span class="line-code">        reply_rx.<span class="fn">recv</span>().<span class="fn">map_err</span>(|_| <span class="type">Error</span>::<span class="fn">closed</span>())?</span></div>
 <div class="src-line" id="342"><a class="line-no" href="#342">342</a><span class="line-code">    }</span></div>
 <div class="src-line" id="343"><a class="line-no" href="#343">343</a><span class="line-code"></span></div>
-<div class="src-line" id="344"><a class="line-no" href="#344">344</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> unwatch(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>, path: &amp;Path) -&gt; Result&lt;(), Error&gt; {</span></div>
-<div class="src-line" id="345"><a class="line-no" href="#345">345</a><span class="line-code">        <span class="kw">let</span> norm_path = normalize_path(path)?;</span></div>
-<div class="src-line" id="346"><a class="line-no" href="#346">346</a><span class="line-code">        <span class="kw">let</span> canon_path = canonical_key(path);</span></div>
+<div class="src-line" id="344"><a class="line-no" href="#344">344</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">unwatch</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, path: &amp;<span class="type">Path</span>) -&gt; <span class="type">Result</span>&lt;(), <span class="type">Error</span>&gt; {</span></div>
+<div class="src-line" id="345"><a class="line-no" href="#345">345</a><span class="line-code">        <span class="kw">let</span> norm_path = <span class="fn">normalize_path</span>(path)?;</span></div>
+<div class="src-line" id="346"><a class="line-no" href="#346">346</a><span class="line-code">        <span class="kw">let</span> canon_path = <span class="fn">canonical_key</span>(path);</span></div>
 <div class="src-line" id="347"><a class="line-no" href="#347">347</a><span class="line-code"></span></div>
-<div class="src-line" id="348"><a class="line-no" href="#348">348</a><span class="line-code">        <span class="kw">let</span> (reply_tx, reply_rx) = mpsc::channel::&lt;Result&lt;(), Error&gt;&gt;();</span></div>
-<div class="src-line" id="349"><a class="line-no" href="#349">349</a><span class="line-code">        <span class="kw-2">self</span>.cmd_tx</span></div>
-<div class="src-line" id="350"><a class="line-no" href="#350">350</a><span class="line-code">            .send(Command::Unwatch {</span></div>
+<div class="src-line" id="348"><a class="line-no" href="#348">348</a><span class="line-code">        <span class="kw">let</span> (reply_tx, reply_rx) = mpsc::channel::&lt;<span class="type">Result</span>&lt;(), <span class="type">Error</span>&gt;&gt;();</span></div>
+<div class="src-line" id="349"><a class="line-no" href="#349">349</a><span class="line-code">        <span class="kw">self</span>.cmd_tx</span></div>
+<div class="src-line" id="350"><a class="line-no" href="#350">350</a><span class="line-code">            .<span class="fn">send</span>(<span class="type">Command</span>::<span class="type">Unwatch</span> {</span></div>
 <div class="src-line" id="351"><a class="line-no" href="#351">351</a><span class="line-code">                root_path: norm_path,</span></div>
 <div class="src-line" id="352"><a class="line-no" href="#352">352</a><span class="line-code">                canonical_path: canon_path,</span></div>
 <div class="src-line" id="353"><a class="line-no" href="#353">353</a><span class="line-code">                reply: reply_tx,</span></div>
 <div class="src-line" id="354"><a class="line-no" href="#354">354</a><span class="line-code">            })</span></div>
-<div class="src-line" id="355"><a class="line-no" href="#355">355</a><span class="line-code">            .map_err(|_| Error::closed())?;</span></div>
+<div class="src-line" id="355"><a class="line-no" href="#355">355</a><span class="line-code">            .<span class="fn">map_err</span>(|_| <span class="type">Error</span>::<span class="fn">closed</span>())?;</span></div>
 <div class="src-line" id="356"><a class="line-no" href="#356">356</a><span class="line-code">        <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="357"><a class="line-no" href="#357">357</a><span class="line-code">            SetEvent(<span class="kw-2">self</span>.wake_event);</span></div>
+<div class="src-line" id="357"><a class="line-no" href="#357">357</a><span class="line-code">            <span class="type">SetEvent</span>(<span class="kw">self</span>.wake_event);</span></div>
 <div class="src-line" id="358"><a class="line-no" href="#358">358</a><span class="line-code">        }</span></div>
-<div class="src-line" id="359"><a class="line-no" href="#359">359</a><span class="line-code">        reply_rx.recv().map_err(|_| Error::closed())?</span></div>
+<div class="src-line" id="359"><a class="line-no" href="#359">359</a><span class="line-code">        reply_rx.<span class="fn">recv</span>().<span class="fn">map_err</span>(|_| <span class="type">Error</span>::<span class="fn">closed</span>())?</span></div>
 <div class="src-line" id="360"><a class="line-no" href="#360">360</a><span class="line-code">    }</span></div>
 <div class="src-line" id="361"><a class="line-no" href="#361">361</a><span class="line-code">}</span></div>
 <div class="src-line" id="362"><a class="line-no" href="#362">362</a><span class="line-code"></span></div>
-<div class="src-line" id="363"><a class="line-no" href="#363">363</a><span class="line-code"><span class="kw">impl</span> Drop <span class="kw">for</span> Backend {</span></div>
-<div class="src-line" id="364"><a class="line-no" href="#364">364</a><span class="line-code">    <span class="kw">fn</span> drop(&amp;<span class="kw">mut</span> <span class="kw-2">self</span>) {</span></div>
-<div class="src-line" id="365"><a class="line-no" href="#365">365</a><span class="line-code">        <span class="kw">let</span> _ = <span class="kw-2">self</span>.cmd_tx.send(Command::Stop);</span></div>
+<div class="src-line" id="363"><a class="line-no" href="#363">363</a><span class="line-code"><span class="kw">impl</span> <span class="type">Drop</span> <span class="kw-2">for</span> <span class="type">Backend</span> {</span></div>
+<div class="src-line" id="364"><a class="line-no" href="#364">364</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">drop</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) {</span></div>
+<div class="src-line" id="365"><a class="line-no" href="#365">365</a><span class="line-code">        <span class="kw">let</span> _ = <span class="kw">self</span>.cmd_tx.<span class="fn">send</span>(<span class="type">Command</span>::<span class="type">Stop</span>);</span></div>
 <div class="src-line" id="366"><a class="line-no" href="#366">366</a><span class="line-code">        <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="367"><a class="line-no" href="#367">367</a><span class="line-code">            SetEvent(<span class="kw-2">self</span>.wake_event);</span></div>
+<div class="src-line" id="367"><a class="line-no" href="#367">367</a><span class="line-code">            <span class="type">SetEvent</span>(<span class="kw">self</span>.wake_event);</span></div>
 <div class="src-line" id="368"><a class="line-no" href="#368">368</a><span class="line-code">        }</span></div>
-<div class="src-line" id="369"><a class="line-no" href="#369">369</a><span class="line-code">        <span class="kw">if</span> <span class="kw">let</span> Some(handle) = <span class="kw-2">self</span>.thread.take() {</span></div>
-<div class="src-line" id="370"><a class="line-no" href="#370">370</a><span class="line-code">            <span class="kw">let</span> _ = handle.join();</span></div>
+<div class="src-line" id="369"><a class="line-no" href="#369">369</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(handle) = <span class="kw">self</span>.thread.<span class="fn">take</span>() {</span></div>
+<div class="src-line" id="370"><a class="line-no" href="#370">370</a><span class="line-code">            <span class="kw">let</span> _ = handle.<span class="fn">join</span>();</span></div>
 <div class="src-line" id="371"><a class="line-no" href="#371">371</a><span class="line-code">        }</span></div>
 <div class="src-line" id="372"><a class="line-no" href="#372">372</a><span class="line-code">        <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="373"><a class="line-no" href="#373">373</a><span class="line-code">            CloseHandle(<span class="kw-2">self</span>.wake_event);</span></div>
+<div class="src-line" id="373"><a class="line-no" href="#373">373</a><span class="line-code">            <span class="type">CloseHandle</span>(<span class="kw">self</span>.wake_event);</span></div>
 <div class="src-line" id="374"><a class="line-no" href="#374">374</a><span class="line-code">        }</span></div>
 <div class="src-line" id="375"><a class="line-no" href="#375">375</a><span class="line-code">    }</span></div>
 <div class="src-line" id="376"><a class="line-no" href="#376">376</a><span class="line-code">}</span></div>
 <div class="src-line" id="377"><a class="line-no" href="#377">377</a><span class="line-code"></span></div>
-<div class="src-line" id="378"><a class="line-no" href="#378">378</a><span class="line-code"><span class="kw">fn</span> watcher_loop(cmd_rx: mpsc::Receiver&lt;Command&gt;, wake_event: usize, <span class="kw">mut</span> sink: EventSink) {</span></div>
-<div class="src-line" id="379"><a class="line-no" href="#379">379</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> watches: Vec&lt;WatchEntry&gt; = Vec::new();</span></div>
-<div class="src-line" id="380"><a class="line-no" href="#380">380</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> handles: Vec&lt;usize&gt; = Vec::with_capacity(MAX_WATCHES + <span class="number">1</span>);</span></div>
+<div class="src-line" id="378"><a class="line-no" href="#378">378</a><span class="line-code"><span class="kw">fn</span> <span class="fn">watcher_loop</span>(cmd_rx: mpsc::<span class="type">Receiver</span>&lt;<span class="type">Command</span>&gt;, wake_event: <span class="type">usize</span>, <span class="kw">mut</span> sink: <span class="type">EventSink</span>) {</span></div>
+<div class="src-line" id="379"><a class="line-no" href="#379">379</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> watches: <span class="type">Vec</span>&lt;<span class="type">WatchEntry</span>&gt; = <span class="type">Vec</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="380"><a class="line-no" href="#380">380</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> handles: <span class="type">Vec</span>&lt;<span class="type">usize</span>&gt; = <span class="type">Vec</span>::<span class="fn">with_capacity</span>(<span class="constant">MAX_WATCHES</span> + <span class="number">1</span>);</span></div>
 <div class="src-line" id="381"><a class="line-no" href="#381">381</a><span class="line-code"></span></div>
-<div class="src-line" id="382"><a class="line-no" href="#382">382</a><span class="line-code">    <span class="kw">loop</span> {</span></div>
-<div class="src-line" id="383"><a class="line-no" href="#383">383</a><span class="line-code">        handles.clear();</span></div>
-<div class="src-line" id="384"><a class="line-no" href="#384">384</a><span class="line-code">        handles.push(wake_event);</span></div>
-<div class="src-line" id="385"><a class="line-no" href="#385">385</a><span class="line-code">        <span class="kw">for</span> w <span class="kw">in</span> watches.iter() {</span></div>
-<div class="src-line" id="386"><a class="line-no" href="#386">386</a><span class="line-code">            handles.push(w.event_handle);</span></div>
+<div class="src-line" id="382"><a class="line-no" href="#382">382</a><span class="line-code">    <span class="kw-2">loop</span> {</span></div>
+<div class="src-line" id="383"><a class="line-no" href="#383">383</a><span class="line-code">        handles.<span class="fn">clear</span>();</span></div>
+<div class="src-line" id="384"><a class="line-no" href="#384">384</a><span class="line-code">        handles.<span class="fn">push</span>(wake_event);</span></div>
+<div class="src-line" id="385"><a class="line-no" href="#385">385</a><span class="line-code">        <span class="kw-2">for</span> w <span class="kw-2">in</span> watches.<span class="fn">iter</span>() {</span></div>
+<div class="src-line" id="386"><a class="line-no" href="#386">386</a><span class="line-code">            handles.<span class="fn">push</span>(w.event_handle);</span></div>
 <div class="src-line" id="387"><a class="line-no" href="#387">387</a><span class="line-code">        }</span></div>
 <div class="src-line" id="388"><a class="line-no" href="#388">388</a><span class="line-code"></span></div>
 <div class="src-line" id="389"><a class="line-no" href="#389">389</a><span class="line-code">        <span class="kw">let</span> wait_res =</span></div>
-<div class="src-line" id="390"><a class="line-no" href="#390">390</a><span class="line-code">            <span class="kw">unsafe</span> { WaitForMultipleObjects(handles.len() <span class="kw">as</span> u32, handles.as_ptr(), <span class="number">0</span>, INFINITE) };</span></div>
+<div class="src-line" id="390"><a class="line-no" href="#390">390</a><span class="line-code">            <span class="kw">unsafe</span> { <span class="type">WaitForMultipleObjects</span>(handles.<span class="fn">len</span>() <span class="kw">as</span> <span class="type">u32</span>, handles.<span class="fn">as_ptr</span>(), <span class="number">0</span>, <span class="constant">INFINITE</span>) };</span></div>
 <div class="src-line" id="391"><a class="line-no" href="#391">391</a><span class="line-code"></span></div>
-<div class="src-line" id="392"><a class="line-no" href="#392">392</a><span class="line-code">        <span class="kw">if</span> wait_res == WAIT_OBJECT_0 {</span></div>
+<div class="src-line" id="392"><a class="line-no" href="#392">392</a><span class="line-code">        <span class="kw-2">if</span> wait_res == <span class="constant">WAIT_OBJECT_0</span> {</span></div>
 <div class="src-line" id="393"><a class="line-no" href="#393">393</a><span class="line-code">            <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="394"><a class="line-no" href="#394">394</a><span class="line-code">                ResetEvent(wake_event);</span></div>
+<div class="src-line" id="394"><a class="line-no" href="#394">394</a><span class="line-code">                <span class="type">ResetEvent</span>(wake_event);</span></div>
 <div class="src-line" id="395"><a class="line-no" href="#395">395</a><span class="line-code">            }</span></div>
-<div class="src-line" id="396"><a class="line-no" href="#396">396</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> stopped = <span class="kw-2">false</span>;</span></div>
-<div class="src-line" id="397"><a class="line-no" href="#397">397</a><span class="line-code">            <span class="kw">while</span> <span class="kw">let</span> Ok(cmd) = cmd_rx.try_recv() {</span></div>
-<div class="src-line" id="398"><a class="line-no" href="#398">398</a><span class="line-code">                <span class="kw">match</span> cmd {</span></div>
-<div class="src-line" id="399"><a class="line-no" href="#399">399</a><span class="line-code">                    Command::Watch {</span></div>
+<div class="src-line" id="396"><a class="line-no" href="#396">396</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> stopped = <span class="constant">false</span>;</span></div>
+<div class="src-line" id="397"><a class="line-no" href="#397">397</a><span class="line-code">            <span class="kw-2">while</span> <span class="kw">let</span> <span class="type">Ok</span>(cmd) = cmd_rx.<span class="fn">try_recv</span>() {</span></div>
+<div class="src-line" id="398"><a class="line-no" href="#398">398</a><span class="line-code">                <span class="kw-2">match</span> cmd {</span></div>
+<div class="src-line" id="399"><a class="line-no" href="#399">399</a><span class="line-code">                    <span class="type">Command</span>::<span class="type">Watch</span> {</span></div>
 <div class="src-line" id="400"><a class="line-no" href="#400">400</a><span class="line-code">                        root_path,</span></div>
 <div class="src-line" id="401"><a class="line-no" href="#401">401</a><span class="line-code">                        canonical_path,</span></div>
 <div class="src-line" id="402"><a class="line-no" href="#402">402</a><span class="line-code">                        watch_dir,</span></div>
@@ -431,203 +431,203 @@
 <div class="src-line" id="404"><a class="line-no" href="#404">404</a><span class="line-code">                        watch_subtree,</span></div>
 <div class="src-line" id="405"><a class="line-no" href="#405">405</a><span class="line-code">                        reply,</span></div>
 <div class="src-line" id="406"><a class="line-no" href="#406">406</a><span class="line-code">                    } =&gt; {</span></div>
-<div class="src-line" id="407"><a class="line-no" href="#407">407</a><span class="line-code">                        <span class="kw">let</span> existing_idx = find_watch(&amp;watches, &amp;root_path, &amp;canonical_path);</span></div>
-<div class="src-line" id="408"><a class="line-no" href="#408">408</a><span class="line-code">                        <span class="kw">if</span> existing_idx.is_none() &amp;&amp; watches.len() &gt;= MAX_WATCHES {</span></div>
-<div class="src-line" id="409"><a class="line-no" href="#409">409</a><span class="line-code">                            <span class="kw">let</span> _ = reply.send(Err(Error::io(</span></div>
-<div class="src-line" id="410"><a class="line-no" href="#410">410</a><span class="line-code">                                <span class="macro">format</span>!(<span class="string">&quot;maximum concurrent watch limit ({}) reached&quot;</span>, MAX_WATCHES),</span></div>
-<div class="src-line" id="411"><a class="line-no" href="#411">411</a><span class="line-code">                                Some(root_path),</span></div>
+<div class="src-line" id="407"><a class="line-no" href="#407">407</a><span class="line-code">                        <span class="kw">let</span> existing_idx = <span class="fn">find_watch</span>(&amp;watches, &amp;root_path, &amp;canonical_path);</span></div>
+<div class="src-line" id="408"><a class="line-no" href="#408">408</a><span class="line-code">                        <span class="kw-2">if</span> existing_idx.<span class="fn">is_none</span>() &amp;&amp; watches.<span class="fn">len</span>() &gt;= <span class="constant">MAX_WATCHES</span> {</span></div>
+<div class="src-line" id="409"><a class="line-no" href="#409">409</a><span class="line-code">                            <span class="kw">let</span> _ = reply.<span class="fn">send</span>(<span class="type">Err</span>(<span class="type">Error</span>::<span class="fn">io</span>(</span></div>
+<div class="src-line" id="410"><a class="line-no" href="#410">410</a><span class="line-code">                                <span class="macro">format!</span>(<span class="string">&quot;maximum concurrent watch limit ({}) reached&quot;</span>, <span class="constant">MAX_WATCHES</span>),</span></div>
+<div class="src-line" id="411"><a class="line-no" href="#411">411</a><span class="line-code">                                <span class="type">Some</span>(root_path),</span></div>
 <div class="src-line" id="412"><a class="line-no" href="#412">412</a><span class="line-code">                            )));</span></div>
-<div class="src-line" id="413"><a class="line-no" href="#413">413</a><span class="line-code">                            <span class="kw">continue</span>;</span></div>
+<div class="src-line" id="413"><a class="line-no" href="#413">413</a><span class="line-code">                            <span class="kw-2">continue</span>;</span></div>
 <div class="src-line" id="414"><a class="line-no" href="#414">414</a><span class="line-code">                        }</span></div>
-<div class="src-line" id="415"><a class="line-no" href="#415">415</a><span class="line-code">                        <span class="kw">match</span> WatchEntry::open(</span></div>
+<div class="src-line" id="415"><a class="line-no" href="#415">415</a><span class="line-code">                        <span class="kw-2">match</span> <span class="type">WatchEntry</span>::<span class="fn">open</span>(</span></div>
 <div class="src-line" id="416"><a class="line-no" href="#416">416</a><span class="line-code">                            root_path,</span></div>
 <div class="src-line" id="417"><a class="line-no" href="#417">417</a><span class="line-code">                            canonical_path,</span></div>
 <div class="src-line" id="418"><a class="line-no" href="#418">418</a><span class="line-code">                            watch_dir,</span></div>
 <div class="src-line" id="419"><a class="line-no" href="#419">419</a><span class="line-code">                            target_file,</span></div>
 <div class="src-line" id="420"><a class="line-no" href="#420">420</a><span class="line-code">                            watch_subtree,</span></div>
 <div class="src-line" id="421"><a class="line-no" href="#421">421</a><span class="line-code">                        ) {</span></div>
-<div class="src-line" id="422"><a class="line-no" href="#422">422</a><span class="line-code">                            Ok(entry) =&gt; {</span></div>
-<div class="src-line" id="423"><a class="line-no" href="#423">423</a><span class="line-code">                                <span class="kw">if</span> <span class="kw">let</span> Some(idx) = existing_idx {</span></div>
-<div class="src-line" id="424"><a class="line-no" href="#424">424</a><span class="line-code">                                    <span class="kw">let</span> old = std::mem::replace(&amp;<span class="kw">mut</span> watches[idx], entry);</span></div>
-<div class="src-line" id="425"><a class="line-no" href="#425">425</a><span class="line-code">                                    old.close();</span></div>
-<div class="src-line" id="426"><a class="line-no" href="#426">426</a><span class="line-code">                                } <span class="kw">else</span> {</span></div>
-<div class="src-line" id="427"><a class="line-no" href="#427">427</a><span class="line-code">                                    watches.push(entry);</span></div>
+<div class="src-line" id="422"><a class="line-no" href="#422">422</a><span class="line-code">                            <span class="type">Ok</span>(entry) =&gt; {</span></div>
+<div class="src-line" id="423"><a class="line-no" href="#423">423</a><span class="line-code">                                <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(idx) = existing_idx {</span></div>
+<div class="src-line" id="424"><a class="line-no" href="#424">424</a><span class="line-code">                                    <span class="kw">let</span> old = std::mem::<span class="fn">replace</span>(&amp;<span class="kw">mut</span> watches[idx], entry);</span></div>
+<div class="src-line" id="425"><a class="line-no" href="#425">425</a><span class="line-code">                                    old.<span class="fn">close</span>();</span></div>
+<div class="src-line" id="426"><a class="line-no" href="#426">426</a><span class="line-code">                                } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="427"><a class="line-no" href="#427">427</a><span class="line-code">                                    watches.<span class="fn">push</span>(entry);</span></div>
 <div class="src-line" id="428"><a class="line-no" href="#428">428</a><span class="line-code">                                }</span></div>
-<div class="src-line" id="429"><a class="line-no" href="#429">429</a><span class="line-code">                                <span class="kw">let</span> _ = reply.send(Ok(()));</span></div>
+<div class="src-line" id="429"><a class="line-no" href="#429">429</a><span class="line-code">                                <span class="kw">let</span> _ = reply.<span class="fn">send</span>(<span class="type">Ok</span>(()));</span></div>
 <div class="src-line" id="430"><a class="line-no" href="#430">430</a><span class="line-code">                            }</span></div>
-<div class="src-line" id="431"><a class="line-no" href="#431">431</a><span class="line-code">                            Err(err) =&gt; {</span></div>
-<div class="src-line" id="432"><a class="line-no" href="#432">432</a><span class="line-code">                                <span class="kw">let</span> _ = reply.send(Err(err));</span></div>
+<div class="src-line" id="431"><a class="line-no" href="#431">431</a><span class="line-code">                            <span class="type">Err</span>(err) =&gt; {</span></div>
+<div class="src-line" id="432"><a class="line-no" href="#432">432</a><span class="line-code">                                <span class="kw">let</span> _ = reply.<span class="fn">send</span>(<span class="type">Err</span>(err));</span></div>
 <div class="src-line" id="433"><a class="line-no" href="#433">433</a><span class="line-code">                            }</span></div>
 <div class="src-line" id="434"><a class="line-no" href="#434">434</a><span class="line-code">                        }</span></div>
 <div class="src-line" id="435"><a class="line-no" href="#435">435</a><span class="line-code">                    }</span></div>
-<div class="src-line" id="436"><a class="line-no" href="#436">436</a><span class="line-code">                    Command::Unwatch {</span></div>
+<div class="src-line" id="436"><a class="line-no" href="#436">436</a><span class="line-code">                    <span class="type">Command</span>::<span class="type">Unwatch</span> {</span></div>
 <div class="src-line" id="437"><a class="line-no" href="#437">437</a><span class="line-code">                        root_path,</span></div>
 <div class="src-line" id="438"><a class="line-no" href="#438">438</a><span class="line-code">                        canonical_path,</span></div>
 <div class="src-line" id="439"><a class="line-no" href="#439">439</a><span class="line-code">                        reply,</span></div>
-<div class="src-line" id="440"><a class="line-no" href="#440">440</a><span class="line-code">                    } =&gt; <span class="kw">match</span> find_watch(&amp;watches, &amp;root_path, &amp;canonical_path) {</span></div>
-<div class="src-line" id="441"><a class="line-no" href="#441">441</a><span class="line-code">                        Some(idx) =&gt; {</span></div>
-<div class="src-line" id="442"><a class="line-no" href="#442">442</a><span class="line-code">                            <span class="kw">let</span> old = watches.swap_remove(idx);</span></div>
-<div class="src-line" id="443"><a class="line-no" href="#443">443</a><span class="line-code">                            old.close();</span></div>
-<div class="src-line" id="444"><a class="line-no" href="#444">444</a><span class="line-code">                            <span class="kw">let</span> _ = reply.send(Ok(()));</span></div>
+<div class="src-line" id="440"><a class="line-no" href="#440">440</a><span class="line-code">                    } =&gt; <span class="kw-2">match</span> <span class="fn">find_watch</span>(&amp;watches, &amp;root_path, &amp;canonical_path) {</span></div>
+<div class="src-line" id="441"><a class="line-no" href="#441">441</a><span class="line-code">                        <span class="type">Some</span>(idx) =&gt; {</span></div>
+<div class="src-line" id="442"><a class="line-no" href="#442">442</a><span class="line-code">                            <span class="kw">let</span> old = watches.<span class="fn">swap_remove</span>(idx);</span></div>
+<div class="src-line" id="443"><a class="line-no" href="#443">443</a><span class="line-code">                            old.<span class="fn">close</span>();</span></div>
+<div class="src-line" id="444"><a class="line-no" href="#444">444</a><span class="line-code">                            <span class="kw">let</span> _ = reply.<span class="fn">send</span>(<span class="type">Ok</span>(()));</span></div>
 <div class="src-line" id="445"><a class="line-no" href="#445">445</a><span class="line-code">                        }</span></div>
-<div class="src-line" id="446"><a class="line-no" href="#446">446</a><span class="line-code">                        None =&gt; {</span></div>
-<div class="src-line" id="447"><a class="line-no" href="#447">447</a><span class="line-code">                            <span class="kw">let</span> _ = reply.send(Err(Error::watch_not_found(root_path)));</span></div>
+<div class="src-line" id="446"><a class="line-no" href="#446">446</a><span class="line-code">                        <span class="type">None</span> =&gt; {</span></div>
+<div class="src-line" id="447"><a class="line-no" href="#447">447</a><span class="line-code">                            <span class="kw">let</span> _ = reply.<span class="fn">send</span>(<span class="type">Err</span>(<span class="type">Error</span>::<span class="fn">watch_not_found</span>(root_path)));</span></div>
 <div class="src-line" id="448"><a class="line-no" href="#448">448</a><span class="line-code">                        }</span></div>
 <div class="src-line" id="449"><a class="line-no" href="#449">449</a><span class="line-code">                    },</span></div>
-<div class="src-line" id="450"><a class="line-no" href="#450">450</a><span class="line-code">                    Command::Stop =&gt; {</span></div>
-<div class="src-line" id="451"><a class="line-no" href="#451">451</a><span class="line-code">                        stopped = <span class="kw-2">true</span>;</span></div>
-<div class="src-line" id="452"><a class="line-no" href="#452">452</a><span class="line-code">                        <span class="kw">break</span>;</span></div>
+<div class="src-line" id="450"><a class="line-no" href="#450">450</a><span class="line-code">                    <span class="type">Command</span>::<span class="type">Stop</span> =&gt; {</span></div>
+<div class="src-line" id="451"><a class="line-no" href="#451">451</a><span class="line-code">                        stopped = <span class="constant">true</span>;</span></div>
+<div class="src-line" id="452"><a class="line-no" href="#452">452</a><span class="line-code">                        <span class="kw-2">break</span>;</span></div>
 <div class="src-line" id="453"><a class="line-no" href="#453">453</a><span class="line-code">                    }</span></div>
 <div class="src-line" id="454"><a class="line-no" href="#454">454</a><span class="line-code">                }</span></div>
 <div class="src-line" id="455"><a class="line-no" href="#455">455</a><span class="line-code">            }</span></div>
-<div class="src-line" id="456"><a class="line-no" href="#456">456</a><span class="line-code">            <span class="kw">if</span> stopped {</span></div>
-<div class="src-line" id="457"><a class="line-no" href="#457">457</a><span class="line-code">                <span class="kw">break</span>;</span></div>
+<div class="src-line" id="456"><a class="line-no" href="#456">456</a><span class="line-code">            <span class="kw-2">if</span> stopped {</span></div>
+<div class="src-line" id="457"><a class="line-no" href="#457">457</a><span class="line-code">                <span class="kw-2">break</span>;</span></div>
 <div class="src-line" id="458"><a class="line-no" href="#458">458</a><span class="line-code">            }</span></div>
-<div class="src-line" id="459"><a class="line-no" href="#459">459</a><span class="line-code">        } <span class="kw">else</span> <span class="kw">if</span> wait_res &gt; WAIT_OBJECT_0 &amp;&amp; (wait_res - WAIT_OBJECT_0) &lt; handles.len() <span class="kw">as</span> u32 {</span></div>
-<div class="src-line" id="460"><a class="line-no" href="#460">460</a><span class="line-code">            <span class="kw">let</span> idx = (wait_res - WAIT_OBJECT_0 - <span class="number">1</span>) <span class="kw">as</span> usize;</span></div>
-<div class="src-line" id="461"><a class="line-no" href="#461">461</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> bytes_returned: u32 = <span class="number">0</span>;</span></div>
+<div class="src-line" id="459"><a class="line-no" href="#459">459</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> wait_res &gt; <span class="constant">WAIT_OBJECT_0</span> &amp;&amp; (wait_res - <span class="constant">WAIT_OBJECT_0</span>) &lt; handles.<span class="fn">len</span>() <span class="kw">as</span> <span class="type">u32</span> {</span></div>
+<div class="src-line" id="460"><a class="line-no" href="#460">460</a><span class="line-code">            <span class="kw">let</span> idx = (wait_res - <span class="constant">WAIT_OBJECT_0</span> - <span class="number">1</span>) <span class="kw">as</span> <span class="type">usize</span>;</span></div>
+<div class="src-line" id="461"><a class="line-no" href="#461">461</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> bytes_returned: <span class="type">u32</span> = <span class="number">0</span>;</span></div>
 <div class="src-line" id="462"><a class="line-no" href="#462">462</a><span class="line-code">            <span class="kw">let</span> ok = <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="463"><a class="line-no" href="#463">463</a><span class="line-code">                GetOverlappedResult(</span></div>
+<div class="src-line" id="463"><a class="line-no" href="#463">463</a><span class="line-code">                <span class="type">GetOverlappedResult</span>(</span></div>
 <div class="src-line" id="464"><a class="line-no" href="#464">464</a><span class="line-code">                    watches[idx].dir_handle,</span></div>
-<div class="src-line" id="465"><a class="line-no" href="#465">465</a><span class="line-code">                    &amp;<span class="kw">mut</span> *watches[idx].overlapped <span class="kw">as</span> *<span class="kw">mut</span> Overlapped,</span></div>
-<div class="src-line" id="466"><a class="line-no" href="#466">466</a><span class="line-code">                    &amp;<span class="kw">mut</span> bytes_returned <span class="kw">as</span> *<span class="kw">mut</span> u32,</span></div>
+<div class="src-line" id="465"><a class="line-no" href="#465">465</a><span class="line-code">                    &amp;<span class="kw">mut</span> *watches[idx].overlapped <span class="kw">as</span> *<span class="kw">mut</span> <span class="type">Overlapped</span>,</span></div>
+<div class="src-line" id="466"><a class="line-no" href="#466">466</a><span class="line-code">                    &amp;<span class="kw">mut</span> bytes_returned <span class="kw">as</span> *<span class="kw">mut</span> <span class="type">u32</span>,</span></div>
 <div class="src-line" id="467"><a class="line-no" href="#467">467</a><span class="line-code">                    <span class="number">0</span>,</span></div>
 <div class="src-line" id="468"><a class="line-no" href="#468">468</a><span class="line-code">                )</span></div>
 <div class="src-line" id="469"><a class="line-no" href="#469">469</a><span class="line-code">            };</span></div>
-<div class="src-line" id="470"><a class="line-no" href="#470">470</a><span class="line-code">            watches[idx].pending = <span class="kw-2">false</span>;</span></div>
+<div class="src-line" id="470"><a class="line-no" href="#470">470</a><span class="line-code">            watches[idx].pending = <span class="constant">false</span>;</span></div>
 <div class="src-line" id="471"><a class="line-no" href="#471">471</a><span class="line-code"></span></div>
-<div class="src-line" id="472"><a class="line-no" href="#472">472</a><span class="line-code">            <span class="kw">if</span> ok != <span class="number">0</span> &amp;&amp; bytes_returned &gt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="473"><a class="line-no" href="#473">473</a><span class="line-code">                dispatch_notifications(&amp;watches[idx], bytes_returned <span class="kw">as</span> usize, &amp;<span class="kw">mut</span> sink);</span></div>
+<div class="src-line" id="472"><a class="line-no" href="#472">472</a><span class="line-code">            <span class="kw-2">if</span> ok != <span class="number">0</span> &amp;&amp; bytes_returned &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="473"><a class="line-no" href="#473">473</a><span class="line-code">                <span class="fn">dispatch_notifications</span>(&amp;watches[idx], bytes_returned <span class="kw">as</span> <span class="type">usize</span>, &amp;<span class="kw">mut</span> sink);</span></div>
 <div class="src-line" id="474"><a class="line-no" href="#474">474</a><span class="line-code">            }</span></div>
 <div class="src-line" id="475"><a class="line-no" href="#475">475</a><span class="line-code"></span></div>
-<div class="src-line" id="476"><a class="line-no" href="#476">476</a><span class="line-code">            <span class="kw">if</span> watches[idx].arm().is_err() {</span></div>
+<div class="src-line" id="476"><a class="line-no" href="#476">476</a><span class="line-code">            <span class="kw-2">if</span> watches[idx].<span class="fn">arm</span>().<span class="fn">is_err</span>() {</span></div>
 <div class="src-line" id="477"><a class="line-no" href="#477">477</a><span class="line-code">                <span class="comment">// Watched directory was likely removed or invalidated.</span></span></div>
-<div class="src-line" id="478"><a class="line-no" href="#478">478</a><span class="line-code">                <span class="kw">let</span> dead = watches.swap_remove(idx);</span></div>
-<div class="src-line" id="479"><a class="line-no" href="#479">479</a><span class="line-code">                dead.close();</span></div>
+<div class="src-line" id="478"><a class="line-no" href="#478">478</a><span class="line-code">                <span class="kw">let</span> dead = watches.<span class="fn">swap_remove</span>(idx);</span></div>
+<div class="src-line" id="479"><a class="line-no" href="#479">479</a><span class="line-code">                dead.<span class="fn">close</span>();</span></div>
 <div class="src-line" id="480"><a class="line-no" href="#480">480</a><span class="line-code">            }</span></div>
-<div class="src-line" id="481"><a class="line-no" href="#481">481</a><span class="line-code">        } <span class="kw">else</span> {</span></div>
+<div class="src-line" id="481"><a class="line-no" href="#481">481</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
 <div class="src-line" id="482"><a class="line-no" href="#482">482</a><span class="line-code">            <span class="comment">// WAIT_FAILED or unexpected wait result; exit cleanly if channel is</span></span></div>
 <div class="src-line" id="483"><a class="line-no" href="#483">483</a><span class="line-code">            <span class="comment">// closed.</span></span></div>
-<div class="src-line" id="484"><a class="line-no" href="#484">484</a><span class="line-code">            <span class="kw">break</span>;</span></div>
+<div class="src-line" id="484"><a class="line-no" href="#484">484</a><span class="line-code">            <span class="kw-2">break</span>;</span></div>
 <div class="src-line" id="485"><a class="line-no" href="#485">485</a><span class="line-code">        }</span></div>
 <div class="src-line" id="486"><a class="line-no" href="#486">486</a><span class="line-code">    }</span></div>
 <div class="src-line" id="487"><a class="line-no" href="#487">487</a><span class="line-code"></span></div>
-<div class="src-line" id="488"><a class="line-no" href="#488">488</a><span class="line-code">    <span class="kw">for</span> entry <span class="kw">in</span> watches {</span></div>
-<div class="src-line" id="489"><a class="line-no" href="#489">489</a><span class="line-code">        entry.close();</span></div>
+<div class="src-line" id="488"><a class="line-no" href="#488">488</a><span class="line-code">    <span class="kw-2">for</span> entry <span class="kw-2">in</span> watches {</span></div>
+<div class="src-line" id="489"><a class="line-no" href="#489">489</a><span class="line-code">        entry.<span class="fn">close</span>();</span></div>
 <div class="src-line" id="490"><a class="line-no" href="#490">490</a><span class="line-code">    }</span></div>
 <div class="src-line" id="491"><a class="line-no" href="#491">491</a><span class="line-code">}</span></div>
 <div class="src-line" id="492"><a class="line-no" href="#492">492</a><span class="line-code"></span></div>
-<div class="src-line" id="493"><a class="line-no" href="#493">493</a><span class="line-code"><span class="kw">fn</span> find_watch(watches: &amp;[WatchEntry], norm: &amp;Path, canon: &amp;Path) -&gt; Option&lt;usize&gt; {</span></div>
-<div class="src-line" id="494"><a class="line-no" href="#494">494</a><span class="line-code">    <span class="kw">for</span> (i, w) <span class="kw">in</span> watches.iter().enumerate() {</span></div>
-<div class="src-line" id="495"><a class="line-no" href="#495">495</a><span class="line-code">        <span class="kw">if</span> w.matches_path(norm, canon) {</span></div>
-<div class="src-line" id="496"><a class="line-no" href="#496">496</a><span class="line-code">            <span class="kw">return</span> Some(i);</span></div>
+<div class="src-line" id="493"><a class="line-no" href="#493">493</a><span class="line-code"><span class="kw">fn</span> <span class="fn">find_watch</span>(watches: &amp;[<span class="type">WatchEntry</span>], norm: &amp;<span class="type">Path</span>, canon: &amp;<span class="type">Path</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">usize</span>&gt; {</span></div>
+<div class="src-line" id="494"><a class="line-no" href="#494">494</a><span class="line-code">    <span class="kw-2">for</span> (i, w) <span class="kw-2">in</span> watches.<span class="fn">iter</span>().<span class="fn">enumerate</span>() {</span></div>
+<div class="src-line" id="495"><a class="line-no" href="#495">495</a><span class="line-code">        <span class="kw-2">if</span> w.<span class="fn">matches_path</span>(norm, canon) {</span></div>
+<div class="src-line" id="496"><a class="line-no" href="#496">496</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Some</span>(i);</span></div>
 <div class="src-line" id="497"><a class="line-no" href="#497">497</a><span class="line-code">        }</span></div>
 <div class="src-line" id="498"><a class="line-no" href="#498">498</a><span class="line-code">    }</span></div>
-<div class="src-line" id="499"><a class="line-no" href="#499">499</a><span class="line-code">    None</span></div>
+<div class="src-line" id="499"><a class="line-no" href="#499">499</a><span class="line-code">    <span class="type">None</span></span></div>
 <div class="src-line" id="500"><a class="line-no" href="#500">500</a><span class="line-code">}</span></div>
 <div class="src-line" id="501"><a class="line-no" href="#501">501</a><span class="line-code"></span></div>
-<div class="src-line" id="502"><a class="line-no" href="#502">502</a><span class="line-code"><span class="kw">fn</span> paths_eq_ci(a: &amp;Path, b: &amp;Path) -&gt; bool {</span></div>
-<div class="src-line" id="503"><a class="line-no" href="#503">503</a><span class="line-code">    a.to_string_lossy()</span></div>
-<div class="src-line" id="504"><a class="line-no" href="#504">504</a><span class="line-code">        .eq_ignore_ascii_case(b.to_string_lossy().as_ref())</span></div>
+<div class="src-line" id="502"><a class="line-no" href="#502">502</a><span class="line-code"><span class="kw">fn</span> <span class="fn">paths_eq_ci</span>(a: &amp;<span class="type">Path</span>, b: &amp;<span class="type">Path</span>) -&gt; <span class="type">bool</span> {</span></div>
+<div class="src-line" id="503"><a class="line-no" href="#503">503</a><span class="line-code">    a.<span class="fn">to_string_lossy</span>()</span></div>
+<div class="src-line" id="504"><a class="line-no" href="#504">504</a><span class="line-code">        .<span class="fn">eq_ignore_ascii_case</span>(b.<span class="fn">to_string_lossy</span>().<span class="fn">as_ref</span>())</span></div>
 <div class="src-line" id="505"><a class="line-no" href="#505">505</a><span class="line-code">}</span></div>
 <div class="src-line" id="506"><a class="line-no" href="#506">506</a><span class="line-code"></span></div>
-<div class="src-line" id="507"><a class="line-no" href="#507">507</a><span class="line-code"><span class="kw">fn</span> encode_utf16_nul(s: &amp;str) -&gt; Vec&lt;u16&gt; {</span></div>
-<div class="src-line" id="508"><a class="line-no" href="#508">508</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> out: Vec&lt;u16&gt; = Vec::with_capacity(s.len() + <span class="number">1</span>);</span></div>
-<div class="src-line" id="509"><a class="line-no" href="#509">509</a><span class="line-code">    <span class="kw">for</span> c <span class="kw">in</span> s.chars() {</span></div>
-<div class="src-line" id="510"><a class="line-no" href="#510">510</a><span class="line-code">        <span class="kw">let</span> code = c <span class="kw">as</span> u32;</span></div>
-<div class="src-line" id="511"><a class="line-no" href="#511">511</a><span class="line-code">        <span class="kw">if</span> code &lt;= <span class="number">0xFFFF</span> {</span></div>
-<div class="src-line" id="512"><a class="line-no" href="#512">512</a><span class="line-code">            out.push(code <span class="kw">as</span> u16);</span></div>
-<div class="src-line" id="513"><a class="line-no" href="#513">513</a><span class="line-code">        } <span class="kw">else</span> {</span></div>
+<div class="src-line" id="507"><a class="line-no" href="#507">507</a><span class="line-code"><span class="kw">fn</span> <span class="fn">encode_utf16_nul</span>(s: &amp;<span class="type">str</span>) -&gt; <span class="type">Vec</span>&lt;<span class="type">u16</span>&gt; {</span></div>
+<div class="src-line" id="508"><a class="line-no" href="#508">508</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> out: <span class="type">Vec</span>&lt;<span class="type">u16</span>&gt; = <span class="type">Vec</span>::<span class="fn">with_capacity</span>(s.<span class="fn">len</span>() + <span class="number">1</span>);</span></div>
+<div class="src-line" id="509"><a class="line-no" href="#509">509</a><span class="line-code">    <span class="kw-2">for</span> c <span class="kw-2">in</span> s.<span class="fn">chars</span>() {</span></div>
+<div class="src-line" id="510"><a class="line-no" href="#510">510</a><span class="line-code">        <span class="kw">let</span> code = c <span class="kw">as</span> <span class="type">u32</span>;</span></div>
+<div class="src-line" id="511"><a class="line-no" href="#511">511</a><span class="line-code">        <span class="kw-2">if</span> code &lt;= <span class="number">0xFFFF</span> {</span></div>
+<div class="src-line" id="512"><a class="line-no" href="#512">512</a><span class="line-code">            out.<span class="fn">push</span>(code <span class="kw">as</span> <span class="type">u16</span>);</span></div>
+<div class="src-line" id="513"><a class="line-no" href="#513">513</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
 <div class="src-line" id="514"><a class="line-no" href="#514">514</a><span class="line-code">            <span class="kw">let</span> u = code - <span class="number">0x10000</span>;</span></div>
-<div class="src-line" id="515"><a class="line-no" href="#515">515</a><span class="line-code">            out.push((<span class="number">0xD800</span> + (u &gt;&gt; <span class="number">10</span>)) <span class="kw">as</span> u16);</span></div>
-<div class="src-line" id="516"><a class="line-no" href="#516">516</a><span class="line-code">            out.push((<span class="number">0xDC00</span> + (u &amp; <span class="number">0x3FF</span>)) <span class="kw">as</span> u16);</span></div>
+<div class="src-line" id="515"><a class="line-no" href="#515">515</a><span class="line-code">            out.<span class="fn">push</span>((<span class="number">0xD800</span> + (u &gt;&gt; <span class="number">10</span>)) <span class="kw">as</span> <span class="type">u16</span>);</span></div>
+<div class="src-line" id="516"><a class="line-no" href="#516">516</a><span class="line-code">            out.<span class="fn">push</span>((<span class="number">0xDC00</span> + (u &amp; <span class="number">0x3FF</span>)) <span class="kw">as</span> <span class="type">u16</span>);</span></div>
 <div class="src-line" id="517"><a class="line-no" href="#517">517</a><span class="line-code">        }</span></div>
 <div class="src-line" id="518"><a class="line-no" href="#518">518</a><span class="line-code">    }</span></div>
-<div class="src-line" id="519"><a class="line-no" href="#519">519</a><span class="line-code">    out.push(<span class="number">0</span>);</span></div>
+<div class="src-line" id="519"><a class="line-no" href="#519">519</a><span class="line-code">    out.<span class="fn">push</span>(<span class="number">0</span>);</span></div>
 <div class="src-line" id="520"><a class="line-no" href="#520">520</a><span class="line-code">    out</span></div>
 <div class="src-line" id="521"><a class="line-no" href="#521">521</a><span class="line-code">}</span></div>
 <div class="src-line" id="522"><a class="line-no" href="#522">522</a><span class="line-code"></span></div>
-<div class="src-line" id="523"><a class="line-no" href="#523">523</a><span class="line-code"><span class="kw">unsafe</span> <span class="kw">fn</span> read_u32_le(ptr: *<span class="kw">const</span> u8, off: usize) -&gt; u32 {</span></div>
-<div class="src-line" id="524"><a class="line-no" href="#524">524</a><span class="line-code">    <span class="kw">let</span> b0 = *ptr.add(off) <span class="kw">as</span> u32;</span></div>
-<div class="src-line" id="525"><a class="line-no" href="#525">525</a><span class="line-code">    <span class="kw">let</span> b1 = *ptr.add(off + <span class="number">1</span>) <span class="kw">as</span> u32;</span></div>
-<div class="src-line" id="526"><a class="line-no" href="#526">526</a><span class="line-code">    <span class="kw">let</span> b2 = *ptr.add(off + <span class="number">2</span>) <span class="kw">as</span> u32;</span></div>
-<div class="src-line" id="527"><a class="line-no" href="#527">527</a><span class="line-code">    <span class="kw">let</span> b3 = *ptr.add(off + <span class="number">3</span>) <span class="kw">as</span> u32;</span></div>
+<div class="src-line" id="523"><a class="line-no" href="#523">523</a><span class="line-code"><span class="kw">unsafe</span> <span class="kw">fn</span> <span class="fn">read_u32_le</span>(ptr: *<span class="kw">const</span> <span class="type">u8</span>, off: <span class="type">usize</span>) -&gt; <span class="type">u32</span> {</span></div>
+<div class="src-line" id="524"><a class="line-no" href="#524">524</a><span class="line-code">    <span class="kw">let</span> b0 = *ptr.<span class="fn">add</span>(off) <span class="kw">as</span> <span class="type">u32</span>;</span></div>
+<div class="src-line" id="525"><a class="line-no" href="#525">525</a><span class="line-code">    <span class="kw">let</span> b1 = *ptr.<span class="fn">add</span>(off + <span class="number">1</span>) <span class="kw">as</span> <span class="type">u32</span>;</span></div>
+<div class="src-line" id="526"><a class="line-no" href="#526">526</a><span class="line-code">    <span class="kw">let</span> b2 = *ptr.<span class="fn">add</span>(off + <span class="number">2</span>) <span class="kw">as</span> <span class="type">u32</span>;</span></div>
+<div class="src-line" id="527"><a class="line-no" href="#527">527</a><span class="line-code">    <span class="kw">let</span> b3 = *ptr.<span class="fn">add</span>(off + <span class="number">3</span>) <span class="kw">as</span> <span class="type">u32</span>;</span></div>
 <div class="src-line" id="528"><a class="line-no" href="#528">528</a><span class="line-code">    b0 | (b1 &lt;&lt; <span class="number">8</span>) | (b2 &lt;&lt; <span class="number">16</span>) | (b3 &lt;&lt; <span class="number">24</span>)</span></div>
 <div class="src-line" id="529"><a class="line-no" href="#529">529</a><span class="line-code">}</span></div>
 <div class="src-line" id="530"><a class="line-no" href="#530">530</a><span class="line-code"></span></div>
-<div class="src-line" id="531"><a class="line-no" href="#531">531</a><span class="line-code"><span class="kw">unsafe</span> <span class="kw">fn</span> read_u16_le(ptr: *<span class="kw">const</span> u8, off: usize) -&gt; u16 {</span></div>
-<div class="src-line" id="532"><a class="line-no" href="#532">532</a><span class="line-code">    <span class="kw">let</span> b0 = *ptr.add(off) <span class="kw">as</span> u16;</span></div>
-<div class="src-line" id="533"><a class="line-no" href="#533">533</a><span class="line-code">    <span class="kw">let</span> b1 = *ptr.add(off + <span class="number">1</span>) <span class="kw">as</span> u16;</span></div>
+<div class="src-line" id="531"><a class="line-no" href="#531">531</a><span class="line-code"><span class="kw">unsafe</span> <span class="kw">fn</span> <span class="fn">read_u16_le</span>(ptr: *<span class="kw">const</span> <span class="type">u8</span>, off: <span class="type">usize</span>) -&gt; <span class="type">u16</span> {</span></div>
+<div class="src-line" id="532"><a class="line-no" href="#532">532</a><span class="line-code">    <span class="kw">let</span> b0 = *ptr.<span class="fn">add</span>(off) <span class="kw">as</span> <span class="type">u16</span>;</span></div>
+<div class="src-line" id="533"><a class="line-no" href="#533">533</a><span class="line-code">    <span class="kw">let</span> b1 = *ptr.<span class="fn">add</span>(off + <span class="number">1</span>) <span class="kw">as</span> <span class="type">u16</span>;</span></div>
 <div class="src-line" id="534"><a class="line-no" href="#534">534</a><span class="line-code">    b0 | (b1 &lt;&lt; <span class="number">8</span>)</span></div>
 <div class="src-line" id="535"><a class="line-no" href="#535">535</a><span class="line-code">}</span></div>
 <div class="src-line" id="536"><a class="line-no" href="#536">536</a><span class="line-code"></span></div>
-<div class="src-line" id="537"><a class="line-no" href="#537">537</a><span class="line-code"><span class="kw">fn</span> dispatch_notifications(entry: &amp;WatchEntry, bytes_returned: usize, sink: &amp;<span class="kw">mut</span> EventSink) {</span></div>
-<div class="src-line" id="538"><a class="line-no" href="#538">538</a><span class="line-code">    <span class="kw">let</span> max_bytes = bytes_returned.min(entry.buffer.len() * <span class="number">4</span>);</span></div>
-<div class="src-line" id="539"><a class="line-no" href="#539">539</a><span class="line-code">    <span class="kw">let</span> ptr = entry.buffer.as_ptr() <span class="kw">as</span> *<span class="kw">const</span> u8;</span></div>
-<div class="src-line" id="540"><a class="line-no" href="#540">540</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> offset: usize = <span class="number">0</span>;</span></div>
-<div class="src-line" id="541"><a class="line-no" href="#541">541</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> pending_rename_from: Option&lt;(String, PathBuf)&gt; = None;</span></div>
+<div class="src-line" id="537"><a class="line-no" href="#537">537</a><span class="line-code"><span class="kw">fn</span> <span class="fn">dispatch_notifications</span>(entry: &amp;<span class="type">WatchEntry</span>, bytes_returned: <span class="type">usize</span>, sink: &amp;<span class="kw">mut</span> <span class="type">EventSink</span>) {</span></div>
+<div class="src-line" id="538"><a class="line-no" href="#538">538</a><span class="line-code">    <span class="kw">let</span> max_bytes = bytes_returned.<span class="fn">min</span>(entry.buffer.<span class="fn">len</span>() * <span class="number">4</span>);</span></div>
+<div class="src-line" id="539"><a class="line-no" href="#539">539</a><span class="line-code">    <span class="kw">let</span> ptr = entry.buffer.<span class="fn">as_ptr</span>() <span class="kw">as</span> *<span class="kw">const</span> <span class="type">u8</span>;</span></div>
+<div class="src-line" id="540"><a class="line-no" href="#540">540</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> offset: <span class="type">usize</span> = <span class="number">0</span>;</span></div>
+<div class="src-line" id="541"><a class="line-no" href="#541">541</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> pending_rename_from: <span class="type">Option</span>&lt;(<span class="type">String</span>, <span class="type">PathBuf</span>)&gt; = <span class="type">None</span>;</span></div>
 <div class="src-line" id="542"><a class="line-no" href="#542">542</a><span class="line-code"></span></div>
-<div class="src-line" id="543"><a class="line-no" href="#543">543</a><span class="line-code">    <span class="kw">while</span> offset + <span class="number">12</span> &lt;= max_bytes {</span></div>
-<div class="src-line" id="544"><a class="line-no" href="#544">544</a><span class="line-code">        <span class="kw">let</span> next_offset = <span class="kw">unsafe</span> { read_u32_le(ptr, offset) } <span class="kw">as</span> usize;</span></div>
-<div class="src-line" id="545"><a class="line-no" href="#545">545</a><span class="line-code">        <span class="kw">let</span> action = <span class="kw">unsafe</span> { read_u32_le(ptr, offset + <span class="number">4</span>) };</span></div>
-<div class="src-line" id="546"><a class="line-no" href="#546">546</a><span class="line-code">        <span class="kw">let</span> name_bytes = <span class="kw">unsafe</span> { read_u32_le(ptr, offset + <span class="number">8</span>) } <span class="kw">as</span> usize;</span></div>
+<div class="src-line" id="543"><a class="line-no" href="#543">543</a><span class="line-code">    <span class="kw-2">while</span> offset + <span class="number">12</span> &lt;= max_bytes {</span></div>
+<div class="src-line" id="544"><a class="line-no" href="#544">544</a><span class="line-code">        <span class="kw">let</span> next_offset = <span class="kw">unsafe</span> { <span class="fn">read_u32_le</span>(ptr, offset) } <span class="kw">as</span> <span class="type">usize</span>;</span></div>
+<div class="src-line" id="545"><a class="line-no" href="#545">545</a><span class="line-code">        <span class="kw">let</span> action = <span class="kw">unsafe</span> { <span class="fn">read_u32_le</span>(ptr, offset + <span class="number">4</span>) };</span></div>
+<div class="src-line" id="546"><a class="line-no" href="#546">546</a><span class="line-code">        <span class="kw">let</span> name_bytes = <span class="kw">unsafe</span> { <span class="fn">read_u32_le</span>(ptr, offset + <span class="number">8</span>) } <span class="kw">as</span> <span class="type">usize</span>;</span></div>
 <div class="src-line" id="547"><a class="line-no" href="#547">547</a><span class="line-code"></span></div>
-<div class="src-line" id="548"><a class="line-no" href="#548">548</a><span class="line-code">        <span class="kw">if</span> offset + <span class="number">12</span> + name_bytes &gt; max_bytes {</span></div>
-<div class="src-line" id="549"><a class="line-no" href="#549">549</a><span class="line-code">            <span class="kw">break</span>;</span></div>
+<div class="src-line" id="548"><a class="line-no" href="#548">548</a><span class="line-code">        <span class="kw-2">if</span> offset + <span class="number">12</span> + name_bytes &gt; max_bytes {</span></div>
+<div class="src-line" id="549"><a class="line-no" href="#549">549</a><span class="line-code">            <span class="kw-2">break</span>;</span></div>
 <div class="src-line" id="550"><a class="line-no" href="#550">550</a><span class="line-code">        }</span></div>
 <div class="src-line" id="551"><a class="line-no" href="#551">551</a><span class="line-code"></span></div>
 <div class="src-line" id="552"><a class="line-no" href="#552">552</a><span class="line-code">        <span class="kw">let</span> u16_count = name_bytes / <span class="number">2</span>;</span></div>
-<div class="src-line" id="553"><a class="line-no" href="#553">553</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> units: Vec&lt;u16&gt; = Vec::with_capacity(u16_count);</span></div>
-<div class="src-line" id="554"><a class="line-no" href="#554">554</a><span class="line-code">        <span class="kw">for</span> i <span class="kw">in</span> <span class="number">0</span>..u16_count {</span></div>
-<div class="src-line" id="555"><a class="line-no" href="#555">555</a><span class="line-code">            units.push(<span class="kw">unsafe</span> { read_u16_le(ptr, offset + <span class="number">12</span> + i * <span class="number">2</span>) });</span></div>
+<div class="src-line" id="553"><a class="line-no" href="#553">553</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> units: <span class="type">Vec</span>&lt;<span class="type">u16</span>&gt; = <span class="type">Vec</span>::<span class="fn">with_capacity</span>(u16_count);</span></div>
+<div class="src-line" id="554"><a class="line-no" href="#554">554</a><span class="line-code">        <span class="kw-2">for</span> i <span class="kw-2">in</span> <span class="number">0</span>..u16_count {</span></div>
+<div class="src-line" id="555"><a class="line-no" href="#555">555</a><span class="line-code">            units.<span class="fn">push</span>(<span class="kw">unsafe</span> { <span class="fn">read_u16_le</span>(ptr, offset + <span class="number">12</span> + i * <span class="number">2</span>) });</span></div>
 <div class="src-line" id="556"><a class="line-no" href="#556">556</a><span class="line-code">        }</span></div>
-<div class="src-line" id="557"><a class="line-no" href="#557">557</a><span class="line-code">        <span class="kw">let</span> rel_name = String::from_utf16_lossy(units.as_slice());</span></div>
-<div class="src-line" id="558"><a class="line-no" href="#558">558</a><span class="line-code">        <span class="kw">let</span> full_path = entry.watch_dir.join(rel_name.as_str());</span></div>
+<div class="src-line" id="557"><a class="line-no" href="#557">557</a><span class="line-code">        <span class="kw">let</span> rel_name = <span class="type">String</span>::<span class="fn">from_utf16_lossy</span>(units.<span class="fn">as_slice</span>());</span></div>
+<div class="src-line" id="558"><a class="line-no" href="#558">558</a><span class="line-code">        <span class="kw">let</span> full_path = entry.watch_dir.<span class="fn">join</span>(rel_name.<span class="fn">as_str</span>());</span></div>
 <div class="src-line" id="559"><a class="line-no" href="#559">559</a><span class="line-code"></span></div>
-<div class="src-line" id="560"><a class="line-no" href="#560">560</a><span class="line-code">        <span class="kw">if</span> action == FILE_ACTION_RENAMED_OLD_NAME {</span></div>
-<div class="src-line" id="561"><a class="line-no" href="#561">561</a><span class="line-code">            <span class="kw">if</span> <span class="kw">let</span> Some((old_rel, old_path)) = pending_rename_from.take() {</span></div>
-<div class="src-line" id="562"><a class="line-no" href="#562">562</a><span class="line-code">                <span class="kw">if</span> entry.matches_rel_name(old_rel.as_str()) {</span></div>
-<div class="src-line" id="563"><a class="line-no" href="#563">563</a><span class="line-code">                    sink.send(Event::new(EventKind::Rename, old_path));</span></div>
+<div class="src-line" id="560"><a class="line-no" href="#560">560</a><span class="line-code">        <span class="kw-2">if</span> action == <span class="constant">FILE_ACTION_RENAMED_OLD_NAME</span> {</span></div>
+<div class="src-line" id="561"><a class="line-no" href="#561">561</a><span class="line-code">            <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>((old_rel, old_path)) = pending_rename_from.<span class="fn">take</span>() {</span></div>
+<div class="src-line" id="562"><a class="line-no" href="#562">562</a><span class="line-code">                <span class="kw-2">if</span> entry.<span class="fn">matches_rel_name</span>(old_rel.<span class="fn">as_str</span>()) {</span></div>
+<div class="src-line" id="563"><a class="line-no" href="#563">563</a><span class="line-code">                    sink.<span class="fn">send</span>(<span class="type">Event</span>::<span class="fn">new</span>(<span class="type">EventKind</span>::<span class="type">Rename</span>, old_path));</span></div>
 <div class="src-line" id="564"><a class="line-no" href="#564">564</a><span class="line-code">                }</span></div>
 <div class="src-line" id="565"><a class="line-no" href="#565">565</a><span class="line-code">            }</span></div>
-<div class="src-line" id="566"><a class="line-no" href="#566">566</a><span class="line-code">            pending_rename_from = Some((rel_name, full_path));</span></div>
-<div class="src-line" id="567"><a class="line-no" href="#567">567</a><span class="line-code">        } <span class="kw">else</span> <span class="kw">if</span> action == FILE_ACTION_RENAMED_NEW_NAME {</span></div>
-<div class="src-line" id="568"><a class="line-no" href="#568">568</a><span class="line-code">            <span class="kw">if</span> <span class="kw">let</span> Some((old_rel, old_path)) = pending_rename_from.take() {</span></div>
-<div class="src-line" id="569"><a class="line-no" href="#569">569</a><span class="line-code">                <span class="kw">if</span> entry.matches_rel_name(old_rel.as_str())</span></div>
-<div class="src-line" id="570"><a class="line-no" href="#570">570</a><span class="line-code">                    || entry.matches_rel_name(rel_name.as_str())</span></div>
+<div class="src-line" id="566"><a class="line-no" href="#566">566</a><span class="line-code">            pending_rename_from = <span class="type">Some</span>((rel_name, full_path));</span></div>
+<div class="src-line" id="567"><a class="line-no" href="#567">567</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> action == <span class="constant">FILE_ACTION_RENAMED_NEW_NAME</span> {</span></div>
+<div class="src-line" id="568"><a class="line-no" href="#568">568</a><span class="line-code">            <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>((old_rel, old_path)) = pending_rename_from.<span class="fn">take</span>() {</span></div>
+<div class="src-line" id="569"><a class="line-no" href="#569">569</a><span class="line-code">                <span class="kw-2">if</span> entry.<span class="fn">matches_rel_name</span>(old_rel.<span class="fn">as_str</span>())</span></div>
+<div class="src-line" id="570"><a class="line-no" href="#570">570</a><span class="line-code">                    || entry.<span class="fn">matches_rel_name</span>(rel_name.<span class="fn">as_str</span>())</span></div>
 <div class="src-line" id="571"><a class="line-no" href="#571">571</a><span class="line-code">                {</span></div>
-<div class="src-line" id="572"><a class="line-no" href="#572">572</a><span class="line-code">                    sink.send(Event::rename(old_path, full_path));</span></div>
+<div class="src-line" id="572"><a class="line-no" href="#572">572</a><span class="line-code">                    sink.<span class="fn">send</span>(<span class="type">Event</span>::<span class="fn">rename</span>(old_path, full_path));</span></div>
 <div class="src-line" id="573"><a class="line-no" href="#573">573</a><span class="line-code">                }</span></div>
-<div class="src-line" id="574"><a class="line-no" href="#574">574</a><span class="line-code">            } <span class="kw">else</span> <span class="kw">if</span> entry.matches_rel_name(rel_name.as_str()) {</span></div>
-<div class="src-line" id="575"><a class="line-no" href="#575">575</a><span class="line-code">                sink.send(Event::new(EventKind::Rename, full_path));</span></div>
+<div class="src-line" id="574"><a class="line-no" href="#574">574</a><span class="line-code">            } <span class="kw-2">else</span> <span class="kw-2">if</span> entry.<span class="fn">matches_rel_name</span>(rel_name.<span class="fn">as_str</span>()) {</span></div>
+<div class="src-line" id="575"><a class="line-no" href="#575">575</a><span class="line-code">                sink.<span class="fn">send</span>(<span class="type">Event</span>::<span class="fn">new</span>(<span class="type">EventKind</span>::<span class="type">Rename</span>, full_path));</span></div>
 <div class="src-line" id="576"><a class="line-no" href="#576">576</a><span class="line-code">            }</span></div>
-<div class="src-line" id="577"><a class="line-no" href="#577">577</a><span class="line-code">        } <span class="kw">else</span> {</span></div>
-<div class="src-line" id="578"><a class="line-no" href="#578">578</a><span class="line-code">            <span class="kw">if</span> <span class="kw">let</span> Some((old_rel, old_path)) = pending_rename_from.take() {</span></div>
-<div class="src-line" id="579"><a class="line-no" href="#579">579</a><span class="line-code">                <span class="kw">if</span> entry.matches_rel_name(old_rel.as_str()) {</span></div>
-<div class="src-line" id="580"><a class="line-no" href="#580">580</a><span class="line-code">                    sink.send(Event::new(EventKind::Rename, old_path));</span></div>
+<div class="src-line" id="577"><a class="line-no" href="#577">577</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="578"><a class="line-no" href="#578">578</a><span class="line-code">            <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>((old_rel, old_path)) = pending_rename_from.<span class="fn">take</span>() {</span></div>
+<div class="src-line" id="579"><a class="line-no" href="#579">579</a><span class="line-code">                <span class="kw-2">if</span> entry.<span class="fn">matches_rel_name</span>(old_rel.<span class="fn">as_str</span>()) {</span></div>
+<div class="src-line" id="580"><a class="line-no" href="#580">580</a><span class="line-code">                    sink.<span class="fn">send</span>(<span class="type">Event</span>::<span class="fn">new</span>(<span class="type">EventKind</span>::<span class="type">Rename</span>, old_path));</span></div>
 <div class="src-line" id="581"><a class="line-no" href="#581">581</a><span class="line-code">                }</span></div>
 <div class="src-line" id="582"><a class="line-no" href="#582">582</a><span class="line-code">            }</span></div>
 <div class="src-line" id="583"><a class="line-no" href="#583">583</a><span class="line-code"></span></div>
-<div class="src-line" id="584"><a class="line-no" href="#584">584</a><span class="line-code">            <span class="kw">if</span> entry.matches_rel_name(rel_name.as_str()) {</span></div>
-<div class="src-line" id="585"><a class="line-no" href="#585">585</a><span class="line-code">                <span class="kw">let</span> kind = <span class="kw">match</span> action {</span></div>
-<div class="src-line" id="586"><a class="line-no" href="#586">586</a><span class="line-code">                    FILE_ACTION_ADDED =&gt; EventKind::Create,</span></div>
-<div class="src-line" id="587"><a class="line-no" href="#587">587</a><span class="line-code">                    FILE_ACTION_REMOVED =&gt; EventKind::Remove,</span></div>
-<div class="src-line" id="588"><a class="line-no" href="#588">588</a><span class="line-code">                    FILE_ACTION_MODIFIED =&gt; EventKind::Modify,</span></div>
-<div class="src-line" id="589"><a class="line-no" href="#589">589</a><span class="line-code">                    _ =&gt; EventKind::Other,</span></div>
+<div class="src-line" id="584"><a class="line-no" href="#584">584</a><span class="line-code">            <span class="kw-2">if</span> entry.<span class="fn">matches_rel_name</span>(rel_name.<span class="fn">as_str</span>()) {</span></div>
+<div class="src-line" id="585"><a class="line-no" href="#585">585</a><span class="line-code">                <span class="kw">let</span> kind = <span class="kw-2">match</span> action {</span></div>
+<div class="src-line" id="586"><a class="line-no" href="#586">586</a><span class="line-code">                    <span class="constant">FILE_ACTION_ADDED</span> =&gt; <span class="type">EventKind</span>::<span class="type">Create</span>,</span></div>
+<div class="src-line" id="587"><a class="line-no" href="#587">587</a><span class="line-code">                    <span class="constant">FILE_ACTION_REMOVED</span> =&gt; <span class="type">EventKind</span>::<span class="type">Remove</span>,</span></div>
+<div class="src-line" id="588"><a class="line-no" href="#588">588</a><span class="line-code">                    <span class="constant">FILE_ACTION_MODIFIED</span> =&gt; <span class="type">EventKind</span>::<span class="type">Modify</span>,</span></div>
+<div class="src-line" id="589"><a class="line-no" href="#589">589</a><span class="line-code">                    _ =&gt; <span class="type">EventKind</span>::<span class="type">Other</span>,</span></div>
 <div class="src-line" id="590"><a class="line-no" href="#590">590</a><span class="line-code">                };</span></div>
-<div class="src-line" id="591"><a class="line-no" href="#591">591</a><span class="line-code">                sink.send(Event::new(kind, full_path));</span></div>
+<div class="src-line" id="591"><a class="line-no" href="#591">591</a><span class="line-code">                sink.<span class="fn">send</span>(<span class="type">Event</span>::<span class="fn">new</span>(kind, full_path));</span></div>
 <div class="src-line" id="592"><a class="line-no" href="#592">592</a><span class="line-code">            }</span></div>
 <div class="src-line" id="593"><a class="line-no" href="#593">593</a><span class="line-code">        }</span></div>
 <div class="src-line" id="594"><a class="line-no" href="#594">594</a><span class="line-code"></span></div>
-<div class="src-line" id="595"><a class="line-no" href="#595">595</a><span class="line-code">        <span class="kw">if</span> next_offset == <span class="number">0</span> {</span></div>
-<div class="src-line" id="596"><a class="line-no" href="#596">596</a><span class="line-code">            <span class="kw">break</span>;</span></div>
+<div class="src-line" id="595"><a class="line-no" href="#595">595</a><span class="line-code">        <span class="kw-2">if</span> next_offset == <span class="number">0</span> {</span></div>
+<div class="src-line" id="596"><a class="line-no" href="#596">596</a><span class="line-code">            <span class="kw-2">break</span>;</span></div>
 <div class="src-line" id="597"><a class="line-no" href="#597">597</a><span class="line-code">        }</span></div>
 <div class="src-line" id="598"><a class="line-no" href="#598">598</a><span class="line-code">        offset += next_offset;</span></div>
 <div class="src-line" id="599"><a class="line-no" href="#599">599</a><span class="line-code">    }</span></div>
 <div class="src-line" id="600"><a class="line-no" href="#600">600</a><span class="line-code"></span></div>
-<div class="src-line" id="601"><a class="line-no" href="#601">601</a><span class="line-code">    <span class="kw">if</span> <span class="kw">let</span> Some((old_rel, old_path)) = pending_rename_from.take() {</span></div>
-<div class="src-line" id="602"><a class="line-no" href="#602">602</a><span class="line-code">        <span class="kw">if</span> entry.matches_rel_name(old_rel.as_str()) {</span></div>
-<div class="src-line" id="603"><a class="line-no" href="#603">603</a><span class="line-code">            sink.send(Event::new(EventKind::Rename, old_path));</span></div>
+<div class="src-line" id="601"><a class="line-no" href="#601">601</a><span class="line-code">    <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>((old_rel, old_path)) = pending_rename_from.<span class="fn">take</span>() {</span></div>
+<div class="src-line" id="602"><a class="line-no" href="#602">602</a><span class="line-code">        <span class="kw-2">if</span> entry.<span class="fn">matches_rel_name</span>(old_rel.<span class="fn">as_str</span>()) {</span></div>
+<div class="src-line" id="603"><a class="line-no" href="#603">603</a><span class="line-code">            sink.<span class="fn">send</span>(<span class="type">Event</span>::<span class="fn">new</span>(<span class="type">EventKind</span>::<span class="type">Rename</span>, old_path));</span></div>
 <div class="src-line" id="604"><a class="line-no" href="#604">604</a><span class="line-code">        }</span></div>
 <div class="src-line" id="605"><a class="line-no" href="#605">605</a><span class="line-code">    }</span></div>
 <div class="src-line" id="606"><a class="line-no" href="#606">606</a><span class="line-code">}</span></div>

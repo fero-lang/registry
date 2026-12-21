@@ -29,29 +29,29 @@ camelCase, and path-segment bonuses, full Unicode fallback, multi-atom
 extended queries, and lock-free multi-threaded parallel search with
 cooperative cancellation.</p>
 <h2 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h2>
-<pre class="fero"><code><span class="kw">use</span> fuzzy::{Config, Matcher, Pattern};
+<pre class="fero"><code><span class="kw">use</span> fuzzy::{<span class="type">Config</span>, <span class="type">Matcher</span>, <span class="type">Pattern</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> matcher = Matcher::new(Config::path());
-<span class="kw">let</span> <span class="kw">mut</span> indices = Vec::new();
-<span class="kw">let</span> score = matcher.fuzzy_indices(<span class="string">&quot;src/utils/main.fr&quot;</span>, <span class="string">&quot;main&quot;</span>, &amp;<span class="kw">mut</span> indices);
-<span class="macro">assert</span>!(score.is_some());
-<span class="macro">assert_eq</span>!(indices, <span class="macro">vec</span>![<span class="number">10</span>, <span class="number">11</span>, <span class="number">12</span>, <span class="number">13</span>]);
+<span class="kw">let</span> <span class="kw">mut</span> matcher = <span class="type">Matcher</span>::<span class="fn">new</span>(<span class="type">Config</span>::<span class="fn">path</span>());
+<span class="kw">let</span> <span class="kw">mut</span> indices = <span class="type">Vec</span>::<span class="fn">new</span>();
+<span class="kw">let</span> score = matcher.<span class="fn">fuzzy_indices</span>(<span class="string">&quot;src/utils/main.fr&quot;</span>, <span class="string">&quot;main&quot;</span>, &amp;<span class="kw">mut</span> indices);
+<span class="macro">assert!</span>(score.<span class="fn">is_some</span>());
+<span class="macro">assert_eq!</span>(indices, <span class="macro">vec!</span>[<span class="number">10</span>, <span class="number">11</span>, <span class="number">12</span>, <span class="number">13</span>]);
 
 <span class="comment">// Multi-atom queries support space-separated AND, !negation, ^prefix,</span>
 <span class="comment">// suffix$, and 'substring atoms.</span>
-<span class="kw">let</span> pattern = Pattern::parse(<span class="string">&quot;src main !test&quot;</span>, Config::path().case_matching);
-<span class="macro">assert</span>!(matcher.match_pattern(<span class="string">&quot;src/utils/main.fr&quot;</span>, &amp;pattern).is_some());
-<span class="macro">assert</span>!(matcher.match_pattern(<span class="string">&quot;src/tests/main_test.fr&quot;</span>, &amp;pattern).is_none());</code></pre>
+<span class="kw">let</span> pattern = <span class="type">Pattern</span>::<span class="fn">parse</span>(<span class="string">&quot;src main !test&quot;</span>, <span class="type">Config</span>::<span class="fn">path</span>().case_matching);
+<span class="macro">assert!</span>(matcher.<span class="fn">match_pattern</span>(<span class="string">&quot;src/utils/main.fr&quot;</span>, &amp;pattern).<span class="fn">is_some</span>());
+<span class="macro">assert!</span>(matcher.<span class="fn">match_pattern</span>(<span class="string">&quot;src/tests/main_test.fr&quot;</span>, &amp;pattern).<span class="fn">is_none</span>());</code></pre>
 <h2 id="multi-threaded-matching"><a class="anchor" href="#multi-threaded-matching">§</a>Multi-Threaded Matching</h2>
 <p>For large candidate lists (4,096+ items), <a href="../fuzzy/fn.match_list.html"><code>match_list</code></a>, <a href="../fuzzy/fn.match_strings.html"><code>match_strings</code></a>,
 and <a href="../fuzzy/struct.ParallelMatcher.html"><code>ParallelMatcher</code></a> automatically fan out across CPU cores using scoped
 worker threads with per-thread scratch buffers and zero lock contention:</p>
-<pre class="fero"><code><span class="kw">use</span> fuzzy::{Config, match_list};
+<pre class="fero"><code><span class="kw">use</span> fuzzy::{<span class="type">Config</span>, match_list};
 
 <span class="kw">let</span> items = [<span class="string">&quot;src/main.fr&quot;</span>, <span class="string">&quot;src/lib.fr&quot;</span>, <span class="string">&quot;benches/fuzzy_bench.fr&quot;</span>];
-<span class="kw">let</span> hits = match_list(&amp;items, <span class="string">&quot;main&quot;</span>, Config::path(), <span class="number">10</span>);
-<span class="macro">assert_eq</span>!(hits.len(), <span class="number">1</span>);
-<span class="macro">assert_eq</span>!(hits[<span class="number">0</span>].index, <span class="number">0</span>);</code></pre>
+<span class="kw">let</span> hits = <span class="fn">match_list</span>(&amp;items, <span class="string">&quot;main&quot;</span>, <span class="type">Config</span>::<span class="fn">path</span>(), <span class="number">10</span>);
+<span class="macro">assert_eq!</span>(hits.<span class="fn">len</span>(), <span class="number">1</span>);
+<span class="macro">assert_eq!</span>(hits[<span class="number">0</span>].index, <span class="number">0</span>);</code></pre>
 </div>
 <h2 id="structs" class="section">Structs</h2>
 <dl class="items">

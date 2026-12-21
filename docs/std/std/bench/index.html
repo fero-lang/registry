@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>std::bench - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../std/index.html">std</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3 class="location">Module bench</h3>
+<ul class="block">
+<li><a href="#reexports">Re-exports</a></li>
+<li><a href="#structs">Structs</a></li>
+</ul>
+<h3><a href="../../std/index.html">In std</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Module <a href="../../std/index.html">std</a>::<span class="mod">bench</span></h1><a class="src" href="../../src/std/bench.fr.html#1">source</a></div>
+<div class="docblock"><p>Microbenchmarking support for <code>fero bench</code>.</p>
+<p>Functions marked with <code>#[bench]</code> may have signature <code>fn()</code> or
+<code>fn(&amp;mut std::bench::Bencher)</code>. Plain <code>fn()</code> benchmarks are timed
+automatically inside a default <a href="../../std/bench/struct.Bencher.html#method.iter"><code>Bencher::iter</code></a> loop; functions taking
+<code>&amp;mut Bencher</code> can perform one-time setup outside <a href="../../std/bench/struct.Bencher.html#method.iter"><code>Bencher::iter</code></a> and
+optionally report byte throughput with <a href="../../std/bench/struct.Bencher.html#method.set_bytes"><code>Bencher::set_bytes</code></a>.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero ignore"><code><span class="kw">use</span> std::bench::{<span class="type">Bencher</span>, black_box};
+
+<span class="attr">#[bench]</span>
+<span class="kw">fn</span> <span class="fn">bench_sum</span>(b: &amp;<span class="kw">mut</span> <span class="type">Bencher</span>) {
+    <span class="kw">let</span> data: <span class="type">Vec</span>&lt;<span class="type">u64</span>&gt; = (<span class="number">0</span>..<span class="number">1024</span>).<span class="fn">collect</span>();
+    b.<span class="fn">set_bytes</span>((data.<span class="fn">len</span>() * <span class="number">8</span>) <span class="kw">as</span> <span class="type">u64</span>);
+    b.<span class="fn">iter</span>(|| {
+        <span class="kw">let</span> <span class="kw">mut</span> s = <span class="number">0u64</span>;
+        <span class="kw-2">for</span> x <span class="kw-2">in</span> data.<span class="fn">iter</span>() {
+            s += *x;
+        }
+        <span class="fn">black_box</span>(s)
+    });
+}</code></pre>
+</div>
+<h2 id="reexports" class="section">Re-exports</h2>
+<ul class="reexports">
+<li><code><span class="kw">pub use</span> crate::hint::<a class="fn" href="../../std/hint/fn.black_box.html" title="fn std::std::hint::black_box">black_box</a>;</code></li>
+</ul>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Bencher.html">Bencher</a></dt><dd>Harness passed to <code>#[bench]</code> functions of type <code>fn(&amp;mut Bencher)</code>.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.9.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
+</body></html>

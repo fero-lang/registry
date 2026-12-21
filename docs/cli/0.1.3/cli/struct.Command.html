@@ -30,27 +30,27 @@ has a <a href="../cli/struct.Command.html#structfield.version">version</a>, and 
 subcommands. Settings are consuming builder methods: each takes <code>self</code>
 and returns <code>Self</code>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, ArgAction, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">ArgAction</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;myprog&quot;</span>)
-    .version(<span class="string">&quot;1.0&quot;</span>)
-    .about(<span class="string">&quot;Does great things&quot;</span>)
-    .arg(
-        Arg::new(<span class="string">&quot;verbose&quot;</span>)
-            .short(<span class="string">'v'</span>)
-            .long(<span class="string">&quot;verbose&quot;</span>)
-            .action(ArgAction::SetTrue)
-            .help(<span class="string">&quot;Say more&quot;</span>),
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;myprog&quot;</span>)
+    .<span class="fn">version</span>(<span class="string">&quot;1.0&quot;</span>)
+    .<span class="fn">about</span>(<span class="string">&quot;Does great things&quot;</span>)
+    .<span class="fn">arg</span>(
+        <span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;verbose&quot;</span>)
+            .<span class="fn">short</span>(<span class="string">'v'</span>)
+            .<span class="fn">long</span>(<span class="string">&quot;verbose&quot;</span>)
+            .<span class="fn">action</span>(<span class="type">ArgAction</span>::<span class="type">SetTrue</span>)
+            .<span class="fn">help</span>(<span class="string">&quot;Say more&quot;</span>),
     )
-    .subcommand(Command::new(<span class="string">&quot;test&quot;</span>).about(<span class="string">&quot;Runs the tests&quot;</span>));
+    .<span class="fn">subcommand</span>(<span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;test&quot;</span>).<span class="fn">about</span>(<span class="string">&quot;Runs the tests&quot;</span>));
 
-<span class="kw">let</span> m = cmd.get_matches_from([<span class="string">&quot;myprog&quot;</span>, <span class="string">&quot;-v&quot;</span>, <span class="string">&quot;test&quot;</span>]);
-<span class="macro">assert</span>!(m.get_flag(<span class="string">&quot;verbose&quot;</span>));
-<span class="macro">assert_eq</span>!(m.subcommand_name(), Some(<span class="string">&quot;test&quot;</span>));
+<span class="kw">let</span> m = cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;myprog&quot;</span>, <span class="string">&quot;-v&quot;</span>, <span class="string">&quot;test&quot;</span>]);
+<span class="macro">assert!</span>(m.<span class="fn">get_flag</span>(<span class="string">&quot;verbose&quot;</span>));
+<span class="macro">assert_eq!</span>(m.<span class="fn">subcommand_name</span>(), <span class="type">Some</span>(<span class="string">&quot;test&quot;</span>));
 
-<span class="kw">let</span> help = cmd.render_help();
-<span class="kw">let</span> lines: Vec&lt;&amp;str&gt; = help.lines().collect();
-<span class="macro">assert_eq</span>!(lines, <span class="macro">vec</span>![
+<span class="kw">let</span> help = cmd.<span class="fn">render_help</span>();
+<span class="kw">let</span> lines: <span class="type">Vec</span>&lt;&amp;<span class="type">str</span>&gt; = help.<span class="fn">lines</span>().<span class="fn">collect</span>();
+<span class="macro">assert_eq!</span>(lines, <span class="macro">vec!</span>[
         <span class="string">&quot;Does great things&quot;</span>,
         <span class="string">&quot;&quot;</span>,
         <span class="string">&quot;Usage: myprog [OPTIONS] [COMMAND]&quot;</span>,
@@ -74,86 +74,86 @@ and returns <code>Self</code>.</p>
 <a href="../cli/struct.Command.html#structfield.bin_name"><code>Command::bin_name</code></a> is set; for a subcommand it is the word that
 selects it.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::Command;
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Command</span>;
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;myprog&quot;</span>);
-<span class="macro">assert_eq</span>!(cmd.get_name(), <span class="string">&quot;myprog&quot;</span>);
-<span class="macro">assert_eq</span>!(cmd.render_usage(), <span class="string">&quot;Usage: myprog [OPTIONS]&quot;</span>);</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;myprog&quot;</span>);
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">get_name</span>(), <span class="string">&quot;myprog&quot;</span>);
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">render_usage</span>(), <span class="string">&quot;Usage: myprog [OPTIONS]&quot;</span>);</code></pre>
 </div>
 <section id="method.version" class="method"><a href="#method.version" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.version">version</a>(<span class="kw">mut</span> <span class="kw">self</span>, v: &amp;<span class="primitive">str</span>) -&gt; <span class="kw">Self</span></h4><a class="src" href="../src/cli/lib.fr.html#2209">source</a></section>
 <div class="docblock"><p>Sets the version, printed by <code>-V</code>, <code>--version</code> (which this adds) as
 <code>name version</code>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::Command;
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Command</span>;
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;myprog&quot;</span>).version(<span class="string">&quot;1.2.3&quot;</span>);
-<span class="macro">assert_eq</span>!(cmd.render_version(), <span class="string">&quot;myprog 1.2.3\n&quot;</span>);
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;myprog&quot;</span>).<span class="fn">version</span>(<span class="string">&quot;1.2.3&quot;</span>);
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">render_version</span>(), <span class="string">&quot;myprog 1.2.3</span><span class="escape">\n</span><span class="string">&quot;</span>);
 <span class="kw">let</span> err = cmd
-    .try_get_matches_from([<span class="string">&quot;myprog&quot;</span>, <span class="string">&quot;--version&quot;</span>])
-    .unwrap_err();
-<span class="macro">assert_eq</span>!(err.render(), <span class="string">&quot;myprog 1.2.3\n&quot;</span>);</code></pre>
+    .<span class="fn">try_get_matches_from</span>([<span class="string">&quot;myprog&quot;</span>, <span class="string">&quot;--version&quot;</span>])
+    .<span class="fn">unwrap_err</span>();
+<span class="macro">assert_eq!</span>(err.<span class="fn">render</span>(), <span class="string">&quot;myprog 1.2.3</span><span class="escape">\n</span><span class="string">&quot;</span>);</code></pre>
 </div>
 <section id="method.about" class="method"><a href="#method.about" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.about">about</a>(<span class="kw">mut</span> <span class="kw">self</span>, s: &amp;<span class="primitive">str</span>) -&gt; <span class="kw">Self</span></h4><a class="src" href="../src/cli/lib.fr.html#2226">source</a></section>
 <div class="docblock"><p>Sets the description shown at the top of the help, and next to a
 subcommand's name in its parent's help.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::Command;
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Command</span>;
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;myprog&quot;</span>).about(<span class="string">&quot;Does really amazing things&quot;</span>);
-<span class="macro">assert</span>!(cmd.render_help()
-        .starts_with(<span class="string">&quot;Does really amazing things\n\nUsage: myprog&quot;</span>));</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;myprog&quot;</span>).<span class="fn">about</span>(<span class="string">&quot;Does really amazing things&quot;</span>);
+<span class="macro">assert!</span>(cmd.<span class="fn">render_help</span>()
+        .<span class="fn">starts_with</span>(<span class="string">&quot;Does really amazing things</span><span class="escape">\n\n</span><span class="string">Usage: myprog&quot;</span>));</code></pre>
 </div>
 <section id="method.long_about" class="method"><a href="#method.long_about" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.long_about">long_about</a>(<span class="kw">mut</span> <span class="kw">self</span>, s: &amp;<span class="primitive">str</span>) -&gt; <span class="kw">Self</span></h4><a class="src" href="../src/cli/lib.fr.html#2246">source</a></section>
 <div class="docblock"><p>Sets a longer description for the top of the help, in place of
 <a href="../cli/struct.Command.html#structfield.about"><code>Command::about</code></a> (which is still shown in a parent's list of
 subcommands).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::Command;
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Command</span>;
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;myprog&quot;</span>)
-    .about(<span class="string">&quot;Does things&quot;</span>)
-    .long_about(<span class="string">&quot;Does things.\n\nAll of them, in order.&quot;</span>);
-<span class="macro">assert</span>!(cmd.render_help()
-        .starts_with(<span class="string">&quot;Does things.\n\nAll of them, in order.\n\nUsage:&quot;</span>));</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;myprog&quot;</span>)
+    .<span class="fn">about</span>(<span class="string">&quot;Does things&quot;</span>)
+    .<span class="fn">long_about</span>(<span class="string">&quot;Does things.</span><span class="escape">\n\n</span><span class="string">All of them, in order.&quot;</span>);
+<span class="macro">assert!</span>(cmd.<span class="fn">render_help</span>()
+        .<span class="fn">starts_with</span>(<span class="string">&quot;Does things.</span><span class="escape">\n\n</span><span class="string">All of them, in order.</span><span class="escape">\n\n</span><span class="string">Usage:&quot;</span>));</code></pre>
 </div>
 <section id="method.author" class="method"><a href="#method.author" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.author">author</a>(<span class="kw">mut</span> <span class="kw">self</span>, s: &amp;<span class="primitive">str</span>) -&gt; <span class="kw">Self</span></h4><a class="src" href="../src/cli/lib.fr.html#2262">source</a></section>
 <div class="docblock"><p>Sets the author metadata on the command; the default help does not
 show it.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::Command;
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Command</span>;
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;myprog&quot;</span>).author(<span class="string">&quot;Ann &lt;ann@example.com&gt;&quot;</span>);
-<span class="macro">assert</span>!(!cmd.render_help().contains(<span class="string">&quot;Ann&quot;</span>));</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;myprog&quot;</span>).<span class="fn">author</span>(<span class="string">&quot;Ann &lt;ann@example.com&gt;&quot;</span>);
+<span class="macro">assert!</span>(!cmd.<span class="fn">render_help</span>().<span class="fn">contains</span>(<span class="string">&quot;Ann&quot;</span>));</code></pre>
 </div>
 <section id="method.after_help" class="method"><a href="#method.after_help" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.after_help">after_help</a>(<span class="kw">mut</span> <span class="kw">self</span>, s: &amp;<span class="primitive">str</span>) -&gt; <span class="kw">Self</span></h4><a class="src" href="../src/cli/lib.fr.html#2278">source</a></section>
 <div class="docblock"><p>Sets text printed after the help (examples, links, notes).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::Command;
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Command</span>;
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;myprog&quot;</span>).after_help(<span class="string">&quot;See https://example.com for more.&quot;</span>);
-<span class="macro">assert</span>!(cmd.render_help()
-        .ends_with(<span class="string">&quot;\nSee https://example.com for more.\n&quot;</span>));</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;myprog&quot;</span>).<span class="fn">after_help</span>(<span class="string">&quot;See https://example.com for more.&quot;</span>);
+<span class="macro">assert!</span>(cmd.<span class="fn">render_help</span>()
+        .<span class="fn">ends_with</span>(<span class="string">&quot;</span><span class="escape">\n</span><span class="string">See https://example.com for more.</span><span class="escape">\n</span><span class="string">&quot;</span>));</code></pre>
 </div>
 <section id="method.bin_name" class="method"><a href="#method.bin_name" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.bin_name">bin_name</a>(<span class="kw">mut</span> <span class="kw">self</span>, s: &amp;<span class="primitive">str</span>) -&gt; <span class="kw">Self</span></h4><a class="src" href="../src/cli/lib.fr.html#2297">source</a></section>
 <div class="docblock"><p>Sets the program's name as shown in the usage and help, in place of
 the command's name.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;tool&quot;</span>)
-    .bin_name(<span class="string">&quot;my-tool&quot;</span>)
-    .arg(Arg::new(<span class="string">&quot;x&quot;</span>).required(<span class="kw-2">true</span>));
-<span class="kw">let</span> err = cmd.try_get_matches_from([<span class="string">&quot;my-tool&quot;</span>]).unwrap_err();
-<span class="macro">assert</span>!(err.render().contains(<span class="string">&quot;Usage: my-tool &lt;x&gt;&quot;</span>));</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;tool&quot;</span>)
+    .<span class="fn">bin_name</span>(<span class="string">&quot;my-tool&quot;</span>)
+    .<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;x&quot;</span>).<span class="fn">required</span>(<span class="constant">true</span>));
+<span class="kw">let</span> err = cmd.<span class="fn">try_get_matches_from</span>([<span class="string">&quot;my-tool&quot;</span>]).<span class="fn">unwrap_err</span>();
+<span class="macro">assert!</span>(err.<span class="fn">render</span>().<span class="fn">contains</span>(<span class="string">&quot;Usage: my-tool &lt;x&gt;&quot;</span>));</code></pre>
 </div>
 <section id="method.arg" class="method"><a href="#method.arg" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.arg">arg</a>&lt;A: <a class="trait" href="../../../std/std/convert/trait.Into.html" title="trait std::std::convert::Into">Into</a>&lt;<a class="struct" href="../cli/struct.Arg.html" title="struct cli::cli::Arg">Arg</a>&gt;&gt;(<span class="kw">mut</span> <span class="kw">self</span>, a: A) -&gt; <span class="kw">Self</span></h4><a class="src" href="../src/cli/lib.fr.html#2313">source</a></section>
 <div class="docblock"><p>Adds an argument.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;myprog&quot;</span>).arg(Arg::new(<span class="string">&quot;config&quot;</span>).short(<span class="string">'c'</span>).long(<span class="string">&quot;config&quot;</span>));
-<span class="kw">let</span> m = cmd.get_matches_from([<span class="string">&quot;myprog&quot;</span>, <span class="string">&quot;-c&quot;</span>, <span class="string">&quot;a.toml&quot;</span>]);
-<span class="macro">assert_eq</span>!(m.get_one::&lt;String&gt;(<span class="string">&quot;config&quot;</span>), Some(<span class="string">&quot;a.toml&quot;</span>.to_string()));</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;myprog&quot;</span>).<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;config&quot;</span>).<span class="fn">short</span>(<span class="string">'c'</span>).<span class="fn">long</span>(<span class="string">&quot;config&quot;</span>));
+<span class="kw">let</span> m = cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;myprog&quot;</span>, <span class="string">&quot;-c&quot;</span>, <span class="string">&quot;a.toml&quot;</span>]);
+<span class="macro">assert_eq!</span>(m.get_one::&lt;<span class="type">String</span>&gt;(<span class="string">&quot;config&quot;</span>), <span class="type">Some</span>(<span class="string">&quot;a.toml&quot;</span>.<span class="fn">to_string</span>()));</code></pre>
 </div>
 <section id="method.args" class="method"><a href="#method.args" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.args">args</a>&lt;I&gt;(<span class="kw">mut</span> <span class="kw">self</span>, xs: I) -&gt; <span class="kw">Self</span>
 <span class="where">where
@@ -161,11 +161,11 @@ the command's name.</p>
     I::Item: <a class="trait" href="../../../std/std/convert/trait.Into.html" title="trait std::std::convert::Into">Into</a>&lt;<a class="struct" href="../cli/struct.Arg.html" title="struct cli::cli::Arg">Arg</a>&gt;</span></h4><a class="src" href="../src/cli/lib.fr.html#2329">source</a></section>
 <div class="docblock"><p>Adds several arguments.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;myprog&quot;</span>).args([Arg::new(<span class="string">&quot;input&quot;</span>), Arg::new(<span class="string">&quot;output&quot;</span>)]);
-<span class="kw">let</span> m = cmd.get_matches_from([<span class="string">&quot;myprog&quot;</span>, <span class="string">&quot;in.txt&quot;</span>, <span class="string">&quot;out.txt&quot;</span>]);
-<span class="macro">assert_eq</span>!(m.get_one::&lt;String&gt;(<span class="string">&quot;output&quot;</span>), Some(<span class="string">&quot;out.txt&quot;</span>.to_string()));</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;myprog&quot;</span>).<span class="fn">args</span>([<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;input&quot;</span>), <span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;output&quot;</span>)]);
+<span class="kw">let</span> m = cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;myprog&quot;</span>, <span class="string">&quot;in.txt&quot;</span>, <span class="string">&quot;out.txt&quot;</span>]);
+<span class="macro">assert_eq!</span>(m.get_one::&lt;<span class="type">String</span>&gt;(<span class="string">&quot;output&quot;</span>), <span class="type">Some</span>(<span class="string">&quot;out.txt&quot;</span>.<span class="fn">to_string</span>()));</code></pre>
 </div>
 <section id="method.subcommand" class="method"><a href="#method.subcommand" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.subcommand">subcommand</a>&lt;S: <a class="trait" href="../../../std/std/convert/trait.Into.html" title="trait std::std::convert::Into">Into</a>&lt;<a class="struct" href="../cli/struct.Command.html" title="struct cli::cli::Command">Command</a>&gt;&gt;(<span class="kw">mut</span> <span class="kw">self</span>, s: S) -&gt; <span class="kw">Self</span></h4><a class="src" href="../src/cli/lib.fr.html#2360">source</a></section>
 <div class="docblock"><p>Adds a subcommand: a command of its own, selected by its name on
@@ -173,16 +173,16 @@ the command line, with its own arguments and help.</p>
 <p>The arguments of the parent come before the subcommand's name;
 everything after it is the subcommand's.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;git&quot;</span>).subcommand(
-    Command::new(<span class="string">&quot;config&quot;</span>)
-        .about(<span class="string">&quot;Controls configuration&quot;</span>)
-        .arg(Arg::new(<span class="string">&quot;key&quot;</span>)),
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;git&quot;</span>).<span class="fn">subcommand</span>(
+    <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;config&quot;</span>)
+        .<span class="fn">about</span>(<span class="string">&quot;Controls configuration&quot;</span>)
+        .<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;key&quot;</span>)),
 );
-<span class="kw">let</span> m = cmd.get_matches_from([<span class="string">&quot;git&quot;</span>, <span class="string">&quot;config&quot;</span>, <span class="string">&quot;user.name&quot;</span>]);
-<span class="kw">let</span> sub = m.subcommand_matches(<span class="string">&quot;config&quot;</span>).unwrap();
-<span class="macro">assert_eq</span>!(sub.get_one::&lt;String&gt;(<span class="string">&quot;key&quot;</span>), Some(<span class="string">&quot;user.name&quot;</span>.to_string()));</code></pre>
+<span class="kw">let</span> m = cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;git&quot;</span>, <span class="string">&quot;config&quot;</span>, <span class="string">&quot;user.name&quot;</span>]);
+<span class="kw">let</span> sub = m.<span class="fn">subcommand_matches</span>(<span class="string">&quot;config&quot;</span>).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(sub.get_one::&lt;<span class="type">String</span>&gt;(<span class="string">&quot;key&quot;</span>), <span class="type">Some</span>(<span class="string">&quot;user.name&quot;</span>.<span class="fn">to_string</span>()));</code></pre>
 </div>
 <section id="method.subcommands" class="method"><a href="#method.subcommands" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.subcommands">subcommands</a>&lt;I&gt;(<span class="kw">mut</span> <span class="kw">self</span>, xs: I) -&gt; <span class="kw">Self</span>
 <span class="where">where
@@ -190,10 +190,10 @@ everything after it is the subcommand's.</p>
     I::Item: <a class="trait" href="../../../std/std/convert/trait.Into.html" title="trait std::std::convert::Into">Into</a>&lt;<a class="struct" href="../cli/struct.Command.html" title="struct cli::cli::Command">Command</a>&gt;</span></h4><a class="src" href="../src/cli/lib.fr.html#2375">source</a></section>
 <div class="docblock"><p>Adds several subcommands.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::Command;
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Command</span>;
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;git&quot;</span>).subcommands([Command::new(<span class="string">&quot;fetch&quot;</span>), Command::new(<span class="string">&quot;push&quot;</span>)]);
-<span class="macro">assert_eq</span>!(cmd.get_matches_from([<span class="string">&quot;git&quot;</span>, <span class="string">&quot;push&quot;</span>]).subcommand_name(), Some(<span class="string">&quot;push&quot;</span>));</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;git&quot;</span>).<span class="fn">subcommands</span>([<span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;fetch&quot;</span>), <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;push&quot;</span>)]);
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;git&quot;</span>, <span class="string">&quot;push&quot;</span>]).<span class="fn">subcommand_name</span>(), <span class="type">Some</span>(<span class="string">&quot;push&quot;</span>));</code></pre>
 </div>
 <section id="method.arg_required_else_help" class="method"><a href="#method.arg_required_else_help" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.arg_required_else_help">arg_required_else_help</a>(<span class="kw">mut</span> <span class="kw">self</span>, yes: <span class="primitive">bool</span>) -&gt; <span class="kw">Self</span></h4><a class="src" href="../src/cli/lib.fr.html#2406">source</a></section>
 <div class="docblock"><p>Shows the help, instead of an error, when no arguments at all are
@@ -202,94 +202,94 @@ given.</p>
 <a href="../cli/enum.ErrorKind.html#variant.DisplayHelpOnMissingArgumentOrSubcommand"><code>ErrorKind::DisplayHelpOnMissingArgumentOrSubcommand</code></a>, with the
 help as its text (and exit code 2).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command, ErrorKind};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>, <span class="type">ErrorKind</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;myprog&quot;</span>)
-    .arg(Arg::new(<span class="string">&quot;file&quot;</span>).required(<span class="kw-2">true</span>))
-    .arg_required_else_help(<span class="kw-2">true</span>);
-<span class="kw">let</span> err = cmd.try_get_matches_from([<span class="string">&quot;myprog&quot;</span>]).unwrap_err();
-<span class="macro">assert_eq</span>!(err.kind(), ErrorKind::DisplayHelpOnMissingArgumentOrSubcommand);
-<span class="macro">assert</span>!(err.render().starts_with(<span class="string">&quot;Usage: myprog [OPTIONS] &lt;file&gt;&quot;</span>));
-<span class="macro">assert_eq</span>!(err.exit_code(), <span class="number">2</span>);</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;myprog&quot;</span>)
+    .<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;file&quot;</span>).<span class="fn">required</span>(<span class="constant">true</span>))
+    .<span class="fn">arg_required_else_help</span>(<span class="constant">true</span>);
+<span class="kw">let</span> err = cmd.<span class="fn">try_get_matches_from</span>([<span class="string">&quot;myprog&quot;</span>]).<span class="fn">unwrap_err</span>();
+<span class="macro">assert_eq!</span>(err.<span class="fn">kind</span>(), <span class="type">ErrorKind</span>::<span class="type">DisplayHelpOnMissingArgumentOrSubcommand</span>);
+<span class="macro">assert!</span>(err.<span class="fn">render</span>().<span class="fn">starts_with</span>(<span class="string">&quot;Usage: myprog [OPTIONS] &lt;file&gt;&quot;</span>));
+<span class="macro">assert_eq!</span>(err.<span class="fn">exit_code</span>(), <span class="number">2</span>);</code></pre>
 </div>
 <section id="method.subcommand_required" class="method"><a href="#method.subcommand_required" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.subcommand_required">subcommand_required</a>(<span class="kw">mut</span> <span class="kw">self</span>, yes: <span class="primitive">bool</span>) -&gt; <span class="kw">Self</span></h4><a class="src" href="../src/cli/lib.fr.html#2427">source</a></section>
 <div class="docblock"><p>Makes giving no subcommand an <a href="../cli/enum.ErrorKind.html#variant.MissingSubcommand"><code>ErrorKind::MissingSubcommand</code></a>
 error.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Command, ErrorKind};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Command</span>, <span class="type">ErrorKind</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;myprog&quot;</span>)
-    .subcommand(Command::new(<span class="string">&quot;test&quot;</span>))
-    .subcommand_required(<span class="kw-2">true</span>);
-<span class="kw">let</span> err = cmd.try_get_matches_from([<span class="string">&quot;myprog&quot;</span>]).unwrap_err();
-<span class="macro">assert_eq</span>!(err.kind(), ErrorKind::MissingSubcommand);
-<span class="macro">assert</span>!(err.render()
-        .starts_with(<span class="string">&quot;error: 'myprog' requires a subcommand but one was not provided\n&quot;</span>));</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;myprog&quot;</span>)
+    .<span class="fn">subcommand</span>(<span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;test&quot;</span>))
+    .<span class="fn">subcommand_required</span>(<span class="constant">true</span>);
+<span class="kw">let</span> err = cmd.<span class="fn">try_get_matches_from</span>([<span class="string">&quot;myprog&quot;</span>]).<span class="fn">unwrap_err</span>();
+<span class="macro">assert_eq!</span>(err.<span class="fn">kind</span>(), <span class="type">ErrorKind</span>::<span class="type">MissingSubcommand</span>);
+<span class="macro">assert!</span>(err.<span class="fn">render</span>()
+        .<span class="fn">starts_with</span>(<span class="string">&quot;error: 'myprog' requires a subcommand but one was not provided</span><span class="escape">\n</span><span class="string">&quot;</span>));</code></pre>
 </div>
 <section id="method.disable_help_flag" class="method"><a href="#method.disable_help_flag" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.disable_help_flag">disable_help_flag</a>(<span class="kw">mut</span> <span class="kw">self</span>, yes: <span class="primitive">bool</span>) -&gt; <span class="kw">Self</span></h4><a class="src" href="../src/cli/lib.fr.html#2443">source</a></section>
 <div class="docblock"><p>Leaves out the generated <code>-h</code>, <code>--help</code> flag.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Command, ErrorKind};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Command</span>, <span class="type">ErrorKind</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;myprog&quot;</span>).disable_help_flag(<span class="kw-2">true</span>);
-<span class="kw">let</span> err = cmd.try_get_matches_from([<span class="string">&quot;myprog&quot;</span>, <span class="string">&quot;--help&quot;</span>]).unwrap_err();
-<span class="macro">assert_eq</span>!(err.kind(), ErrorKind::UnknownArgument);</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;myprog&quot;</span>).<span class="fn">disable_help_flag</span>(<span class="constant">true</span>);
+<span class="kw">let</span> err = cmd.<span class="fn">try_get_matches_from</span>([<span class="string">&quot;myprog&quot;</span>, <span class="string">&quot;--help&quot;</span>]).<span class="fn">unwrap_err</span>();
+<span class="macro">assert_eq!</span>(err.<span class="fn">kind</span>(), <span class="type">ErrorKind</span>::<span class="type">UnknownArgument</span>);</code></pre>
 </div>
 <section id="method.disable_version_flag" class="method"><a href="#method.disable_version_flag" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.disable_version_flag">disable_version_flag</a>(<span class="kw">mut</span> <span class="kw">self</span>, yes: <span class="primitive">bool</span>) -&gt; <span class="kw">Self</span></h4><a class="src" href="../src/cli/lib.fr.html#2461">source</a></section>
 <div class="docblock"><p>Leaves out the generated <code>-V</code>, <code>--version</code> flag.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Command, ErrorKind};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Command</span>, <span class="type">ErrorKind</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;myprog&quot;</span>)
-    .version(<span class="string">&quot;1.0&quot;</span>)
-    .disable_version_flag(<span class="kw-2">true</span>);
-<span class="kw">let</span> err = cmd.try_get_matches_from([<span class="string">&quot;myprog&quot;</span>, <span class="string">&quot;-V&quot;</span>]).unwrap_err();
-<span class="macro">assert_eq</span>!(err.kind(), ErrorKind::UnknownArgument);</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;myprog&quot;</span>)
+    .<span class="fn">version</span>(<span class="string">&quot;1.0&quot;</span>)
+    .<span class="fn">disable_version_flag</span>(<span class="constant">true</span>);
+<span class="kw">let</span> err = cmd.<span class="fn">try_get_matches_from</span>([<span class="string">&quot;myprog&quot;</span>, <span class="string">&quot;-V&quot;</span>]).<span class="fn">unwrap_err</span>();
+<span class="macro">assert_eq!</span>(err.<span class="fn">kind</span>(), <span class="type">ErrorKind</span>::<span class="type">UnknownArgument</span>);</code></pre>
 </div>
 <section id="method.hide" class="method"><a href="#method.hide" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.hide">hide</a>(<span class="kw">mut</span> <span class="kw">self</span>, yes: <span class="primitive">bool</span>) -&gt; <span class="kw">Self</span></h4><a class="src" href="../src/cli/lib.fr.html#2479">source</a></section>
 <div class="docblock"><p>Hides a subcommand from its parent's help; it is still accepted.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::Command;
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Command</span>;
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;myprog&quot;</span>)
-    .subcommand(Command::new(<span class="string">&quot;run&quot;</span>))
-    .subcommand(Command::new(<span class="string">&quot;debug&quot;</span>).hide(<span class="kw-2">true</span>));
-<span class="macro">assert</span>!(!cmd.render_help().contains(<span class="string">&quot;debug&quot;</span>));
-<span class="macro">assert_eq</span>!(cmd.get_matches_from([<span class="string">&quot;myprog&quot;</span>, <span class="string">&quot;debug&quot;</span>]).subcommand_name(), Some(<span class="string">&quot;debug&quot;</span>));</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;myprog&quot;</span>)
+    .<span class="fn">subcommand</span>(<span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;run&quot;</span>))
+    .<span class="fn">subcommand</span>(<span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;debug&quot;</span>).<span class="fn">hide</span>(<span class="constant">true</span>));
+<span class="macro">assert!</span>(!cmd.<span class="fn">render_help</span>().<span class="fn">contains</span>(<span class="string">&quot;debug&quot;</span>));
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;myprog&quot;</span>, <span class="string">&quot;debug&quot;</span>]).<span class="fn">subcommand_name</span>(), <span class="type">Some</span>(<span class="string">&quot;debug&quot;</span>));</code></pre>
 </div>
 <section id="method.trailing_var_arg" class="method"><a href="#method.trailing_var_arg" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.trailing_var_arg">trailing_var_arg</a>(<span class="kw">mut</span> <span class="kw">self</span>, yes: <span class="primitive">bool</span>) -&gt; <span class="kw">Self</span></h4><a class="src" href="../src/cli/lib.fr.html#2501">source</a></section>
 <div class="docblock"><p>Makes the last positional, if it takes several values, take
 everything after its first value, options included.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, ArgAction, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">ArgAction</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;exec&quot;</span>)
-    .arg(Arg::new(<span class="string">&quot;verbose&quot;</span>).short(<span class="string">'v'</span>).action(ArgAction::SetTrue))
-    .arg(Arg::new(<span class="string">&quot;cmd&quot;</span>).num_args(<span class="number">1</span>..))
-    .trailing_var_arg(<span class="kw-2">true</span>);
-<span class="kw">let</span> m = cmd.get_matches_from([<span class="string">&quot;exec&quot;</span>, <span class="string">&quot;-v&quot;</span>, <span class="string">&quot;ls&quot;</span>, <span class="string">&quot;-l&quot;</span>, <span class="string">&quot;-a&quot;</span>]);
-<span class="macro">assert</span>!(m.get_flag(<span class="string">&quot;verbose&quot;</span>));
-<span class="kw">let</span> argv: Vec&lt;String&gt; = m.get_many(<span class="string">&quot;cmd&quot;</span>).unwrap().collect();
-<span class="macro">assert_eq</span>!(argv, <span class="macro">vec</span>![<span class="string">&quot;ls&quot;</span>.to_string(), <span class="string">&quot;-l&quot;</span>.to_string(), <span class="string">&quot;-a&quot;</span>.to_string()]);</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;exec&quot;</span>)
+    .<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;verbose&quot;</span>).<span class="fn">short</span>(<span class="string">'v'</span>).<span class="fn">action</span>(<span class="type">ArgAction</span>::<span class="type">SetTrue</span>))
+    .<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;cmd&quot;</span>).<span class="fn">num_args</span>(<span class="number">1</span>..))
+    .<span class="fn">trailing_var_arg</span>(<span class="constant">true</span>);
+<span class="kw">let</span> m = cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;exec&quot;</span>, <span class="string">&quot;-v&quot;</span>, <span class="string">&quot;ls&quot;</span>, <span class="string">&quot;-l&quot;</span>, <span class="string">&quot;-a&quot;</span>]);
+<span class="macro">assert!</span>(m.<span class="fn">get_flag</span>(<span class="string">&quot;verbose&quot;</span>));
+<span class="kw">let</span> argv: <span class="type">Vec</span>&lt;<span class="type">String</span>&gt; = m.<span class="fn">get_many</span>(<span class="string">&quot;cmd&quot;</span>).<span class="fn">unwrap</span>().<span class="fn">collect</span>();
+<span class="macro">assert_eq!</span>(argv, <span class="macro">vec!</span>[<span class="string">&quot;ls&quot;</span>.<span class="fn">to_string</span>(), <span class="string">&quot;-l&quot;</span>.<span class="fn">to_string</span>(), <span class="string">&quot;-a&quot;</span>.<span class="fn">to_string</span>()]);</code></pre>
 </div>
 <section id="method.get_name" class="method"><a href="#method.get_name" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_name">get_name</a>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="primitive">str</span></h4><a class="src" href="../src/cli/lib.fr.html#2515">source</a></section>
 <div class="docblock"><p>Returns the command's name.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::Command;
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Command</span>;
 
-<span class="macro">assert_eq</span>!(Command::new(<span class="string">&quot;myprog&quot;</span>).get_name(), <span class="string">&quot;myprog&quot;</span>);</code></pre>
+<span class="macro">assert_eq!</span>(<span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;myprog&quot;</span>).<span class="fn">get_name</span>(), <span class="string">&quot;myprog&quot;</span>);</code></pre>
 </div>
 <section id="method.get_matches" class="method"><a href="#method.get_matches" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_matches">get_matches</a>(&amp;<span class="kw">self</span>) -&gt; <a class="struct" href="../cli/struct.ArgMatches.html" title="struct cli::cli::ArgMatches">ArgMatches</a></h4><a class="src" href="../src/cli/lib.fr.html#2534">source</a></section>
 <div class="docblock"><p>Parses the program's arguments (<a href="../../../std/std/env/fn.args.html"><code>std::env::args</code></a>).</p>
 <p>On an error, or for <code>--help</code> or <code>--version</code>, it prints the text
 and exits (see <a href="../cli/struct.Error.html#method.exit"><code>Error::exit</code></a>).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> m = Command::new(<span class="string">&quot;myprog&quot;</span>)
-    .arg(Arg::new(<span class="string">&quot;file&quot;</span>).required(<span class="kw-2">true</span>))
-    .get_matches();
-<span class="kw">let</span> _file: String = m.get_one(<span class="string">&quot;file&quot;</span>).unwrap();</code></pre>
+<span class="kw">let</span> m = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;myprog&quot;</span>)
+    .<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;file&quot;</span>).<span class="fn">required</span>(<span class="constant">true</span>))
+    .<span class="fn">get_matches</span>();
+<span class="kw">let</span> _file: <span class="type">String</span> = m.<span class="fn">get_one</span>(<span class="string">&quot;file&quot;</span>).<span class="fn">unwrap</span>();</code></pre>
 </div>
 <section id="method.get_matches_from" class="method"><a href="#method.get_matches_from" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_matches_from">get_matches_from</a>&lt;I, T&gt;(&amp;<span class="kw">self</span>, args: I) -&gt; <a class="struct" href="../cli/struct.ArgMatches.html" title="struct cli::cli::ArgMatches">ArgMatches</a>
 <span class="where">where
@@ -300,11 +300,11 @@ name (as in <code>argv</code>, and ignored).</p>
 <p>On an error, or for <code>--help</code> or <code>--version</code>, it prints the text
 and exits (see <a href="../cli/struct.Error.html#method.exit"><code>Error::exit</code></a>).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;myprog&quot;</span>).arg(Arg::new(<span class="string">&quot;file&quot;</span>));
-<span class="kw">let</span> m = cmd.get_matches_from([<span class="string">&quot;myprog&quot;</span>, <span class="string">&quot;a.txt&quot;</span>]);
-<span class="macro">assert_eq</span>!(m.get_one::&lt;String&gt;(<span class="string">&quot;file&quot;</span>), Some(<span class="string">&quot;a.txt&quot;</span>.to_string()));</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;myprog&quot;</span>).<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;file&quot;</span>));
+<span class="kw">let</span> m = cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;myprog&quot;</span>, <span class="string">&quot;a.txt&quot;</span>]);
+<span class="macro">assert_eq!</span>(m.get_one::&lt;<span class="type">String</span>&gt;(<span class="string">&quot;file&quot;</span>), <span class="type">Some</span>(<span class="string">&quot;a.txt&quot;</span>.<span class="fn">to_string</span>()));</code></pre>
 </div>
 <section id="method.try_get_matches" class="method"><a href="#method.try_get_matches" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.try_get_matches">try_get_matches</a>(&amp;<span class="kw">self</span>) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<a class="struct" href="../cli/struct.ArgMatches.html" title="struct cli::cli::ArgMatches">ArgMatches</a>, <a class="struct" href="../cli/struct.Error.html" title="struct cli::cli::Error">Error</a>&gt;</h4><a class="src" href="../src/cli/lib.fr.html#2585">source</a></section>
 <div class="docblock"><p>Parses the program's arguments (<a href="../../../std/std/env/fn.args.html"><code>std::env::args</code></a>), returning an
@@ -313,14 +313,14 @@ error instead of exiting.</p>
 <p>Returns an <a href="../cli/struct.Error.html"><code>Error</code></a> for arguments that do not parse, and for
 <code>--help</code> and <code>--version</code> (see <a href="../cli/struct.Command.html#method.try_get_matches_from"><code>Command::try_get_matches_from</code></a>).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> _m = <span class="kw">match</span> Command::new(<span class="string">&quot;myprog&quot;</span>)
-    .arg(Arg::new(<span class="string">&quot;file&quot;</span>))
-    .try_get_matches()
+<span class="kw">let</span> _m = <span class="kw-2">match</span> <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;myprog&quot;</span>)
+    .<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;file&quot;</span>))
+    .<span class="fn">try_get_matches</span>()
 {
-    Ok(m) =&gt; m,
-    Err(e) =&gt; e.exit(),
+    <span class="type">Ok</span>(m) =&gt; m,
+    <span class="type">Err</span>(e) =&gt; e.<span class="fn">exit</span>(),
 };</code></pre>
 </div>
 <section id="method.try_get_matches_from" class="method"><a href="#method.try_get_matches_from" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.try_get_matches_from">try_get_matches_from</a>&lt;I, T&gt;(&amp;<span class="kw">self</span>, args: I) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<a class="struct" href="../cli/struct.ArgMatches.html" title="struct cli::cli::ArgMatches">ArgMatches</a>, <a class="struct" href="../cli/struct.Error.html" title="struct cli::cli::Error">Error</a>&gt;
@@ -334,34 +334,34 @@ error instead of exiting.</p>
 <code>--version</code> are errors too, of kinds <a href="../cli/enum.ErrorKind.html#variant.DisplayHelp"><code>ErrorKind::DisplayHelp</code></a> and
 <a href="../cli/enum.ErrorKind.html#variant.DisplayVersion"><code>ErrorKind::DisplayVersion</code></a>, whose text is the help or version.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command, ErrorKind};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>, <span class="type">ErrorKind</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;myprog&quot;</span>).arg(Arg::new(<span class="string">&quot;n&quot;</span>).long(<span class="string">&quot;n&quot;</span>));
-<span class="kw">let</span> m = cmd.try_get_matches_from([<span class="string">&quot;myprog&quot;</span>, <span class="string">&quot;--n&quot;</span>, <span class="string">&quot;3&quot;</span>]).unwrap();
-<span class="macro">assert_eq</span>!(m.get_one::&lt;i32&gt;(<span class="string">&quot;n&quot;</span>), Some(<span class="number">3</span>));
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;myprog&quot;</span>).<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;n&quot;</span>).<span class="fn">long</span>(<span class="string">&quot;n&quot;</span>));
+<span class="kw">let</span> m = cmd.<span class="fn">try_get_matches_from</span>([<span class="string">&quot;myprog&quot;</span>, <span class="string">&quot;--n&quot;</span>, <span class="string">&quot;3&quot;</span>]).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(m.get_one::&lt;<span class="type">i32</span>&gt;(<span class="string">&quot;n&quot;</span>), <span class="type">Some</span>(<span class="number">3</span>));
 
-<span class="kw">let</span> err = cmd.try_get_matches_from([<span class="string">&quot;myprog&quot;</span>, <span class="string">&quot;--help&quot;</span>]).unwrap_err();
-<span class="macro">assert_eq</span>!(err.kind(), ErrorKind::DisplayHelp);
-<span class="macro">assert</span>!(err.render().starts_with(<span class="string">&quot;Usage: myprog [OPTIONS]&quot;</span>));</code></pre>
+<span class="kw">let</span> err = cmd.<span class="fn">try_get_matches_from</span>([<span class="string">&quot;myprog&quot;</span>, <span class="string">&quot;--help&quot;</span>]).<span class="fn">unwrap_err</span>();
+<span class="macro">assert_eq!</span>(err.<span class="fn">kind</span>(), <span class="type">ErrorKind</span>::<span class="type">DisplayHelp</span>);
+<span class="macro">assert!</span>(err.<span class="fn">render</span>().<span class="fn">starts_with</span>(<span class="string">&quot;Usage: myprog [OPTIONS]&quot;</span>));</code></pre>
 </div>
 <section id="method.render_help" class="method"><a href="#method.render_help" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.render_help">render_help</a>(&amp;<span class="kw">self</span>) -&gt; <a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a></h4><a class="src" href="../src/cli/lib.fr.html#2666">source</a></section>
 <div class="docblock"><p>Returns the help text, as <code>--help</code> prints it.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;myprog&quot;</span>)
-    .about(<span class="string">&quot;Counts lines&quot;</span>)
-    .arg(Arg::new(<span class="string">&quot;file&quot;</span>).required(<span class="kw-2">true</span>).help(<span class="string">&quot;The input file&quot;</span>))
-    .arg(
-        Arg::new(<span class="string">&quot;max&quot;</span>)
-            .short(<span class="string">'m'</span>)
-            .long(<span class="string">&quot;max&quot;</span>)
-            .default_value(<span class="string">&quot;10&quot;</span>)
-            .help(<span class="string">&quot;Stop after this many&quot;</span>),
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;myprog&quot;</span>)
+    .<span class="fn">about</span>(<span class="string">&quot;Counts lines&quot;</span>)
+    .<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;file&quot;</span>).<span class="fn">required</span>(<span class="constant">true</span>).<span class="fn">help</span>(<span class="string">&quot;The input file&quot;</span>))
+    .<span class="fn">arg</span>(
+        <span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;max&quot;</span>)
+            .<span class="fn">short</span>(<span class="string">'m'</span>)
+            .<span class="fn">long</span>(<span class="string">&quot;max&quot;</span>)
+            .<span class="fn">default_value</span>(<span class="string">&quot;10&quot;</span>)
+            .<span class="fn">help</span>(<span class="string">&quot;Stop after this many&quot;</span>),
     );
-<span class="kw">let</span> help = cmd.render_help();
-<span class="kw">let</span> lines: Vec&lt;&amp;str&gt; = help.lines().collect();
-<span class="macro">assert_eq</span>!(lines, <span class="macro">vec</span>![
+<span class="kw">let</span> help = cmd.<span class="fn">render_help</span>();
+<span class="kw">let</span> lines: <span class="type">Vec</span>&lt;&amp;<span class="type">str</span>&gt; = help.<span class="fn">lines</span>().<span class="fn">collect</span>();
+<span class="macro">assert_eq!</span>(lines, <span class="macro">vec!</span>[
         <span class="string">&quot;Counts lines&quot;</span>,
         <span class="string">&quot;&quot;</span>,
         <span class="string">&quot;Usage: myprog [OPTIONS] &lt;file&gt;&quot;</span>,
@@ -378,40 +378,40 @@ error instead of exiting.</p>
 <div class="docblock"><p>Returns the long help text; the same as <a href="../cli/struct.Command.html#method.render_help"><code>Command::render_help</code></a>
 (Fero renders a single help format).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::Command;
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Command</span>;
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;myprog&quot;</span>).about(<span class="string">&quot;Does things&quot;</span>);
-<span class="macro">assert_eq</span>!(cmd.render_long_help(), cmd.render_help());</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;myprog&quot;</span>).<span class="fn">about</span>(<span class="string">&quot;Does things&quot;</span>);
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">render_long_help</span>(), cmd.<span class="fn">render_help</span>());</code></pre>
 </div>
 <section id="method.render_version" class="method"><a href="#method.render_version" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.render_version">render_version</a>(&amp;<span class="kw">self</span>) -&gt; <a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a></h4><a class="src" href="../src/cli/lib.fr.html#2695">source</a></section>
 <div class="docblock"><p>Returns the version text, <code>name version</code> and a newline, as
 <code>--version</code> prints it.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::Command;
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Command</span>;
 
-<span class="macro">assert_eq</span>!(Command::new(<span class="string">&quot;myprog&quot;</span>).version(<span class="string">&quot;0.3.1&quot;</span>).render_version(), <span class="string">&quot;myprog 0.3.1\n&quot;</span>);</code></pre>
+<span class="macro">assert_eq!</span>(<span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;myprog&quot;</span>).<span class="fn">version</span>(<span class="string">&quot;0.3.1&quot;</span>).<span class="fn">render_version</span>(), <span class="string">&quot;myprog 0.3.1</span><span class="escape">\n</span><span class="string">&quot;</span>);</code></pre>
 </div>
 <section id="method.render_usage" class="method"><a href="#method.render_usage" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.render_usage">render_usage</a>(&amp;<span class="kw">self</span>) -&gt; <a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a></h4><a class="src" href="../src/cli/lib.fr.html#2714">source</a></section>
 <div class="docblock"><p>Returns the usage line, as the help and errors show it.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;cp&quot;</span>)
-    .arg(Arg::new(<span class="string">&quot;src&quot;</span>).required(<span class="kw-2">true</span>))
-    .arg(Arg::new(<span class="string">&quot;dst&quot;</span>).required(<span class="kw-2">true</span>));
-<span class="macro">assert_eq</span>!(cmd.render_usage(), <span class="string">&quot;Usage: cp [OPTIONS] &lt;src&gt; &lt;dst&gt;&quot;</span>);</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;cp&quot;</span>)
+    .<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;src&quot;</span>).<span class="fn">required</span>(<span class="constant">true</span>))
+    .<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;dst&quot;</span>).<span class="fn">required</span>(<span class="constant">true</span>));
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">render_usage</span>(), <span class="string">&quot;Usage: cp [OPTIONS] &lt;src&gt; &lt;dst&gt;&quot;</span>);</code></pre>
 </div>
 <section id="method.print_help" class="method"><a href="#method.print_help" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.print_help">print_help</a>(&amp;<span class="kw">self</span>) -&gt; <a class="type" href="../../../std/std/io/type.Result.html" title="type std::std::io::error::Result">Result</a>&lt;()&gt;</h4><a class="src" href="../src/cli/lib.fr.html#2734">source</a></section>
 <div class="docblock"><p>Prints the help text to the standard output.</p>
 <h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
 <p>Always returns <code>Ok(())</code>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::Command;
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Command</span>;
 
-Command::new(<span class="string">&quot;myprog&quot;</span>)
-    .about(<span class="string">&quot;Does things&quot;</span>)
-    .print_help()
-    .unwrap();</code></pre>
+<span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;myprog&quot;</span>)
+    .<span class="fn">about</span>(<span class="string">&quot;Does things&quot;</span>)
+    .<span class="fn">print_help</span>()
+    .<span class="fn">unwrap</span>();</code></pre>
 </div>
 </div></details>
 <h2 id="trait-implementations" class="section">Trait Implementations</h2>

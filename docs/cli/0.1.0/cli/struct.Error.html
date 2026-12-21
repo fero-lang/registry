@@ -30,13 +30,13 @@ message, a usage line and a pointer to <code>--help</code>. <a href="../cli/stru
 prints it where clap would and exits with clap's code; the
 <a href="../../../std/std/fmt/trait.Display.html"><code>Display</code></a> form is the same text without the final newline.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command, ErrorKind};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>, <span class="type">ErrorKind</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>).arg(Arg::new(<span class="string">&quot;file&quot;</span>).required(<span class="kw-2">true</span>));
-<span class="kw">let</span> err = cmd.try_get_matches_from([<span class="string">&quot;prog&quot;</span>]).unwrap_err();
-<span class="macro">assert_eq</span>!(err.kind(), ErrorKind::MissingRequiredArgument);
-<span class="macro">assert_eq</span>!(err.exit_code(), <span class="number">2</span>);
-<span class="macro">assert_eq</span>!(err.render(), <span class="string">&quot;error: the following required arguments were not provided:\n  &lt;file&gt;\n\nUsage: prog &lt;file&gt;\n\nFor more information, try '--help'.\n&quot;</span>);</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;file&quot;</span>).<span class="fn">required</span>(<span class="constant">true</span>));
+<span class="kw">let</span> err = cmd.<span class="fn">try_get_matches_from</span>([<span class="string">&quot;prog&quot;</span>]).<span class="fn">unwrap_err</span>();
+<span class="macro">assert_eq!</span>(err.<span class="fn">kind</span>(), <span class="type">ErrorKind</span>::<span class="type">MissingRequiredArgument</span>);
+<span class="macro">assert_eq!</span>(err.<span class="fn">exit_code</span>(), <span class="number">2</span>);
+<span class="macro">assert_eq!</span>(err.<span class="fn">render</span>(), <span class="string">&quot;error: the following required arguments were not provided:</span><span class="escape">\n</span><span class="string">  &lt;file&gt;</span><span class="escape">\n\n</span><span class="string">Usage: prog &lt;file&gt;</span><span class="escape">\n\n</span><span class="string">For more information, try '--help'.</span><span class="escape">\n</span><span class="string">&quot;</span>);</code></pre>
 </div>
 <h2 id="implementations" class="section">Implementations</h2>
 <details class="impl" open><summary><a class="src" href="../src/cli/lib.fr.html#1974">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../cli/struct.Error.html" title="struct cli::cli::Error">Error</a></h3></summary>
@@ -45,80 +45,80 @@ prints it where clap would and exits with clap's code; the
 <div class="docblock"><p>Creates an error of kind <code>kind</code> with a message, as clap's
 <code>Error::raw</code>; its text is <code>error: message</code>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Error, ErrorKind};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Error</span>, <span class="type">ErrorKind</span>};
 
-<span class="kw">let</span> err = Error::raw(ErrorKind::InvalidValue, <span class="string">&quot;the port must be even&quot;</span>);
-<span class="macro">assert_eq</span>!(err.kind(), ErrorKind::InvalidValue);
-<span class="macro">assert_eq</span>!(err.to_string(), <span class="string">&quot;error: the port must be even&quot;</span>);</code></pre>
+<span class="kw">let</span> err = <span class="type">Error</span>::<span class="fn">raw</span>(<span class="type">ErrorKind</span>::<span class="type">InvalidValue</span>, <span class="string">&quot;the port must be even&quot;</span>);
+<span class="macro">assert_eq!</span>(err.<span class="fn">kind</span>(), <span class="type">ErrorKind</span>::<span class="type">InvalidValue</span>);
+<span class="macro">assert_eq!</span>(err.<span class="fn">to_string</span>(), <span class="string">&quot;error: the port must be even&quot;</span>);</code></pre>
 </div>
 <section id="method.kind" class="method"><a href="#method.kind" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.kind">kind</a>(&amp;<span class="kw">self</span>) -&gt; <a class="enum" href="../cli/enum.ErrorKind.html" title="enum cli::cli::ErrorKind">ErrorKind</a></h4><a class="src" href="../src/cli/lib.fr.html#2006">source</a></section>
 <div class="docblock"><p>Returns the kind of the error.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Command, ErrorKind};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Command</span>, <span class="type">ErrorKind</span>};
 
-<span class="kw">let</span> err = Command::new(<span class="string">&quot;prog&quot;</span>)
-    .try_get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;extra&quot;</span>])
-    .unwrap_err();
-<span class="macro">assert_eq</span>!(err.kind(), ErrorKind::UnknownArgument);</code></pre>
+<span class="kw">let</span> err = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>)
+    .<span class="fn">try_get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;extra&quot;</span>])
+    .<span class="fn">unwrap_err</span>();
+<span class="macro">assert_eq!</span>(err.<span class="fn">kind</span>(), <span class="type">ErrorKind</span>::<span class="type">UnknownArgument</span>);</code></pre>
 </div>
 <section id="method.exit_code" class="method"><a href="#method.exit_code" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.exit_code">exit_code</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">i32</span></h4><a class="src" href="../src/cli/lib.fr.html#2026">source</a></section>
 <div class="docblock"><p>Returns the code the program exits with for this error: 0 for the
 help and version, 2 otherwise.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::Command;
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Command</span>;
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>);
-<span class="macro">assert_eq</span>!(cmd.try_get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--help&quot;</span>])
-        .unwrap_err()
-        .exit_code(), <span class="number">0</span>);
-<span class="macro">assert_eq</span>!(cmd.try_get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--bad&quot;</span>])
-        .unwrap_err()
-        .exit_code(), <span class="number">2</span>);</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>);
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">try_get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--help&quot;</span>])
+        .<span class="fn">unwrap_err</span>()
+        .<span class="fn">exit_code</span>(), <span class="number">0</span>);
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">try_get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--bad&quot;</span>])
+        .<span class="fn">unwrap_err</span>()
+        .<span class="fn">exit_code</span>(), <span class="number">2</span>);</code></pre>
 </div>
 <section id="method.render" class="method"><a href="#method.render" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.render">render</a>(&amp;<span class="kw">self</span>) -&gt; <a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a></h4><a class="src" href="../src/cli/lib.fr.html#2046">source</a></section>
 <div class="docblock"><p>Returns the text clap prints for the error: the message, or the
 help or version.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::Command;
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Command</span>;
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>).version(<span class="string">&quot;2.1&quot;</span>);
-<span class="macro">assert_eq</span>!(cmd.try_get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-V&quot;</span>])
-        .unwrap_err()
-        .render(), <span class="string">&quot;prog 2.1\n&quot;</span>);</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">version</span>(<span class="string">&quot;2.1&quot;</span>);
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">try_get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-V&quot;</span>])
+        .<span class="fn">unwrap_err</span>()
+        .<span class="fn">render</span>(), <span class="string">&quot;prog 2.1</span><span class="escape">\n</span><span class="string">&quot;</span>);</code></pre>
 </div>
 <section id="method.use_stderr" class="method"><a href="#method.use_stderr" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.use_stderr">use_stderr</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../src/cli/lib.fr.html#2066">source</a></section>
 <div class="docblock"><p>Returns <code>true</code> if the text goes to the standard error: for errors,
 not for the help and version.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::Command;
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Command</span>;
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>);
-<span class="macro">assert</span>!(!cmd.try_get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--help&quot;</span>])
-        .unwrap_err()
-        .use_stderr());
-<span class="macro">assert</span>!(cmd.try_get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--bad&quot;</span>])
-        .unwrap_err()
-        .use_stderr());</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>);
+<span class="macro">assert!</span>(!cmd.<span class="fn">try_get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--help&quot;</span>])
+        .<span class="fn">unwrap_err</span>()
+        .<span class="fn">use_stderr</span>());
+<span class="macro">assert!</span>(cmd.<span class="fn">try_get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--bad&quot;</span>])
+        .<span class="fn">unwrap_err</span>()
+        .<span class="fn">use_stderr</span>());</code></pre>
 </div>
 <section id="method.print" class="method"><a href="#method.print" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.print">print</a>(&amp;<span class="kw">self</span>)</h4><a class="src" href="../src/cli/lib.fr.html#2082">source</a></section>
 <div class="docblock"><p>Prints the text: errors to the standard error, the help and version
 to the standard output.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::Command;
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Command</span>;
 
-<span class="kw">if</span> <span class="kw">let</span> Err(e) = Command::new(<span class="string">&quot;prog&quot;</span>).try_get_matches() {
-    e.print();
+<span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Err</span>(e) = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">try_get_matches</span>() {
+    e.<span class="fn">print</span>();
 }</code></pre>
 </div>
 <section id="method.exit" class="method"><a href="#method.exit" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.exit">exit</a>(&amp;<span class="kw">self</span>) -&gt; !</h4><a class="src" href="../src/cli/lib.fr.html#2103">source</a></section>
 <div class="docblock"><p>Prints the text as <a href="../cli/struct.Error.html#method.print"><code>Error::print</code></a> does and exits the process with
 <a href="../cli/struct.Error.html#method.exit_code"><code>Error::exit_code</code></a>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::Command;
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Command</span>;
 
-<span class="kw">let</span> m = <span class="kw">match</span> Command::new(<span class="string">&quot;prog&quot;</span>).try_get_matches() {
-    Ok(m) =&gt; m,
-    Err(e) =&gt; e.exit(),
+<span class="kw">let</span> m = <span class="kw-2">match</span> <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">try_get_matches</span>() {
+    <span class="type">Ok</span>(m) =&gt; m,
+    <span class="type">Err</span>(e) =&gt; e.<span class="fn">exit</span>(),
 };</code></pre>
 </div>
 </div></details>

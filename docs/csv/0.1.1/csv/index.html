@@ -43,50 +43,50 @@ writing a header row of a struct's field names first.</p>
 <p>A record's <a href="../csv/struct.Position.html"><code>Position</code></a> is the byte offset and the line of its first byte.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
 <p>Reading records, the first row being the header row:</p>
-<pre class="fero"><code><span class="kw">use</span> csv::Reader;
+<pre class="fero"><code><span class="kw">use</span> csv::<span class="type">Reader</span>;
 
-<span class="kw">fn</span> main() -&gt; Result&lt;(), csv::Error&gt; {
-    <span class="kw">let</span> data = <span class="string">&quot;city,country,pop\nBoston,United States,4628910\nConcord,United States,42695\n&quot;</span>;
-    <span class="kw">let</span> <span class="kw">mut</span> rdr = Reader::from_reader(data.as_bytes());
-    <span class="macro">assert_eq</span>!(rdr.headers()?.get(<span class="number">2</span>), Some(<span class="string">&quot;pop&quot;</span>));
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; <span class="type">Result</span>&lt;(), csv::<span class="type">Error</span>&gt; {
+    <span class="kw">let</span> data = <span class="string">&quot;city,country,pop</span><span class="escape">\n</span><span class="string">Boston,United States,4628910</span><span class="escape">\n</span><span class="string">Concord,United States,42695</span><span class="escape">\n</span><span class="string">&quot;</span>;
+    <span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">Reader</span>::<span class="fn">from_reader</span>(data.<span class="fn">as_bytes</span>());
+    <span class="macro">assert_eq!</span>(rdr.<span class="fn">headers</span>()?.<span class="fn">get</span>(<span class="number">2</span>), <span class="type">Some</span>(<span class="string">&quot;pop&quot;</span>));
 
-    <span class="kw">let</span> <span class="kw">mut</span> cities = Vec::new();
-    <span class="kw">for</span> result <span class="kw">in</span> rdr.records() {
+    <span class="kw">let</span> <span class="kw">mut</span> cities = <span class="type">Vec</span>::<span class="fn">new</span>();
+    <span class="kw-2">for</span> result <span class="kw-2">in</span> rdr.<span class="fn">records</span>() {
         <span class="kw">let</span> record = result?;
-        cities.push(record.get(<span class="number">0</span>).unwrap().to_string());
+        cities.<span class="fn">push</span>(record.<span class="fn">get</span>(<span class="number">0</span>).<span class="fn">unwrap</span>().<span class="fn">to_string</span>());
     }
-    <span class="macro">assert_eq</span>!(cities, <span class="macro">vec</span>![String::from(<span class="string">&quot;Boston&quot;</span>), String::from(<span class="string">&quot;Concord&quot;</span>)]);
-    Ok(())
+    <span class="macro">assert_eq!</span>(cities, <span class="macro">vec!</span>[<span class="type">String</span>::<span class="fn">from</span>(<span class="string">&quot;Boston&quot;</span>), <span class="type">String</span>::<span class="fn">from</span>(<span class="string">&quot;Concord&quot;</span>)]);
+    <span class="type">Ok</span>(())
 }</code></pre>
 <p>Reading records into structs, and writing them back:</p>
-<pre class="fero"><code><span class="kw">use</span> csv::{Reader, Writer};
-<span class="kw">use</span> serde::{Deserialize, Serialize};
+<pre class="fero"><code><span class="kw">use</span> csv::{<span class="type">Reader</span>, <span class="type">Writer</span>};
+<span class="kw">use</span> serde::{<span class="type">Deserialize</span>, <span class="type">Serialize</span>};
 
 <span class="attr">#[derive(Debug, Serialize, Deserialize, PartialEq)]</span>
-<span class="kw">struct</span> City {
-    name: String,
-    population: Option&lt;u64&gt;,
+<span class="kw">struct</span> <span class="type">City</span> {
+    name: <span class="type">String</span>,
+    population: <span class="type">Option</span>&lt;<span class="type">u64</span>&gt;,
 }
 
-<span class="kw">fn</span> main() -&gt; Result&lt;(), csv::Error&gt; {
-    <span class="kw">let</span> data = <span class="string">&quot;name,population\nBoston,4628910\nAtlantis,\n&quot;</span>;
-    <span class="kw">let</span> <span class="kw">mut</span> rdr = Reader::from_reader(data.as_bytes());
-    <span class="kw">let</span> <span class="kw">mut</span> cities = Vec::new();
-    <span class="kw">for</span> result <span class="kw">in</span> rdr.deserialize::&lt;City&gt;() {
-        cities.push(result?);
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; <span class="type">Result</span>&lt;(), csv::<span class="type">Error</span>&gt; {
+    <span class="kw">let</span> data = <span class="string">&quot;name,population</span><span class="escape">\n</span><span class="string">Boston,4628910</span><span class="escape">\n</span><span class="string">Atlantis,</span><span class="escape">\n</span><span class="string">&quot;</span>;
+    <span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">Reader</span>::<span class="fn">from_reader</span>(data.<span class="fn">as_bytes</span>());
+    <span class="kw">let</span> <span class="kw">mut</span> cities = <span class="type">Vec</span>::<span class="fn">new</span>();
+    <span class="kw-2">for</span> result <span class="kw-2">in</span> rdr.deserialize::&lt;<span class="type">City</span>&gt;() {
+        cities.<span class="fn">push</span>(result?);
     }
-    <span class="macro">assert_eq</span>!(&amp;cities[<span class="number">1</span>], &amp;City {
-            name: <span class="string">&quot;Atlantis&quot;</span>.to_string(),
-            population: None,
+    <span class="macro">assert_eq!</span>(&amp;cities[<span class="number">1</span>], &amp;<span class="type">City</span> {
+            name: <span class="string">&quot;Atlantis&quot;</span>.<span class="fn">to_string</span>(),
+            population: <span class="type">None</span>,
         });
 
-    <span class="kw">let</span> <span class="kw">mut</span> wtr = Writer::from_writer(Vec::new());
-    <span class="kw">for</span> city <span class="kw">in</span> cities.iter() {
-        wtr.serialize(city)?;
+    <span class="kw">let</span> <span class="kw">mut</span> wtr = <span class="type">Writer</span>::<span class="fn">from_writer</span>(<span class="type">Vec</span>::<span class="fn">new</span>());
+    <span class="kw-2">for</span> city <span class="kw-2">in</span> cities.<span class="fn">iter</span>() {
+        wtr.<span class="fn">serialize</span>(city)?;
     }
-    <span class="kw">let</span> out = String::from_utf8(wtr.into_inner()?).unwrap();
-    <span class="macro">assert_eq</span>!(out, data);
-    Ok(())
+    <span class="kw">let</span> out = <span class="type">String</span>::<span class="fn">from_utf8</span>(wtr.<span class="fn">into_inner</span>()?).<span class="fn">unwrap</span>();
+    <span class="macro">assert_eq!</span>(out, data);
+    <span class="type">Ok</span>(())
 }</code></pre>
 </div>
 <h2 id="structs" class="section">Structs</h2>

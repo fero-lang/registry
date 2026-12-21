@@ -26,39 +26,39 @@ about. A unit variant takes no arguments, a variant with named fields
 takes them as arguments, and a variant with one unnamed field takes the
 arguments of that <a href="../../cli/trait.Args.html"><code>Args</code></a> type.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Args, Parser, Subcommand};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Args</span>, <span class="type">Parser</span>, <span class="type">Subcommand</span>};
 
 <span class="attr">#[derive(Parser, Debug)]</span>
 <span class="attr">#[command(name = &quot;pkg&quot;)]</span>
-<span class="kw">struct</span> Cli {
+<span class="kw">struct</span> <span class="type">Cli</span> {
     <span class="attr">#[command(subcommand)]</span>
-    command: Option&lt;Commands&gt;,
+    command: <span class="type">Option</span>&lt;<span class="type">Commands</span>&gt;,
 }
 
 <span class="attr">#[derive(Subcommand, Debug, PartialEq)]</span>
-<span class="kw">enum</span> Commands {
+<span class="kw">enum</span> <span class="type">Commands</span> {
     <span class="doccomment">/// Installs packages</span>
-    Install { names: Vec&lt;String&gt; },
+    <span class="type">Install</span> { names: <span class="type">Vec</span>&lt;<span class="type">String</span>&gt; },
     <span class="doccomment">/// Removes a package</span>
-    Remove(RemoveArgs),
+    <span class="type">Remove</span>(<span class="type">RemoveArgs</span>),
     <span class="attr">#[command(name = &quot;ls&quot;)]</span>
-    List,
+    <span class="type">List</span>,
 }
 
 <span class="attr">#[derive(Args, Debug, PartialEq)]</span>
-<span class="kw">struct</span> RemoveArgs {
-    name: String,
+<span class="kw">struct</span> <span class="type">RemoveArgs</span> {
+    name: <span class="type">String</span>,
     <span class="attr">#[arg(long)]</span>
-    purge: bool,
+    purge: <span class="type">bool</span>,
 }
 
-<span class="kw">let</span> cli = Cli::parse_from([<span class="string">&quot;pkg&quot;</span>, <span class="string">&quot;remove&quot;</span>, <span class="string">&quot;vim&quot;</span>, <span class="string">&quot;--purge&quot;</span>]);
-<span class="macro">assert_eq</span>!(cli.command, Some(Commands::Remove(RemoveArgs {
-        name: <span class="string">&quot;vim&quot;</span>.to_string(),
-        purge: <span class="kw-2">true</span>,
+<span class="kw">let</span> cli = <span class="type">Cli</span>::<span class="fn">parse_from</span>([<span class="string">&quot;pkg&quot;</span>, <span class="string">&quot;remove&quot;</span>, <span class="string">&quot;vim&quot;</span>, <span class="string">&quot;--purge&quot;</span>]);
+<span class="macro">assert_eq!</span>(cli.command, <span class="type">Some</span>(<span class="type">Commands</span>::<span class="type">Remove</span>(<span class="type">RemoveArgs</span> {
+        name: <span class="string">&quot;vim&quot;</span>.<span class="fn">to_string</span>(),
+        purge: <span class="constant">true</span>,
     })));
-<span class="macro">assert_eq</span>!(Cli::parse_from([<span class="string">&quot;pkg&quot;</span>, <span class="string">&quot;ls&quot;</span>]).command, Some(Commands::List));
-<span class="macro">assert_eq</span>!(Cli::parse_from([<span class="string">&quot;pkg&quot;</span>]).command, None);</code></pre>
+<span class="macro">assert_eq!</span>(<span class="type">Cli</span>::<span class="fn">parse_from</span>([<span class="string">&quot;pkg&quot;</span>, <span class="string">&quot;ls&quot;</span>]).command, <span class="type">Some</span>(<span class="type">Commands</span>::<span class="type">List</span>));
+<span class="macro">assert_eq!</span>(<span class="type">Cli</span>::<span class="fn">parse_from</span>([<span class="string">&quot;pkg&quot;</span>]).command, <span class="type">None</span>);</code></pre>
 </div>
 </section>
 </main>

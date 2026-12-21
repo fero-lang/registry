@@ -38,32 +38,32 @@ Close handshakes.</li>
 </ul>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
 <p>Client:</p>
-<pre class="fero"><code><span class="kw">use</span> websocket::{Message, connect};
+<pre class="fero"><code><span class="kw">use</span> websocket::{<span class="type">Message</span>, connect};
 
-<span class="kw">async</span> <span class="kw">fn</span> echo_client() -&gt; Result&lt;(), websocket::Error&gt; {
-    <span class="kw">let</span> (<span class="kw">mut</span> ws, _resp) = connect(<span class="string">&quot;wss://echo.example.com/ws&quot;</span>).<span class="kw">await</span>?;
-    ws.send_text(<span class="string">&quot;hello&quot;</span>).<span class="kw">await</span>?;
-    <span class="kw">if</span> <span class="kw">let</span> Some(Message::Text(reply)) = ws.read().<span class="kw">await</span>? {
-        <span class="macro">println</span>!(<span class="string">&quot;{}&quot;</span>, reply);
+<span class="kw">async</span> <span class="kw">fn</span> <span class="fn">echo_client</span>() -&gt; <span class="type">Result</span>&lt;(), websocket::<span class="type">Error</span>&gt; {
+    <span class="kw">let</span> (<span class="kw">mut</span> ws, _resp) = <span class="fn">connect</span>(<span class="string">&quot;wss://echo.example.com/ws&quot;</span>).<span class="kw-2">await</span>?;
+    ws.<span class="fn">send_text</span>(<span class="string">&quot;hello&quot;</span>).<span class="kw-2">await</span>?;
+    <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(<span class="type">Message</span>::<span class="type">Text</span>(reply)) = ws.<span class="fn">read</span>().<span class="kw-2">await</span>? {
+        <span class="macro">println!</span>(<span class="string">&quot;{}&quot;</span>, reply);
     }
-    ws.close(None).<span class="kw">await</span>?;
-    Ok(())
+    ws.<span class="fn">close</span>(<span class="type">None</span>).<span class="kw-2">await</span>?;
+    <span class="type">Ok</span>(())
 }</code></pre>
 <p>Server:</p>
-<pre class="fero"><code><span class="kw">use</span> std::net::TcpListener;
+<pre class="fero"><code><span class="kw">use</span> std::net::<span class="type">TcpListener</span>;
 
-<span class="kw">use</span> websocket::{Message, accept};
+<span class="kw">use</span> websocket::{<span class="type">Message</span>, accept};
 
-<span class="kw">async</span> <span class="kw">fn</span> echo_server() -&gt; Result&lt;(), websocket::Error&gt; {
-    <span class="kw">let</span> listener = TcpListener::bind(<span class="string">&quot;127.0.0.1:8080&quot;</span>).<span class="kw">await</span>?;
-    <span class="kw">let</span> (tcp, _) = listener.accept().<span class="kw">await</span>?;
-    <span class="kw">let</span> <span class="kw">mut</span> ws = accept(tcp).<span class="kw">await</span>?;
-    <span class="kw">while</span> <span class="kw">let</span> Some(msg) = ws.read().<span class="kw">await</span>? {
-        <span class="kw">if</span> <span class="kw">let</span> Message::Text(text) = msg {
-            ws.send_text(text.as_str()).<span class="kw">await</span>?;
+<span class="kw">async</span> <span class="kw">fn</span> <span class="fn">echo_server</span>() -&gt; <span class="type">Result</span>&lt;(), websocket::<span class="type">Error</span>&gt; {
+    <span class="kw">let</span> listener = <span class="type">TcpListener</span>::<span class="fn">bind</span>(<span class="string">&quot;127.0.0.1:8080&quot;</span>).<span class="kw-2">await</span>?;
+    <span class="kw">let</span> (tcp, _) = listener.<span class="fn">accept</span>().<span class="kw-2">await</span>?;
+    <span class="kw">let</span> <span class="kw">mut</span> ws = <span class="fn">accept</span>(tcp).<span class="kw-2">await</span>?;
+    <span class="kw-2">while</span> <span class="kw">let</span> <span class="type">Some</span>(msg) = ws.<span class="fn">read</span>().<span class="kw-2">await</span>? {
+        <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Message</span>::<span class="type">Text</span>(text) = msg {
+            ws.<span class="fn">send_text</span>(text.<span class="fn">as_str</span>()).<span class="kw-2">await</span>?;
         }
     }
-    Ok(())
+    <span class="type">Ok</span>(())
 }</code></pre>
 </div>
 <h2 id="modules" class="section">Modules</h2>

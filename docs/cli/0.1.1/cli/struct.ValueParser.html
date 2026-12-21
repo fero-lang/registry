@@ -32,23 +32,23 @@ from its <a href="../../../std/std/str/trait.FromStr.html"><code>FromStr</code><
 ranges or a list of possible values. An argument without a parser takes
 any string.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command, ErrorKind, ValueParser};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>, <span class="type">ErrorKind</span>, <span class="type">ValueParser</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>).arg(
-    Arg::new(<span class="string">&quot;port&quot;</span>)
-        .long(<span class="string">&quot;port&quot;</span>)
-        .value_parser(ValueParser::u64_range(<span class="number">1</span>, <span class="number">65535</span>)),
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">arg</span>(
+    <span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;port&quot;</span>)
+        .<span class="fn">long</span>(<span class="string">&quot;port&quot;</span>)
+        .<span class="fn">value_parser</span>(<span class="type">ValueParser</span>::<span class="fn">u64_range</span>(<span class="number">1</span>, <span class="number">65535</span>)),
 );
 
-<span class="kw">let</span> m = cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--port&quot;</span>, <span class="string">&quot;8080&quot;</span>]);
-<span class="macro">assert_eq</span>!(m.get_one::&lt;u16&gt;(<span class="string">&quot;port&quot;</span>), Some(<span class="number">8080</span>));
+<span class="kw">let</span> m = cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--port&quot;</span>, <span class="string">&quot;8080&quot;</span>]);
+<span class="macro">assert_eq!</span>(m.get_one::&lt;<span class="type">u16</span>&gt;(<span class="string">&quot;port&quot;</span>), <span class="type">Some</span>(<span class="number">8080</span>));
 
 <span class="kw">let</span> err = cmd
-    .try_get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--port&quot;</span>, <span class="string">&quot;0&quot;</span>])
-    .unwrap_err();
-<span class="macro">assert_eq</span>!(err.kind(), ErrorKind::InvalidValue);
-<span class="macro">assert</span>!(err.render()
-        .starts_with(<span class="string">&quot;error: invalid value '0' for '--port &lt;port&gt;': 0 is not in 1..=65535\n&quot;</span>));</code></pre>
+    .<span class="fn">try_get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--port&quot;</span>, <span class="string">&quot;0&quot;</span>])
+    .<span class="fn">unwrap_err</span>();
+<span class="macro">assert_eq!</span>(err.<span class="fn">kind</span>(), <span class="type">ErrorKind</span>::<span class="type">InvalidValue</span>);
+<span class="macro">assert!</span>(err.<span class="fn">render</span>()
+        .<span class="fn">starts_with</span>(<span class="string">&quot;error: invalid value '0' for '--port &lt;port&gt;': 0 is not in 1..=65535</span><span class="escape">\n</span><span class="string">&quot;</span>));</code></pre>
 </div>
 <h2 id="implementations" class="section">Implementations</h2>
 <details class="impl" open><summary><a class="src" href="../src/cli/lib.fr.html#321">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../cli/struct.ValueParser.html" title="struct cli::cli::ValueParser">ValueParser</a></h3></summary>
@@ -56,11 +56,11 @@ any string.</p>
 <section id="method.string" class="method"><a href="#method.string" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.string">string</a>() -&gt; <a class="struct" href="../cli/struct.ValueParser.html" title="struct cli::cli::ValueParser">ValueParser</a></h4><a class="src" href="../src/cli/lib.fr.html#333">source</a></section>
 <div class="docblock"><p>Accepts any string; the parser of an <a href="../cli/struct.Arg.html"><code>Arg</code></a> without one.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command, ValueParser};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>, <span class="type">ValueParser</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>).arg(Arg::new(<span class="string">&quot;name&quot;</span>).value_parser(ValueParser::string()));
-<span class="kw">let</span> m = cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;anything&quot;</span>]);
-<span class="macro">assert_eq</span>!(m.get_one::&lt;String&gt;(<span class="string">&quot;name&quot;</span>), Some(<span class="string">&quot;anything&quot;</span>.to_string()));</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;name&quot;</span>).<span class="fn">value_parser</span>(<span class="type">ValueParser</span>::<span class="fn">string</span>()));
+<span class="kw">let</span> m = cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;anything&quot;</span>]);
+<span class="macro">assert_eq!</span>(m.get_one::&lt;<span class="type">String</span>&gt;(<span class="string">&quot;name&quot;</span>), <span class="type">Some</span>(<span class="string">&quot;anything&quot;</span>.<span class="fn">to_string</span>()));</code></pre>
 </div>
 <section id="method.of" class="method"><a href="#method.of" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.of">of</a>&lt;T: <a class="trait" href="../../../std/std/str/trait.FromStr.html" title="trait std::std::str::FromStr">FromStr</a>&gt;() -&gt; <a class="struct" href="../cli/struct.ValueParser.html" title="struct cli::cli::ValueParser">ValueParser</a>
 <span class="where">where
@@ -71,120 +71,120 @@ any string.</p>
 with the <code>FromStr</code> error's text. The 8-, 16- and 32-bit integer
 types report a number out of their range as <code>300 is not in 0..=255</code>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command, ValueParser};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>, <span class="type">ValueParser</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>).arg(
-    Arg::new(<span class="string">&quot;n&quot;</span>)
-        .long(<span class="string">&quot;n&quot;</span>)
-        .value_parser(ValueParser::of::&lt;u8&gt;()),
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">arg</span>(
+    <span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;n&quot;</span>)
+        .<span class="fn">long</span>(<span class="string">&quot;n&quot;</span>)
+        .<span class="fn">value_parser</span>(<span class="type">ValueParser</span>::of::&lt;<span class="type">u8</span>&gt;()),
 );
-<span class="macro">assert_eq</span>!(cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--n&quot;</span>, <span class="string">&quot;7&quot;</span>])
-        .get_one::&lt;u8&gt;(<span class="string">&quot;n&quot;</span>), Some(<span class="number">7</span>));
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--n&quot;</span>, <span class="string">&quot;7&quot;</span>])
+        .get_one::&lt;<span class="type">u8</span>&gt;(<span class="string">&quot;n&quot;</span>), <span class="type">Some</span>(<span class="number">7</span>));
 
-<span class="kw">let</span> err = cmd.try_get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--n&quot;</span>, <span class="string">&quot;x&quot;</span>]).unwrap_err();
-<span class="macro">assert</span>!(err.render()
-        .starts_with(<span class="string">&quot;error: invalid value 'x' for '--n &lt;n&gt;': invalid digit found in string\n&quot;</span>));
+<span class="kw">let</span> err = cmd.<span class="fn">try_get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--n&quot;</span>, <span class="string">&quot;x&quot;</span>]).<span class="fn">unwrap_err</span>();
+<span class="macro">assert!</span>(err.<span class="fn">render</span>()
+        .<span class="fn">starts_with</span>(<span class="string">&quot;error: invalid value 'x' for '--n &lt;n&gt;': invalid digit found in string</span><span class="escape">\n</span><span class="string">&quot;</span>));
 <span class="kw">let</span> err = cmd
-    .try_get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--n&quot;</span>, <span class="string">&quot;300&quot;</span>])
-    .unwrap_err();
-<span class="macro">assert</span>!(err.render().contains(<span class="string">&quot;300 is not in 0..=255&quot;</span>));</code></pre>
+    .<span class="fn">try_get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--n&quot;</span>, <span class="string">&quot;300&quot;</span>])
+    .<span class="fn">unwrap_err</span>();
+<span class="macro">assert!</span>(err.<span class="fn">render</span>().<span class="fn">contains</span>(<span class="string">&quot;300 is not in 0..=255&quot;</span>));</code></pre>
 </div>
 <section id="method.i64" class="method"><a href="#method.i64" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.i64">i64</a>() -&gt; <a class="struct" href="../cli/struct.ValueParser.html" title="struct cli::cli::ValueParser">ValueParser</a></h4><a class="src" href="../src/cli/lib.fr.html#391">source</a></section>
 <div class="docblock"><p>Accepts any <code>i64</code>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command, ValueParser};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>, <span class="type">ValueParser</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>).arg(Arg::new(<span class="string">&quot;n&quot;</span>).long(<span class="string">&quot;n&quot;</span>).value_parser(ValueParser::i64()));
-<span class="macro">assert_eq</span>!(cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--n=-3&quot;</span>]).get_one::&lt;i64&gt;(<span class="string">&quot;n&quot;</span>), Some(-<span class="number">3</span>));
-<span class="macro">assert</span>!(cmd.try_get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--n&quot;</span>, <span class="string">&quot;three&quot;</span>]).is_err());</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;n&quot;</span>).<span class="fn">long</span>(<span class="string">&quot;n&quot;</span>).<span class="fn">value_parser</span>(<span class="type">ValueParser</span>::<span class="type">i64</span>()));
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--n=-3&quot;</span>]).get_one::&lt;<span class="type">i64</span>&gt;(<span class="string">&quot;n&quot;</span>), <span class="type">Some</span>(-<span class="number">3</span>));
+<span class="macro">assert!</span>(cmd.<span class="fn">try_get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--n&quot;</span>, <span class="string">&quot;three&quot;</span>]).<span class="fn">is_err</span>());</code></pre>
 </div>
 <section id="method.u64" class="method"><a href="#method.u64" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.u64">u64</a>() -&gt; <a class="struct" href="../cli/struct.ValueParser.html" title="struct cli::cli::ValueParser">ValueParser</a></h4><a class="src" href="../src/cli/lib.fr.html#406">source</a></section>
 <div class="docblock"><p>Accepts any <code>u64</code>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command, ValueParser};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>, <span class="type">ValueParser</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>).arg(Arg::new(<span class="string">&quot;n&quot;</span>).value_parser(ValueParser::u64()));
-<span class="macro">assert_eq</span>!(cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;42&quot;</span>]).get_one::&lt;u64&gt;(<span class="string">&quot;n&quot;</span>), Some(<span class="number">42</span>));
-<span class="macro">assert</span>!(cmd.try_get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;x&quot;</span>]).is_err());</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;n&quot;</span>).<span class="fn">value_parser</span>(<span class="type">ValueParser</span>::<span class="type">u64</span>()));
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;42&quot;</span>]).get_one::&lt;<span class="type">u64</span>&gt;(<span class="string">&quot;n&quot;</span>), <span class="type">Some</span>(<span class="number">42</span>));
+<span class="macro">assert!</span>(cmd.<span class="fn">try_get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;x&quot;</span>]).<span class="fn">is_err</span>());</code></pre>
 </div>
 <section id="method.f64" class="method"><a href="#method.f64" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.f64">f64</a>() -&gt; <a class="struct" href="../cli/struct.ValueParser.html" title="struct cli::cli::ValueParser">ValueParser</a></h4><a class="src" href="../src/cli/lib.fr.html#422">source</a></section>
 <div class="docblock"><p>Accepts a floating-point number (<code>f64</code>).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command, ValueParser};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>, <span class="type">ValueParser</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>).arg(Arg::new(<span class="string">&quot;ratio&quot;</span>).value_parser(ValueParser::f64()));
-<span class="macro">assert_eq</span>!(cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;0.5&quot;</span>])
-        .get_one::&lt;f64&gt;(<span class="string">&quot;ratio&quot;</span>), Some(<span class="number">0.5</span>));
-<span class="macro">assert</span>!(cmd.try_get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;half&quot;</span>]).is_err());</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;ratio&quot;</span>).<span class="fn">value_parser</span>(<span class="type">ValueParser</span>::<span class="type">f64</span>()));
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;0.5&quot;</span>])
+        .get_one::&lt;<span class="type">f64</span>&gt;(<span class="string">&quot;ratio&quot;</span>), <span class="type">Some</span>(<span class="number">0.5</span>));
+<span class="macro">assert!</span>(cmd.<span class="fn">try_get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;half&quot;</span>]).<span class="fn">is_err</span>());</code></pre>
 </div>
 <section id="method.bool" class="method"><a href="#method.bool" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.bool">bool</a>() -&gt; <a class="struct" href="../cli/struct.ValueParser.html" title="struct cli::cli::ValueParser">ValueParser</a></h4><a class="src" href="../src/cli/lib.fr.html#441">source</a></section>
 <div class="docblock"><p>Accepts <code>true</code> or <code>false</code>, listed as the possible values.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command, ValueParser};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>, <span class="type">ValueParser</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>).arg(Arg::new(<span class="string">&quot;on&quot;</span>).long(<span class="string">&quot;on&quot;</span>).value_parser(ValueParser::bool()));
-<span class="macro">assert_eq</span>!(cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--on&quot;</span>, <span class="string">&quot;false&quot;</span>])
-        .get_one::&lt;bool&gt;(<span class="string">&quot;on&quot;</span>), Some(<span class="kw-2">false</span>));
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;on&quot;</span>).<span class="fn">long</span>(<span class="string">&quot;on&quot;</span>).<span class="fn">value_parser</span>(<span class="type">ValueParser</span>::<span class="type">bool</span>()));
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--on&quot;</span>, <span class="string">&quot;false&quot;</span>])
+        .get_one::&lt;<span class="type">bool</span>&gt;(<span class="string">&quot;on&quot;</span>), <span class="type">Some</span>(<span class="constant">false</span>));
 <span class="kw">let</span> err = cmd
-    .try_get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--on&quot;</span>, <span class="string">&quot;yes&quot;</span>])
-    .unwrap_err();
-<span class="macro">assert</span>!(err.render().contains(<span class="string">&quot;[possible values: true, false]&quot;</span>));</code></pre>
+    .<span class="fn">try_get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--on&quot;</span>, <span class="string">&quot;yes&quot;</span>])
+    .<span class="fn">unwrap_err</span>();
+<span class="macro">assert!</span>(err.<span class="fn">render</span>().<span class="fn">contains</span>(<span class="string">&quot;[possible values: true, false]&quot;</span>));</code></pre>
 </div>
 <section id="method.i64_range" class="method"><a href="#method.i64_range" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.i64_range">i64_range</a>(lo: <span class="primitive">i64</span>, hi: <span class="primitive">i64</span>) -&gt; <a class="struct" href="../cli/struct.ValueParser.html" title="struct cli::cli::ValueParser">ValueParser</a></h4><a class="src" href="../src/cli/lib.fr.html#467">source</a></section>
 <div class="docblock"><p>Accepts signed integers in <code>lo..=hi</code>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command, ValueParser};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>, <span class="type">ValueParser</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>).arg(
-    Arg::new(<span class="string">&quot;level&quot;</span>)
-        .long(<span class="string">&quot;level&quot;</span>)
-        .value_parser(ValueParser::i64_range(-<span class="number">1</span>, <span class="number">9</span>)),
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">arg</span>(
+    <span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;level&quot;</span>)
+        .<span class="fn">long</span>(<span class="string">&quot;level&quot;</span>)
+        .<span class="fn">value_parser</span>(<span class="type">ValueParser</span>::<span class="fn">i64_range</span>(-<span class="number">1</span>, <span class="number">9</span>)),
 );
-<span class="macro">assert_eq</span>!(cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--level&quot;</span>, <span class="string">&quot;9&quot;</span>])
-        .get_one::&lt;i32&gt;(<span class="string">&quot;level&quot;</span>), Some(<span class="number">9</span>));
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--level&quot;</span>, <span class="string">&quot;9&quot;</span>])
+        .get_one::&lt;<span class="type">i32</span>&gt;(<span class="string">&quot;level&quot;</span>), <span class="type">Some</span>(<span class="number">9</span>));
 
 <span class="kw">let</span> err = cmd
-    .try_get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--level&quot;</span>, <span class="string">&quot;10&quot;</span>])
-    .unwrap_err();
-<span class="macro">assert</span>!(err.render().contains(<span class="string">&quot;10 is not in -1..=9&quot;</span>));</code></pre>
+    .<span class="fn">try_get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--level&quot;</span>, <span class="string">&quot;10&quot;</span>])
+    .<span class="fn">unwrap_err</span>();
+<span class="macro">assert!</span>(err.<span class="fn">render</span>().<span class="fn">contains</span>(<span class="string">&quot;10 is not in -1..=9&quot;</span>));</code></pre>
 </div>
 <section id="method.u64_range" class="method"><a href="#method.u64_range" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.u64_range">u64_range</a>(lo: <span class="primitive">u64</span>, hi: <span class="primitive">u64</span>) -&gt; <a class="struct" href="../cli/struct.ValueParser.html" title="struct cli::cli::ValueParser">ValueParser</a></h4><a class="src" href="../src/cli/lib.fr.html#491">source</a></section>
 <div class="docblock"><p>Accepts unsigned integers in <code>lo..=hi</code>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command, ValueParser};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>, <span class="type">ValueParser</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>).arg(
-    Arg::new(<span class="string">&quot;jobs&quot;</span>)
-        .short(<span class="string">'j'</span>)
-        .value_parser(ValueParser::u64_range(<span class="number">1</span>, <span class="number">64</span>)),
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">arg</span>(
+    <span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;jobs&quot;</span>)
+        .<span class="fn">short</span>(<span class="string">'j'</span>)
+        .<span class="fn">value_parser</span>(<span class="type">ValueParser</span>::<span class="fn">u64_range</span>(<span class="number">1</span>, <span class="number">64</span>)),
 );
-<span class="macro">assert_eq</span>!(cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-j&quot;</span>, <span class="string">&quot;8&quot;</span>])
-        .get_one::&lt;usize&gt;(<span class="string">&quot;jobs&quot;</span>), Some(<span class="number">8</span>));
-<span class="macro">assert</span>!(cmd.try_get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-j&quot;</span>, <span class="string">&quot;0&quot;</span>]).is_err());</code></pre>
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-j&quot;</span>, <span class="string">&quot;8&quot;</span>])
+        .get_one::&lt;<span class="type">usize</span>&gt;(<span class="string">&quot;jobs&quot;</span>), <span class="type">Some</span>(<span class="number">8</span>));
+<span class="macro">assert!</span>(cmd.<span class="fn">try_get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-j&quot;</span>, <span class="string">&quot;0&quot;</span>]).<span class="fn">is_err</span>());</code></pre>
 </div>
 <section id="method.possible" class="method"><a href="#method.possible" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.possible">possible</a>(values: &amp;[&amp;<span class="primitive">str</span>]) -&gt; <a class="struct" href="../cli/struct.ValueParser.html" title="struct cli::cli::ValueParser">ValueParser</a></h4><a class="src" href="../src/cli/lib.fr.html#526">source</a></section>
 <div class="docblock"><p>Accepts only the given values.</p>
 <p>The values are listed in the help (<code>[possible values: ...]</code>) and in
 the error for any other value, with a suggestion when one is close.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, Command, ErrorKind, ValueParser};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>, <span class="type">ErrorKind</span>, <span class="type">ValueParser</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>).arg(
-    Arg::new(<span class="string">&quot;color&quot;</span>)
-        .long(<span class="string">&quot;color&quot;</span>)
-        .value_parser(ValueParser::possible(&amp;[<span class="string">&quot;auto&quot;</span>, <span class="string">&quot;always&quot;</span>, <span class="string">&quot;never&quot;</span>])),
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">arg</span>(
+    <span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;color&quot;</span>)
+        .<span class="fn">long</span>(<span class="string">&quot;color&quot;</span>)
+        .<span class="fn">value_parser</span>(<span class="type">ValueParser</span>::<span class="fn">possible</span>(&amp;[<span class="string">&quot;auto&quot;</span>, <span class="string">&quot;always&quot;</span>, <span class="string">&quot;never&quot;</span>])),
 );
-<span class="kw">let</span> m = cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--color&quot;</span>, <span class="string">&quot;never&quot;</span>]);
-<span class="macro">assert_eq</span>!(m.get_one::&lt;String&gt;(<span class="string">&quot;color&quot;</span>), Some(<span class="string">&quot;never&quot;</span>.to_string()));
+<span class="kw">let</span> m = cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--color&quot;</span>, <span class="string">&quot;never&quot;</span>]);
+<span class="macro">assert_eq!</span>(m.get_one::&lt;<span class="type">String</span>&gt;(<span class="string">&quot;color&quot;</span>), <span class="type">Some</span>(<span class="string">&quot;never&quot;</span>.<span class="fn">to_string</span>()));
 
 <span class="kw">let</span> err = cmd
-    .try_get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--color&quot;</span>, <span class="string">&quot;nevr&quot;</span>])
-    .unwrap_err();
-<span class="macro">assert_eq</span>!(err.kind(), ErrorKind::InvalidValue);
-<span class="macro">assert</span>!(err.render()
-        .contains(<span class="string">&quot;[possible values: auto, always, never]&quot;</span>));
-<span class="macro">assert</span>!(err.render()
-        .contains(<span class="string">&quot;tip: a similar value exists: 'never'&quot;</span>));</code></pre>
+    .<span class="fn">try_get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--color&quot;</span>, <span class="string">&quot;nevr&quot;</span>])
+    .<span class="fn">unwrap_err</span>();
+<span class="macro">assert_eq!</span>(err.<span class="fn">kind</span>(), <span class="type">ErrorKind</span>::<span class="type">InvalidValue</span>);
+<span class="macro">assert!</span>(err.<span class="fn">render</span>()
+        .<span class="fn">contains</span>(<span class="string">&quot;[possible values: auto, always, never]&quot;</span>));
+<span class="macro">assert!</span>(err.<span class="fn">render</span>()
+        .<span class="fn">contains</span>(<span class="string">&quot;tip: a similar value exists: 'never'&quot;</span>));</code></pre>
 </div>
 </div></details>
 <h2 id="trait-implementations" class="section">Trait Implementations</h2>

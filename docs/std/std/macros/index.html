@@ -36,13 +36,13 @@ struct or enum that derives it, as written (its name, generics, fields,
 variants and attributes), and returns the <a href="../../std/macros/struct.Code.html"><code>Code</code></a> of the items to add,
 usually written with <a href="../../std/macros/macro.quote.html"><code>quote</code></a> templates (<code>quote`...` </code> or <code>quote!</code>)
 and wrapped with <a href="../../std/macros/struct.TypeInfo.html#method.impl_for"><code>TypeInfo::impl_for</code></a>:</p>
-<pre class="fero"><code><span class="kw">use</span> std::macros::{Code, Error, TypeInfo, <span class="kw">quote</span>};
+<pre class="fero"><code><span class="kw">use</span> std::macros::{<span class="type">Code</span>, <span class="type">Error</span>, <span class="type">TypeInfo</span>, quote};
 
 <span class="attr">#[derive_macro(Describe)]</span>
-<span class="kw">pub</span> <span class="kw">fn</span> describe(t: &amp;TypeInfo) -&gt; Result&lt;Code, Error&gt; {
-    <span class="kw">let</span> name = t.name().to_string();
-    <span class="kw">let</span> body = <span class="kw">quote</span>! { <span class="kw">fn</span> describe(&amp;<span class="kw-2">self</span>) -&gt; &amp;str { #name } };
-    Ok(t.impl_for(<span class="string">&quot;::mylib::Describe&quot;</span>, body))
+<span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">describe</span>(t: &amp;<span class="type">TypeInfo</span>) -&gt; <span class="type">Result</span>&lt;<span class="type">Code</span>, <span class="type">Error</span>&gt; {
+    <span class="kw">let</span> name = t.<span class="fn">name</span>().<span class="fn">to_string</span>();
+    <span class="kw">let</span> body = <span class="macro">quote!</span> { <span class="kw">fn</span> <span class="fn">describe</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">str</span> { #name } };
+    <span class="type">Ok</span>(t.<span class="fn">impl_for</span>(<span class="string">&quot;::mylib::Describe&quot;</span>, body))
 }</code></pre>
 <p>The compiler builds the macro's crate into a small program for the host
 (<a href="../../std/macros/fn.serve_all.html"><code>serve_all</code></a> is its main), sends it the <code>TypeInfo</code> or <code>Item</code> of every
@@ -55,21 +55,21 @@ whole design.</p>
 <h2 id="testing-a-macro"><a class="anchor" href="#testing-a-macro">§</a>Testing a macro</h2>
 <p><a href="../../std/macros/struct.TypeInfo.html#method.of"><code>TypeInfo::of</code></a> gives the <code>TypeInfo</code> of a type in an ordinary test, so
 a macro's function can be called and its code checked:</p>
-<pre class="fero"><code><span class="kw">use</span> std::macros::{Binding, Code, Error, TypeInfo, <span class="kw">quote</span>};
+<pre class="fero"><code><span class="kw">use</span> std::macros::{<span class="type">Binding</span>, <span class="type">Code</span>, <span class="type">Error</span>, <span class="type">TypeInfo</span>, quote};
 
-<span class="kw">struct</span> Point {
-    x: i32,
-    y: i32,
+<span class="kw">struct</span> <span class="type">Point</span> {
+    x: <span class="type">i32</span>,
+    y: <span class="type">i32</span>,
 }
 
 <span class="comment">// Sums the fields.</span>
-<span class="kw">fn</span> total(t: &amp;TypeInfo) -&gt; Result&lt;Code, Error&gt; {
-    <span class="kw">let</span> sum = t.each(|b: &amp;Binding| <span class="kw">quote</span>! { n = n + #b <span class="kw">as</span> i64; });
-    Ok(t.impl_for(<span class="string">&quot;Total&quot;</span>, <span class="kw">quote</span>! { <span class="kw">fn</span> total(&amp;<span class="kw-2">self</span>) -&gt; i64 { <span class="kw">let</span> <span class="kw">mut</span> n = <span class="number">0i64</span>; #sum n } }))
+<span class="kw">fn</span> <span class="fn">total</span>(t: &amp;<span class="type">TypeInfo</span>) -&gt; <span class="type">Result</span>&lt;<span class="type">Code</span>, <span class="type">Error</span>&gt; {
+    <span class="kw">let</span> sum = t.<span class="fn">each</span>(|b: &amp;<span class="type">Binding</span>| <span class="macro">quote!</span> { n = n + #b <span class="kw">as</span> <span class="type">i64</span>; });
+    <span class="type">Ok</span>(t.<span class="fn">impl_for</span>(<span class="string">&quot;Total&quot;</span>, <span class="macro">quote!</span> { <span class="kw">fn</span> <span class="fn">total</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">i64</span> { <span class="kw">let</span> <span class="kw">mut</span> n = <span class="number">0i64</span>; #sum n } }))
 }
 
-<span class="kw">let</span> code = total(&amp;TypeInfo::of::&lt;Point&gt;()).unwrap();
-<span class="macro">assert_eq</span>!(code.text(), <span class="string">&quot;impl Total for Point { fn total(&amp;self) -&gt; i64 { let mut n = 0i64; { n = n + self.x as i64; n = n + self.y as i64; } n } }&quot;</span>);</code></pre>
+<span class="kw">let</span> code = <span class="fn">total</span>(&amp;<span class="type">TypeInfo</span>::of::&lt;<span class="type">Point</span>&gt;()).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(code.<span class="fn">text</span>(), <span class="string">&quot;impl Total for Point { fn total(&amp;self) -&gt; i64 { let mut n = 0i64; { n = n + self.x as i64; n = n + self.y as i64; } n } }&quot;</span>);</code></pre>
 </div>
 <h2 id="structs" class="section">Structs</h2>
 <dl class="items">
@@ -157,5 +157,5 @@ of its name by its type's <a href="../../std/macros/trait.FromAttrValue.html"><c
 </dl>
 </section>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.8.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.9.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
 </body></html>

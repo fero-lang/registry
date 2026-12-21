@@ -36,16 +36,16 @@
 <div class="docblock"><p>A message authentication code.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
 <pre class="fero"><code><span class="kw">use</span> crypto::{
-    hmac::{Hmac, Mac},
-    sha1::Sha1,
+    hmac::{<span class="type">Hmac</span>, <span class="type">Mac</span>},
+    sha1::<span class="type">Sha1</span>,
 };
 <span class="kw">use</span> hex;
 
-<span class="kw">let</span> mac = Hmac::&lt;Sha1&gt;::new_from_slice(<span class="string">b&quot;key&quot;</span>)
-    .unwrap()
-    .chain_update(<span class="string">b&quot;The quick brown fox &quot;</span>)
-    .chain_update(<span class="string">b&quot;jumps over the lazy dog&quot;</span>);
-<span class="macro">assert_eq</span>!(hex::encode(mac.finalize()), <span class="string">&quot;de7c9b85b8b78aa6bc8a7a36f70a90701c9db4d9&quot;</span>);</code></pre>
+<span class="kw">let</span> mac = <span class="type">Hmac</span>::&lt;<span class="type">Sha1</span>&gt;::<span class="fn">new_from_slice</span>(<span class="string">b&quot;key&quot;</span>)
+    .<span class="fn">unwrap</span>()
+    .<span class="fn">chain_update</span>(<span class="string">b&quot;The quick brown fox &quot;</span>)
+    .<span class="fn">chain_update</span>(<span class="string">b&quot;jumps over the lazy dog&quot;</span>);
+<span class="macro">assert_eq!</span>(hex::<span class="fn">encode</span>(mac.<span class="fn">finalize</span>()), <span class="string">&quot;de7c9b85b8b78aa6bc8a7a36f70a90701c9db4d9&quot;</span>);</code></pre>
 </div>
 <h2 id="required-methods" class="section">Required Methods</h2>
 <div class="methods">
@@ -84,24 +84,24 @@ key).</p>
 <p><a href="../../crypto/hmac/struct.MacError.html"><code>MacError</code></a> if they differ (including in length).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
 <pre class="fero"><code><span class="kw">use</span> crypto::{
-    hmac::{Hmac, Mac},
-    sha2::Sha256,
+    hmac::{<span class="type">Hmac</span>, <span class="type">Mac</span>},
+    sha2::<span class="type">Sha256</span>,
 };
 
-<span class="kw">let</span> tag = Hmac::&lt;Sha256&gt;::new_from_slice(<span class="string">b&quot;k&quot;</span>)
-    .unwrap()
-    .chain_update(<span class="string">b&quot;msg&quot;</span>)
-    .finalize();
-<span class="kw">let</span> ok = Hmac::&lt;Sha256&gt;::new_from_slice(<span class="string">b&quot;k&quot;</span>)
-    .unwrap()
-    .chain_update(<span class="string">b&quot;msg&quot;</span>)
-    .verify_slice(&amp;tag);
-<span class="macro">assert</span>!(ok.is_ok());
-<span class="kw">let</span> bad = Hmac::&lt;Sha256&gt;::new_from_slice(<span class="string">b&quot;k&quot;</span>)
-    .unwrap()
-    .chain_update(<span class="string">b&quot;msh&quot;</span>)
-    .verify_slice(&amp;tag);
-<span class="macro">assert</span>!(bad.is_err());</code></pre>
+<span class="kw">let</span> tag = <span class="type">Hmac</span>::&lt;<span class="type">Sha256</span>&gt;::<span class="fn">new_from_slice</span>(<span class="string">b&quot;k&quot;</span>)
+    .<span class="fn">unwrap</span>()
+    .<span class="fn">chain_update</span>(<span class="string">b&quot;msg&quot;</span>)
+    .<span class="fn">finalize</span>();
+<span class="kw">let</span> ok = <span class="type">Hmac</span>::&lt;<span class="type">Sha256</span>&gt;::<span class="fn">new_from_slice</span>(<span class="string">b&quot;k&quot;</span>)
+    .<span class="fn">unwrap</span>()
+    .<span class="fn">chain_update</span>(<span class="string">b&quot;msg&quot;</span>)
+    .<span class="fn">verify_slice</span>(&amp;tag);
+<span class="macro">assert!</span>(ok.<span class="fn">is_ok</span>());
+<span class="kw">let</span> bad = <span class="type">Hmac</span>::&lt;<span class="type">Sha256</span>&gt;::<span class="fn">new_from_slice</span>(<span class="string">b&quot;k&quot;</span>)
+    .<span class="fn">unwrap</span>()
+    .<span class="fn">chain_update</span>(<span class="string">b&quot;msh&quot;</span>)
+    .<span class="fn">verify_slice</span>(&amp;tag);
+<span class="macro">assert!</span>(bad.<span class="fn">is_err</span>());</code></pre>
 </div>
 <section id="method.verify_truncated_left" class="method"><a href="#method.verify_truncated_left" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.verify_truncated_left">verify_truncated_left</a>(<span class="kw">self</span>, tag: &amp;[<span class="primitive">u8</span>]) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;(), <a class="struct" href="../../crypto/hmac/struct.MacError.html" title="struct crypto::crypto::hmac::MacError">MacError</a>&gt;</h4><a class="src" href="../../src/crypto/hmac.fr.html#163">source</a></section>
 <div class="docblock"><p>Checks <code>tag</code> against the leftmost bytes of the tag of everything

@@ -29,22 +29,22 @@ read carries the record's <a href="../csv/struct.Position.html"><code>Position</
 crate's:</p>
 <pre><code>CSV error: record 2 (line: 3, byte: 8): found record with 3 fields, but the previous record has 2 fields</code></pre>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> csv::{ErrorKind, Reader};
+<pre class="fero"><code><span class="kw">use</span> csv::{<span class="type">ErrorKind</span>, <span class="type">Reader</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> rdr = Reader::from_reader(<span class="string">&quot;a,b\n1,2\n3,4,5\n&quot;</span>.as_bytes());
-<span class="kw">let</span> <span class="kw">mut</span> records = rdr.records();
-<span class="macro">assert</span>!(records.next().unwrap().is_ok());
-<span class="kw">let</span> err = records.next().unwrap().unwrap_err();
-<span class="kw">match</span> err.kind() {
-    ErrorKind::UnequalLengths {
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">Reader</span>::<span class="fn">from_reader</span>(<span class="string">&quot;a,b</span><span class="escape">\n</span><span class="string">1,2</span><span class="escape">\n</span><span class="string">3,4,5</span><span class="escape">\n</span><span class="string">&quot;</span>.<span class="fn">as_bytes</span>());
+<span class="kw">let</span> <span class="kw">mut</span> records = rdr.<span class="fn">records</span>();
+<span class="macro">assert!</span>(records.<span class="fn">next</span>().<span class="fn">unwrap</span>().<span class="fn">is_ok</span>());
+<span class="kw">let</span> err = records.<span class="fn">next</span>().<span class="fn">unwrap</span>().<span class="fn">unwrap_err</span>();
+<span class="kw-2">match</span> err.<span class="fn">kind</span>() {
+    <span class="type">ErrorKind</span>::<span class="type">UnequalLengths</span> {
         expected_len, len, ..
     } =&gt; {
-        <span class="macro">assert_eq</span>!(*expected_len, <span class="number">2</span>);
-        <span class="macro">assert_eq</span>!(*len, <span class="number">3</span>);
+        <span class="macro">assert_eq!</span>(*expected_len, <span class="number">2</span>);
+        <span class="macro">assert_eq!</span>(*len, <span class="number">3</span>);
     }
-    _ =&gt; <span class="macro">panic</span>!(<span class="string">&quot;unexpected error&quot;</span>),
+    _ =&gt; <span class="macro">panic!</span>(<span class="string">&quot;unexpected error&quot;</span>),
 }
-<span class="macro">assert_eq</span>!(err.position().unwrap().line(), <span class="number">3</span>);</code></pre>
+<span class="macro">assert_eq!</span>(err.<span class="fn">position</span>().<span class="fn">unwrap</span>().<span class="fn">line</span>(), <span class="number">3</span>);</code></pre>
 </div>
 <h2 id="implementations" class="section">Implementations</h2>
 <details class="impl" open><summary><a class="src" href="../src/csv/lib.fr.html#1026">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../csv/struct.Error.html" title="struct csv::csv::Error">Error</a></h3></summary>
@@ -64,18 +64,18 @@ crate's:</p>
 <a href="../csv/enum.ErrorKind.html#variant.UnequalLengths"><code>ErrorKind::UnequalLengths</code></a>, <a href="../csv/enum.ErrorKind.html#variant.Deserialize"><code>ErrorKind::Deserialize</code></a>) have one;
 errors writing do not.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> csv::Reader;
+<pre class="fero"><code><span class="kw">use</span> csv::<span class="type">Reader</span>;
 
-<span class="kw">let</span> data = <span class="string">&quot;name,age\nann,thirty\n&quot;</span>;
-<span class="kw">let</span> <span class="kw">mut</span> rdr = Reader::from_reader(data.as_bytes());
+<span class="kw">let</span> data = <span class="string">&quot;name,age</span><span class="escape">\n</span><span class="string">ann,thirty</span><span class="escape">\n</span><span class="string">&quot;</span>;
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">Reader</span>::<span class="fn">from_reader</span>(data.<span class="fn">as_bytes</span>());
 <span class="kw">let</span> err = rdr
-    .deserialize::&lt;(String, u32)&gt;()
-    .next()
-    .unwrap()
-    .unwrap_err();
-<span class="kw">let</span> pos = err.position().unwrap();
-<span class="macro">assert_eq</span>!(pos.line(), <span class="number">2</span>);
-<span class="macro">assert_eq</span>!(pos.record(), <span class="number">1</span>);</code></pre>
+    .deserialize::&lt;(<span class="type">String</span>, <span class="type">u32</span>)&gt;()
+    .<span class="fn">next</span>()
+    .<span class="fn">unwrap</span>()
+    .<span class="fn">unwrap_err</span>();
+<span class="kw">let</span> pos = err.<span class="fn">position</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(pos.<span class="fn">line</span>(), <span class="number">2</span>);
+<span class="macro">assert_eq!</span>(pos.<span class="fn">record</span>(), <span class="number">1</span>);</code></pre>
 </div>
 </div></details>
 <h2 id="trait-implementations" class="section">Trait Implementations</h2>

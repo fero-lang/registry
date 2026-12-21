@@ -34,64 +34,64 @@
 (<a href="../cli/enum.ArgAction.html#variant.Set"><code>ArgAction::Set</code></a>), or <a href="../cli/enum.ArgAction.html#variant.Append"><code>ArgAction::Append</code></a> when
 <a href="../cli/struct.Arg.html#structfield.num_args"><code>Arg::num_args</code></a> allows more than one value.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, ArgAction, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">ArgAction</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>)
-    .arg(Arg::new(<span class="string">&quot;verbose&quot;</span>).short(<span class="string">'v'</span>).action(ArgAction::Count))
-    .arg(Arg::new(<span class="string">&quot;quiet&quot;</span>).long(<span class="string">&quot;quiet&quot;</span>).action(ArgAction::SetTrue));
-<span class="kw">let</span> m = cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-vvv&quot;</span>, <span class="string">&quot;--quiet&quot;</span>]);
-<span class="macro">assert_eq</span>!(m.get_count(<span class="string">&quot;verbose&quot;</span>), <span class="number">3</span>);
-<span class="macro">assert</span>!(m.get_flag(<span class="string">&quot;quiet&quot;</span>));</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>)
+    .<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;verbose&quot;</span>).<span class="fn">short</span>(<span class="string">'v'</span>).<span class="fn">action</span>(<span class="type">ArgAction</span>::<span class="type">Count</span>))
+    .<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;quiet&quot;</span>).<span class="fn">long</span>(<span class="string">&quot;quiet&quot;</span>).<span class="fn">action</span>(<span class="type">ArgAction</span>::<span class="type">SetTrue</span>));
+<span class="kw">let</span> m = cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-vvv&quot;</span>, <span class="string">&quot;--quiet&quot;</span>]);
+<span class="macro">assert_eq!</span>(m.<span class="fn">get_count</span>(<span class="string">&quot;verbose&quot;</span>), <span class="number">3</span>);
+<span class="macro">assert!</span>(m.<span class="fn">get_flag</span>(<span class="string">&quot;quiet&quot;</span>));</code></pre>
 </div>
 <h2 id="variants" class="section">Variants</h2>
 <section id="variant.Set" class="variant"><a href="#variant.Set" class="anchor">§</a><h3 class="code-header"><a class="variant" href="#variant.Set">Set</a></h3></section>
 <div class="docblock"><p>Takes a value; giving the argument twice is an error (clap's
 default for options).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, ArgAction, Command, ErrorKind};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">ArgAction</span>, <span class="type">Command</span>, <span class="type">ErrorKind</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>).arg(Arg::new(<span class="string">&quot;name&quot;</span>).long(<span class="string">&quot;name&quot;</span>).action(ArgAction::Set));
-<span class="kw">let</span> m = cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--name&quot;</span>, <span class="string">&quot;ann&quot;</span>]);
-<span class="macro">assert_eq</span>!(m.get_one::&lt;String&gt;(<span class="string">&quot;name&quot;</span>), Some(<span class="string">&quot;ann&quot;</span>.to_string()));
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;name&quot;</span>).<span class="fn">long</span>(<span class="string">&quot;name&quot;</span>).<span class="fn">action</span>(<span class="type">ArgAction</span>::<span class="type">Set</span>));
+<span class="kw">let</span> m = cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--name&quot;</span>, <span class="string">&quot;ann&quot;</span>]);
+<span class="macro">assert_eq!</span>(m.get_one::&lt;<span class="type">String</span>&gt;(<span class="string">&quot;name&quot;</span>), <span class="type">Some</span>(<span class="string">&quot;ann&quot;</span>.<span class="fn">to_string</span>()));
 
 <span class="kw">let</span> err = cmd
-    .try_get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--name&quot;</span>, <span class="string">&quot;a&quot;</span>, <span class="string">&quot;--name&quot;</span>, <span class="string">&quot;b&quot;</span>])
-    .unwrap_err();
-<span class="macro">assert_eq</span>!(err.kind(), ErrorKind::ArgumentConflict);</code></pre>
+    .<span class="fn">try_get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--name&quot;</span>, <span class="string">&quot;a&quot;</span>, <span class="string">&quot;--name&quot;</span>, <span class="string">&quot;b&quot;</span>])
+    .<span class="fn">unwrap_err</span>();
+<span class="macro">assert_eq!</span>(err.<span class="fn">kind</span>(), <span class="type">ErrorKind</span>::<span class="type">ArgumentConflict</span>);</code></pre>
 </div>
 <section id="variant.Append" class="variant"><a href="#variant.Append" class="anchor">§</a><h3 class="code-header"><a class="variant" href="#variant.Append">Append</a></h3></section>
 <div class="docblock"><p>Takes a value every time the argument is given, keeping them all.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, ArgAction, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">ArgAction</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>).arg(Arg::new(<span class="string">&quot;tag&quot;</span>).short(<span class="string">'t'</span>).action(ArgAction::Append));
-<span class="kw">let</span> m = cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-t&quot;</span>, <span class="string">&quot;a&quot;</span>, <span class="string">&quot;-t&quot;</span>, <span class="string">&quot;b&quot;</span>]);
-<span class="kw">let</span> tags: Vec&lt;String&gt; = m.get_many(<span class="string">&quot;tag&quot;</span>).unwrap().collect();
-<span class="macro">assert_eq</span>!(tags, <span class="macro">vec</span>![<span class="string">&quot;a&quot;</span>.to_string(), <span class="string">&quot;b&quot;</span>.to_string()]);</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;tag&quot;</span>).<span class="fn">short</span>(<span class="string">'t'</span>).<span class="fn">action</span>(<span class="type">ArgAction</span>::<span class="type">Append</span>));
+<span class="kw">let</span> m = cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-t&quot;</span>, <span class="string">&quot;a&quot;</span>, <span class="string">&quot;-t&quot;</span>, <span class="string">&quot;b&quot;</span>]);
+<span class="kw">let</span> tags: <span class="type">Vec</span>&lt;<span class="type">String</span>&gt; = m.<span class="fn">get_many</span>(<span class="string">&quot;tag&quot;</span>).<span class="fn">unwrap</span>().<span class="fn">collect</span>();
+<span class="macro">assert_eq!</span>(tags, <span class="macro">vec!</span>[<span class="string">&quot;a&quot;</span>.<span class="fn">to_string</span>(), <span class="string">&quot;b&quot;</span>.<span class="fn">to_string</span>()]);</code></pre>
 </div>
 <section id="variant.SetTrue" class="variant"><a href="#variant.SetTrue" class="anchor">§</a><h3 class="code-header"><a class="variant" href="#variant.SetTrue">SetTrue</a></h3></section>
 <div class="docblock"><p>A flag: <code>true</code> when given, <code>false</code> otherwise (read with
 <a href="../cli/struct.ArgMatches.html#method.get_flag"><code>ArgMatches::get_flag</code></a>).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, ArgAction, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">ArgAction</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>).arg(Arg::new(<span class="string">&quot;force&quot;</span>).short(<span class="string">'f'</span>).action(ArgAction::SetTrue));
-<span class="macro">assert</span>!(cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-f&quot;</span>]).get_flag(<span class="string">&quot;force&quot;</span>));
-<span class="macro">assert</span>!(!cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>]).get_flag(<span class="string">&quot;force&quot;</span>));</code></pre>
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;force&quot;</span>).<span class="fn">short</span>(<span class="string">'f'</span>).<span class="fn">action</span>(<span class="type">ArgAction</span>::<span class="type">SetTrue</span>));
+<span class="macro">assert!</span>(cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-f&quot;</span>]).<span class="fn">get_flag</span>(<span class="string">&quot;force&quot;</span>));
+<span class="macro">assert!</span>(!cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>]).<span class="fn">get_flag</span>(<span class="string">&quot;force&quot;</span>));</code></pre>
 </div>
 <section id="variant.SetFalse" class="variant"><a href="#variant.SetFalse" class="anchor">§</a><h3 class="code-header"><a class="variant" href="#variant.SetFalse">SetFalse</a></h3></section>
 <div class="docblock"><p>A flag: <code>false</code> when given, <code>true</code> otherwise.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> cli::{Arg, ArgAction, Command};
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">ArgAction</span>, <span class="type">Command</span>};
 
-<span class="kw">let</span> cmd = Command::new(<span class="string">&quot;prog&quot;</span>).arg(
-    Arg::new(<span class="string">&quot;color&quot;</span>)
-        .long(<span class="string">&quot;no-color&quot;</span>)
-        .action(ArgAction::SetFalse),
+<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">arg</span>(
+    <span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;color&quot;</span>)
+        .<span class="fn">long</span>(<span class="string">&quot;no-color&quot;</span>)
+        .<span class="fn">action</span>(<span class="type">ArgAction</span>::<span class="type">SetFalse</span>),
 );
-<span class="macro">assert</span>!(!cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--no-color&quot;</span>])
-        .get_flag(<span class="string">&quot;color&quot;</span>));
-<span class="macro">assert</span>!(cmd.get_matches_from([<span class="string">&quot;prog&quot;</span>]).get_flag(<span class="string">&quot;color&quot;</span>));</code></pre>
+<span class="macro">assert!</span>(!cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--no-color&quot;</span>])
+        .<span class="fn">get_flag</span>(<span class="string">&quot;color&quot;</span>));
+<span class="macro">assert!</span>(cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>]).<span class="fn">get_flag</span>(<span class="string">&quot;color&quot;</span>));</code></pre>
 </div>
 <section id="variant.Count" class="variant"><a href="#variant.Count" class="anchor">§</a><h3 class="code-header"><a class="variant" href="#variant.Count">Count</a></h3></section>
 <div class="docblock"><p>Counts how often the argument is given, as in <code>-vvv</code> (read with

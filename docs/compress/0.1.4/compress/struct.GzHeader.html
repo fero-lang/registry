@@ -31,32 +31,32 @@ and the operating system it was made on. Get it from
 decoder has started reading; build one for writing with <a href="../compress/struct.GzBuilder.html"><code>GzBuilder</code></a>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
 <p>Reading the header of a gzip member for <code>&quot;hello.txt&quot;</code> (mtime <code>1700000000</code>):</p>
-<pre class="fero"><code><span class="kw">use</span> std::io::Read;
+<pre class="fero"><code><span class="kw">use</span> std::io::<span class="type">Read</span>;
 
-<span class="kw">use</span> compress::read::GzDecoder;
+<span class="kw">use</span> compress::read::<span class="type">GzDecoder</span>;
 
 <span class="comment">// The header: magic, method, flags (FNAME), mtime, XFL, OS, &quot;hello.txt\0&quot;.</span>
-<span class="kw">let</span> <span class="kw">mut</span> gz = Vec::from([
+<span class="kw">let</span> <span class="kw">mut</span> gz = <span class="type">Vec</span>::<span class="fn">from</span>([
     <span class="number">0x1f</span>, <span class="number">0x8b</span>, <span class="number">0x08</span>, <span class="number">0x08</span>, <span class="number">0x00</span>, <span class="number">0xf1</span>, <span class="number">0x53</span>, <span class="number">0x65</span>, <span class="number">0x02</span>, <span class="number">0xff</span>, <span class="number">0x68</span>, <span class="number">0x65</span>, <span class="number">0x6c</span>, <span class="number">0x6c</span>, <span class="number">0x6f</span>,
     <span class="number">0x2e</span>, <span class="number">0x74</span>, <span class="number">0x78</span>, <span class="number">0x74</span>, <span class="number">0x00</span>,
 ]);
 <span class="comment">// The DEFLATE data, then the CRC-32 and the length.</span>
-<span class="kw">let</span> body: [u8; <span class="number">23</span>] = [
+<span class="kw">let</span> body: [<span class="type">u8</span>; <span class="number">23</span>] = [
     <span class="number">0xf3</span>, <span class="number">0x48</span>, <span class="number">0xcd</span>, <span class="number">0xc9</span>, <span class="number">0xc9</span>, <span class="number">0xd7</span>, <span class="number">0x51</span>, <span class="number">0x28</span>, <span class="number">0xcf</span>, <span class="number">0x2f</span>, <span class="number">0xca</span>, <span class="number">0x49</span>, <span class="number">0x51</span>, <span class="number">0x04</span>, <span class="number">0x00</span>,
     <span class="number">0xe6</span>, <span class="number">0xc6</span>, <span class="number">0xe6</span>, <span class="number">0xeb</span>, <span class="number">0x0d</span>, <span class="number">0x00</span>, <span class="number">0x00</span>, <span class="number">0x00</span>,
 ];
-gz.extend_from_slice(body.as_slice());
+gz.<span class="fn">extend_from_slice</span>(body.<span class="fn">as_slice</span>());
 
-<span class="kw">let</span> <span class="kw">mut</span> d = GzDecoder::new(gz.as_slice());
-<span class="kw">let</span> <span class="kw">mut</span> s = String::new();
-d.read_to_string(&amp;<span class="kw">mut</span> s).unwrap();
-<span class="macro">assert_eq</span>!(s, <span class="string">&quot;Hello, world!&quot;</span>);
+<span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">GzDecoder</span>::<span class="fn">new</span>(gz.<span class="fn">as_slice</span>());
+<span class="kw">let</span> <span class="kw">mut</span> s = <span class="type">String</span>::<span class="fn">new</span>();
+d.<span class="fn">read_to_string</span>(&amp;<span class="kw">mut</span> s).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(s, <span class="string">&quot;Hello, world!&quot;</span>);
 
-<span class="kw">let</span> h = d.header().unwrap();
-<span class="macro">assert_eq</span>!(h.filename(), Some(&amp;<span class="string">b&quot;hello.txt&quot;</span>[..]));
-<span class="macro">assert_eq</span>!(h.comment(), None);
-<span class="macro">assert_eq</span>!(h.mtime(), <span class="number">1700000000</span>);
-<span class="macro">assert_eq</span>!(h.operating_system(), <span class="number">255</span>); <span class="comment">// unknown</span></code></pre>
+<span class="kw">let</span> h = d.<span class="fn">header</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(h.<span class="fn">filename</span>(), <span class="type">Some</span>(&amp;<span class="string">b&quot;hello.txt&quot;</span>[..]));
+<span class="macro">assert_eq!</span>(h.<span class="fn">comment</span>(), <span class="type">None</span>);
+<span class="macro">assert_eq!</span>(h.<span class="fn">mtime</span>(), <span class="number">1700000000</span>);
+<span class="macro">assert_eq!</span>(h.<span class="fn">operating_system</span>(), <span class="number">255</span>); <span class="comment">// unknown</span></code></pre>
 </div>
 <h2 id="implementations" class="section">Implementations</h2>
 <details class="impl" open><summary><a class="src" href="../src/compress/lib.fr.html#460">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../compress/struct.GzHeader.html" title="struct compress::compress::GzHeader">GzHeader</a></h3></summary>
@@ -66,57 +66,57 @@ d.read_to_string(&amp;<span class="kw">mut</span> s).unwrap();
 <p>The name is returned as bytes, without the terminating zero; RFC 1952
 says it is ISO 8859-1 (Latin-1) text.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::{Read, Write};
+<pre class="fero"><code><span class="kw">use</span> std::io::{<span class="type">Read</span>, <span class="type">Write</span>};
 
-<span class="kw">use</span> compress::{Compression, GzBuilder, read::GzDecoder};
+<span class="kw">use</span> compress::{<span class="type">Compression</span>, <span class="type">GzBuilder</span>, read::<span class="type">GzDecoder</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> e = GzBuilder::new()
-    .filename(<span class="string">&quot;notes.txt&quot;</span>)
-    .write(Vec::new(), Compression::<span class="kw">default</span>());
-e.write_all(<span class="string">b&quot;text&quot;</span>).unwrap();
-<span class="kw">let</span> gz = e.finish().unwrap();
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">GzBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">filename</span>(<span class="string">&quot;notes.txt&quot;</span>)
+    .<span class="fn">write</span>(<span class="type">Vec</span>::<span class="fn">new</span>(), <span class="type">Compression</span>::<span class="fn">default</span>());
+e.<span class="fn">write_all</span>(<span class="string">b&quot;text&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> gz = e.<span class="fn">finish</span>().<span class="fn">unwrap</span>();
 
-<span class="kw">let</span> <span class="kw">mut</span> d = GzDecoder::new(gz.as_slice());
-<span class="kw">let</span> <span class="kw">mut</span> out = Vec::new();
-d.read_to_end(&amp;<span class="kw">mut</span> out).unwrap();
-<span class="macro">assert_eq</span>!(d.header().unwrap().filename(), Some(&amp;<span class="string">b&quot;notes.txt&quot;</span>[..]));</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">GzDecoder</span>::<span class="fn">new</span>(gz.<span class="fn">as_slice</span>());
+<span class="kw">let</span> <span class="kw">mut</span> out = <span class="type">Vec</span>::<span class="fn">new</span>();
+d.<span class="fn">read_to_end</span>(&amp;<span class="kw">mut</span> out).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(d.<span class="fn">header</span>().<span class="fn">unwrap</span>().<span class="fn">filename</span>(), <span class="type">Some</span>(&amp;<span class="string">b&quot;notes.txt&quot;</span>[..]));</code></pre>
 </div>
 <section id="method.extra" class="method"><a href="#method.extra" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.extra">extra</a>(&amp;<span class="kw">self</span>) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;&amp;[<span class="primitive">u8</span>]&gt;</h4><a class="src" href="../src/compress/lib.fr.html#511">source</a></section>
 <div class="docblock"><p>Returns the <code>extra</code> field of this gzip header, if present.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::{Read, Write};
+<pre class="fero"><code><span class="kw">use</span> std::io::{<span class="type">Read</span>, <span class="type">Write</span>};
 
-<span class="kw">use</span> compress::{Compression, GzBuilder, read::GzDecoder};
+<span class="kw">use</span> compress::{<span class="type">Compression</span>, <span class="type">GzBuilder</span>, read::<span class="type">GzDecoder</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> e = GzBuilder::new()
-    .extra(<span class="string">b&quot;AB\x02\x00hi&quot;</span>)
-    .write(Vec::new(), Compression::fast());
-e.write_all(<span class="string">b&quot;data&quot;</span>).unwrap();
-<span class="kw">let</span> gz = e.finish().unwrap();
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">GzBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">extra</span>(<span class="string">b&quot;AB</span><span class="escape">\x02\x00</span><span class="string">hi&quot;</span>)
+    .<span class="fn">write</span>(<span class="type">Vec</span>::<span class="fn">new</span>(), <span class="type">Compression</span>::<span class="fn">fast</span>());
+e.<span class="fn">write_all</span>(<span class="string">b&quot;data&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> gz = e.<span class="fn">finish</span>().<span class="fn">unwrap</span>();
 
-<span class="kw">let</span> <span class="kw">mut</span> d = GzDecoder::new(gz.as_slice());
-<span class="kw">let</span> <span class="kw">mut</span> out = Vec::new();
-d.read_to_end(&amp;<span class="kw">mut</span> out).unwrap();
-<span class="macro">assert_eq</span>!(d.header().unwrap().extra(), Some(&amp;<span class="string">b&quot;AB\x02\x00hi&quot;</span>[..]));</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">GzDecoder</span>::<span class="fn">new</span>(gz.<span class="fn">as_slice</span>());
+<span class="kw">let</span> <span class="kw">mut</span> out = <span class="type">Vec</span>::<span class="fn">new</span>();
+d.<span class="fn">read_to_end</span>(&amp;<span class="kw">mut</span> out).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(d.<span class="fn">header</span>().<span class="fn">unwrap</span>().<span class="fn">extra</span>(), <span class="type">Some</span>(&amp;<span class="string">b&quot;AB</span><span class="escape">\x02\x00</span><span class="string">hi&quot;</span>[..]));</code></pre>
 </div>
 <section id="method.comment" class="method"><a href="#method.comment" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.comment">comment</a>(&amp;<span class="kw">self</span>) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;&amp;[<span class="primitive">u8</span>]&gt;</h4><a class="src" href="../src/compress/lib.fr.html#540">source</a></section>
 <div class="docblock"><p>Returns the <code>comment</code> field of this gzip header, if present.</p>
 <p>The comment is returned as bytes, without the terminating zero.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::{Read, Write};
+<pre class="fero"><code><span class="kw">use</span> std::io::{<span class="type">Read</span>, <span class="type">Write</span>};
 
-<span class="kw">use</span> compress::{Compression, GzBuilder, read::GzDecoder};
+<span class="kw">use</span> compress::{<span class="type">Compression</span>, <span class="type">GzBuilder</span>, read::<span class="type">GzDecoder</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> e = GzBuilder::new()
-    .comment(<span class="string">&quot;made by fero&quot;</span>)
-    .write(Vec::new(), Compression::<span class="kw">default</span>());
-e.write_all(<span class="string">b&quot;data&quot;</span>).unwrap();
-<span class="kw">let</span> gz = e.finish().unwrap();
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">GzBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">comment</span>(<span class="string">&quot;made by fero&quot;</span>)
+    .<span class="fn">write</span>(<span class="type">Vec</span>::<span class="fn">new</span>(), <span class="type">Compression</span>::<span class="fn">default</span>());
+e.<span class="fn">write_all</span>(<span class="string">b&quot;data&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> gz = e.<span class="fn">finish</span>().<span class="fn">unwrap</span>();
 
-<span class="kw">let</span> <span class="kw">mut</span> d = GzDecoder::new(gz.as_slice());
-<span class="kw">let</span> <span class="kw">mut</span> out = Vec::new();
-d.read_to_end(&amp;<span class="kw">mut</span> out).unwrap();
-<span class="macro">assert_eq</span>!(d.header().unwrap().comment(), Some(&amp;<span class="string">b&quot;made by fero&quot;</span>[..]));</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">GzDecoder</span>::<span class="fn">new</span>(gz.<span class="fn">as_slice</span>());
+<span class="kw">let</span> <span class="kw">mut</span> out = <span class="type">Vec</span>::<span class="fn">new</span>();
+d.<span class="fn">read_to_end</span>(&amp;<span class="kw">mut</span> out).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(d.<span class="fn">header</span>().<span class="fn">unwrap</span>().<span class="fn">comment</span>(), <span class="type">Some</span>(&amp;<span class="string">b&quot;made by fero&quot;</span>[..]));</code></pre>
 </div>
 <section id="method.operating_system" class="method"><a href="#method.operating_system" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.operating_system">operating_system</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u8</span></h4><a class="src" href="../src/compress/lib.fr.html#571">source</a></section>
 <div class="docblock"><p>Returns the <code>operating_system</code> field of this gzip header.</p>
@@ -124,40 +124,40 @@ d.read_to_end(&amp;<span class="kw">mut</span> out).unwrap();
 11: NTFS, 255: unknown, ...). <a href="../compress/struct.GzBuilder.html"><code>GzBuilder</code></a> writes 255 unless
 <a href="../compress/struct.GzBuilder.html#method.operating_system"><code>GzBuilder::operating_system</code></a> sets it.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::{Read, Write};
+<pre class="fero"><code><span class="kw">use</span> std::io::{<span class="type">Read</span>, <span class="type">Write</span>};
 
-<span class="kw">use</span> compress::{Compression, GzBuilder, read::GzDecoder};
+<span class="kw">use</span> compress::{<span class="type">Compression</span>, <span class="type">GzBuilder</span>, read::<span class="type">GzDecoder</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> e = GzBuilder::new()
-    .operating_system(<span class="number">3</span>)
-    .write(Vec::new(), Compression::<span class="kw">default</span>());
-e.write_all(<span class="string">b&quot;data&quot;</span>).unwrap();
-<span class="kw">let</span> gz = e.finish().unwrap();
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">GzBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">operating_system</span>(<span class="number">3</span>)
+    .<span class="fn">write</span>(<span class="type">Vec</span>::<span class="fn">new</span>(), <span class="type">Compression</span>::<span class="fn">default</span>());
+e.<span class="fn">write_all</span>(<span class="string">b&quot;data&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> gz = e.<span class="fn">finish</span>().<span class="fn">unwrap</span>();
 
-<span class="kw">let</span> <span class="kw">mut</span> d = GzDecoder::new(gz.as_slice());
-<span class="kw">let</span> <span class="kw">mut</span> out = Vec::new();
-d.read_to_end(&amp;<span class="kw">mut</span> out).unwrap();
-<span class="macro">assert_eq</span>!(d.header().unwrap().operating_system(), <span class="number">3</span>);</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">GzDecoder</span>::<span class="fn">new</span>(gz.<span class="fn">as_slice</span>());
+<span class="kw">let</span> <span class="kw">mut</span> out = <span class="type">Vec</span>::<span class="fn">new</span>();
+d.<span class="fn">read_to_end</span>(&amp;<span class="kw">mut</span> out).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(d.<span class="fn">header</span>().<span class="fn">unwrap</span>().<span class="fn">operating_system</span>(), <span class="number">3</span>);</code></pre>
 </div>
 <section id="method.mtime" class="method"><a href="#method.mtime" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.mtime">mtime</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u32</span></h4><a class="src" href="../src/compress/lib.fr.html#597">source</a></section>
 <div class="docblock"><p>Returns the <code>mtime</code> field of this gzip header: the modification time
 of the original file in seconds since the Unix epoch, or 0 if it is
 not known.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::{Read, Write};
+<pre class="fero"><code><span class="kw">use</span> std::io::{<span class="type">Read</span>, <span class="type">Write</span>};
 
-<span class="kw">use</span> compress::{Compression, GzBuilder, read::GzDecoder};
+<span class="kw">use</span> compress::{<span class="type">Compression</span>, <span class="type">GzBuilder</span>, read::<span class="type">GzDecoder</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> e = GzBuilder::new()
-    .mtime(<span class="number">1234567890</span>)
-    .write(Vec::new(), Compression::<span class="kw">default</span>());
-e.write_all(<span class="string">b&quot;data&quot;</span>).unwrap();
-<span class="kw">let</span> gz = e.finish().unwrap();
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">GzBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">mtime</span>(<span class="number">1234567890</span>)
+    .<span class="fn">write</span>(<span class="type">Vec</span>::<span class="fn">new</span>(), <span class="type">Compression</span>::<span class="fn">default</span>());
+e.<span class="fn">write_all</span>(<span class="string">b&quot;data&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> gz = e.<span class="fn">finish</span>().<span class="fn">unwrap</span>();
 
-<span class="kw">let</span> <span class="kw">mut</span> d = GzDecoder::new(gz.as_slice());
-<span class="kw">let</span> <span class="kw">mut</span> out = Vec::new();
-d.read_to_end(&amp;<span class="kw">mut</span> out).unwrap();
-<span class="macro">assert_eq</span>!(d.header().unwrap().mtime(), <span class="number">1234567890</span>);</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">GzDecoder</span>::<span class="fn">new</span>(gz.<span class="fn">as_slice</span>());
+<span class="kw">let</span> <span class="kw">mut</span> out = <span class="type">Vec</span>::<span class="fn">new</span>();
+d.<span class="fn">read_to_end</span>(&amp;<span class="kw">mut</span> out).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(d.<span class="fn">header</span>().<span class="fn">unwrap</span>().<span class="fn">mtime</span>(), <span class="number">1234567890</span>);</code></pre>
 </div>
 </div></details>
 <h2 id="trait-implementations" class="section">Trait Implementations</h2>

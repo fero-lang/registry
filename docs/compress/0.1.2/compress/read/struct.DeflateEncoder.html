@@ -29,22 +29,22 @@ takes a stream of uncompressed data from the inner reader and gives
 the compressed data (raw DEFLATE, RFC 1951, with no header or
 checksum) when read from.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::Read;
+<pre class="fero"><code><span class="kw">use</span> std::io::<span class="type">Read</span>;
 
 <span class="kw">use</span> compress::{
-    Compression,
-    read::{DeflateDecoder, DeflateEncoder},
+    <span class="type">Compression</span>,
+    read::{<span class="type">DeflateDecoder</span>, <span class="type">DeflateEncoder</span>},
 };
 
-<span class="kw">let</span> <span class="kw">mut</span> e = DeflateEncoder::new(&amp;<span class="string">b&quot;Hello World&quot;</span>[..], Compression::fast());
-<span class="kw">let</span> <span class="kw">mut</span> compressed = Vec::new();
-e.read_to_end(&amp;<span class="kw">mut</span> compressed).unwrap();
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">DeflateEncoder</span>::<span class="fn">new</span>(&amp;<span class="string">b&quot;Hello World&quot;</span>[..], <span class="type">Compression</span>::<span class="fn">fast</span>());
+<span class="kw">let</span> <span class="kw">mut</span> compressed = <span class="type">Vec</span>::<span class="fn">new</span>();
+e.<span class="fn">read_to_end</span>(&amp;<span class="kw">mut</span> compressed).<span class="fn">unwrap</span>();
 
-<span class="kw">let</span> <span class="kw">mut</span> out = Vec::new();
-DeflateDecoder::new(compressed.as_slice())
-    .read_to_end(&amp;<span class="kw">mut</span> out)
-    .unwrap();
-<span class="macro">assert_eq</span>!(out, <span class="string">b&quot;Hello World&quot;</span>);</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> out = <span class="type">Vec</span>::<span class="fn">new</span>();
+<span class="type">DeflateDecoder</span>::<span class="fn">new</span>(compressed.<span class="fn">as_slice</span>())
+    .<span class="fn">read_to_end</span>(&amp;<span class="kw">mut</span> out)
+    .<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(out, <span class="string">b&quot;Hello World&quot;</span>);</code></pre>
 </div>
 <h2 id="implementations" class="section">Implementations</h2>
 <details class="impl" open><summary><a class="src" href="../../src/compress/lib.fr.html#1242">source</a><h3 class="code-header"><span class="kw">impl</span>&lt;R: <a class="trait" href="../../../../std/std/io/trait.Read.html" title="trait std::std::io::Read">Read</a>&gt; <a class="struct" href="../../compress/read/struct.DeflateEncoder.html" title="struct compress::compress::read::DeflateEncoder">DeflateEncoder</a>&lt;R&gt;</h3></summary>
@@ -53,24 +53,24 @@ DeflateDecoder::new(compressed.as_slice())
 <div class="docblock"><p>Creates a new encoder which will read uncompressed data from the
 given stream and emit the compressed stream at <code>level</code>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::Read;
+<pre class="fero"><code><span class="kw">use</span> std::io::<span class="type">Read</span>;
 
-<span class="kw">use</span> compress::{Compression, read::DeflateEncoder};
+<span class="kw">use</span> compress::{<span class="type">Compression</span>, read::<span class="type">DeflateEncoder</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> e = DeflateEncoder::new(&amp;<span class="string">b&quot;abc&quot;</span>[..], Compression::none());
-<span class="kw">let</span> <span class="kw">mut</span> out = Vec::new();
-e.read_to_end(&amp;<span class="kw">mut</span> out).unwrap();
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">DeflateEncoder</span>::<span class="fn">new</span>(&amp;<span class="string">b&quot;abc&quot;</span>[..], <span class="type">Compression</span>::<span class="fn">none</span>());
+<span class="kw">let</span> <span class="kw">mut</span> out = <span class="type">Vec</span>::<span class="fn">new</span>();
+e.<span class="fn">read_to_end</span>(&amp;<span class="kw">mut</span> out).<span class="fn">unwrap</span>();
 <span class="comment">// Level 0: one final stored block (header, length, ~length), then the data.</span>
-<span class="macro">assert_eq</span>!(out, <span class="string">b&quot;\x01\x03\x00\xfc\xffabc&quot;</span>);</code></pre>
+<span class="macro">assert_eq!</span>(out, <span class="string">b&quot;</span><span class="escape">\x01\x03\x00\xfc\xff</span><span class="string">abc&quot;</span>);</code></pre>
 </div>
 <section id="method.get_ref" class="method"><a href="#method.get_ref" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_ref">get_ref</a>(&amp;<span class="kw">self</span>) -&gt; &amp;R</h4><a class="src" href="../../src/compress/lib.fr.html#1276">source</a></section>
 <div class="docblock"><p>Acquires a reference to the underlying reader.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> compress::{Compression, read::DeflateEncoder};
+<pre class="fero"><code><span class="kw">use</span> compress::{<span class="type">Compression</span>, read::<span class="type">DeflateEncoder</span>};
 
-<span class="kw">let</span> e = DeflateEncoder::new(&amp;<span class="string">b&quot;abc&quot;</span>[..], Compression::<span class="kw">default</span>());
+<span class="kw">let</span> e = <span class="type">DeflateEncoder</span>::<span class="fn">new</span>(&amp;<span class="string">b&quot;abc&quot;</span>[..], <span class="type">Compression</span>::<span class="fn">default</span>());
 <span class="comment">// Nothing has been read yet.</span>
-<span class="macro">assert_eq</span>!(e.get_ref().len(), <span class="number">3</span>);</code></pre>
+<span class="macro">assert_eq!</span>(e.<span class="fn">get_ref</span>().<span class="fn">len</span>(), <span class="number">3</span>);</code></pre>
 </div>
 <section id="method.get_mut" class="method"><a href="#method.get_mut" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_mut">get_mut</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; &amp;mut R</h4><a class="src" href="../../src/compress/lib.fr.html#1284">source</a></section>
 <div class="docblock"><p>Acquires a mutable reference to the underlying reader.</p>
@@ -82,29 +82,29 @@ stream: the data read from it directly is not compressed.</p>
 <p>The encoder reads its input in chunks of up to 32 KiB, so the
 reader may be positioned past the data compressed so far.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::Read;
+<pre class="fero"><code><span class="kw">use</span> std::io::<span class="type">Read</span>;
 
-<span class="kw">use</span> compress::{Compression, read::DeflateEncoder};
+<span class="kw">use</span> compress::{<span class="type">Compression</span>, read::<span class="type">DeflateEncoder</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> e = DeflateEncoder::new(&amp;<span class="string">b&quot;abc&quot;</span>[..], Compression::<span class="kw">default</span>());
-<span class="kw">let</span> <span class="kw">mut</span> out = Vec::new();
-e.read_to_end(&amp;<span class="kw">mut</span> out).unwrap();
-<span class="kw">let</span> rest: &amp;[u8] = e.into_inner();
-<span class="macro">assert</span>!(rest.is_empty());</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">DeflateEncoder</span>::<span class="fn">new</span>(&amp;<span class="string">b&quot;abc&quot;</span>[..], <span class="type">Compression</span>::<span class="fn">default</span>());
+<span class="kw">let</span> <span class="kw">mut</span> out = <span class="type">Vec</span>::<span class="fn">new</span>();
+e.<span class="fn">read_to_end</span>(&amp;<span class="kw">mut</span> out).<span class="fn">unwrap</span>();
+<span class="kw">let</span> rest: &amp;[<span class="type">u8</span>] = e.<span class="fn">into_inner</span>();
+<span class="macro">assert!</span>(rest.<span class="fn">is_empty</span>());</code></pre>
 </div>
 <section id="method.total_in" class="method"><a href="#method.total_in" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.total_in">total_in</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u64</span></h4><a class="src" href="../../src/compress/lib.fr.html#1326">source</a></section>
 <div class="docblock"><p>Returns the number of bytes that have been read from the inner
 reader (and fed to the compressor) so far.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::io::Read;
+<pre class="fero"><code><span class="kw">use</span> std::io::<span class="type">Read</span>;
 
-<span class="kw">use</span> compress::{Compression, read::DeflateEncoder};
+<span class="kw">use</span> compress::{<span class="type">Compression</span>, read::<span class="type">DeflateEncoder</span>};
 
-<span class="kw">let</span> <span class="kw">mut</span> e = DeflateEncoder::new(&amp;<span class="string">b&quot;Hello World&quot;</span>[..], Compression::<span class="kw">default</span>());
-<span class="kw">let</span> <span class="kw">mut</span> out = Vec::new();
-e.read_to_end(&amp;<span class="kw">mut</span> out).unwrap();
-<span class="macro">assert_eq</span>!(e.total_in(), <span class="number">11</span>);
-<span class="macro">assert_eq</span>!(e.total_out(), out.len() <span class="kw">as</span> u64);</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">DeflateEncoder</span>::<span class="fn">new</span>(&amp;<span class="string">b&quot;Hello World&quot;</span>[..], <span class="type">Compression</span>::<span class="fn">default</span>());
+<span class="kw">let</span> <span class="kw">mut</span> out = <span class="type">Vec</span>::<span class="fn">new</span>();
+e.<span class="fn">read_to_end</span>(&amp;<span class="kw">mut</span> out).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(e.<span class="fn">total_in</span>(), <span class="number">11</span>);
+<span class="macro">assert_eq!</span>(e.<span class="fn">total_out</span>(), out.<span class="fn">len</span>() <span class="kw">as</span> <span class="type">u64</span>);</code></pre>
 </div>
 <section id="method.total_out" class="method"><a href="#method.total_out" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.total_out">total_out</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u64</span></h4><a class="src" href="../../src/compress/lib.fr.html#1334">source</a></section>
 <div class="docblock"><p>Returns the number of compressed bytes that have been read from

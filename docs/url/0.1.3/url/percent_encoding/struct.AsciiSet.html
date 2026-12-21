@@ -26,17 +26,17 @@
 <div class="docblock"><p>A set of ASCII bytes to percent-encode.</p>
 <p>Non-ASCII bytes (128 and above) are always encoded, whatever the set.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> url::percent_encoding::{AsciiSet, NON_ALPHANUMERIC};
+<pre class="fero"><code><span class="kw">use</span> url::percent_encoding::{<span class="type">AsciiSet</span>, <span class="constant">NON_ALPHANUMERIC</span>};
 
 <span class="comment">// The bytes a path segment must encode, as a set built from the empty one.</span>
-<span class="kw">let</span> set = AsciiSet::EMPTY.add(b<span class="string">' '</span>).add(b<span class="string">'/'</span>).add(b<span class="string">'?'</span>).add(b<span class="string">'#'</span>);
-<span class="macro">assert</span>!(set.contains(b<span class="string">'/'</span>));
-<span class="macro">assert</span>!(!set.contains(b<span class="string">'a'</span>));
+<span class="kw">let</span> set = <span class="type">AsciiSet</span>::<span class="constant">EMPTY</span>.<span class="fn">add</span>(<span class="string">b' '</span>).<span class="fn">add</span>(<span class="string">b'/'</span>).<span class="fn">add</span>(<span class="string">b'?'</span>).<span class="fn">add</span>(<span class="string">b'#'</span>);
+<span class="macro">assert!</span>(set.<span class="fn">contains</span>(<span class="string">b'/'</span>));
+<span class="macro">assert!</span>(!set.<span class="fn">contains</span>(<span class="string">b'a'</span>));
 
 <span class="comment">// Everything but letters, digits, '-' and '_'.</span>
-<span class="kw">let</span> ident = NON_ALPHANUMERIC.remove(b<span class="string">'-'</span>).remove(b<span class="string">'_'</span>);
-<span class="macro">assert</span>!(!ident.should_percent_encode(b<span class="string">'_'</span>));
-<span class="macro">assert</span>!(ident.should_percent_encode(b<span class="string">'.'</span>));</code></pre>
+<span class="kw">let</span> ident = <span class="constant">NON_ALPHANUMERIC</span>.<span class="fn">remove</span>(<span class="string">b'-'</span>).<span class="fn">remove</span>(<span class="string">b'_'</span>);
+<span class="macro">assert!</span>(!ident.<span class="fn">should_percent_encode</span>(<span class="string">b'_'</span>));
+<span class="macro">assert!</span>(ident.<span class="fn">should_percent_encode</span>(<span class="string">b'.'</span>));</code></pre>
 </div>
 <h2 id="implementations" class="section">Implementations</h2>
 <details class="impl" open><summary><a class="src" href="../../src/url/percent_encoding.fr.html#59">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../../url/percent_encoding/struct.AsciiSet.html" title="struct url::url::percent_encoding::AsciiSet">AsciiSet</a></h3></summary>
@@ -47,57 +47,57 @@
 <section id="method.add" class="method"><a href="#method.add" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">const</span> <span class="kw">fn</span> <a class="fn" href="#method.add">add</a>(&amp;<span class="kw">self</span>, b: <span class="primitive">u8</span>) -&gt; <a class="struct" href="../../url/percent_encoding/struct.AsciiSet.html" title="struct url::url::percent_encoding::AsciiSet">AsciiSet</a></h4><a class="src" href="../../src/url/percent_encoding.fr.html#73">source</a></section>
 <div class="docblock"><p>Returns a copy of this set with <code>b</code> added.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> url::percent_encoding::{CONTROLS, utf8_percent_encode};
+<pre class="fero"><code><span class="kw">use</span> url::percent_encoding::{<span class="constant">CONTROLS</span>, utf8_percent_encode};
 
-<span class="kw">let</span> set = CONTROLS.add(b<span class="string">' '</span>);
-<span class="macro">assert_eq</span>!(utf8_percent_encode(<span class="string">&quot;a b&quot;</span>, set).to_string(), <span class="string">&quot;a%20b&quot;</span>);</code></pre>
+<span class="kw">let</span> set = <span class="constant">CONTROLS</span>.<span class="fn">add</span>(<span class="string">b' '</span>);
+<span class="macro">assert_eq!</span>(<span class="fn">utf8_percent_encode</span>(<span class="string">&quot;a b&quot;</span>, set).<span class="fn">to_string</span>(), <span class="string">&quot;a%20b&quot;</span>);</code></pre>
 </div>
 <section id="method.remove" class="method"><a href="#method.remove" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">const</span> <span class="kw">fn</span> <a class="fn" href="#method.remove">remove</a>(&amp;<span class="kw">self</span>, b: <span class="primitive">u8</span>) -&gt; <a class="struct" href="../../url/percent_encoding/struct.AsciiSet.html" title="struct url::url::percent_encoding::AsciiSet">AsciiSet</a></h4><a class="src" href="../../src/url/percent_encoding.fr.html#97">source</a></section>
 <div class="docblock"><p>Returns a copy of this set with <code>b</code> removed.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> url::percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
+<pre class="fero"><code><span class="kw">use</span> url::percent_encoding::{<span class="constant">NON_ALPHANUMERIC</span>, utf8_percent_encode};
 
-<span class="kw">let</span> set = NON_ALPHANUMERIC.remove(b<span class="string">'.'</span>);
-<span class="macro">assert_eq</span>!(utf8_percent_encode(<span class="string">&quot;v1.2 beta&quot;</span>, set).to_string(), <span class="string">&quot;v1.2%20beta&quot;</span>);</code></pre>
+<span class="kw">let</span> set = <span class="constant">NON_ALPHANUMERIC</span>.<span class="fn">remove</span>(<span class="string">b'.'</span>);
+<span class="macro">assert_eq!</span>(<span class="fn">utf8_percent_encode</span>(<span class="string">&quot;v1.2 beta&quot;</span>, set).<span class="fn">to_string</span>(), <span class="string">&quot;v1.2%20beta&quot;</span>);</code></pre>
 </div>
 <section id="method.union" class="method"><a href="#method.union" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">const</span> <span class="kw">fn</span> <a class="fn" href="#method.union">union</a>(&amp;<span class="kw">self</span>, o: <a class="struct" href="../../url/percent_encoding/struct.AsciiSet.html" title="struct url::url::percent_encoding::AsciiSet">AsciiSet</a>) -&gt; <a class="struct" href="../../url/percent_encoding/struct.AsciiSet.html" title="struct url::url::percent_encoding::AsciiSet">AsciiSet</a></h4><a class="src" href="../../src/url/percent_encoding.fr.html#122">source</a></section>
 <div class="docblock"><p>Returns the union of this set and <code>o</code>: the bytes in either.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> url::percent_encoding::{AsciiSet, CONTROLS};
+<pre class="fero"><code><span class="kw">use</span> url::percent_encoding::{<span class="type">AsciiSet</span>, <span class="constant">CONTROLS</span>};
 
-<span class="kw">let</span> set = CONTROLS.<span class="kw">union</span>(AsciiSet::EMPTY.add(b<span class="string">'%'</span>));
-<span class="macro">assert</span>!(set.contains(b<span class="string">'%'</span>));
-<span class="macro">assert</span>!(set.contains(b<span class="string">'\n'</span>));</code></pre>
+<span class="kw">let</span> set = <span class="constant">CONTROLS</span>.<span class="fn">union</span>(<span class="type">AsciiSet</span>::<span class="constant">EMPTY</span>.<span class="fn">add</span>(<span class="string">b'%'</span>));
+<span class="macro">assert!</span>(set.<span class="fn">contains</span>(<span class="string">b'%'</span>));
+<span class="macro">assert!</span>(set.<span class="fn">contains</span>(<span class="string">b'\n'</span>));</code></pre>
 </div>
 <section id="method.complement" class="method"><a href="#method.complement" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">const</span> <span class="kw">fn</span> <a class="fn" href="#method.complement">complement</a>(&amp;<span class="kw">self</span>) -&gt; <a class="struct" href="../../url/percent_encoding/struct.AsciiSet.html" title="struct url::url::percent_encoding::AsciiSet">AsciiSet</a></h4><a class="src" href="../../src/url/percent_encoding.fr.html#140">source</a></section>
 <div class="docblock"><p>Returns the complement of this set: the ASCII bytes not in it.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> url::percent_encoding::NON_ALPHANUMERIC;
+<pre class="fero"><code><span class="kw">use</span> url::percent_encoding::<span class="constant">NON_ALPHANUMERIC</span>;
 
-<span class="kw">let</span> alnum = NON_ALPHANUMERIC.complement();
-<span class="macro">assert</span>!(alnum.contains(b<span class="string">'a'</span>));
-<span class="macro">assert</span>!(!alnum.contains(b<span class="string">'-'</span>));</code></pre>
+<span class="kw">let</span> alnum = <span class="constant">NON_ALPHANUMERIC</span>.<span class="fn">complement</span>();
+<span class="macro">assert!</span>(alnum.<span class="fn">contains</span>(<span class="string">b'a'</span>));
+<span class="macro">assert!</span>(!alnum.<span class="fn">contains</span>(<span class="string">b'-'</span>));</code></pre>
 </div>
 <section id="method.should_percent_encode" class="method"><a href="#method.should_percent_encode" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.should_percent_encode">should_percent_encode</a>(&amp;<span class="kw">self</span>, b: <span class="primitive">u8</span>) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../../src/url/percent_encoding.fr.html#160">source</a></section>
 <div class="docblock"><p>Returns <code>true</code> if <code>b</code> is encoded with this set: it is in the set or
 is not ASCII.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> url::percent_encoding::AsciiSet;
+<pre class="fero"><code><span class="kw">use</span> url::percent_encoding::<span class="type">AsciiSet</span>;
 
-<span class="kw">let</span> set = AsciiSet::EMPTY.add(b<span class="string">'&amp;'</span>);
-<span class="macro">assert</span>!(set.should_percent_encode(b<span class="string">'&amp;'</span>));
-<span class="macro">assert</span>!(set.should_percent_encode(<span class="number">0xE9</span>));
-<span class="macro">assert</span>!(!set.should_percent_encode(b<span class="string">'a'</span>));</code></pre>
+<span class="kw">let</span> set = <span class="type">AsciiSet</span>::<span class="constant">EMPTY</span>.<span class="fn">add</span>(<span class="string">b'&amp;'</span>);
+<span class="macro">assert!</span>(set.<span class="fn">should_percent_encode</span>(<span class="string">b'&amp;'</span>));
+<span class="macro">assert!</span>(set.<span class="fn">should_percent_encode</span>(<span class="number">0xE9</span>));
+<span class="macro">assert!</span>(!set.<span class="fn">should_percent_encode</span>(<span class="string">b'a'</span>));</code></pre>
 </div>
 <section id="method.contains" class="method"><a href="#method.contains" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.contains">contains</a>(&amp;<span class="kw">self</span>, b: <span class="primitive">u8</span>) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../../src/url/percent_encoding.fr.html#182">source</a></section>
 <div class="docblock"><p>Returns <code>true</code> if the ASCII byte <code>b</code> is in this set (<code>false</code> for a
 non-ASCII byte).</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> url::percent_encoding::AsciiSet;
+<pre class="fero"><code><span class="kw">use</span> url::percent_encoding::<span class="type">AsciiSet</span>;
 
-<span class="kw">let</span> set = AsciiSet::EMPTY.add(b<span class="string">'&amp;'</span>);
-<span class="macro">assert</span>!(set.contains(b<span class="string">'&amp;'</span>));
-<span class="macro">assert</span>!(!set.contains(<span class="number">0xE9</span>));</code></pre>
+<span class="kw">let</span> set = <span class="type">AsciiSet</span>::<span class="constant">EMPTY</span>.<span class="fn">add</span>(<span class="string">b'&amp;'</span>);
+<span class="macro">assert!</span>(set.<span class="fn">contains</span>(<span class="string">b'&amp;'</span>));
+<span class="macro">assert!</span>(!set.<span class="fn">contains</span>(<span class="number">0xE9</span>));</code></pre>
 </div>
 </div></details>
 <h2 id="trait-implementations" class="section">Trait Implementations</h2>

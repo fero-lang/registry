@@ -36,31 +36,31 @@ files using each operating system's native notification mechanism:</p>
 <p>Dropping a <a href="../notify/struct.Watcher.html"><code>Watcher</code></a> or <a href="../notify/struct.Debouncer.html"><code>Debouncer</code></a> cleanly signals its background
 thread to exit and joins it with zero handle or file descriptor leaks.</p>
 <h2 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h2>
-<pre class="fero ignore"><code><span class="kw">use</span> std::path::Path;
+<pre class="fero ignore"><code><span class="kw">use</span> std::path::<span class="type">Path</span>;
 <span class="kw">use</span> std::sync::mpsc;
-<span class="kw">use</span> notify::{RecursiveMode, Watcher};
+<span class="kw">use</span> notify::{<span class="type">RecursiveMode</span>, <span class="type">Watcher</span>};
 
-<span class="kw">let</span> (tx, rx) = mpsc::channel();
-<span class="kw">let</span> <span class="kw">mut</span> watcher = Watcher::new(tx).expect(<span class="string">&quot;create watcher&quot;</span>);
-watcher.watch(Path::new(<span class="string">&quot;.&quot;</span>), RecursiveMode::Recursive).expect(<span class="string">&quot;watch&quot;</span>);
+<span class="kw">let</span> (tx, rx) = mpsc::<span class="fn">channel</span>();
+<span class="kw">let</span> <span class="kw">mut</span> watcher = <span class="type">Watcher</span>::<span class="fn">new</span>(tx).<span class="fn">expect</span>(<span class="string">&quot;create watcher&quot;</span>);
+watcher.<span class="fn">watch</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;.&quot;</span>), <span class="type">RecursiveMode</span>::<span class="type">Recursive</span>).<span class="fn">expect</span>(<span class="string">&quot;watch&quot;</span>);
 
-<span class="kw">while</span> <span class="kw">let</span> Ok(event) = rx.recv() {
-    <span class="macro">println</span>!(<span class="string">&quot;{:?}: {:?}&quot;</span>, event.kind, event.paths);
+<span class="kw-2">while</span> <span class="kw">let</span> <span class="type">Ok</span>(event) = rx.<span class="fn">recv</span>() {
+    <span class="macro">println!</span>(<span class="string">&quot;{:?}: {:?}&quot;</span>, event.kind, event.paths);
 }</code></pre>
 <p>For bursty editor saves or build tools, wrap watching in <a href="../notify/struct.Debouncer.html"><code>Debouncer</code></a> (or
 call <a href="../notify/fn.coalesce_events.html"><code>coalesce_events</code></a> directly):</p>
-<pre class="fero"><code><span class="kw">use</span> std::path::PathBuf;
+<pre class="fero"><code><span class="kw">use</span> std::path::<span class="type">PathBuf</span>;
 
-<span class="kw">use</span> notify::{Event, EventKind, coalesce_events};
+<span class="kw">use</span> notify::{<span class="type">Event</span>, <span class="type">EventKind</span>, coalesce_events};
 
-<span class="kw">let</span> p = PathBuf::from(<span class="string">&quot;main.fr&quot;</span>);
-<span class="kw">let</span> events = <span class="macro">vec</span>![
-    Event::new(EventKind::Create, p.clone()),
-    Event::new(EventKind::Modify, p.clone()),
+<span class="kw">let</span> p = <span class="type">PathBuf</span>::<span class="fn">from</span>(<span class="string">&quot;main.fr&quot;</span>);
+<span class="kw">let</span> events = <span class="macro">vec!</span>[
+    <span class="type">Event</span>::<span class="fn">new</span>(<span class="type">EventKind</span>::<span class="type">Create</span>, p.<span class="fn">clone</span>()),
+    <span class="type">Event</span>::<span class="fn">new</span>(<span class="type">EventKind</span>::<span class="type">Modify</span>, p.<span class="fn">clone</span>()),
 ];
-<span class="macro">assert_eq</span>!(
-    coalesce_events(&amp;events),
-    <span class="macro">vec</span>![Event::new(EventKind::Create, p)]
+<span class="macro">assert_eq!</span>(
+    <span class="fn">coalesce_events</span>(&amp;events),
+    <span class="macro">vec!</span>[<span class="type">Event</span>::<span class="fn">new</span>(<span class="type">EventKind</span>::<span class="type">Create</span>, p)]
 );</code></pre>
 </div>
 <h2 id="structs" class="section">Structs</h2>
