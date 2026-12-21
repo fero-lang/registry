@@ -19,7 +19,7 @@ use crate::{
 };
 
 /// Runs a subprocess and returns stdout on success, or a detailed error.
-pub fn run_cmd(prog: &str, args: &[&str], cwd: Option<&str>) -> Result<String, String> {
+pub(crate) fn run_cmd(prog: &str, args: &[&str], cwd: Option<&str>) -> Result<String, String> {
     let mut cmd = Command::new(prog);
     for a in args.iter() {
         cmd.arg(*a);
@@ -42,7 +42,7 @@ pub fn run_cmd(prog: &str, args: &[&str], cwd: Option<&str>) -> Result<String, S
 
 /// Validates changed index files in a PR against `base_ref` (e.g.
 /// `origin/main`).
-pub fn validate_pr(
+pub(crate) fn validate_pr(
     root: &str,
     base_ref: &str,
     fero_bin: &str,
@@ -258,7 +258,7 @@ fn validate_new_version(
     check_res
 }
 
-pub fn clone_commit(git_url: &str, rev: &str, dest: &str) -> Result<(), String> {
+pub(crate) fn clone_commit(git_url: &str, rev: &str, dest: &str) -> Result<(), String> {
     fs::create_dir_all(dest).map_err(|e| format!("{}: {}", dest, e))?;
     run_cmd("git", &["init", "-q", dest], None)?;
     if run_cmd(

@@ -25,7 +25,7 @@ use crate::{
 /// index JSON files, maintains shared `std` API docs in `site_dir/docs/std/`,
 /// generates incremental docs in `site_dir/docs/<name>/<vers>/`, and refreshes
 /// catalog pages. Returns the number of newly published versions.
-pub fn publish_pending(
+pub(crate) fn publish_pending(
     root: &str,
     site_dir: &str,
     repo_slug: &str,
@@ -178,8 +178,7 @@ pub fn publish_pending(
                 published_count += 1;
             }
 
-            // 3. Generate docs for this (crate, version) linking to shared std
-            //    docs
+            // 3. Generate docs for this (crate, version) linking to shared std docs
             let _ = fs::remove_dir_all(doc_dest.as_str());
             fs::create_dir_all(doc_dest.as_str())
                 .map_err(|e| format!("{}: {}", doc_dest.as_str(), e))?;
@@ -216,8 +215,8 @@ pub fn publish_pending(
     )
     .map_err(|e| format!("{}: {}", doc_ver_marker.as_str(), e))?;
 
-    // 5. Refresh lightweight catalog pages (`index.html`, `categories/`,
-    //    `crates/`, `search-index.json`) without touching unchanged docs.
+    // 5. Refresh lightweight catalog pages (`index.html`, `categories/`, `crates/`,
+    //    `search-index.json`) without touching unchanged docs.
     render_site(site_dir, &crates, &cats)?;
     println!(
         "registry publish: {} new version(s) published, catalog rendered to {}",
