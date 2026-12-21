@@ -9,19 +9,19 @@ use crate::model::{Category, DepEntry};
 
 /// Parsed `[package]` metadata and `[dependencies]` from a crate's `fero.toml`.
 #[derive(Debug, Clone)]
-pub struct CrateManifest {
-    pub name: String,
-    pub version: String,
-    pub description: String,
-    pub license: String,
-    pub repository: String,
-    pub homepage: String,
-    pub authors: Vec<String>,
-    pub categories: Vec<String>,
-    pub keywords: Vec<String>,
-    pub deps: Vec<DepEntry>,
-    pub has_path_dep: bool,
-    pub has_git_dep: bool,
+pub(crate) struct CrateManifest {
+    pub(crate) name: String,
+    pub(crate) version: String,
+    pub(crate) description: String,
+    pub(crate) license: String,
+    pub(crate) repository: String,
+    pub(crate) homepage: String,
+    pub(crate) authors: Vec<String>,
+    pub(crate) categories: Vec<String>,
+    pub(crate) keywords: Vec<String>,
+    pub(crate) deps: Vec<DepEntry>,
+    pub(crate) has_path_dep: bool,
+    pub(crate) has_git_dep: bool,
 }
 
 #[derive(Deserialize)]
@@ -31,12 +31,12 @@ struct CategoriesDoc {
 }
 
 /// Parses `categories.toml` containing `[[category]]` sections via `toml`.
-pub fn load_categories(path: &str) -> Result<Vec<Category>, String> {
+pub(crate) fn load_categories(path: &str) -> Result<Vec<Category>, String> {
     let text = fs::read_to_string(path).map_err(|e| format!("{}: {}", path, e))?;
     parse_categories(text.as_str(), path)
 }
 
-pub fn parse_categories(text: &str, path: &str) -> Result<Vec<Category>, String> {
+pub(crate) fn parse_categories(text: &str, path: &str) -> Result<Vec<Category>, String> {
     let doc: CategoriesDoc = toml::from_str(text).map_err(|e| format!("{}: {}", path, e))?;
     let mut seen: HashSet<String> = HashSet::new();
     for c in doc.category.iter() {
@@ -54,12 +54,12 @@ pub fn parse_categories(text: &str, path: &str) -> Result<Vec<Category>, String>
 }
 
 /// Parses a crate's `fero.toml` via `toml::parse` for validation and packaging.
-pub fn load_crate_manifest(path: &str) -> Result<CrateManifest, String> {
+pub(crate) fn load_crate_manifest(path: &str) -> Result<CrateManifest, String> {
     let text = fs::read_to_string(path).map_err(|e| format!("{}: {}", path, e))?;
     parse_crate_manifest(text.as_str(), path)
 }
 
-pub fn parse_crate_manifest(text: &str, path: &str) -> Result<CrateManifest, String> {
+pub(crate) fn parse_crate_manifest(text: &str, path: &str) -> Result<CrateManifest, String> {
     let root = toml::parse(text).map_err(|e| format!("{}: {}", path, e))?;
     let mut m = CrateManifest {
         name: String::new(),

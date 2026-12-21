@@ -8,71 +8,71 @@ use serde::{Deserialize, Serialize};
 
 /// A recognized category entry from `categories.toml`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Category {
-    pub slug: String,
-    pub name: String,
-    pub description: String,
+pub(crate) struct Category {
+    pub(crate) slug: String,
+    pub(crate) name: String,
+    pub(crate) description: String,
 }
 
 /// A dependency entry recorded in a published version.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct DepEntry {
-    pub name: String,
-    pub version: String,
+pub(crate) struct DepEntry {
+    pub(crate) name: String,
+    pub(crate) version: String,
 }
 
 /// One published (or pending-publish) version of a crate.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct VersionEntry {
-    pub vers: String,
-    pub git: String,
+pub(crate) struct VersionEntry {
+    pub(crate) vers: String,
+    pub(crate) git: String,
     #[serde(default)]
-    pub tag: String,
-    pub rev: String,
+    pub(crate) tag: String,
+    pub(crate) rev: String,
     #[serde(default)]
-    pub subdir: String,
+    pub(crate) subdir: String,
     #[serde(default)]
-    pub archive: String,
+    pub(crate) archive: String,
     #[serde(default)]
-    pub sha256: String,
+    pub(crate) sha256: String,
     #[serde(default)]
-    pub published_at: String,
+    pub(crate) published_at: String,
     #[serde(default)]
-    pub yanked: bool,
+    pub(crate) yanked: bool,
     #[serde(default)]
-    pub deps: Vec<DepEntry>,
+    pub(crate) deps: Vec<DepEntry>,
 }
 
 /// One crate's index record (`index/<shard>/<name>.json`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct CrateIndex {
-    pub name: String,
-    pub description: String,
-    pub repository: String,
+pub(crate) struct CrateIndex {
+    pub(crate) name: String,
+    pub(crate) description: String,
+    pub(crate) repository: String,
     #[serde(default)]
-    pub homepage: String,
-    pub license: String,
+    pub(crate) homepage: String,
+    pub(crate) license: String,
     #[serde(default)]
-    pub authors: Vec<String>,
+    pub(crate) authors: Vec<String>,
     #[serde(default)]
-    pub categories: Vec<String>,
+    pub(crate) categories: Vec<String>,
     #[serde(default)]
-    pub keywords: Vec<String>,
+    pub(crate) keywords: Vec<String>,
     #[serde(default)]
-    pub versions: Vec<VersionEntry>,
+    pub(crate) versions: Vec<VersionEntry>,
 }
 
 /// Parsed semantic version (`major.minor.patch`, optional `-pre`).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SemVer {
-    pub major: u64,
-    pub minor: u64,
-    pub patch: u64,
-    pub pre: String,
+pub(crate) struct SemVer {
+    pub(crate) major: u64,
+    pub(crate) minor: u64,
+    pub(crate) patch: u64,
+    pub(crate) pre: String,
 }
 
 impl SemVer {
-    pub fn parse(s: &str) -> Result<SemVer, String> {
+    pub(crate) fn parse(s: &str) -> Result<SemVer, String> {
         let (core, pre) = match s.split_once('-') {
             Some((c, p)) => {
                 if p.is_empty() {
@@ -103,7 +103,7 @@ impl SemVer {
         })
     }
 
-    pub fn cmp_key(&self) -> (u64, u64, u64, u8, String) {
+    pub(crate) fn cmp_key(&self) -> (u64, u64, u64, u8, String) {
         // Stable releases sort after prereleases of the same MAJOR.MINOR.PATCH.
         let stable: u8 = if self.pre.is_empty() { 1 } else { 0 };
         (self.major, self.minor, self.patch, stable, self.pre.clone())
@@ -112,7 +112,7 @@ impl SemVer {
 
 /// Returns the sparse-index relative path for `name`, e.g.
 /// `index/fe/ro/fero-foo.json`.
-pub fn shard_path(name: &str) -> String {
+pub(crate) fn shard_path(name: &str) -> String {
     let lower = name.to_lowercase();
     let n = lower.len();
     if n == 1 {
@@ -128,7 +128,7 @@ pub fn shard_path(name: &str) -> String {
 
 /// Valid crate name: lowercase ASCII letters, digits, `_` and `-`, starting
 /// with a letter, 1..=64 chars.
-pub fn valid_crate_name(s: &str) -> bool {
+pub(crate) fn valid_crate_name(s: &str) -> bool {
     let b = s.as_bytes();
     if b.is_empty() || b.len() > 64 {
         return false;
@@ -146,7 +146,7 @@ pub fn valid_crate_name(s: &str) -> bool {
 
 /// Valid keyword: 1..=20 chars, lowercase ASCII letters, digits, `_` and `-`,
 /// starting with ASCII alphanumeric.
-pub fn valid_keyword(s: &str) -> bool {
+pub(crate) fn valid_keyword(s: &str) -> bool {
     let b = s.as_bytes();
     if b.is_empty() || b.len() > 20 {
         return false;
@@ -163,7 +163,7 @@ pub fn valid_keyword(s: &str) -> bool {
 }
 
 /// Valid 40-char lowercase hexadecimal git commit SHA.
-pub fn valid_sha40(s: &str) -> bool {
+pub(crate) fn valid_sha40(s: &str) -> bool {
     if s.len() != 40 {
         return false;
     }
@@ -172,7 +172,10 @@ pub fn valid_sha40(s: &str) -> bool {
 }
 
 /// Validates a crate's categories against the recognized category slugs.
-pub fn validate_categories(cats: &[String], allowed: &HashSet<String>) -> Result<(), String> {
+pub(crate) fn validate_categories(
+    cats: &[String],
+    allowed: &HashSet<String>,
+) -> Result<(), String> {
     if cats.len() > 5 {
         return Err(format!("at most 5 categories allowed, got {}", cats.len()));
     }
@@ -192,7 +195,7 @@ pub fn validate_categories(cats: &[String], allowed: &HashSet<String>) -> Result
 }
 
 /// Validates free-form keywords.
-pub fn validate_keywords(kws: &[String]) -> Result<(), String> {
+pub(crate) fn validate_keywords(kws: &[String]) -> Result<(), String> {
     if kws.len() > 5 {
         return Err(format!("at most 5 keywords allowed, got {}", kws.len()));
     }
@@ -212,7 +215,7 @@ pub fn validate_keywords(kws: &[String]) -> Result<(), String> {
 }
 
 /// Loads all crate index files under `<root>/index/`.
-pub fn load_all_crates(root: &str) -> Result<Vec<CrateIndex>, String> {
+pub(crate) fn load_all_crates(root: &str) -> Result<Vec<CrateIndex>, String> {
     let idx_dir = join_path(root, "index");
     let mut files: Vec<String> = Vec::new();
     walk_json_files(idx_dir.as_str(), &mut files)?;
@@ -246,7 +249,7 @@ fn walk_json_files(dir: &str, out: &mut Vec<String>) -> Result<(), String> {
     Ok(())
 }
 
-pub fn join_path(a: &str, b: &str) -> String {
+pub(crate) fn join_path(a: &str, b: &str) -> String {
     if a.is_empty() || a == "." {
         return b.to_string();
     }
@@ -258,7 +261,7 @@ pub fn join_path(a: &str, b: &str) -> String {
 }
 
 /// Returns the latest non-yanked version (or latest yanked if all yanked).
-pub fn latest_version(c: &CrateIndex) -> Option<&VersionEntry> {
+pub(crate) fn latest_version(c: &CrateIndex) -> Option<&VersionEntry> {
     let mut best: Option<&VersionEntry> = None;
     let mut best_key: Option<(u64, u64, u64, u8, String)> = None;
     for v in c.versions.iter() {
@@ -280,7 +283,7 @@ pub fn latest_version(c: &CrateIndex) -> Option<&VersionEntry> {
 }
 
 /// Returns crate versions sorted newest-first.
-pub fn sorted_versions_desc(c: &CrateIndex) -> Vec<VersionEntry> {
+pub(crate) fn sorted_versions_desc(c: &CrateIndex) -> Vec<VersionEntry> {
     let mut vs = c.versions.clone();
     vs.sort_by(|a, b| {
         let ka = SemVer::parse(a.vers.as_str())
