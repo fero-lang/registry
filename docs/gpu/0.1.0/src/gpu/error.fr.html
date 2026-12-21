@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>error.fr - source - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../gpu/index.html">gpu</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3>Source Files</h3>
+<ul class="block">
+<li><a class="current" href="../../src/gpu/error.fr.html">error.fr</a></li>
+<li><a href="../../src/gpu/hal/dx12.fr.html">hal/dx12.fr</a></li>
+<li><a href="../../src/gpu/hal/metal.fr.html">hal/metal.fr</a></li>
+<li><a href="../../src/gpu/hal/mod.fr.html">hal/mod.fr</a></li>
+<li><a href="../../src/gpu/hal/vulkan.fr.html">hal/vulkan.fr</a></li>
+<li><a href="../../src/gpu/hal/web.fr.html">hal/web.fr</a></li>
+<li><a href="../../src/gpu/hal/windows.fr.html">hal/windows.fr</a></li>
+<li><a href="../../src/gpu/lib.fr.html">lib.fr</a></li>
+<li><a href="../../src/gpu/shader/hlsl.fr.html">shader/hlsl.fr</a></li>
+<li><a href="../../src/gpu/shader/lexer.fr.html">shader/lexer.fr</a></li>
+<li><a href="../../src/gpu/shader/mod.fr.html">shader/mod.fr</a></li>
+<li><a href="../../src/gpu/shader/msl.fr.html">shader/msl.fr</a></li>
+<li><a href="../../src/gpu/shader/parser.fr.html">shader/parser.fr</a></li>
+<li><a href="../../src/gpu/shader/spirv.fr.html">shader/spirv.fr</a></li>
+<li><a href="../../src/gpu/types.fr.html">types.fr</a></li>
+</ul>
+</nav>
+<main class="src-main">
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Source gpu / error.fr</h1></div>
+<div class="src-view">
+<div class="src-line" id="1"><a class="line-no" href="#1">1</a><span class="line-code"><span class="doccomment">//! Error types for GPU initialization, resource creation, shader compilation, and execution.</span></span></div>
+<div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"></span></div>
+<div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"><span class="kw">use</span> std::{error, fmt};</span></div>
+<div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code"></span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code"><span class="doccomment">/// Result alias for GPU operations.</span></span></div>
+<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code"><span class="kw">pub</span> <span class="kw">type</span> <span class="type">GpuResult</span>&lt;<span class="type">T</span>&gt; = <span class="type">Result</span>&lt;<span class="type">T</span>, <span class="type">GpuError</span>&gt;;</span></div>
+<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code"></span></div>
+<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code"><span class="doccomment">/// Errors returned by GPU operations.</span></span></div>
+<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code"><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]</span></span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code"><span class="kw">pub</span> <span class="kw">enum</span> <span class="type">GpuError</span> {</span></div>
+<div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code">    <span class="doccomment">/// No compatible GPU adapter was found for the requested backend or options.</span></span></div>
+<div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code">    <span class="type">NoAdapter</span>(<span class="type">String</span>),</span></div>
+<div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code">    <span class="doccomment">/// The underlying GPU device failed to initialize or was lost.</span></span></div>
+<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code">    <span class="type">DeviceError</span>(<span class="type">String</span>),</span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code">    <span class="doccomment">/// Shader compilation or entry-point lookup failed.</span></span></div>
+<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code">    <span class="type">ShaderCompilation</span>(<span class="type">String</span>),</span></div>
+<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code">    <span class="doccomment">/// Pipeline creation failed.</span></span></div>
+<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code">    <span class="type">PipelineCreation</span>(<span class="type">String</span>),</span></div>
+<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code">    <span class="doccomment">/// Buffer, texture, sampler, or bind group creation failed.</span></span></div>
+<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code">    <span class="type">ResourceCreation</span>(<span class="type">String</span>),</span></div>
+<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code">    <span class="doccomment">/// Surface creation, configuration, or drawable acquisition failed.</span></span></div>
+<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code">    <span class="type">SurfaceError</span>(<span class="type">String</span>),</span></div>
+<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code">    <span class="doccomment">/// Invalid API usage, bounds violation, or unsupported combination of flags.</span></span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code">    <span class="type">Validation</span>(<span class="type">String</span>),</span></div>
+<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code">    <span class="doccomment">/// Requested feature or backend is not supported on this platform.</span></span></div>
+<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code">    <span class="type">Unsupported</span>(<span class="type">String</span>),</span></div>
+<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code">}</span></div>
+<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code"></span></div>
+<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code"><span class="kw">impl</span> fmt::<span class="type">Display</span> <span class="kw-2">for</span> <span class="type">GpuError</span> {</span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
+<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code">        <span class="kw-2">match</span> <span class="kw">self</span> {</span></div>
+<div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code">            <span class="type">GpuError</span>::<span class="type">NoAdapter</span>(msg) =&gt; <span class="macro">write!</span>(f, <span class="string">&quot;no GPU adapter found: {}&quot;</span>, msg),</span></div>
+<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code">            <span class="type">GpuError</span>::<span class="type">DeviceError</span>(msg) =&gt; <span class="macro">write!</span>(f, <span class="string">&quot;GPU device error: {}&quot;</span>, msg),</span></div>
+<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code">            <span class="type">GpuError</span>::<span class="type">ShaderCompilation</span>(msg) =&gt; <span class="macro">write!</span>(f, <span class="string">&quot;shader compilation error: {}&quot;</span>, msg),</span></div>
+<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code">            <span class="type">GpuError</span>::<span class="type">PipelineCreation</span>(msg) =&gt; <span class="macro">write!</span>(f, <span class="string">&quot;pipeline creation error: {}&quot;</span>, msg),</span></div>
+<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code">            <span class="type">GpuError</span>::<span class="type">ResourceCreation</span>(msg) =&gt; <span class="macro">write!</span>(f, <span class="string">&quot;resource creation error: {}&quot;</span>, msg),</span></div>
+<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code">            <span class="type">GpuError</span>::<span class="type">SurfaceError</span>(msg) =&gt; <span class="macro">write!</span>(f, <span class="string">&quot;surface error: {}&quot;</span>, msg),</span></div>
+<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code">            <span class="type">GpuError</span>::<span class="type">Validation</span>(msg) =&gt; <span class="macro">write!</span>(f, <span class="string">&quot;GPU validation error: {}&quot;</span>, msg),</span></div>
+<div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code">            <span class="type">GpuError</span>::<span class="type">Unsupported</span>(msg) =&gt; <span class="macro">write!</span>(f, <span class="string">&quot;unsupported GPU feature: {}&quot;</span>, msg),</span></div>
+<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code">        }</span></div>
+<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code">    }</span></div>
+<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code">}</span></div>
+<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code"></span></div>
+<div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code"><span class="kw">impl</span> error::<span class="type">Error</span> <span class="kw-2">for</span> <span class="type">GpuError</span> {}</span></div>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="gpu" data-fero-registry-vers="0.1.0" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

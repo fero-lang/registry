@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>image - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../image/index.html">image</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<ul class="block">
+<li><a href="#reexports">Re-exports</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#functions">Functions</a></li>
+<li><a href="#types">Type Aliases</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Crate <span class="mod">image</span></h1><a class="src" href="../src/image/lib.fr.html#1">source</a></div>
+<div class="docblock"><p>Pure-Fero image decoding, encoding, pixel manipulation, color conversion,
+and resizing library.</p>
+<p>Supported formats:</p>
+<ul>
+<li><strong>PNG</strong> (<a href="../image/png/index.html"><code>png</code></a>): 1/2/4/8/16-bit, grayscale, grayscale+alpha, RGB, RGBA, indexed (<code>PLTE</code> +
+<code>tRNS</code>), all 5 filters, Adam7 interlacing, and adaptive encoding with CRC-32 validation.</li>
+<li><strong>JPEG</strong> (<a href="../image/jpeg/index.html"><code>jpeg</code></a>): baseline (<code>SOF0</code>) and progressive (<code>SOF2</code>) decoding and baseline
+encoding.</li>
+<li><strong>HDR</strong> (<a href="../image/hdr/index.html"><code>hdr</code></a>): Radiance RGBE floating-point decoding and encoding.</li>
+<li><strong>OpenEXR</strong> (<a href="../image/exr/index.html"><code>exr</code></a>): scanline <code>NO_COMPRESSION</code> / <code>RLE</code> / <code>ZIPS</code> / <code>ZIP</code> decoding and
+encoding (<code>HALF</code> <code>f16</code> / <code>FLOAT</code> <code>f32</code> / <code>UINT</code>).</li>
+<li><strong>WebP</strong> (<a href="../image/webp/index.html"><code>webp</code></a>): lossless <code>VP8L</code> (RFC 9649) decoding and encoding.</li>
+<li><strong>QOI</strong> (<a href="../image/qoi/index.html"><code>qoi</code></a>): fast lossless RGB/RGBA.</li>
+<li><strong>BMP</strong> (<a href="../image/bmp/index.html"><code>bmp</code></a>): uncompressed 24-bit RGB and 32-bit BGRA.</li>
+<li><strong>TGA</strong> (<a href="../image/tga/index.html"><code>tga</code></a>): uncompressed and RLE 8/24/32-bit.</li>
+<li><strong>PPM / PGM</strong> (<a href="../image/ppm/index.html"><code>ppm</code></a>): binary Netpbm <code>P5</code> and <code>P6</code>.</li>
+</ul>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> image::{<span class="type">ColorType</span>, <span class="type">FilterType</span>, <span class="type">Image</span>, <span class="type">ImageFormat</span>};
+
+<span class="kw">let</span> <span class="kw">mut</span> img = <span class="type">Image</span>::<span class="fn">new</span>(<span class="number">16</span>, <span class="number">16</span>, <span class="type">ColorType</span>::<span class="type">Rgba8</span>);
+img.<span class="fn">put_pixel_rgba</span>(<span class="number">4</span>, <span class="number">5</span>, [<span class="number">255</span>, <span class="number">128</span>, <span class="number">0</span>, <span class="number">255</span>]);
+<span class="kw">let</span> png = img.<span class="fn">encode</span>(<span class="type">ImageFormat</span>::<span class="type">Png</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> decoded = image::<span class="fn">load_from_memory</span>(&amp;png).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(decoded.<span class="fn">get_pixel_rgba</span>(<span class="number">4</span>, <span class="number">5</span>), [<span class="number">255</span>, <span class="number">128</span>, <span class="number">0</span>, <span class="number">255</span>]);
+<span class="kw">let</span> half = decoded.<span class="fn">resize</span>(<span class="number">8</span>, <span class="number">8</span>, <span class="type">FilterType</span>::<span class="type">Triangle</span>);
+<span class="macro">assert_eq!</span>(half.<span class="fn">dimensions</span>(), (<span class="number">8</span>, <span class="number">8</span>));</code></pre>
+</div>
+<h2 id="reexports" class="section">Re-exports</h2>
+<ul class="reexports">
+<li><code><span class="kw">pub use</span> exr::<a class="struct" href="../image/exr/struct.ExrImage.html" title="struct image::image::exr::ExrImage">ExrImage</a>;</code></li>
+<li><code><span class="kw">pub use</span> hdr::<a class="struct" href="../image/hdr/struct.HdrImage.html" title="struct image::image::hdr::HdrImage">HdrImage</a>;</code></li>
+</ul>
+<h2 id="modules" class="section">Modules</h2>
+<dl class="items">
+<dt><a class="mod" href="bmp/index.html">bmp</a></dt><dd>Uncompressed 24-bit and 32-bit Windows BMP decoder and encoder.</dd>
+<dt><a class="mod" href="exr/index.html">exr</a></dt><dd>OpenEXR (<code>.exr</code>) single-part scanline decoder and encoder.</dd>
+<dt><a class="mod" href="hdr/index.html">hdr</a></dt><dd>Radiance HDR (<code>.hdr</code> / RGBE) decoder and encoder for high-dynamic-range textures and IBL.</dd>
+<dt><a class="mod" href="jpeg/index.html">jpeg</a></dt><dd>Pure-Fero Baseline (<code>SOF0</code>) and Progressive (<code>SOF2</code>) JPEG (ITU-T T.81 / JFIF) decoder and
+encoder.</dd>
+<dt><a class="mod" href="png/index.html">png</a></dt><dd>PNG (RFC 2083) decoder and encoder built on <code>compress</code> (zlib) and <code>crc32</code>.</dd>
+<dt><a class="mod" href="ppm/index.html">ppm</a></dt><dd>Netpbm binary PGM (<code>P5</code>) and PPM (<code>P6</code>) decoder and encoder.</dd>
+<dt><a class="mod" href="qoi/index.html">qoi</a></dt><dd>QOI (Quite OK Image Format) lossless RGB/RGBA decoder and encoder.</dd>
+<dt><a class="mod" href="tga/index.html">tga</a></dt><dd>Truevision TGA decoder and encoder (uncompressed and RLE, 8/24/32-bit).</dd>
+<dt><a class="mod" href="webp/index.html">webp</a></dt><dd>Pure-Fero WebP (<code>.webp</code>) lossless (<code>VP8L</code> / RFC 9649) decoder and encoder.</dd>
+</dl>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Color.html">Color</a></dt><dd>A 4-channel floating-point RGBA color (<code>#[repr(C)]</code>, 16 bytes).</dd>
+<dt><a class="struct" href="struct.Image.html">Image</a></dt><dd>An owned 2D raster image stored in row-major order, top-to-bottom.</dd>
+</dl>
+<h2 id="enums" class="section">Enums</h2>
+<dl class="items">
+<dt><a class="enum" href="enum.ColorType.html">ColorType</a></dt><dd>Pixel channel layout stored in an <a href="../image/struct.Image.html"><code>crate::Image</code></a>.</dd>
+<dt><a class="enum" href="enum.FilterType.html">FilterType</a></dt><dd>Sampling filter used when resizing an <a href="../image/struct.Image.html"><code>Image</code></a>.</dd>
+<dt><a class="enum" href="enum.ImageError.html">ImageError</a></dt><dd>Errors returned while decoding, encoding, or processing images.</dd>
+<dt><a class="enum" href="enum.ImageFormat.html">ImageFormat</a></dt><dd>Image file formats supported by this crate.</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.encode_image.html">encode_image</a></dt><dd>Encodes <code>img</code> into bytes using <code>format</code>.</dd>
+<dt><a class="fn" href="fn.guess_format.html">guess_format</a></dt><dd>Guesses the <a href="../image/enum.ImageFormat.html"><code>ImageFormat</code></a> of an in-memory image buffer from its magic bytes.</dd>
+<dt><a class="fn" href="fn.linear_to_srgb_channel.html">linear_to_srgb_channel</a></dt><dd>Converts a single linear light channel in <code>[0, 1]</code> to sRGB (IEC 61966-2-1).</dd>
+<dt><a class="fn" href="fn.load_from_memory.html">load_from_memory</a></dt><dd>Decodes an image from <code>bytes</code>, automatically detecting the format from magic bytes.</dd>
+<dt><a class="fn" href="fn.load_from_memory_with_format.html">load_from_memory_with_format</a></dt><dd>Decodes an image from <code>bytes</code> using an explicit <a href="../image/enum.ImageFormat.html"><code>ImageFormat</code></a>.</dd>
+<dt><a class="fn" href="fn.open.html">open</a></dt><dd>Reads and decodes an image from <code>path</code>, detecting the format by magic bytes
+(falling back to the file extension for headerless formats like TGA).</dd>
+<dt><a class="fn" href="fn.rgb_to_luma8.html">rgb_to_luma8</a></dt><dd>Computes Rec.709 perceptual luma from 8-bit RGB.</dd>
+<dt><a class="fn" href="fn.srgb_to_linear_channel.html">srgb_to_linear_channel</a></dt><dd>Converts a single sRGB channel in <code>[0, 1]</code> to linear light (IEC 61966-2-1).</dd>
+</dl>
+<h2 id="types" class="section">Type Aliases</h2>
+<dl class="items">
+<dt><a class="type" href="type.ImageResult.html">ImageResult</a></dt><dd>Result alias for image operations.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="image" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

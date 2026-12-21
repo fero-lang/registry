@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qoi.fr - source - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../image/index.html">image</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3>Source Files</h3>
+<ul class="block">
+<li><a href="../../src/image/bmp.fr.html">bmp.fr</a></li>
+<li><a href="../../src/image/buffer.fr.html">buffer.fr</a></li>
+<li><a href="../../src/image/color.fr.html">color.fr</a></li>
+<li><a href="../../src/image/error.fr.html">error.fr</a></li>
+<li><a href="../../src/image/exr.fr.html">exr.fr</a></li>
+<li><a href="../../src/image/hdr.fr.html">hdr.fr</a></li>
+<li><a href="../../src/image/jpeg.fr.html">jpeg.fr</a></li>
+<li><a href="../../src/image/lib.fr.html">lib.fr</a></li>
+<li><a href="../../src/image/png.fr.html">png.fr</a></li>
+<li><a href="../../src/image/ppm.fr.html">ppm.fr</a></li>
+<li><a class="current" href="../../src/image/qoi.fr.html">qoi.fr</a></li>
+<li><a href="../../src/image/tga.fr.html">tga.fr</a></li>
+<li><a href="../../src/image/webp.fr.html">webp.fr</a></li>
+</ul>
+</nav>
+<main class="src-main">
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Source image / qoi.fr</h1></div>
+<div class="src-view">
+<div class="src-line" id="1"><a class="line-no" href="#1">1</a><span class="line-code"><span class="doccomment">//! QOI (Quite OK Image Format) lossless RGB/RGBA decoder and encoder.</span></span></div>
+<div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"></span></div>
+<div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"><span class="kw">use</span> <span class="kw">crate</span>::{</span></div>
+<div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code">    buffer::<span class="type">Image</span>,</span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code">    color::<span class="type">ColorType</span>,</span></div>
+<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code">    error::{<span class="type">ImageError</span>, <span class="type">ImageResult</span>},</span></div>
+<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code">};</span></div>
+<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code"></span></div>
+<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code"><span class="kw">const</span> <span class="constant">QOI_OP_INDEX</span>: <span class="type">u8</span> = <span class="number">0x00</span>;</span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code"><span class="kw">const</span> <span class="constant">QOI_OP_DIFF</span>: <span class="type">u8</span> = <span class="number">0x40</span>;</span></div>
+<div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code"><span class="kw">const</span> <span class="constant">QOI_OP_LUMA</span>: <span class="type">u8</span> = <span class="number">0x80</span>;</span></div>
+<div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code"><span class="kw">const</span> <span class="constant">QOI_OP_RUN</span>: <span class="type">u8</span> = <span class="number">0xc0</span>;</span></div>
+<div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code"><span class="kw">const</span> <span class="constant">QOI_OP_RGB</span>: <span class="type">u8</span> = <span class="number">0xfe</span>;</span></div>
+<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code"><span class="kw">const</span> <span class="constant">QOI_OP_RGBA</span>: <span class="type">u8</span> = <span class="number">0xff</span>;</span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code"><span class="kw">const</span> <span class="constant">QOI_MASK_2</span>: <span class="type">u8</span> = <span class="number">0xc0</span>;</span></div>
+<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code"><span class="kw">const</span> <span class="constant">QOI_END</span>: [<span class="type">u8</span>; <span class="number">8</span>] = [<span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">1</span>];</span></div>
+<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code"></span></div>
+<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code"><span class="attr">#[inline]</span></span></div>
+<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code"><span class="kw">fn</span> <span class="fn">qoi_hash</span>(p: [<span class="type">u8</span>; <span class="number">4</span>]) -&gt; <span class="type">usize</span> {</span></div>
+<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code">    ((p[<span class="number">0</span>] <span class="kw">as</span> <span class="type">usize</span>) * <span class="number">3</span> + (p[<span class="number">1</span>] <span class="kw">as</span> <span class="type">usize</span>) * <span class="number">5</span> + (p[<span class="number">2</span>] <span class="kw">as</span> <span class="type">usize</span>) * <span class="number">7</span> + (p[<span class="number">3</span>] <span class="kw">as</span> <span class="type">usize</span>) * <span class="number">11</span>) % <span class="number">64</span></span></div>
+<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code">}</span></div>
+<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code"></span></div>
+<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code"><span class="attr">#[inline]</span></span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code"><span class="kw">fn</span> <span class="fn">be_u32</span>(b: &amp;[<span class="type">u8</span>], off: <span class="type">usize</span>) -&gt; <span class="type">u32</span> {</span></div>
+<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code">    ((b[off] <span class="kw">as</span> <span class="type">u32</span>) &lt;&lt; <span class="number">24</span>)</span></div>
+<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code">        | ((b[off + <span class="number">1</span>] <span class="kw">as</span> <span class="type">u32</span>) &lt;&lt; <span class="number">16</span>)</span></div>
+<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code">        | ((b[off + <span class="number">2</span>] <span class="kw">as</span> <span class="type">u32</span>) &lt;&lt; <span class="number">8</span>)</span></div>
+<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code">        | (b[off + <span class="number">3</span>] <span class="kw">as</span> <span class="type">u32</span>)</span></div>
+<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code">}</span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code"></span></div>
+<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code"><span class="doccomment">/// Decodes a QOI byte slice into an [`Image`] (`Rgb8` or `Rgba8`).</span></span></div>
+<div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">decode</span>(bytes: &amp;[<span class="type">u8</span>]) -&gt; <span class="type">ImageResult</span>&lt;<span class="type">Image</span>&gt; {</span></div>
+<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code">    <span class="kw-2">if</span> bytes.<span class="fn">len</span>() &lt; <span class="number">22</span> || &amp;bytes[<span class="number">0</span>..<span class="number">4</span>] != <span class="string">b&quot;qoif&quot;</span> {</span></div>
+<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">ImageError</span>::<span class="type">Decoding</span>(<span class="string">&quot;invalid QOI header&quot;</span>.<span class="fn">to_string</span>()));</span></div>
+<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code">    }</span></div>
+<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code">    <span class="kw">let</span> width = <span class="fn">be_u32</span>(bytes, <span class="number">4</span>);</span></div>
+<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code">    <span class="kw">let</span> height = <span class="fn">be_u32</span>(bytes, <span class="number">8</span>);</span></div>
+<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code">    <span class="kw">let</span> channels = bytes[<span class="number">12</span>];</span></div>
+<div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code">    <span class="kw">let</span> _colorspace = bytes[<span class="number">13</span>];</span></div>
+<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code">    <span class="kw-2">if</span> width == <span class="number">0</span> || height == <span class="number">0</span> {</span></div>
+<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">ImageError</span>::<span class="type">Decoding</span>(<span class="string">&quot;QOI has zero dimensions&quot;</span>.<span class="fn">to_string</span>()));</span></div>
+<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code">    }</span></div>
+<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code">    <span class="kw">let</span> color = <span class="kw-2">match</span> channels {</span></div>
+<div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code">        <span class="number">3</span> =&gt; <span class="type">ColorType</span>::<span class="type">Rgb8</span>,</span></div>
+<div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code">        <span class="number">4</span> =&gt; <span class="type">ColorType</span>::<span class="type">Rgba8</span>,</span></div>
+<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code">        _ =&gt; {</span></div>
+<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">ImageError</span>::<span class="type">Decoding</span>(</span></div>
+<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code">                <span class="macro">format!</span>(<span class="string">&quot;invalid QOI channel count {}&quot;</span>, channels),</span></div>
+<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code">            ));</span></div>
+<div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code">        }</span></div>
+<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code">    };</span></div>
+<div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code">    <span class="kw">let</span> bpp = channels <span class="kw">as</span> <span class="type">usize</span>;</span></div>
+<div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code">    <span class="kw">let</span> total_pixels = (width <span class="kw">as</span> <span class="type">usize</span>)</span></div>
+<div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code">        .<span class="fn">checked_mul</span>(height <span class="kw">as</span> <span class="type">usize</span>)</span></div>
+<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code">        .<span class="fn">ok_or_else</span>(|| <span class="type">ImageError</span>::<span class="type">Decoding</span>(<span class="string">&quot;QOI dimensions overflow&quot;</span>.<span class="fn">to_string</span>()))?;</span></div>
+<div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> out = <span class="macro">vec!</span>[<span class="number">0u8</span>; total_pixels * bpp];</span></div>
+<div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code"></span></div>
+<div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> index = [[<span class="number">0u8</span>; <span class="number">4</span>]; <span class="number">64</span>];</span></div>
+<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> px = [<span class="number">0u8</span>, <span class="number">0u8</span>, <span class="number">0u8</span>, <span class="number">255u8</span>];</span></div>
+<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> run = <span class="number">0usize</span>;</span></div>
+<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> pos = <span class="number">14usize</span>;</span></div>
+<div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code">    <span class="kw">let</span> end = bytes.<span class="fn">len</span>() - <span class="number">8</span>;</span></div>
+<div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code"></span></div>
+<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code">    <span class="kw-2">for</span> pi <span class="kw-2">in</span> <span class="number">0</span>..total_pixels {</span></div>
+<div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code">        <span class="kw-2">if</span> run &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code">            run -= <span class="number">1</span>;</span></div>
+<div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> pos &lt; end {</span></div>
+<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code">            <span class="kw">let</span> b1 = bytes[pos];</span></div>
+<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code">            pos += <span class="number">1</span>;</span></div>
+<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code">            <span class="kw-2">if</span> b1 == <span class="constant">QOI_OP_RGB</span> {</span></div>
+<div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code">                <span class="kw-2">if</span> pos + <span class="number">3</span> &gt; bytes.<span class="fn">len</span>() {</span></div>
+<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code">                    <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">ImageError</span>::<span class="type">Decoding</span>(<span class="string">&quot;truncated QOI RGB op&quot;</span>.<span class="fn">to_string</span>()));</span></div>
+<div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code">                }</span></div>
+<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code">                px[<span class="number">0</span>] = bytes[pos];</span></div>
+<div class="src-line" id="75"><a class="line-no" href="#75">75</a><span class="line-code">                px[<span class="number">1</span>] = bytes[pos + <span class="number">1</span>];</span></div>
+<div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code">                px[<span class="number">2</span>] = bytes[pos + <span class="number">2</span>];</span></div>
+<div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code">                pos += <span class="number">3</span>;</span></div>
+<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code">            } <span class="kw-2">else</span> <span class="kw-2">if</span> b1 == <span class="constant">QOI_OP_RGBA</span> {</span></div>
+<div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code">                <span class="kw-2">if</span> pos + <span class="number">4</span> &gt; bytes.<span class="fn">len</span>() {</span></div>
+<div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code">                    <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">ImageError</span>::<span class="type">Decoding</span>(<span class="string">&quot;truncated QOI RGBA op&quot;</span>.<span class="fn">to_string</span>()));</span></div>
+<div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code">                }</span></div>
+<div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code">                px[<span class="number">0</span>] = bytes[pos];</span></div>
+<div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code">                px[<span class="number">1</span>] = bytes[pos + <span class="number">1</span>];</span></div>
+<div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code">                px[<span class="number">2</span>] = bytes[pos + <span class="number">2</span>];</span></div>
+<div class="src-line" id="85"><a class="line-no" href="#85">85</a><span class="line-code">                px[<span class="number">3</span>] = bytes[pos + <span class="number">3</span>];</span></div>
+<div class="src-line" id="86"><a class="line-no" href="#86">86</a><span class="line-code">                pos += <span class="number">4</span>;</span></div>
+<div class="src-line" id="87"><a class="line-no" href="#87">87</a><span class="line-code">            } <span class="kw-2">else</span> <span class="kw-2">if</span> (b1 &amp; <span class="constant">QOI_MASK_2</span>) == <span class="constant">QOI_OP_INDEX</span> {</span></div>
+<div class="src-line" id="88"><a class="line-no" href="#88">88</a><span class="line-code">                px = index[(b1 &amp; <span class="number">0x3f</span>) <span class="kw">as</span> <span class="type">usize</span>];</span></div>
+<div class="src-line" id="89"><a class="line-no" href="#89">89</a><span class="line-code">            } <span class="kw-2">else</span> <span class="kw-2">if</span> (b1 &amp; <span class="constant">QOI_MASK_2</span>) == <span class="constant">QOI_OP_DIFF</span> {</span></div>
+<div class="src-line" id="90"><a class="line-no" href="#90">90</a><span class="line-code">                px[<span class="number">0</span>] = px[<span class="number">0</span>].<span class="fn">wrapping_add</span>(((b1 &gt;&gt; <span class="number">4</span>) &amp; <span class="number">0x03</span>).<span class="fn">wrapping_sub</span>(<span class="number">2</span>));</span></div>
+<div class="src-line" id="91"><a class="line-no" href="#91">91</a><span class="line-code">                px[<span class="number">1</span>] = px[<span class="number">1</span>].<span class="fn">wrapping_add</span>(((b1 &gt;&gt; <span class="number">2</span>) &amp; <span class="number">0x03</span>).<span class="fn">wrapping_sub</span>(<span class="number">2</span>));</span></div>
+<div class="src-line" id="92"><a class="line-no" href="#92">92</a><span class="line-code">                px[<span class="number">2</span>] = px[<span class="number">2</span>].<span class="fn">wrapping_add</span>((b1 &amp; <span class="number">0x03</span>).<span class="fn">wrapping_sub</span>(<span class="number">2</span>));</span></div>
+<div class="src-line" id="93"><a class="line-no" href="#93">93</a><span class="line-code">            } <span class="kw-2">else</span> <span class="kw-2">if</span> (b1 &amp; <span class="constant">QOI_MASK_2</span>) == <span class="constant">QOI_OP_LUMA</span> {</span></div>
+<div class="src-line" id="94"><a class="line-no" href="#94">94</a><span class="line-code">                <span class="kw-2">if</span> pos &gt;= bytes.<span class="fn">len</span>() {</span></div>
+<div class="src-line" id="95"><a class="line-no" href="#95">95</a><span class="line-code">                    <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">ImageError</span>::<span class="type">Decoding</span>(<span class="string">&quot;truncated QOI LUMA op&quot;</span>.<span class="fn">to_string</span>()));</span></div>
+<div class="src-line" id="96"><a class="line-no" href="#96">96</a><span class="line-code">                }</span></div>
+<div class="src-line" id="97"><a class="line-no" href="#97">97</a><span class="line-code">                <span class="kw">let</span> b2 = bytes[pos];</span></div>
+<div class="src-line" id="98"><a class="line-no" href="#98">98</a><span class="line-code">                pos += <span class="number">1</span>;</span></div>
+<div class="src-line" id="99"><a class="line-no" href="#99">99</a><span class="line-code">                <span class="kw">let</span> vg = (b1 &amp; <span class="number">0x3f</span>).<span class="fn">wrapping_sub</span>(<span class="number">32</span>);</span></div>
+<div class="src-line" id="100"><a class="line-no" href="#100">100</a><span class="line-code">                px[<span class="number">0</span>] = px[<span class="number">0</span>].<span class="fn">wrapping_add</span>(vg.<span class="fn">wrapping_sub</span>(<span class="number">8</span>).<span class="fn">wrapping_add</span>((b2 &gt;&gt; <span class="number">4</span>) &amp; <span class="number">0x0f</span>));</span></div>
+<div class="src-line" id="101"><a class="line-no" href="#101">101</a><span class="line-code">                px[<span class="number">1</span>] = px[<span class="number">1</span>].<span class="fn">wrapping_add</span>(vg);</span></div>
+<div class="src-line" id="102"><a class="line-no" href="#102">102</a><span class="line-code">                px[<span class="number">2</span>] = px[<span class="number">2</span>].<span class="fn">wrapping_add</span>(vg.<span class="fn">wrapping_sub</span>(<span class="number">8</span>).<span class="fn">wrapping_add</span>(b2 &amp; <span class="number">0x0f</span>));</span></div>
+<div class="src-line" id="103"><a class="line-no" href="#103">103</a><span class="line-code">            } <span class="kw-2">else</span> <span class="kw-2">if</span> (b1 &amp; <span class="constant">QOI_MASK_2</span>) == <span class="constant">QOI_OP_RUN</span> {</span></div>
+<div class="src-line" id="104"><a class="line-no" href="#104">104</a><span class="line-code">                run = (b1 &amp; <span class="number">0x3f</span>) <span class="kw">as</span> <span class="type">usize</span>;</span></div>
+<div class="src-line" id="105"><a class="line-no" href="#105">105</a><span class="line-code">            }</span></div>
+<div class="src-line" id="106"><a class="line-no" href="#106">106</a><span class="line-code">            index[<span class="fn">qoi_hash</span>(px)] = px;</span></div>
+<div class="src-line" id="107"><a class="line-no" href="#107">107</a><span class="line-code">        }</span></div>
+<div class="src-line" id="108"><a class="line-no" href="#108">108</a><span class="line-code">        <span class="kw">let</span> off = pi * bpp;</span></div>
+<div class="src-line" id="109"><a class="line-no" href="#109">109</a><span class="line-code">        out[off] = px[<span class="number">0</span>];</span></div>
+<div class="src-line" id="110"><a class="line-no" href="#110">110</a><span class="line-code">        out[off + <span class="number">1</span>] = px[<span class="number">1</span>];</span></div>
+<div class="src-line" id="111"><a class="line-no" href="#111">111</a><span class="line-code">        out[off + <span class="number">2</span>] = px[<span class="number">2</span>];</span></div>
+<div class="src-line" id="112"><a class="line-no" href="#112">112</a><span class="line-code">        <span class="kw-2">if</span> bpp == <span class="number">4</span> {</span></div>
+<div class="src-line" id="113"><a class="line-no" href="#113">113</a><span class="line-code">            out[off + <span class="number">3</span>] = px[<span class="number">3</span>];</span></div>
+<div class="src-line" id="114"><a class="line-no" href="#114">114</a><span class="line-code">        }</span></div>
+<div class="src-line" id="115"><a class="line-no" href="#115">115</a><span class="line-code">    }</span></div>
+<div class="src-line" id="116"><a class="line-no" href="#116">116</a><span class="line-code"></span></div>
+<div class="src-line" id="117"><a class="line-no" href="#117">117</a><span class="line-code">    <span class="type">Image</span>::<span class="fn">from_raw</span>(width, height, color, out)</span></div>
+<div class="src-line" id="118"><a class="line-no" href="#118">118</a><span class="line-code">}</span></div>
+<div class="src-line" id="119"><a class="line-no" href="#119">119</a><span class="line-code"></span></div>
+<div class="src-line" id="120"><a class="line-no" href="#120">120</a><span class="line-code"><span class="doccomment">/// Encodes an [`Image`] into QOI bytes (grayscale images are converted to RGB/RGBA).</span></span></div>
+<div class="src-line" id="121"><a class="line-no" href="#121">121</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">encode</span>(img: &amp;<span class="type">Image</span>) -&gt; <span class="type">ImageResult</span>&lt;<span class="type">Vec</span>&lt;<span class="type">u8</span>&gt;&gt; {</span></div>
+<div class="src-line" id="122"><a class="line-no" href="#122">122</a><span class="line-code">    <span class="kw-2">if</span> img.<span class="fn">width</span>() == <span class="number">0</span> || img.<span class="fn">height</span>() == <span class="number">0</span> {</span></div>
+<div class="src-line" id="123"><a class="line-no" href="#123">123</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">ImageError</span>::<span class="type">Encoding</span>(</span></div>
+<div class="src-line" id="124"><a class="line-no" href="#124">124</a><span class="line-code">            <span class="string">&quot;cannot encode zero-sized QOI&quot;</span>.<span class="fn">to_string</span>(),</span></div>
+<div class="src-line" id="125"><a class="line-no" href="#125">125</a><span class="line-code">        ));</span></div>
+<div class="src-line" id="126"><a class="line-no" href="#126">126</a><span class="line-code">    }</span></div>
+<div class="src-line" id="127"><a class="line-no" href="#127">127</a><span class="line-code">    <span class="kw">let</span> converted = <span class="kw-2">match</span> img.<span class="fn">color</span>() {</span></div>
+<div class="src-line" id="128"><a class="line-no" href="#128">128</a><span class="line-code">        <span class="type">ColorType</span>::<span class="type">L8</span> =&gt; img.<span class="fn">to_rgb8</span>(),</span></div>
+<div class="src-line" id="129"><a class="line-no" href="#129">129</a><span class="line-code">        <span class="type">ColorType</span>::<span class="type">La8</span> =&gt; img.<span class="fn">to_rgba8</span>(),</span></div>
+<div class="src-line" id="130"><a class="line-no" href="#130">130</a><span class="line-code">        _ =&gt; img.<span class="fn">clone</span>(),</span></div>
+<div class="src-line" id="131"><a class="line-no" href="#131">131</a><span class="line-code">    };</span></div>
+<div class="src-line" id="132"><a class="line-no" href="#132">132</a><span class="line-code">    <span class="kw">let</span> channels = converted.<span class="fn">color</span>().<span class="fn">bytes_per_pixel</span>() <span class="kw">as</span> <span class="type">u8</span>;</span></div>
+<div class="src-line" id="133"><a class="line-no" href="#133">133</a><span class="line-code">    <span class="kw">let</span> bpp = channels <span class="kw">as</span> <span class="type">usize</span>;</span></div>
+<div class="src-line" id="134"><a class="line-no" href="#134">134</a><span class="line-code">    <span class="kw">let</span> src = converted.<span class="fn">as_bytes</span>();</span></div>
+<div class="src-line" id="135"><a class="line-no" href="#135">135</a><span class="line-code">    <span class="kw">let</span> total_pixels = converted.<span class="fn">width</span>() <span class="kw">as</span> <span class="type">usize</span> * converted.<span class="fn">height</span>() <span class="kw">as</span> <span class="type">usize</span>;</span></div>
+<div class="src-line" id="136"><a class="line-no" href="#136">136</a><span class="line-code"></span></div>
+<div class="src-line" id="137"><a class="line-no" href="#137">137</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> out = <span class="type">Vec</span>::<span class="fn">with_capacity</span>(<span class="number">14</span> + total_pixels * (bpp + <span class="number">1</span>) / <span class="number">2</span> + <span class="number">8</span>);</span></div>
+<div class="src-line" id="138"><a class="line-no" href="#138">138</a><span class="line-code">    out.<span class="fn">extend_from_slice</span>(<span class="string">b&quot;qoif&quot;</span>);</span></div>
+<div class="src-line" id="139"><a class="line-no" href="#139">139</a><span class="line-code">    <span class="kw">let</span> w = converted.<span class="fn">width</span>();</span></div>
+<div class="src-line" id="140"><a class="line-no" href="#140">140</a><span class="line-code">    <span class="kw">let</span> h = converted.<span class="fn">height</span>();</span></div>
+<div class="src-line" id="141"><a class="line-no" href="#141">141</a><span class="line-code">    out.<span class="fn">push</span>((w &gt;&gt; <span class="number">24</span>) <span class="kw">as</span> <span class="type">u8</span>);</span></div>
+<div class="src-line" id="142"><a class="line-no" href="#142">142</a><span class="line-code">    out.<span class="fn">push</span>((w &gt;&gt; <span class="number">16</span>) <span class="kw">as</span> <span class="type">u8</span>);</span></div>
+<div class="src-line" id="143"><a class="line-no" href="#143">143</a><span class="line-code">    out.<span class="fn">push</span>((w &gt;&gt; <span class="number">8</span>) <span class="kw">as</span> <span class="type">u8</span>);</span></div>
+<div class="src-line" id="144"><a class="line-no" href="#144">144</a><span class="line-code">    out.<span class="fn">push</span>(w <span class="kw">as</span> <span class="type">u8</span>);</span></div>
+<div class="src-line" id="145"><a class="line-no" href="#145">145</a><span class="line-code">    out.<span class="fn">push</span>((h &gt;&gt; <span class="number">24</span>) <span class="kw">as</span> <span class="type">u8</span>);</span></div>
+<div class="src-line" id="146"><a class="line-no" href="#146">146</a><span class="line-code">    out.<span class="fn">push</span>((h &gt;&gt; <span class="number">16</span>) <span class="kw">as</span> <span class="type">u8</span>);</span></div>
+<div class="src-line" id="147"><a class="line-no" href="#147">147</a><span class="line-code">    out.<span class="fn">push</span>((h &gt;&gt; <span class="number">8</span>) <span class="kw">as</span> <span class="type">u8</span>);</span></div>
+<div class="src-line" id="148"><a class="line-no" href="#148">148</a><span class="line-code">    out.<span class="fn">push</span>(h <span class="kw">as</span> <span class="type">u8</span>);</span></div>
+<div class="src-line" id="149"><a class="line-no" href="#149">149</a><span class="line-code">    out.<span class="fn">push</span>(channels);</span></div>
+<div class="src-line" id="150"><a class="line-no" href="#150">150</a><span class="line-code">    out.<span class="fn">push</span>(<span class="number">0</span>); <span class="comment">// sRGB with linear alpha</span></span></div>
+<div class="src-line" id="151"><a class="line-no" href="#151">151</a><span class="line-code"></span></div>
+<div class="src-line" id="152"><a class="line-no" href="#152">152</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> index = [[<span class="number">0u8</span>; <span class="number">4</span>]; <span class="number">64</span>];</span></div>
+<div class="src-line" id="153"><a class="line-no" href="#153">153</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> prev = [<span class="number">0u8</span>, <span class="number">0u8</span>, <span class="number">0u8</span>, <span class="number">255u8</span>];</span></div>
+<div class="src-line" id="154"><a class="line-no" href="#154">154</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> run = <span class="number">0u8</span>;</span></div>
+<div class="src-line" id="155"><a class="line-no" href="#155">155</a><span class="line-code"></span></div>
+<div class="src-line" id="156"><a class="line-no" href="#156">156</a><span class="line-code">    <span class="kw-2">for</span> pi <span class="kw-2">in</span> <span class="number">0</span>..total_pixels {</span></div>
+<div class="src-line" id="157"><a class="line-no" href="#157">157</a><span class="line-code">        <span class="kw">let</span> off = pi * bpp;</span></div>
+<div class="src-line" id="158"><a class="line-no" href="#158">158</a><span class="line-code">        <span class="kw">let</span> px = <span class="kw-2">if</span> bpp == <span class="number">4</span> {</span></div>
+<div class="src-line" id="159"><a class="line-no" href="#159">159</a><span class="line-code">            [src[off], src[off + <span class="number">1</span>], src[off + <span class="number">2</span>], src[off + <span class="number">3</span>]]</span></div>
+<div class="src-line" id="160"><a class="line-no" href="#160">160</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="161"><a class="line-no" href="#161">161</a><span class="line-code">            [src[off], src[off + <span class="number">1</span>], src[off + <span class="number">2</span>], <span class="number">255</span>]</span></div>
+<div class="src-line" id="162"><a class="line-no" href="#162">162</a><span class="line-code">        };</span></div>
+<div class="src-line" id="163"><a class="line-no" href="#163">163</a><span class="line-code"></span></div>
+<div class="src-line" id="164"><a class="line-no" href="#164">164</a><span class="line-code">        <span class="kw-2">if</span> px == prev {</span></div>
+<div class="src-line" id="165"><a class="line-no" href="#165">165</a><span class="line-code">            run += <span class="number">1</span>;</span></div>
+<div class="src-line" id="166"><a class="line-no" href="#166">166</a><span class="line-code">            <span class="kw-2">if</span> run == <span class="number">62</span> || pi + <span class="number">1</span> == total_pixels {</span></div>
+<div class="src-line" id="167"><a class="line-no" href="#167">167</a><span class="line-code">                out.<span class="fn">push</span>(<span class="constant">QOI_OP_RUN</span> | (run - <span class="number">1</span>));</span></div>
+<div class="src-line" id="168"><a class="line-no" href="#168">168</a><span class="line-code">                run = <span class="number">0</span>;</span></div>
+<div class="src-line" id="169"><a class="line-no" href="#169">169</a><span class="line-code">            }</span></div>
+<div class="src-line" id="170"><a class="line-no" href="#170">170</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="171"><a class="line-no" href="#171">171</a><span class="line-code">            <span class="kw-2">if</span> run &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="172"><a class="line-no" href="#172">172</a><span class="line-code">                out.<span class="fn">push</span>(<span class="constant">QOI_OP_RUN</span> | (run - <span class="number">1</span>));</span></div>
+<div class="src-line" id="173"><a class="line-no" href="#173">173</a><span class="line-code">                run = <span class="number">0</span>;</span></div>
+<div class="src-line" id="174"><a class="line-no" href="#174">174</a><span class="line-code">            }</span></div>
+<div class="src-line" id="175"><a class="line-no" href="#175">175</a><span class="line-code">            <span class="kw">let</span> hash = <span class="fn">qoi_hash</span>(px);</span></div>
+<div class="src-line" id="176"><a class="line-no" href="#176">176</a><span class="line-code">            <span class="kw-2">if</span> index[hash] == px {</span></div>
+<div class="src-line" id="177"><a class="line-no" href="#177">177</a><span class="line-code">                out.<span class="fn">push</span>(<span class="constant">QOI_OP_INDEX</span> | hash <span class="kw">as</span> <span class="type">u8</span>);</span></div>
+<div class="src-line" id="178"><a class="line-no" href="#178">178</a><span class="line-code">            } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="179"><a class="line-no" href="#179">179</a><span class="line-code">                index[hash] = px;</span></div>
+<div class="src-line" id="180"><a class="line-no" href="#180">180</a><span class="line-code">                <span class="kw-2">if</span> px[<span class="number">3</span>] == prev[<span class="number">3</span>] {</span></div>
+<div class="src-line" id="181"><a class="line-no" href="#181">181</a><span class="line-code">                    <span class="kw">let</span> vr = px[<span class="number">0</span>].<span class="fn">wrapping_sub</span>(prev[<span class="number">0</span>]) <span class="kw">as</span> <span class="type">i8</span>;</span></div>
+<div class="src-line" id="182"><a class="line-no" href="#182">182</a><span class="line-code">                    <span class="kw">let</span> vg = px[<span class="number">1</span>].<span class="fn">wrapping_sub</span>(prev[<span class="number">1</span>]) <span class="kw">as</span> <span class="type">i8</span>;</span></div>
+<div class="src-line" id="183"><a class="line-no" href="#183">183</a><span class="line-code">                    <span class="kw">let</span> vb = px[<span class="number">2</span>].<span class="fn">wrapping_sub</span>(prev[<span class="number">2</span>]) <span class="kw">as</span> <span class="type">i8</span>;</span></div>
+<div class="src-line" id="184"><a class="line-no" href="#184">184</a><span class="line-code">                    <span class="kw">let</span> vg_r = vr.<span class="fn">wrapping_sub</span>(vg);</span></div>
+<div class="src-line" id="185"><a class="line-no" href="#185">185</a><span class="line-code">                    <span class="kw">let</span> vg_b = vb.<span class="fn">wrapping_sub</span>(vg);</span></div>
+<div class="src-line" id="186"><a class="line-no" href="#186">186</a><span class="line-code">                    <span class="kw-2">if</span> vr &gt; -<span class="number">3</span> &amp;&amp; vr &lt; <span class="number">2</span> &amp;&amp; vg &gt; -<span class="number">3</span> &amp;&amp; vg &lt; <span class="number">2</span> &amp;&amp; vb &gt; -<span class="number">3</span> &amp;&amp; vb &lt; <span class="number">2</span> {</span></div>
+<div class="src-line" id="187"><a class="line-no" href="#187">187</a><span class="line-code">                        out.<span class="fn">push</span>(</span></div>
+<div class="src-line" id="188"><a class="line-no" href="#188">188</a><span class="line-code">                            <span class="constant">QOI_OP_DIFF</span></span></div>
+<div class="src-line" id="189"><a class="line-no" href="#189">189</a><span class="line-code">                                | (((vr + <span class="number">2</span>) <span class="kw">as</span> <span class="type">u8</span>) &lt;&lt; <span class="number">4</span>)</span></div>
+<div class="src-line" id="190"><a class="line-no" href="#190">190</a><span class="line-code">                                | (((vg + <span class="number">2</span>) <span class="kw">as</span> <span class="type">u8</span>) &lt;&lt; <span class="number">2</span>)</span></div>
+<div class="src-line" id="191"><a class="line-no" href="#191">191</a><span class="line-code">                                | ((vb + <span class="number">2</span>) <span class="kw">as</span> <span class="type">u8</span>),</span></div>
+<div class="src-line" id="192"><a class="line-no" href="#192">192</a><span class="line-code">                        );</span></div>
+<div class="src-line" id="193"><a class="line-no" href="#193">193</a><span class="line-code">                    } <span class="kw-2">else</span> <span class="kw-2">if</span> vg_r &gt; -<span class="number">9</span> &amp;&amp; vg_r &lt; <span class="number">8</span> &amp;&amp; vg &gt; -<span class="number">33</span> &amp;&amp; vg &lt; <span class="number">32</span> &amp;&amp; vg_b &gt; -<span class="number">9</span> &amp;&amp; vg_b &lt; <span class="number">8</span></span></div>
+<div class="src-line" id="194"><a class="line-no" href="#194">194</a><span class="line-code">                    {</span></div>
+<div class="src-line" id="195"><a class="line-no" href="#195">195</a><span class="line-code">                        out.<span class="fn">push</span>(<span class="constant">QOI_OP_LUMA</span> | ((vg + <span class="number">32</span>) <span class="kw">as</span> <span class="type">u8</span>));</span></div>
+<div class="src-line" id="196"><a class="line-no" href="#196">196</a><span class="line-code">                        out.<span class="fn">push</span>((((vg_r + <span class="number">8</span>) <span class="kw">as</span> <span class="type">u8</span>) &lt;&lt; <span class="number">4</span>) | ((vg_b + <span class="number">8</span>) <span class="kw">as</span> <span class="type">u8</span>));</span></div>
+<div class="src-line" id="197"><a class="line-no" href="#197">197</a><span class="line-code">                    } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="198"><a class="line-no" href="#198">198</a><span class="line-code">                        out.<span class="fn">push</span>(<span class="constant">QOI_OP_RGB</span>);</span></div>
+<div class="src-line" id="199"><a class="line-no" href="#199">199</a><span class="line-code">                        out.<span class="fn">push</span>(px[<span class="number">0</span>]);</span></div>
+<div class="src-line" id="200"><a class="line-no" href="#200">200</a><span class="line-code">                        out.<span class="fn">push</span>(px[<span class="number">1</span>]);</span></div>
+<div class="src-line" id="201"><a class="line-no" href="#201">201</a><span class="line-code">                        out.<span class="fn">push</span>(px[<span class="number">2</span>]);</span></div>
+<div class="src-line" id="202"><a class="line-no" href="#202">202</a><span class="line-code">                    }</span></div>
+<div class="src-line" id="203"><a class="line-no" href="#203">203</a><span class="line-code">                } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="204"><a class="line-no" href="#204">204</a><span class="line-code">                    out.<span class="fn">push</span>(<span class="constant">QOI_OP_RGBA</span>);</span></div>
+<div class="src-line" id="205"><a class="line-no" href="#205">205</a><span class="line-code">                    out.<span class="fn">push</span>(px[<span class="number">0</span>]);</span></div>
+<div class="src-line" id="206"><a class="line-no" href="#206">206</a><span class="line-code">                    out.<span class="fn">push</span>(px[<span class="number">1</span>]);</span></div>
+<div class="src-line" id="207"><a class="line-no" href="#207">207</a><span class="line-code">                    out.<span class="fn">push</span>(px[<span class="number">2</span>]);</span></div>
+<div class="src-line" id="208"><a class="line-no" href="#208">208</a><span class="line-code">                    out.<span class="fn">push</span>(px[<span class="number">3</span>]);</span></div>
+<div class="src-line" id="209"><a class="line-no" href="#209">209</a><span class="line-code">                }</span></div>
+<div class="src-line" id="210"><a class="line-no" href="#210">210</a><span class="line-code">            }</span></div>
+<div class="src-line" id="211"><a class="line-no" href="#211">211</a><span class="line-code">            prev = px;</span></div>
+<div class="src-line" id="212"><a class="line-no" href="#212">212</a><span class="line-code">        }</span></div>
+<div class="src-line" id="213"><a class="line-no" href="#213">213</a><span class="line-code">    }</span></div>
+<div class="src-line" id="214"><a class="line-no" href="#214">214</a><span class="line-code"></span></div>
+<div class="src-line" id="215"><a class="line-no" href="#215">215</a><span class="line-code">    out.<span class="fn">extend_from_slice</span>(&amp;<span class="constant">QOI_END</span>);</span></div>
+<div class="src-line" id="216"><a class="line-no" href="#216">216</a><span class="line-code">    <span class="type">Ok</span>(out)</span></div>
+<div class="src-line" id="217"><a class="line-no" href="#217">217</a><span class="line-code">}</span></div>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="image" data-fero-registry-vers="0.1.0" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppm.fr - source - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../image/index.html">image</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3>Source Files</h3>
+<ul class="block">
+<li><a href="../../src/image/bmp.fr.html">bmp.fr</a></li>
+<li><a href="../../src/image/buffer.fr.html">buffer.fr</a></li>
+<li><a href="../../src/image/color.fr.html">color.fr</a></li>
+<li><a href="../../src/image/error.fr.html">error.fr</a></li>
+<li><a href="../../src/image/exr.fr.html">exr.fr</a></li>
+<li><a href="../../src/image/hdr.fr.html">hdr.fr</a></li>
+<li><a href="../../src/image/jpeg.fr.html">jpeg.fr</a></li>
+<li><a href="../../src/image/lib.fr.html">lib.fr</a></li>
+<li><a href="../../src/image/png.fr.html">png.fr</a></li>
+<li><a class="current" href="../../src/image/ppm.fr.html">ppm.fr</a></li>
+<li><a href="../../src/image/qoi.fr.html">qoi.fr</a></li>
+<li><a href="../../src/image/tga.fr.html">tga.fr</a></li>
+<li><a href="../../src/image/webp.fr.html">webp.fr</a></li>
+</ul>
+</nav>
+<main class="src-main">
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Source image / ppm.fr</h1></div>
+<div class="src-view">
+<div class="src-line" id="1"><a class="line-no" href="#1">1</a><span class="line-code"><span class="doccomment">//! Netpbm binary PGM (`P5`) and PPM (`P6`) decoder and encoder.</span></span></div>
+<div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"></span></div>
+<div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"><span class="kw">use</span> <span class="kw">crate</span>::{</span></div>
+<div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code">    buffer::<span class="type">Image</span>,</span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code">    color::<span class="type">ColorType</span>,</span></div>
+<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code">    error::{<span class="type">ImageError</span>, <span class="type">ImageResult</span>},</span></div>
+<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code">};</span></div>
+<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code"></span></div>
+<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code"><span class="kw">fn</span> <span class="fn">next_token</span>(bytes: &amp;[<span class="type">u8</span>], pos: &amp;<span class="kw">mut</span> <span class="type">usize</span>) -&gt; <span class="type">ImageResult</span>&lt;<span class="type">String</span>&gt; {</span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code">    <span class="kw-2">while</span> *pos &lt; bytes.<span class="fn">len</span>() {</span></div>
+<div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code">        <span class="kw">let</span> c = bytes[*pos];</span></div>
+<div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code">        <span class="kw-2">if</span> c == <span class="string">b'#'</span> {</span></div>
+<div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code">            <span class="kw-2">while</span> *pos &lt; bytes.<span class="fn">len</span>() &amp;&amp; bytes[*pos] != <span class="string">b'\n'</span> {</span></div>
+<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code">                *pos += <span class="number">1</span>;</span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code">            }</span></div>
+<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> c == <span class="string">b' '</span> || c == <span class="string">b'\t'</span> || c == <span class="string">b'\r'</span> || c == <span class="string">b'\n'</span> {</span></div>
+<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code">            *pos += <span class="number">1</span>;</span></div>
+<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code">            <span class="kw-2">break</span>;</span></div>
+<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code">        }</span></div>
+<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code">    }</span></div>
+<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code">    <span class="kw">let</span> start = *pos;</span></div>
+<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code">    <span class="kw-2">while</span> *pos &lt; bytes.<span class="fn">len</span>() {</span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code">        <span class="kw">let</span> c = bytes[*pos];</span></div>
+<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code">        <span class="kw-2">if</span> c == <span class="string">b' '</span> || c == <span class="string">b'\t'</span> || c == <span class="string">b'\r'</span> || c == <span class="string">b'\n'</span> || c == <span class="string">b'#'</span> {</span></div>
+<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code">            <span class="kw-2">break</span>;</span></div>
+<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code">        }</span></div>
+<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code">        *pos += <span class="number">1</span>;</span></div>
+<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code">    }</span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code">    <span class="kw-2">if</span> *pos == start {</span></div>
+<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">ImageError</span>::<span class="type">Decoding</span>(</span></div>
+<div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code">            <span class="string">&quot;unexpected EOF in Netpbm header&quot;</span>.<span class="fn">to_string</span>(),</span></div>
+<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code">        ));</span></div>
+<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code">    }</span></div>
+<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code">    <span class="type">String</span>::<span class="fn">from_utf8</span>(bytes[start..*pos].<span class="fn">to_vec</span>())</span></div>
+<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code">        .<span class="fn">map_err</span>(|_| <span class="type">ImageError</span>::<span class="type">Decoding</span>(<span class="string">&quot;non-UTF-8 token in Netpbm header&quot;</span>.<span class="fn">to_string</span>()))</span></div>
+<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code">}</span></div>
+<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code"></span></div>
+<div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code"><span class="doccomment">/// Decodes a binary PGM (`P5`) or PPM (`P6`) image.</span></span></div>
+<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">decode</span>(bytes: &amp;[<span class="type">u8</span>]) -&gt; <span class="type">ImageResult</span>&lt;<span class="type">Image</span>&gt; {</span></div>
+<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> pos = <span class="number">0usize</span>;</span></div>
+<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code">    <span class="kw">let</span> magic = <span class="fn">next_token</span>(bytes, &amp;<span class="kw">mut</span> pos)?;</span></div>
+<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code">    <span class="kw">let</span> color = <span class="kw-2">match</span> magic.<span class="fn">as_str</span>() {</span></div>
+<div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code">        <span class="string">&quot;P5&quot;</span> =&gt; <span class="type">ColorType</span>::<span class="type">L8</span>,</span></div>
+<div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code">        <span class="string">&quot;P6&quot;</span> =&gt; <span class="type">ColorType</span>::<span class="type">Rgb8</span>,</span></div>
+<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code">        _ =&gt; {</span></div>
+<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">ImageError</span>::<span class="type">Unsupported</span>(</span></div>
+<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code">                <span class="macro">format!</span>(<span class="string">&quot;unsupported Netpbm magic '{}'&quot;</span>, magic),</span></div>
+<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code">            ));</span></div>
+<div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code">        }</span></div>
+<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code">    };</span></div>
+<div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code">    <span class="kw">let</span> width = <span class="fn">next_token</span>(bytes, &amp;<span class="kw">mut</span> pos)?</span></div>
+<div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code">        .parse::&lt;<span class="type">u32</span>&gt;()</span></div>
+<div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code">        .<span class="fn">map_err</span>(|_| <span class="type">ImageError</span>::<span class="type">Decoding</span>(<span class="string">&quot;invalid Netpbm width&quot;</span>.<span class="fn">to_string</span>()))?;</span></div>
+<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code">    <span class="kw">let</span> height = <span class="fn">next_token</span>(bytes, &amp;<span class="kw">mut</span> pos)?</span></div>
+<div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code">        .parse::&lt;<span class="type">u32</span>&gt;()</span></div>
+<div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code">        .<span class="fn">map_err</span>(|_| <span class="type">ImageError</span>::<span class="type">Decoding</span>(<span class="string">&quot;invalid Netpbm height&quot;</span>.<span class="fn">to_string</span>()))?;</span></div>
+<div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code">    <span class="kw">let</span> maxval = <span class="fn">next_token</span>(bytes, &amp;<span class="kw">mut</span> pos)?</span></div>
+<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code">        .parse::&lt;<span class="type">u32</span>&gt;()</span></div>
+<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code">        .<span class="fn">map_err</span>(|_| <span class="type">ImageError</span>::<span class="type">Decoding</span>(<span class="string">&quot;invalid Netpbm maxval&quot;</span>.<span class="fn">to_string</span>()))?;</span></div>
+<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code">    <span class="kw-2">if</span> width == <span class="number">0</span> || height == <span class="number">0</span> || maxval == <span class="number">0</span> || maxval &gt; <span class="number">255</span> {</span></div>
+<div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">ImageError</span>::<span class="type">Decoding</span>(</span></div>
+<div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code">            <span class="string">&quot;invalid Netpbm header parameters&quot;</span>.<span class="fn">to_string</span>(),</span></div>
+<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code">        ));</span></div>
+<div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code">    }</span></div>
+<div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code">    <span class="comment">// Exactly one whitespace byte separates maxval from raw pixel data.</span></span></div>
+<div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code">    <span class="kw-2">if</span> pos &gt;= bytes.<span class="fn">len</span>() {</span></div>
+<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">ImageError</span>::<span class="type">Decoding</span>(<span class="string">&quot;truncated Netpbm header&quot;</span>.<span class="fn">to_string</span>()));</span></div>
+<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code">    }</span></div>
+<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code">    pos += <span class="number">1</span>;</span></div>
+<div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code">    <span class="kw">let</span> need = width <span class="kw">as</span> <span class="type">usize</span> * height <span class="kw">as</span> <span class="type">usize</span> * color.<span class="fn">bytes_per_pixel</span>();</span></div>
+<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code">    <span class="kw-2">if</span> pos + need &gt; bytes.<span class="fn">len</span>() {</span></div>
+<div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">ImageError</span>::<span class="type">Decoding</span>(</span></div>
+<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code">            <span class="string">&quot;truncated Netpbm pixel data&quot;</span>.<span class="fn">to_string</span>(),</span></div>
+<div class="src-line" id="75"><a class="line-no" href="#75">75</a><span class="line-code">        ));</span></div>
+<div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code">    }</span></div>
+<div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> data = bytes[pos..pos + need].<span class="fn">to_vec</span>();</span></div>
+<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code">    <span class="kw-2">if</span> maxval != <span class="number">255</span> {</span></div>
+<div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code">        <span class="kw-2">for</span> b <span class="kw-2">in</span> data.<span class="fn">iter_mut</span>() {</span></div>
+<div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code">            *b = ((*b <span class="kw">as</span> <span class="type">u32</span> * <span class="number">255</span> + maxval / <span class="number">2</span>) / maxval) <span class="kw">as</span> <span class="type">u8</span>;</span></div>
+<div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code">        }</span></div>
+<div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code">    }</span></div>
+<div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code">    <span class="type">Image</span>::<span class="fn">from_raw</span>(width, height, color, data)</span></div>
+<div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code">}</span></div>
+<div class="src-line" id="85"><a class="line-no" href="#85">85</a><span class="line-code"></span></div>
+<div class="src-line" id="86"><a class="line-no" href="#86">86</a><span class="line-code"><span class="doccomment">/// Encodes an [`Image`] as binary PGM (`P5` for `L8`) or PPM (`P6` for all other color types).</span></span></div>
+<div class="src-line" id="87"><a class="line-no" href="#87">87</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">encode</span>(img: &amp;<span class="type">Image</span>) -&gt; <span class="type">ImageResult</span>&lt;<span class="type">Vec</span>&lt;<span class="type">u8</span>&gt;&gt; {</span></div>
+<div class="src-line" id="88"><a class="line-no" href="#88">88</a><span class="line-code">    <span class="kw-2">if</span> img.<span class="fn">width</span>() == <span class="number">0</span> || img.<span class="fn">height</span>() == <span class="number">0</span> {</span></div>
+<div class="src-line" id="89"><a class="line-no" href="#89">89</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">ImageError</span>::<span class="type">Encoding</span>(</span></div>
+<div class="src-line" id="90"><a class="line-no" href="#90">90</a><span class="line-code">            <span class="string">&quot;cannot encode zero-sized PPM/PGM&quot;</span>.<span class="fn">to_string</span>(),</span></div>
+<div class="src-line" id="91"><a class="line-no" href="#91">91</a><span class="line-code">        ));</span></div>
+<div class="src-line" id="92"><a class="line-no" href="#92">92</a><span class="line-code">    }</span></div>
+<div class="src-line" id="93"><a class="line-no" href="#93">93</a><span class="line-code">    <span class="kw-2">if</span> img.<span class="fn">color</span>() == <span class="type">ColorType</span>::<span class="type">L8</span> {</span></div>
+<div class="src-line" id="94"><a class="line-no" href="#94">94</a><span class="line-code">        <span class="kw">let</span> header = <span class="macro">format!</span>(<span class="string">&quot;P5</span><span class="escape">\n</span><span class="string">{} {}</span><span class="escape">\n</span><span class="string">255</span><span class="escape">\n</span><span class="string">&quot;</span>, img.<span class="fn">width</span>(), img.<span class="fn">height</span>());</span></div>
+<div class="src-line" id="95"><a class="line-no" href="#95">95</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> out = <span class="type">Vec</span>::<span class="fn">with_capacity</span>(header.<span class="fn">len</span>() + img.<span class="fn">as_bytes</span>().<span class="fn">len</span>());</span></div>
+<div class="src-line" id="96"><a class="line-no" href="#96">96</a><span class="line-code">        out.<span class="fn">extend_from_slice</span>(header.<span class="fn">as_bytes</span>());</span></div>
+<div class="src-line" id="97"><a class="line-no" href="#97">97</a><span class="line-code">        out.<span class="fn">extend_from_slice</span>(img.<span class="fn">as_bytes</span>());</span></div>
+<div class="src-line" id="98"><a class="line-no" href="#98">98</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">Ok</span>(out);</span></div>
+<div class="src-line" id="99"><a class="line-no" href="#99">99</a><span class="line-code">    }</span></div>
+<div class="src-line" id="100"><a class="line-no" href="#100">100</a><span class="line-code">    <span class="kw">let</span> rgb = img.<span class="fn">to_rgb8</span>();</span></div>
+<div class="src-line" id="101"><a class="line-no" href="#101">101</a><span class="line-code">    <span class="kw">let</span> header = <span class="macro">format!</span>(<span class="string">&quot;P6</span><span class="escape">\n</span><span class="string">{} {}</span><span class="escape">\n</span><span class="string">255</span><span class="escape">\n</span><span class="string">&quot;</span>, rgb.<span class="fn">width</span>(), rgb.<span class="fn">height</span>());</span></div>
+<div class="src-line" id="102"><a class="line-no" href="#102">102</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> out = <span class="type">Vec</span>::<span class="fn">with_capacity</span>(header.<span class="fn">len</span>() + rgb.<span class="fn">as_bytes</span>().<span class="fn">len</span>());</span></div>
+<div class="src-line" id="103"><a class="line-no" href="#103">103</a><span class="line-code">    out.<span class="fn">extend_from_slice</span>(header.<span class="fn">as_bytes</span>());</span></div>
+<div class="src-line" id="104"><a class="line-no" href="#104">104</a><span class="line-code">    out.<span class="fn">extend_from_slice</span>(rgb.<span class="fn">as_bytes</span>());</span></div>
+<div class="src-line" id="105"><a class="line-no" href="#105">105</a><span class="line-code">    <span class="type">Ok</span>(out)</span></div>
+<div class="src-line" id="106"><a class="line-no" href="#106">106</a><span class="line-code">}</span></div>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="image" data-fero-registry-vers="0.1.0" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>
