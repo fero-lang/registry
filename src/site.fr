@@ -10,7 +10,8 @@ use syntax::{HighlightKind, LineState, SyntaxSet};
 use tmpl::Template;
 
 use crate::model::{
-    Category, CrateIndex, VersionEntry, join_path, latest_version, shard_path, sorted_versions_desc,
+    Category, CrateIndex, VersionEntry, join_path, latest_version, shard_path,
+    sorted_versions_desc, version_has_lib,
 };
 
 #[derive(Serialize)]
@@ -42,11 +43,14 @@ struct CrateCard {
     mod_name: String,
     vers: String,
     description: String,
+    has_lib: bool,
+    has_bins: bool,
 }
 
 struct VersionRow {
     vers: String,
     yanked: bool,
+    has_lib: bool,
     archive: String,
     published_iso: String,
     published_display: String,
@@ -85,7 +89,12 @@ struct CrateTmpl<'a> {
     name: &'a str,
     mod_name: &'a str,
     latest: &'a str,
+    has_lib: bool,
+    has_bins: bool,
     install_html: &'a str,
+    cli_install: &'a str,
+    bins: &'a Vec<String>,
+    readme_html: &'a str,
     description: &'a str,
     repository: &'a str,
     homepage: &'a str,
@@ -221,7 +230,7 @@ pub(crate) fn render_site(
     for c in crates.iter() {
         let dir = join_path(site_dir, format!("crates/{}", c.name).as_str());
         fs::create_dir_all(dir.as_str()).map_err(|e| format!("{}: {}", dir.as_str(), e))?;
-        let html = render_crate_page(c, categories, &by_cat);
+        let html = render_crate_page(site_dir, c, categories, &by_cat);
         fs::write(
             join_path(dir.as_str(), "index.html").as_str(),
             html.as_bytes(),
@@ -258,21 +267,23 @@ pub(crate) fn write_crate_versions_meta(site_dir: &str, c: &CrateIndex) -> Resul
     .map_err(|e| format!("write versions.json: {}", e))?;
 
     if let Some(lv) = latest_version(c) {
-        let latest_dir = join_path(docs_crate.as_str(), "latest");
-        fs::create_dir_all(latest_dir.as_str())
-            .map_err(|e| format!("{}: {}", latest_dir.as_str(), e))?;
-        let target = format!("../{}/{}/index.html", lv.vers, c.name.replace("-", "_"));
-        let redir = RedirectTmpl {
-            target: target.as_str(),
-            name: c.name.as_str(),
-            vers: lv.vers.as_str(),
+        if version_has_lib(lv) {
+            let latest_dir = join_path(docs_crate.as_str(), "latest");
+            fs::create_dir_all(latest_dir.as_str())
+                .map_err(|e| format!("{}: {}", latest_dir.as_str(), e))?;
+            let target = format!("../{}/{}/index.html", lv.vers, c.name.replace("-", "_"));
+            let redir = RedirectTmpl {
+                target: target.as_str(),
+                name: c.name.as_str(),
+                vers: lv.vers.as_str(),
+            }
+            .render();
+            fs::write(
+                join_path(latest_dir.as_str(), "index.html").as_str(),
+                redir.as_bytes(),
+            )
+            .map_err(|e| format!("write latest redirect: {}", e))?;
         }
-        .render();
-        fs::write(
-            join_path(latest_dir.as_str(), "index.html").as_str(),
-            redir.as_bytes(),
-        )
-        .map_err(|e| format!("write latest redirect: {}", e))?;
     }
     Ok(())
 }
@@ -357,12 +368,17 @@ fn build_sidebar_cats(
 }
 
 fn crate_card(c: &CrateIndex) -> CrateCard {
-    let vers = latest_version(c).map_or_else(String::new, |ve| ve.vers.clone());
+    let lv = latest_version(c);
+    let vers = lv.map_or_else(String::new, |ve| ve.vers.clone());
+    let has_lib = lv.is_none_or(version_has_lib);
+    let has_bins = lv.is_some_and(|ve| !ve.bins.is_empty() || !version_has_lib(ve));
     CrateCard {
         name: c.name.clone(),
         mod_name: c.name.replace("-", "_"),
         vers,
         description: c.description.clone(),
+        has_lib,
+        has_bins,
     }
 }
 
@@ -433,6 +449,7 @@ fn format_published_utc(iso: &str) -> String {
 }
 
 fn render_crate_page(
+    site_dir: &str,
     c: &CrateIndex,
     categories: &[Category],
     by_cat: &HashMap<String, Vec<usize>>,
@@ -444,20 +461,38 @@ fn render_crate_page(
         rows.push(VersionRow {
             vers: v.vers.clone(),
             yanked: v.yanked,
+            has_lib: version_has_lib(v),
             archive: v.archive.clone(),
             published_display: format_published_utc(v.published_at.as_str()),
             published_iso: v.published_at.clone(),
         });
     }
-    let latest = latest_version(c).map_or_else(|| "0.0.0".to_string(), |v| v.vers.clone());
+    let lv = latest_version(c);
+    let latest = lv.map_or_else(|| "0.0.0".to_string(), |v| v.vers.clone());
+    let has_lib = lv.is_none_or(version_has_lib);
+    let bins: Vec<String> = lv.map_or_else(Vec::new, |v| v.bins.clone());
+    let has_bins = !bins.is_empty() || !has_lib;
     let crate_mod = c.name.replace("-", "_");
     let install_src = format!("[dependencies]\n{} = \"{}\"", c.name, latest);
     let install_html = highlight_toml(install_src.as_str());
+    let cli_install = format!("fero install {}", c.name);
+    let readme_path = join_path(site_dir, format!("crates/{}/README.md", c.name).as_str());
+    let readme_html = match fs::read_to_string(readme_path.as_str()) {
+        Ok(md) if !md.trim().is_empty() => {
+            markdown::Opts::new().heading_shift(1).to_html(md.as_str())
+        }
+        _ => String::new(),
+    };
     let body = CrateTmpl {
         name: c.name.as_str(),
         mod_name: crate_mod.as_str(),
         latest: latest.as_str(),
+        has_lib,
+        has_bins,
         install_html: install_html.as_str(),
+        cli_install: cli_install.as_str(),
+        bins: &bins,
+        readme_html: readme_html.as_str(),
         description: c.description.as_str(),
         repository: c.repository.as_str(),
         homepage: c.homepage.as_str(),
@@ -784,3 +819,74 @@ const VERSIONS_JS: &'static str = r#"(function () {
   }
 })();
 "#;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn render_pure_binary_crate_with_readme() {
+        let dir = format!(
+            "{}/fero-reg-test-site-{}",
+            std::env::temp_dir().to_str().unwrap_or("/tmp"),
+            std::process::id()
+        );
+        let _ = fs::remove_dir_all(dir.as_str());
+        let crate_dir = join_path(dir.as_str(), "crates/mytool");
+        fs::create_dir_all(crate_dir.as_str()).unwrap();
+        fs::write(
+            join_path(crate_dir.as_str(), "README.md").as_str(),
+            b"# MyTool\n\nRun `mytool --help` to get started.\n",
+        )
+        .unwrap();
+
+        let cats = vec![Category {
+            slug: "cli".to_string(),
+            name: "Command line".to_string(),
+            description: "CLI utilities".to_string(),
+        }];
+        let crates = vec![CrateIndex {
+            name: "mytool".to_string(),
+            description: "A pure binary CLI tool".to_string(),
+            repository: "https://github.com/fero-crates/mytool".to_string(),
+            homepage: String::new(),
+            license: "MIT".to_string(),
+            authors: Vec::new(),
+            categories: vec!["cli".to_string()],
+            keywords: vec!["cli".to_string()],
+            versions: vec![VersionEntry {
+                vers: "0.1.0".to_string(),
+                git: "https://github.com/fero-crates/mytool".to_string(),
+                tag: "v0.1.0".to_string(),
+                rev: "0123456789abcdef0123456789abcdef01234567".to_string(),
+                subdir: String::new(),
+                archive: "https://example.com/mytool-0.1.0.zip".to_string(),
+                sha256: "abc".to_string(),
+                published_at: "2026-12-22T00:00:00Z".to_string(),
+                yanked: false,
+                deps: Vec::new(),
+                features: HashMap::new(),
+                has_lib: Some(false),
+                bins: vec!["mytool".to_string()],
+            }],
+        }];
+
+        render_site(dir.as_str(), &crates, &cats).unwrap();
+
+        let home_html = fs::read_to_string(join_path(dir.as_str(), "index.html").as_str()).unwrap();
+        assert!(home_html.contains("[cli]"));
+        assert!(!home_html.contains("[docs]"));
+
+        let page_html =
+            fs::read_to_string(join_path(crate_dir.as_str(), "index.html").as_str()).unwrap();
+        assert!(page_html.contains("fero install mytool"));
+        assert!(!page_html.contains("[dependencies]"));
+        assert!(page_html.contains("<dt>Binaries</dt>"));
+        assert!(page_html.contains("<code>mytool</code>"));
+        assert!(page_html.contains("<h2 class=\"section\">README</h2>"));
+        assert!(page_html.contains("mytool --help"));
+        assert!(!page_html.contains("<dt>Documentation</dt>"));
+
+        let _ = fs::remove_dir_all(dir.as_str());
+    }
+}

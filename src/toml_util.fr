@@ -95,6 +95,9 @@ pub(crate) fn parse_crate_manifest(text: &str, path: &str) -> Result<CrateManife
                     m.deps.push(DepEntry {
                         name: key.clone(),
                         version: ver.clone(),
+                        optional: false,
+                        features: Vec::new(),
+                        default_features: None,
                     });
                 }
                 Some(toml::Value::Table(tbl)) => {
@@ -110,9 +113,19 @@ pub(crate) fn parse_crate_manifest(text: &str, path: &str) -> Result<CrateManife
                         .to_string();
                     let dep_ver = tbl.str("version").unwrap_or("").to_string();
                     if !dep_ver.is_empty() {
+                        let optional = tbl
+                            .get("optional")
+                            .and_then(|v| v.as_bool())
+                            .unwrap_or(false);
+                        let features = get_str_list(tbl, "features");
+                        let default_features =
+                            tbl.get("default-features").and_then(|v| v.as_bool());
                         m.deps.push(DepEntry {
                             name: dep_name,
                             version: dep_ver,
+                            optional,
+                            features,
+                            default_features,
                         });
                     }
                 }

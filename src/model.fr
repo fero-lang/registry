@@ -1,7 +1,11 @@
 //! Core data models, sharding, SemVer, and validation helpers for the Fero
 //! registry.
 
-use std::{collections::HashSet, fs, path::Path};
+use std::{
+    collections::{HashMap, HashSet},
+    fs,
+    path::Path,
+};
 
 use json;
 use serde::{Deserialize, Serialize};
@@ -19,6 +23,12 @@ pub(crate) struct Category {
 pub(crate) struct DepEntry {
     pub(crate) name: String,
     pub(crate) version: String,
+    #[serde(default)]
+    pub(crate) optional: bool,
+    #[serde(default)]
+    pub(crate) features: Vec<String>,
+    #[serde(default)]
+    pub(crate) default_features: Option<bool>,
 }
 
 /// One published (or pending-publish) version of a crate.
@@ -41,6 +51,18 @@ pub(crate) struct VersionEntry {
     pub(crate) yanked: bool,
     #[serde(default)]
     pub(crate) deps: Vec<DepEntry>,
+    #[serde(default)]
+    pub(crate) features: HashMap<String, Vec<String>>,
+    #[serde(default)]
+    pub(crate) has_lib: Option<bool>,
+    #[serde(default)]
+    pub(crate) bins: Vec<String>,
+}
+
+/// Returns true when a version provides a library target (`src/lib.fr`).
+/// Legacy entries omitting `has_lib` default to `true`.
+pub(crate) fn version_has_lib(v: &VersionEntry) -> bool {
+    v.has_lib.unwrap_or(true)
 }
 
 /// One crate's index record (`index/<shard>/<name>.json`).

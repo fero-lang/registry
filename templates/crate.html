@@ -1,10 +1,20 @@
 <h1 class="title">Crate <span class="mod">{{ name }}</span> <span class="ver">{{ latest }}</span></h1>
 <p class="docblock">{{ description }}</p>
 <h2 class="section">Install</h2>
+{% if has_bins -%}
+<pre class="lang-sh"><code>{{ cli_install }}</code></pre>
+{% endif -%}
+{% if has_lib -%}
 <pre class="lang-toml"><code>{{ install_html | safe }}</code></pre>
+{% endif -%}
 <h2 class="section">Links &amp; Metadata</h2>
 <dl class="items">
+{% if has_lib -%}
 <dt>Documentation</dt><dd><a href="../../docs/{{ name }}/{{ latest }}/{{ mod_name }}/index.html">docs/{{ name }}/{{ latest }}</a></dd>
+{% endif -%}
+{% if bins.len() > 0 -%}
+<dt>Binaries</dt><dd>{% for (i, b) in bins.iter().enumerate() %}{% if i > 0 %}, {% endif %}<code>{{ b }}</code>{% endfor %}</dd>
+{% endif -%}
 <dt>Repository</dt><dd><a href="{{ repository }}">{{ repository }}</a></dd>
 {% if homepage.len() > 0 -%}
 <dt>Homepage</dt><dd><a href="{{ homepage }}">{{ homepage }}</a></dd>
@@ -17,10 +27,14 @@
 <dt>Keywords</dt><dd>{% for (i, kw) in keywords.iter().enumerate() %}{% if i > 0 %} {% endif %}<a class="tag" href="../../index.html?search={{ kw }}">#{{ kw }}</a>{% endfor %}</dd>
 {% endif -%}
 </dl>
+{% if readme_html.len() > 0 -%}
+<h2 class="section">README</h2>
+<div class="docblock">{{ readme_html | safe }}</div>
+{% endif -%}
 <h2 class="section">Versions</h2>
 <table class="versions">
 <tr><th>Version</th><th>Docs</th><th>Archive</th><th>Published</th></tr>
 {% for v in versions.iter() -%}
-<tr><td><code>{{ v.vers }}</code>{% if v.yanked %} <span class="yanked">(yanked)</span>{% endif %}</td><td><a href="../../docs/{{ name }}/{{ v.vers }}/{{ mod_name }}/index.html">Docs</a></td><td>{% if v.archive.len() > 0 %}<a href="{{ v.archive }}">.zip</a>{% else %}-{% endif %}</td><td>{% if v.published_iso.len() > 0 %}<time datetime="{{ v.published_iso }}" title="{{ v.published_iso }}">{{ v.published_display }}</time>{% else %}-{% endif %}</td></tr>
+<tr><td><code>{{ v.vers }}</code>{% if v.yanked %} <span class="yanked">(yanked)</span>{% endif %}</td><td>{% if v.has_lib %}<a href="../../docs/{{ name }}/{{ v.vers }}/{{ mod_name }}/index.html">Docs</a>{% else %}-{% endif %}</td><td>{% if v.archive.len() > 0 %}<a href="{{ v.archive }}">.zip</a>{% else %}-{% endif %}</td><td>{% if v.published_iso.len() > 0 %}<time datetime="{{ v.published_iso }}" title="{{ v.published_iso }}">{{ v.published_display }}</time>{% else %}-{% endif %}</td></tr>
 {% endfor -%}
 </table>

@@ -15,7 +15,7 @@ use json;
 use zip::pack_dir;
 
 use crate::{
-    model::{CrateIndex, join_path, load_all_crates, shard_path},
+    model::{CrateIndex, join_path, latest_version, load_all_crates, shard_path, version_has_lib},
     site::{inject_std_nav, inject_version_switcher, render_site},
     toml_util::load_categories,
     validate::{clone_commit, run_cmd},
@@ -50,21 +50,24 @@ pub(crate) fn publish_pending(
     for ci in 0..crates.len() {
         let mut changed = false;
         let cname = crates[ci].name.clone();
+        let latest_vers = latest_version(&crates[ci]).map(|v| v.vers.clone());
         for vi in 0..crates[ci].versions.len() {
             let is_pending = crates[ci].versions[vi].archive.is_empty()
                 || crates[ci].versions[vi].sha256.is_empty();
             let vers = crates[ci].versions[vi].vers.clone();
+            let has_lib_meta = version_has_lib(&crates[ci].versions[vi]);
             let doc_dest = join_path(site_dir, format!("docs/{}/{}", cname, vers).as_str());
-            let docs_missing = !Path::new(
-                join_path(
-                    doc_dest.as_str(),
-                    format!("{}/index.html", cname.replace("-", "_")).as_str(),
+            let docs_missing = has_lib_meta
+                && !Path::new(
+                    join_path(
+                        doc_dest.as_str(),
+                        format!("{}/index.html", cname.replace("-", "_")).as_str(),
+                    )
+                    .as_str(),
                 )
-                .as_str(),
-            )
-            .exists();
+                .exists();
 
-            if !is_pending && !refresh_all_docs && !docs_missing {
+            if !is_pending && (!has_lib_meta || (!refresh_all_docs && !docs_missing)) {
                 continue;
             }
 
@@ -178,24 +181,43 @@ pub(crate) fn publish_pending(
                 published_count += 1;
             }
 
-            // 3. Generate docs for this (crate, version) linking to shared std docs
-            let _ = fs::remove_dir_all(doc_dest.as_str());
-            fs::create_dir_all(doc_dest.as_str())
-                .map_err(|e| format!("{}: {}", doc_dest.as_str(), e))?;
-            run_cmd(
-                fero_bin,
-                &[
-                    "doc",
-                    "--no-deps",
-                    "--std-url",
-                    "../../std",
-                    "-o",
-                    doc_dest.as_str(),
-                    pkg_dir.as_str(),
-                ],
-                None,
-            )?;
-            inject_version_switcher(doc_dest.as_str(), cname.as_str(), vers.as_str())?;
+            // 3. Copy README.md for the latest version (for crate detail page rendering)
+            if latest_vers.as_deref() == Some(vers.as_str()) {
+                let readme_src = join_path(pkg_dir.as_str(), "README.md");
+                if let Ok(readme_text) = fs::read_to_string(readme_src.as_str()) {
+                    let crate_site_dir = join_path(site_dir, format!("crates/{}", cname).as_str());
+                    fs::create_dir_all(crate_site_dir.as_str())
+                        .map_err(|e| format!("{}: {}", crate_site_dir.as_str(), e))?;
+                    let readme_dst = join_path(crate_site_dir.as_str(), "README.md");
+                    fs::write(readme_dst.as_str(), readme_text.as_bytes())
+                        .map_err(|e| format!("{}: {}", readme_dst.as_str(), e))?;
+                }
+            }
+
+            // 4. Generate API docs when the crate has a library target (`src/lib.fr`)
+            let has_lib = Path::new(join_path(pkg_dir.as_str(), "src/lib.fr").as_str()).exists();
+            if is_pending && !has_lib && crates[ci].versions[vi].has_lib.is_none() {
+                crates[ci].versions[vi].has_lib = Some(false);
+            }
+            if has_lib {
+                let _ = fs::remove_dir_all(doc_dest.as_str());
+                fs::create_dir_all(doc_dest.as_str())
+                    .map_err(|e| format!("{}: {}", doc_dest.as_str(), e))?;
+                run_cmd(
+                    fero_bin,
+                    &[
+                        "doc",
+                        "--no-deps",
+                        "--std-url",
+                        "../../std",
+                        "-o",
+                        doc_dest.as_str(),
+                        pkg_dir.as_str(),
+                    ],
+                    None,
+                )?;
+                inject_version_switcher(doc_dest.as_str(), cname.as_str(), vers.as_str())?;
+            }
 
             let _ = fs::remove_dir_all(work.as_str());
         }

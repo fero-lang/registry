@@ -286,6 +286,31 @@ pub(crate) fn clone_commit(git_url: &str, rev: &str, dest: &str) -> Result<(), S
     Ok(())
 }
 
+/// Returns true if `pkg_dir` has at least one binary target (`src/main.fr`,
+/// `src/bin/<name>.fr`, or `src/bin/<name>/main.fr`).
+pub(crate) fn has_binary_targets(pkg_dir: &str) -> bool {
+    if Path::new(join_path(pkg_dir, "src/main.fr").as_str()).exists() {
+        return true;
+    }
+    let bin_dir = join_path(pkg_dir, "src/bin");
+    let Ok(rd) = fs::read_dir(bin_dir.as_str()) else {
+        return false;
+    };
+    for ent in rd {
+        let Ok(e) = ent else {
+            continue;
+        };
+        let p = e.path();
+        if p.is_file() && p.extension().and_then(|s| s.to_str()) == Some("fr") {
+            return true;
+        }
+        if p.is_dir() && p.join("main.fr").is_file() {
+            return true;
+        }
+    }
+    false
+}
+
 fn verify_checked_out_crate(
     rel: &str,
     crate_idx: &CrateIndex,
@@ -301,10 +326,11 @@ fn verify_checked_out_crate(
             rel, v.vers
         ));
     }
-    let lib_path = join_path(pkg_dir, "src/lib.fr");
-    if !Path::new(lib_path.as_str()).exists() {
+    let has_lib = Path::new(join_path(pkg_dir, "src/lib.fr").as_str()).exists();
+    let has_bins = has_binary_targets(pkg_dir);
+    if !has_lib && !has_bins {
         return Err(format!(
-            "{} ({}): registry packages must be libraries with src/lib.fr",
+            "{} ({}): registry packages must have a library (src/lib.fr) or binary (src/main.fr, src/bin/*.fr) target",
             rel, v.vers
         ));
     }
@@ -338,13 +364,57 @@ fn verify_checked_out_crate(
     validate_keywords(&m.keywords)
         .map_err(|e| format!("{} ({}): fero.toml: {}", rel, v.vers, e))?;
 
-    println!("validating {} {} with fero build & doc...", crate_idx.name, v.vers);
-    run_cmd(fero_bin, &["build", pkg_dir], None)?;
-    let doc_out = join_path(pkg_dir, "target/doc-check");
-    run_cmd(
-        fero_bin,
-        &["doc", "--no-deps", "-o", doc_out.as_str(), pkg_dir],
-        None,
-    )?;
+    if has_lib {
+        println!("validating {} {} with fero build & doc...", crate_idx.name, v.vers);
+        run_cmd(fero_bin, &["build", pkg_dir], None)?;
+        let doc_out = join_path(pkg_dir, "target/doc-check");
+        run_cmd(
+            fero_bin,
+            &["doc", "--no-deps", "-o", doc_out.as_str(), pkg_dir],
+            None,
+        )?;
+    } else {
+        println!("validating binary crate {} {} with fero build...", crate_idx.name, v.vers);
+        run_cmd(fero_bin, &["build", pkg_dir], None)?;
+    }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn detect_binary_targets() {
+        let base = format!(
+            "{}/fero-reg-test-bins-{}",
+            std::env::temp_dir().to_str().unwrap_or("/tmp"),
+            std::process::id()
+        );
+        let _ = fs::remove_dir_all(base.as_str());
+
+        let empty_pkg = join_path(base.as_str(), "empty");
+        fs::create_dir_all(join_path(empty_pkg.as_str(), "src").as_str()).unwrap();
+        assert!(!has_binary_targets(empty_pkg.as_str()));
+
+        let main_pkg = join_path(base.as_str(), "main_bin");
+        fs::create_dir_all(join_path(main_pkg.as_str(), "src").as_str()).unwrap();
+        fs::write(
+            join_path(main_pkg.as_str(), "src/main.fr").as_str(),
+            b"fn main() {}\n",
+        )
+        .unwrap();
+        assert!(has_binary_targets(main_pkg.as_str()));
+
+        let multi_pkg = join_path(base.as_str(), "multi_bin");
+        fs::create_dir_all(join_path(multi_pkg.as_str(), "src/bin").as_str()).unwrap();
+        fs::write(
+            join_path(multi_pkg.as_str(), "src/bin/tool.fr").as_str(),
+            b"fn main() {}\n",
+        )
+        .unwrap();
+        assert!(has_binary_targets(multi_pkg.as_str()));
+
+        let _ = fs::remove_dir_all(base.as_str());
+    }
 }
