@@ -4,59 +4,117 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WebAssembly - Fero Registry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
 <link rel="stylesheet" href="../../style.css">
-<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
 </head>
 <body>
-<nav class="sidebar">
-<h2 class="crate"><a href="../../index.html">Fero Registry</a></h2>
-<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">Fero Registry</span>
+<sl-tag class="brand-sub" size="small" pill>Packages &amp; Docs</sl-tag>
+</a>
+</div>
+<div class="search">
+<sl-input id="search" type="search" size="small" placeholder="Search crates by name, keyword, or description…" clearable autocomplete="off" aria-label="Search crates">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</div>
+<nav class="nav-right">
+<sl-button variant="text" size="small" href="../../docs/std/std/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Std Docs
+</sl-button>
+<sl-button variant="text" size="small" href="https://fero-lang.github.io/benchmark/" target="_blank" rel="noopener">
+<sl-icon slot="prefix" name="speedometer2"></sl-icon>
+Benchmarks
+</sl-button>
+<sl-button variant="text" size="small" href="https://github.com/fero-lang/registry" target="_blank" rel="noopener">
+<sl-icon slot="prefix" name="github"></sl-icon>
+GitHub
+</sl-button>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</nav>
+</div>
+</header>
+<div class="reg-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Registry navigation">
+<h3>Navigation</h3>
 <ul class="block">
-<li><a href="../../index.html">All Crates</a></li>
-<li><a href="../../docs/std/std/index.html">Standard Library (std)</a></li>
-<li><a href="https://github.com/fero-lang/registry">Submit a Crate (PR)</a></li>
-<li><a href="https://github.com/fero-lang/fero">Fero Language</a></li>
+<li><a href="../../index.html"><sl-icon name="box-seam"></sl-icon> All Crates</a></li>
+<li><a href="../../docs/std/std/index.html"><sl-icon name="book"></sl-icon> Standard Library (std)</a></li>
+<li><a href="https://github.com/fero-lang/registry" target="_blank" rel="noopener"><sl-icon name="plus-circle"></sl-icon> Submit a Crate</a></li>
+<li><a href="https://github.com/fero-lang/fero" target="_blank" rel="noopener"><sl-icon name="terminal"></sl-icon> Fero Language</a></li>
 </ul>
 <h3>Categories</h3>
 <ul class="block cats">
-<li><a href="../../categories/algorithms/index.html">Algorithms</a> <span class="count">(6)</span></li>
-<li><a href="../../categories/asynchronous/index.html">Asynchronous</a> <span class="count">(2)</span></li>
-<li><a href="../../categories/caching/index.html">Caching</a> <span class="count">(1)</span></li>
-<li><a href="../../categories/command-line-utilities/index.html">Command-line utilities</a> <span class="count">(6)</span></li>
-<li><a href="../../categories/compression/index.html">Compression</a> <span class="count">(2)</span></li>
-<li><a href="../../categories/concurrency/index.html">Concurrency</a> <span class="count">(1)</span></li>
-<li><a href="../../categories/config/index.html">Configuration</a> <span class="count">(2)</span></li>
-<li><a href="../../categories/cryptography/index.html">Cryptography</a> <span class="count">(4)</span></li>
-<li><a href="../../categories/data-structures/index.html">Data structures</a> <span class="count">(2)</span></li>
-<li><a href="../../categories/database/index.html">Database</a> <span class="count">(0)</span></li>
-<li><a href="../../categories/date-and-time/index.html">Date and time</a> <span class="count">(1)</span></li>
-<li><a href="../../categories/development-tools/index.html">Development tools</a> <span class="count">(3)</span></li>
-<li><a href="../../categories/encoding/index.html">Encoding</a> <span class="count">(12)</span></li>
-<li><a href="../../categories/filesystem/index.html">Filesystem</a> <span class="count">(6)</span></li>
-<li><a href="../../categories/game-development/index.html">Game development</a> <span class="count">(6)</span></li>
-<li><a href="../../categories/graphics/index.html">Graphics</a> <span class="count">(7)</span></li>
-<li><a href="../../categories/gui/index.html">GUI</a> <span class="count">(5)</span></li>
-<li><a href="../../categories/mathematics/index.html">Mathematics</a> <span class="count">(1)</span></li>
-<li><a href="../../categories/network-programming/index.html">Network programming</a> <span class="count">(3)</span></li>
-<li><a href="../../categories/os/index.html">OS</a> <span class="count">(10)</span></li>
-<li><a href="../../categories/parser-implementations/index.html">Parser implementations</a> <span class="count">(9)</span></li>
-<li><a href="../../categories/science/index.html">Science</a> <span class="count">(0)</span></li>
-<li><a href="../../categories/template-engine/index.html">Template engine</a> <span class="count">(1)</span></li>
-<li><a href="../../categories/text-processing/index.html">Text processing</a> <span class="count">(11)</span></li>
-<li class="active"><a href="../../categories/wasm/index.html">WebAssembly</a> <span class="count">(0)</span></li>
-<li><a href="../../categories/web-programming/index.html">Web programming</a> <span class="count">(4)</span></li>
+<li><a href="../../categories/algorithms/index.html"><span class="cat-name">Algorithms</span><span class="count">6</span></a></li>
+<li><a href="../../categories/asynchronous/index.html"><span class="cat-name">Asynchronous</span><span class="count">2</span></a></li>
+<li><a href="../../categories/caching/index.html"><span class="cat-name">Caching</span><span class="count">1</span></a></li>
+<li><a href="../../categories/command-line-utilities/index.html"><span class="cat-name">Command-line utilities</span><span class="count">6</span></a></li>
+<li><a href="../../categories/compression/index.html"><span class="cat-name">Compression</span><span class="count">2</span></a></li>
+<li><a href="../../categories/concurrency/index.html"><span class="cat-name">Concurrency</span><span class="count">1</span></a></li>
+<li><a href="../../categories/config/index.html"><span class="cat-name">Configuration</span><span class="count">2</span></a></li>
+<li><a href="../../categories/cryptography/index.html"><span class="cat-name">Cryptography</span><span class="count">4</span></a></li>
+<li><a href="../../categories/data-structures/index.html"><span class="cat-name">Data structures</span><span class="count">2</span></a></li>
+<li><a href="../../categories/database/index.html"><span class="cat-name">Database</span><span class="count">0</span></a></li>
+<li><a href="../../categories/date-and-time/index.html"><span class="cat-name">Date and time</span><span class="count">1</span></a></li>
+<li><a href="../../categories/development-tools/index.html"><span class="cat-name">Development tools</span><span class="count">3</span></a></li>
+<li><a href="../../categories/encoding/index.html"><span class="cat-name">Encoding</span><span class="count">12</span></a></li>
+<li><a href="../../categories/filesystem/index.html"><span class="cat-name">Filesystem</span><span class="count">6</span></a></li>
+<li><a href="../../categories/game-development/index.html"><span class="cat-name">Game development</span><span class="count">6</span></a></li>
+<li><a href="../../categories/graphics/index.html"><span class="cat-name">Graphics</span><span class="count">7</span></a></li>
+<li><a href="../../categories/gui/index.html"><span class="cat-name">GUI</span><span class="count">5</span></a></li>
+<li><a href="../../categories/mathematics/index.html"><span class="cat-name">Mathematics</span><span class="count">1</span></a></li>
+<li><a href="../../categories/network-programming/index.html"><span class="cat-name">Network programming</span><span class="count">3</span></a></li>
+<li><a href="../../categories/os/index.html"><span class="cat-name">OS</span><span class="count">10</span></a></li>
+<li><a href="../../categories/parser-implementations/index.html"><span class="cat-name">Parser implementations</span><span class="count">9</span></a></li>
+<li><a href="../../categories/science/index.html"><span class="cat-name">Science</span><span class="count">0</span></a></li>
+<li><a href="../../categories/template-engine/index.html"><span class="cat-name">Template engine</span><span class="count">1</span></a></li>
+<li><a href="../../categories/text-processing/index.html"><span class="cat-name">Text processing</span><span class="count">11</span></a></li>
+<li class="active"><a href="../../categories/wasm/index.html"><span class="cat-name">WebAssembly</span><span class="count">0</span></a></li>
+<li><a href="../../categories/web-programming/index.html"><span class="cat-name">Web programming</span><span class="count">4</span></a></li>
 </ul>
 </nav>
 <main>
-<div class="search"><input id="search" type="search" placeholder="Search crates by name, keyword, or description (press '/' or 's')..." autocomplete="off"></div>
 <div id="results" hidden></div>
 <div id="content">
-<h1 class="title">Category <span class="trait">WebAssembly</span></h1>
-<p class="docblock">WebAssembly bindings, browser APIs, and JS interop (<code>wasm</code>)</p>
-<p class="docblock">No crates in this category yet.</p>
+<div class="breadcrumb"><a href="../../index.html">Registry</a> <span>/</span> <span>Categories</span></div>
+<section class="hero">
+<div class="hero-heading-row">
+<h1 class="title">WebAssembly</h1>
+<sl-tag class="meta-tag" size="small" pill>wasm</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>0 crates</sl-tag>
+</div>
+<p class="hero-desc">WebAssembly bindings, browser APIs, and JS interop</p>
+</section>
+<div class="surface-card empty-state">
+<p>No crates in this category yet.</p>
+</div>
 
 </div>
+<footer class="footer">
+<span>Fero Programming Language · Package Registry</span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
 </main>
+</div>
 <script>window.FERO_ROOT = "../../";</script>
 <script src="../../search-index.js"></script>
 <script src="../../app.js"></script>

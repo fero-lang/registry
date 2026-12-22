@@ -4,142 +4,1563 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fero Package Registry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
 <link rel="stylesheet" href="style.css">
-<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
 </head>
 <body>
-<nav class="sidebar">
-<h2 class="crate"><a href="index.html">Fero Registry</a></h2>
-<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">Fero Registry</span>
+<sl-tag class="brand-sub" size="small" pill>Packages &amp; Docs</sl-tag>
+</a>
+</div>
+<div class="search">
+<sl-input id="search" type="search" size="small" placeholder="Search crates by name, keyword, or description…" clearable autocomplete="off" aria-label="Search crates">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</div>
+<nav class="nav-right">
+<sl-button variant="text" size="small" href="docs/std/std/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Std Docs
+</sl-button>
+<sl-button variant="text" size="small" href="https://fero-lang.github.io/benchmark/" target="_blank" rel="noopener">
+<sl-icon slot="prefix" name="speedometer2"></sl-icon>
+Benchmarks
+</sl-button>
+<sl-button variant="text" size="small" href="https://github.com/fero-lang/registry" target="_blank" rel="noopener">
+<sl-icon slot="prefix" name="github"></sl-icon>
+GitHub
+</sl-button>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</nav>
+</div>
+</header>
+<div class="reg-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Registry navigation">
+<h3>Navigation</h3>
 <ul class="block">
-<li><a href="index.html">All Crates</a></li>
-<li><a href="docs/std/std/index.html">Standard Library (std)</a></li>
-<li><a href="https://github.com/fero-lang/registry">Submit a Crate (PR)</a></li>
-<li><a href="https://github.com/fero-lang/fero">Fero Language</a></li>
+<li><a href="index.html"><sl-icon name="box-seam"></sl-icon> All Crates</a></li>
+<li><a href="docs/std/std/index.html"><sl-icon name="book"></sl-icon> Standard Library (std)</a></li>
+<li><a href="https://github.com/fero-lang/registry" target="_blank" rel="noopener"><sl-icon name="plus-circle"></sl-icon> Submit a Crate</a></li>
+<li><a href="https://github.com/fero-lang/fero" target="_blank" rel="noopener"><sl-icon name="terminal"></sl-icon> Fero Language</a></li>
 </ul>
 <h3>Categories</h3>
 <ul class="block cats">
-<li><a href="categories/algorithms/index.html">Algorithms</a> <span class="count">(6)</span></li>
-<li><a href="categories/asynchronous/index.html">Asynchronous</a> <span class="count">(2)</span></li>
-<li><a href="categories/caching/index.html">Caching</a> <span class="count">(1)</span></li>
-<li><a href="categories/command-line-utilities/index.html">Command-line utilities</a> <span class="count">(6)</span></li>
-<li><a href="categories/compression/index.html">Compression</a> <span class="count">(2)</span></li>
-<li><a href="categories/concurrency/index.html">Concurrency</a> <span class="count">(1)</span></li>
-<li><a href="categories/config/index.html">Configuration</a> <span class="count">(2)</span></li>
-<li><a href="categories/cryptography/index.html">Cryptography</a> <span class="count">(4)</span></li>
-<li><a href="categories/data-structures/index.html">Data structures</a> <span class="count">(2)</span></li>
-<li><a href="categories/database/index.html">Database</a> <span class="count">(0)</span></li>
-<li><a href="categories/date-and-time/index.html">Date and time</a> <span class="count">(1)</span></li>
-<li><a href="categories/development-tools/index.html">Development tools</a> <span class="count">(3)</span></li>
-<li><a href="categories/encoding/index.html">Encoding</a> <span class="count">(12)</span></li>
-<li><a href="categories/filesystem/index.html">Filesystem</a> <span class="count">(6)</span></li>
-<li><a href="categories/game-development/index.html">Game development</a> <span class="count">(6)</span></li>
-<li><a href="categories/graphics/index.html">Graphics</a> <span class="count">(7)</span></li>
-<li><a href="categories/gui/index.html">GUI</a> <span class="count">(5)</span></li>
-<li><a href="categories/mathematics/index.html">Mathematics</a> <span class="count">(1)</span></li>
-<li><a href="categories/network-programming/index.html">Network programming</a> <span class="count">(3)</span></li>
-<li><a href="categories/os/index.html">OS</a> <span class="count">(10)</span></li>
-<li><a href="categories/parser-implementations/index.html">Parser implementations</a> <span class="count">(9)</span></li>
-<li><a href="categories/science/index.html">Science</a> <span class="count">(0)</span></li>
-<li><a href="categories/template-engine/index.html">Template engine</a> <span class="count">(1)</span></li>
-<li><a href="categories/text-processing/index.html">Text processing</a> <span class="count">(11)</span></li>
-<li><a href="categories/wasm/index.html">WebAssembly</a> <span class="count">(0)</span></li>
-<li><a href="categories/web-programming/index.html">Web programming</a> <span class="count">(4)</span></li>
+<li><a href="categories/algorithms/index.html"><span class="cat-name">Algorithms</span><span class="count">6</span></a></li>
+<li><a href="categories/asynchronous/index.html"><span class="cat-name">Asynchronous</span><span class="count">2</span></a></li>
+<li><a href="categories/caching/index.html"><span class="cat-name">Caching</span><span class="count">1</span></a></li>
+<li><a href="categories/command-line-utilities/index.html"><span class="cat-name">Command-line utilities</span><span class="count">6</span></a></li>
+<li><a href="categories/compression/index.html"><span class="cat-name">Compression</span><span class="count">2</span></a></li>
+<li><a href="categories/concurrency/index.html"><span class="cat-name">Concurrency</span><span class="count">1</span></a></li>
+<li><a href="categories/config/index.html"><span class="cat-name">Configuration</span><span class="count">2</span></a></li>
+<li><a href="categories/cryptography/index.html"><span class="cat-name">Cryptography</span><span class="count">4</span></a></li>
+<li><a href="categories/data-structures/index.html"><span class="cat-name">Data structures</span><span class="count">2</span></a></li>
+<li><a href="categories/database/index.html"><span class="cat-name">Database</span><span class="count">0</span></a></li>
+<li><a href="categories/date-and-time/index.html"><span class="cat-name">Date and time</span><span class="count">1</span></a></li>
+<li><a href="categories/development-tools/index.html"><span class="cat-name">Development tools</span><span class="count">3</span></a></li>
+<li><a href="categories/encoding/index.html"><span class="cat-name">Encoding</span><span class="count">12</span></a></li>
+<li><a href="categories/filesystem/index.html"><span class="cat-name">Filesystem</span><span class="count">6</span></a></li>
+<li><a href="categories/game-development/index.html"><span class="cat-name">Game development</span><span class="count">6</span></a></li>
+<li><a href="categories/graphics/index.html"><span class="cat-name">Graphics</span><span class="count">7</span></a></li>
+<li><a href="categories/gui/index.html"><span class="cat-name">GUI</span><span class="count">5</span></a></li>
+<li><a href="categories/mathematics/index.html"><span class="cat-name">Mathematics</span><span class="count">1</span></a></li>
+<li><a href="categories/network-programming/index.html"><span class="cat-name">Network programming</span><span class="count">3</span></a></li>
+<li><a href="categories/os/index.html"><span class="cat-name">OS</span><span class="count">10</span></a></li>
+<li><a href="categories/parser-implementations/index.html"><span class="cat-name">Parser implementations</span><span class="count">9</span></a></li>
+<li><a href="categories/science/index.html"><span class="cat-name">Science</span><span class="count">0</span></a></li>
+<li><a href="categories/template-engine/index.html"><span class="cat-name">Template engine</span><span class="count">1</span></a></li>
+<li><a href="categories/text-processing/index.html"><span class="cat-name">Text processing</span><span class="count">11</span></a></li>
+<li><a href="categories/wasm/index.html"><span class="cat-name">WebAssembly</span><span class="count">0</span></a></li>
+<li><a href="categories/web-programming/index.html"><span class="cat-name">Web programming</span><span class="count">4</span></a></li>
 </ul>
 </nav>
 <main>
-<div class="search"><input id="search" type="search" placeholder="Search crates by name, keyword, or description (press '/' or 's')..." autocomplete="off"></div>
 <div id="results" hidden></div>
 <div id="content">
+<section class="hero">
+<div class="hero-top">
 <h1 class="title">Fero Package Registry</h1>
-<p class="docblock">Official package index and multi-version documentation hub for Fero. <strong>52</strong> crates across <strong>26</strong> categories. Browse the <a href="docs/std/std/index.html"><strong>Fero Standard Library (<code>std</code>)</strong></a> API docs.</p>
-<h2 class="section">Crates</h2>
-<dl class="items">
-<dt><a class="mod" href="crates/adler32/index.html">adler32</a> <span class="ver">0.1.3</span></dt><dd>Adler-32 rolling checksum (RFC 1950) <a class="doc-link" href="docs/adler32/0.1.3/adler32/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/audio/index.html">audio</a> <span class="ver">0.1.1</span></dt><dd>Cross-platform real-time audio playback, multi-bus mixing, spatial sound, synth, and pure-Fero codecs (WAV, QOA, FLAC) for games and apps <a class="doc-link" href="docs/audio/0.1.1/audio/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/base64/index.html">base64</a> <span class="ver">0.1.3</span></dt><dd>Standard and URL-safe Base64 encoding and decoding <a class="doc-link" href="docs/base64/0.1.3/base64/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/canvas/index.html">canvas</a> <span class="ver">0.1.3</span></dt><dd>Cross-platform, GPU-accelerated 2D vector graphics, charts, and HUD drawing library inspired by HTML5 Canvas 2D for Fero <a class="doc-link" href="docs/canvas/0.1.3/canvas/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/chrono/index.html">chrono</a> <span class="ver">0.1.5</span></dt><dd>Date, time, timezone, duration, and RFC 3339 / strftime formatting <a class="doc-link" href="docs/chrono/0.1.5/chrono/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/cli/index.html">cli</a> <span class="ver">0.1.6</span></dt><dd>Declarative and builder-style command-line argument parser <a class="doc-link" href="docs/cli/0.1.6/cli/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/compress/index.html">compress</a> <span class="ver">0.1.7</span></dt><dd>DEFLATE, zlib, and gzip compression and decompression streams <a class="doc-link" href="docs/compress/0.1.7/compress/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/crc32/index.html">crc32</a> <span class="ver">0.1.3</span></dt><dd>Fast IEEE 802.3 CRC-32 checksum <a class="doc-link" href="docs/crc32/0.1.3/crc32/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/crypto/index.html">crypto</a> <span class="ver">0.1.6</span></dt><dd>Pure-Fero cryptography: SHA-2, HMAC, HKDF, AES-GCM, ChaCha20-Poly1305, X25519, Ed25519, P-256, RSA, and X.509 <a class="doc-link" href="docs/crypto/0.1.6/crypto/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/csv/index.html">csv</a> <span class="ver">0.1.5</span></dt><dd>RFC 4180 CSV reader and writer with serde support <a class="doc-link" href="docs/csv/0.1.5/csv/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/diff/index.html">diff</a> <span class="ver">0.1.1</span></dt><dd>Fast, zero-dependency text and slice diff library implementing Histogram and linear-space Myers algorithms <a class="doc-link" href="docs/diff/0.1.1/diff/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/dirs/index.html">dirs</a> <span class="ver">0.1.2</span></dt><dd>Cross-platform standard user directory locations (config, cache, data, home, and XDG/Known Folders) <a class="doc-link" href="docs/dirs/0.1.2/dirs/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/font/index.html">font</a> <span class="ver">0.2.1</span></dt><dd>Pure-Fero TrueType/OpenType/TTC font parser, analytic anti-aliased &amp; SDF rasterizer, system font discovery, and text layout engine <a class="doc-link" href="docs/font/0.2.1/font/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/fuzzy/index.html">fuzzy</a> <span class="ver">0.1.1</span></dt><dd>High-performance, multi-threaded fuzzy matcher and scorer for file pickers, command palettes, and symbol search <a class="doc-link" href="docs/fuzzy/0.1.1/fuzzy/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/glob/index.html">glob</a> <span class="ver">0.1.1</span></dt><dd>Fast, zero-dependency glob pattern compiler and multi-pattern GlobSet matcher <a class="doc-link" href="docs/glob/0.1.1/glob/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/gpu/index.html">gpu</a> <span class="ver">0.3.3</span></dt><dd>Cross-platform safe GPU compute and rendering library for Fero (Metal, Direct3D 12, Vulkan, WebGPU) <a class="doc-link" href="docs/gpu/0.3.3/gpu/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/hex/index.html">hex</a> <span class="ver">0.1.2</span></dt><dd>Hexadecimal encoding and decoding <a class="doc-link" href="docs/hex/0.1.2/hex/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/http/index.html">http</a> <span class="ver">0.1.4</span></dt><dd>Async HTTP/1.1 and HTTP/2 client and server <a class="doc-link" href="docs/http/0.1.4/http/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/ignore/index.html">ignore</a> <span class="ver">0.1.2</span></dt><dd>Fast, .gitignore-aware single-threaded and parallel directory walker <a class="doc-link" href="docs/ignore/0.1.2/ignore/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/image/index.html">image</a> <span class="ver">0.2.2</span></dt><dd>Pure-Fero image decoding, encoding (PNG, JPEG, WebP, OpenEXR, HDR, QOI, BMP, TGA, PPM), color conversion, and resizing <a class="doc-link" href="docs/image/0.2.2/image/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/imui/index.html">imui</a> <span class="ver">0.1.3</span></dt><dd>Modern customizable immediate-mode UI library with cross-frame memory, flexible layouts, and pluggable StylePainter built on canvas for Fero <a class="doc-link" href="docs/imui/0.1.3/imui/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/jobserver/index.html">jobserver</a> <span class="ver">0.1.2</span></dt><dd>GNU Make and Cargo compatible cross-process jobserver client and server <a class="doc-link" href="docs/jobserver/0.1.2/jobserver/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/json/index.html">json</a> <span class="ver">0.1.6</span></dt><dd>JSON parser, serializer, streaming reader/writer, and Value DOM <a class="doc-link" href="docs/json/0.1.6/json/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/log/index.html">log</a> <span class="ver">0.1.3</span></dt><dd>Lightweight logging facade and configurable env logger <a class="doc-link" href="docs/log/0.1.3/log/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/lru/index.html">lru</a> <span class="ver">0.1.0</span></dt><dd>Fast, zero-dependency, safe O(1) LRU and weight-bounded LRU caches for Fero <a class="doc-link" href="docs/lru/0.1.0/lru/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/lua/index.html">lua</a> <span class="ver">0.2.1</span></dt><dd>Pure-Fero sandboxed Lua 5.4 bytecode VM with generic host bindings, UserData traits, coroutines, GC, and optional serde support <a class="doc-link" href="docs/lua/0.2.1/lua/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/markdown/index.html">markdown</a> <span class="ver">0.2.1</span></dt><dd>CommonMark-inspired Markdown to HTML renderer with tables and multi-language syntax highlighting <a class="doc-link" href="docs/markdown/0.2.1/markdown/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/math/index.html">math</a> <span class="ver">0.1.2</span></dt><dd>Fast, zero-dependency 2D/3D linear algebra and geometry math for graphics and games <a class="doc-link" href="docs/math/0.1.2/math/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/notify/index.html">notify</a> <span class="ver">0.1.1</span></dt><dd>Cross-platform filesystem change watcher with built-in event debouncer <a class="doc-link" href="docs/notify/0.1.1/notify/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/open/index.html">open</a> <span class="ver">0.1.3</span></dt><dd>Cross-platform utility to open URLs, files, and folders in the default web browser or application <a class="doc-link" href="docs/open/0.1.3/open/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/pbar/index.html">pbar</a> <span class="ver">0.1.2</span></dt><dd>Cross-platform terminal progress bars and spinners with above-bar logging <a class="doc-link" href="docs/pbar/0.1.2/pbar/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/pem/index.html">pem</a> <span class="ver">0.1.4</span></dt><dd>PEM armored block encoding and decoding <a class="doc-link" href="docs/pem/0.1.4/pem/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/rand/index.html">rand</a> <span class="ver">0.1.5</span></dt><dd>Cryptographic and fast random number generators, distributions, and shuffling <a class="doc-link" href="docs/rand/0.1.5/rand/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/regex/index.html">regex</a> <span class="ver">0.1.7</span></dt><dd>Regular expression engine with capture groups and replacement <a class="doc-link" href="docs/regex/0.1.7/regex/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/rope/index.html">rope</a> <span class="ver">0.1.3</span></dt><dd>Zero-dependency, copy-on-write B-tree rope text buffer for Fero <a class="doc-link" href="docs/rope/0.1.3/rope/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/semver/index.html">semver</a> <span class="ver">0.1.4</span></dt><dd>Semantic Versioning 2.0 parsing, comparison, and version requirement matching <a class="doc-link" href="docs/semver/0.1.4/semver/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/serde/index.html">serde</a> <span class="ver">0.1.5</span></dt><dd>Generic serialization and deserialization framework with derive macros <a class="doc-link" href="docs/serde/0.1.5/serde/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/syntax/index.html">syntax</a> <span class="ver">0.2.1</span></dt><dd>Pure-Fero declarative syntax highlighting, language injection, bracket matching, and symbol outline <a class="doc-link" href="docs/syntax/0.2.1/syntax/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/sysinfo/index.html">sysinfo</a> <span class="ver">0.1.3</span></dt><dd>Cross-platform hardware and operating system information (CPU, caches, memory, OS version, hostname) <a class="doc-link" href="docs/sysinfo/0.1.3/sysinfo/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/tempfile/index.html">tempfile</a> <span class="ver">0.1.2</span></dt><dd>Cross-platform temporary files and directories with automatic cleanup on drop <a class="doc-link" href="docs/tempfile/0.1.2/tempfile/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/term/index.html">term</a> <span class="ver">0.2.3</span></dt><dd>Cross-platform terminal colors, styling, TTY detection, ANSI control, raw mode, and input events <a class="doc-link" href="docs/term/0.2.3/term/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/text/index.html">text</a> <span class="ver">0.2.2</span></dt><dd>Cross-platform GPU text rendering for Fero with dynamic glyph atlas, instanced batching, and alpha/SDF WGSL shaders <a class="doc-link" href="docs/text/0.2.2/text/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/tls/index.html">tls</a> <span class="ver">0.1.3</span></dt><dd>Pure-Fero async TLS 1.3 client and server <a class="doc-link" href="docs/tls/0.1.3/tls/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/tmpl/index.html">tmpl</a> <span class="ver">0.2.3</span></dt><dd>Type-safe compile-time template engine for Fero with HTML auto-escaping <a class="doc-link" href="docs/tmpl/0.2.3/tmpl/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/toml/index.html">toml</a> <span class="ver">0.1.5</span></dt><dd>TOML 1.0 parser, serializer, and DOM with serde support <a class="doc-link" href="docs/toml/0.1.5/toml/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/tui/index.html">tui</a> <span class="ver">0.1.2</span></dt><dd>Cell-grid terminal UI framework with layout solver, Unicode-aware double-buffered rendering, and core widgets <a class="doc-link" href="docs/tui/0.1.2/tui/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/unicode/index.html">unicode</a> <span class="ver">0.1.1</span></dt><dd>Zero-dependency Unicode display width, UAX #29 grapheme segmentation, and UAX #14 line breaking <a class="doc-link" href="docs/unicode/0.1.1/unicode/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/url/index.html">url</a> <span class="ver">0.1.5</span></dt><dd>WHATWG URL parser, percent-encoding, and query serializer <a class="doc-link" href="docs/url/0.1.5/url/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/websocket/index.html">websocket</a> <span class="ver">0.1.4</span></dt><dd>Async RFC 6455 WebSocket client and server over TCP and TLS <a class="doc-link" href="docs/websocket/0.1.4/websocket/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/which/index.html">which</a> <span class="ver">0.1.1</span></dt><dd>Cross-platform utility to locate executable programs in PATH <a class="doc-link" href="docs/which/0.1.1/which/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/window/index.html">window</a> <span class="ver">0.1.6</span></dt><dd>Cross-platform native window creation, input events, and raw graphics handles for Fero <a class="doc-link" href="docs/window/0.1.6/window/index.html">[docs]</a></dd>
-<dt><a class="mod" href="crates/zip/index.html">zip</a> <span class="ver">0.1.4</span></dt><dd>Pure-Fero deterministic ZIP archive reader and writer (Store + Deflate) <a class="doc-link" href="docs/zip/0.1.4/zip/index.html">[docs]</a></dd>
-</dl>
-<h2 class="section">Categories</h2>
-<dl class="items">
-<dt><a class="trait" href="categories/algorithms/index.html">Algorithms</a> <span class="ver">(6)</span></dt><dd>General-purpose algorithms and computational methods</dd>
-<dt><a class="trait" href="categories/asynchronous/index.html">Asynchronous</a> <span class="ver">(2)</span></dt><dd>Async runtimes, futures, streams, and non-blocking I/O</dd>
-<dt><a class="trait" href="categories/caching/index.html">Caching</a> <span class="ver">(1)</span></dt><dd>In-memory and distributed caching libraries</dd>
-<dt><a class="trait" href="categories/command-line-utilities/index.html">Command-line utilities</a> <span class="ver">(6)</span></dt><dd>CLI argument parsing, terminal UI, and shell tools</dd>
-<dt><a class="trait" href="categories/compression/index.html">Compression</a> <span class="ver">(2)</span></dt><dd>Data compression and archive formats</dd>
-<dt><a class="trait" href="categories/concurrency/index.html">Concurrency</a> <span class="ver">(1)</span></dt><dd>Locks, channels, atomics, and parallel execution</dd>
-<dt><a class="trait" href="categories/config/index.html">Configuration</a> <span class="ver">(2)</span></dt><dd>Configuration file loaders and environment parsing</dd>
-<dt><a class="trait" href="categories/cryptography/index.html">Cryptography</a> <span class="ver">(4)</span></dt><dd>Hashing, encryption, signing, TLS, and key management</dd>
-<dt><a class="trait" href="categories/data-structures/index.html">Data structures</a> <span class="ver">(2)</span></dt><dd>Specialized collections, trees, graphs, and indexes</dd>
-<dt><a class="trait" href="categories/database/index.html">Database</a> <span class="ver">(0)</span></dt><dd>Database drivers, ORMs, query builders, and embedded stores</dd>
-<dt><a class="trait" href="categories/date-and-time/index.html">Date and time</a> <span class="ver">(1)</span></dt><dd>Calendars, timezones, durations, and formatting</dd>
-<dt><a class="trait" href="categories/development-tools/index.html">Development tools</a> <span class="ver">(3)</span></dt><dd>Testing, benchmarking, code generation, and diagnostics</dd>
-<dt><a class="trait" href="categories/encoding/index.html">Encoding</a> <span class="ver">(12)</span></dt><dd>Serialization, binary codecs, and text encoding formats</dd>
-<dt><a class="trait" href="categories/filesystem/index.html">Filesystem</a> <span class="ver">(6)</span></dt><dd>File walking, watching, temporary files, and path utilities</dd>
-<dt><a class="trait" href="categories/game-development/index.html">Game development</a> <span class="ver">(6)</span></dt><dd>Game engines, physics, audio, and entity-component systems</dd>
-<dt><a class="trait" href="categories/graphics/index.html">Graphics</a> <span class="ver">(7)</span></dt><dd>2D/3D rendering, image processing, and GPU bindings</dd>
-<dt><a class="trait" href="categories/gui/index.html">GUI</a> <span class="ver">(5)</span></dt><dd>Desktop and cross-platform graphical user interfaces</dd>
-<dt><a class="trait" href="categories/mathematics/index.html">Mathematics</a> <span class="ver">(1)</span></dt><dd>Linear algebra, statistics, geometry, and numerical computing</dd>
-<dt><a class="trait" href="categories/network-programming/index.html">Network programming</a> <span class="ver">(3)</span></dt><dd>TCP/UDP protocols, DNS, RPC, and low-level networking</dd>
-<dt><a class="trait" href="categories/os/index.html">OS</a> <span class="ver">(10)</span></dt><dd>Operating system bindings, processes, and platform APIs</dd>
-<dt><a class="trait" href="categories/parser-implementations/index.html">Parser implementations</a> <span class="ver">(9)</span></dt><dd>Lexers, parser combinators, and language parsers</dd>
-<dt><a class="trait" href="categories/science/index.html">Science</a> <span class="ver">(0)</span></dt><dd>Scientific computing, bioinformatics, and simulation</dd>
-<dt><a class="trait" href="categories/template-engine/index.html">Template engine</a> <span class="ver">(1)</span></dt><dd>HTML and text templating engines</dd>
-<dt><a class="trait" href="categories/text-processing/index.html">Text processing</a> <span class="ver">(11)</span></dt><dd>String manipulation, Markdown, Unicode, and search</dd>
-<dt><a class="trait" href="categories/wasm/index.html">WebAssembly</a> <span class="ver">(0)</span></dt><dd>WebAssembly bindings, browser APIs, and JS interop</dd>
-<dt><a class="trait" href="categories/web-programming/index.html">Web programming</a> <span class="ver">(4)</span></dt><dd>HTTP servers, clients, routing, WebSockets, and APIs</dd>
-</dl>
+<p class="hero-desc">Official package index, SHA-256 verified archive host, and multi-version API documentation hub for the Fero programming language.</p>
+<div class="hero-actions">
+<sl-button variant="primary" size="small" href="docs/std/std/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Browse Standard Library (std)
+</sl-button>
+<sl-button variant="default" size="small" href="https://github.com/fero-lang/registry" target="_blank" rel="noopener">
+<sl-icon slot="prefix" name="upload"></sl-icon>
+Publish a Crate
+</sl-button>
+</div>
+<div class="stat-bar">
+<sl-tag class="stat-chip" size="medium"><sl-icon name="box-seam"></sl-icon><span><strong>52</strong> Crates</span></sl-tag>
+<sl-tag class="stat-chip" size="medium"><sl-icon name="grid"></sl-icon><span><strong>26</strong> Categories</span></sl-tag>
+<sl-tag class="stat-chip" size="medium"><sl-icon name="shield-check"></sl-icon><span><strong>Immutable</strong> SHA-256 Archives</span></sl-tag>
+</div>
+</div>
+</section>
+
+<h2 class="section">Crates <span class="section-count">52</span></h2>
+<div class="crate-grid">
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/adler32/index.html">adler32</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.3</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Adler-32 rolling checksum (RFC 1950)</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/algorithms/index.html">algorithms</a><a class="meta-pill cat-pill" href="categories/encoding/index.html">encoding</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/adler32/0.1.3/adler32/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
 
 </div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/audio/index.html">audio</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.1</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Cross-platform real-time audio playback, multi-bus mixing, spatial sound, synth, and pure-Fero codecs (WAV, QOA, FLAC) for games and apps</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/game-development/index.html">game-development</a><a class="meta-pill cat-pill" href="categories/encoding/index.html">encoding</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/audio/0.1.1/audio/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/base64/index.html">base64</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.3</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Standard and URL-safe Base64 encoding and decoding</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/encoding/index.html">encoding</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/base64/0.1.3/base64/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/canvas/index.html">canvas</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.3</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Cross-platform, GPU-accelerated 2D vector graphics, charts, and HUD drawing library inspired by HTML5 Canvas 2D for Fero</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/graphics/index.html">graphics</a><a class="meta-pill cat-pill" href="categories/game-development/index.html">game-development</a><a class="meta-pill cat-pill" href="categories/gui/index.html">gui</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/canvas/0.1.3/canvas/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/chrono/index.html">chrono</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.5</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Date, time, timezone, duration, and RFC 3339 / strftime formatting</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/date-and-time/index.html">date-and-time</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/chrono/0.1.5/chrono/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/cli/index.html">cli</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.6</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Declarative and builder-style command-line argument parser</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/command-line-utilities/index.html">command-line-utilities</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/cli/0.1.6/cli/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/compress/index.html">compress</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.7</sl-tag>
+</div>
+</div>
+<p class="crate-desc">DEFLATE, zlib, and gzip compression and decompression streams</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/compression/index.html">compression</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/compress/0.1.7/compress/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/crc32/index.html">crc32</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.3</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Fast IEEE 802.3 CRC-32 checksum</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/algorithms/index.html">algorithms</a><a class="meta-pill cat-pill" href="categories/encoding/index.html">encoding</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/crc32/0.1.3/crc32/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/crypto/index.html">crypto</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.6</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Pure-Fero cryptography: SHA-2, HMAC, HKDF, AES-GCM, ChaCha20-Poly1305, X25519, Ed25519, P-256, RSA, and X.509</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/cryptography/index.html">cryptography</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/crypto/0.1.6/crypto/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/csv/index.html">csv</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.5</sl-tag>
+</div>
+</div>
+<p class="crate-desc">RFC 4180 CSV reader and writer with serde support</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/encoding/index.html">encoding</a><a class="meta-pill cat-pill" href="categories/parser-implementations/index.html">parser-implementations</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/csv/0.1.5/csv/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/diff/index.html">diff</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.1</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Fast, zero-dependency text and slice diff library implementing Histogram and linear-space Myers algorithms</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/algorithms/index.html">algorithms</a><a class="meta-pill cat-pill" href="categories/text-processing/index.html">text-processing</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/diff/0.1.1/diff/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/dirs/index.html">dirs</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.2</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Cross-platform standard user directory locations (config, cache, data, home, and XDG/Known Folders)</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/os/index.html">os</a><a class="meta-pill cat-pill" href="categories/filesystem/index.html">filesystem</a><a class="meta-pill cat-pill" href="categories/config/index.html">config</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/dirs/0.1.2/dirs/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/font/index.html">font</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.2.1</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Pure-Fero TrueType/OpenType/TTC font parser, analytic anti-aliased &amp; SDF rasterizer, system font discovery, and text layout engine</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/graphics/index.html">graphics</a><a class="meta-pill cat-pill" href="categories/text-processing/index.html">text-processing</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/font/0.2.1/font/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/fuzzy/index.html">fuzzy</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.1</sl-tag>
+</div>
+</div>
+<p class="crate-desc">High-performance, multi-threaded fuzzy matcher and scorer for file pickers, command palettes, and symbol search</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/algorithms/index.html">algorithms</a><a class="meta-pill cat-pill" href="categories/text-processing/index.html">text-processing</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/fuzzy/0.1.1/fuzzy/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/glob/index.html">glob</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.1</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Fast, zero-dependency glob pattern compiler and multi-pattern GlobSet matcher</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/filesystem/index.html">filesystem</a><a class="meta-pill cat-pill" href="categories/text-processing/index.html">text-processing</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/glob/0.1.1/glob/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/gpu/index.html">gpu</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.3.3</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Cross-platform safe GPU compute and rendering library for Fero (Metal, Direct3D 12, Vulkan, WebGPU)</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/graphics/index.html">graphics</a><a class="meta-pill cat-pill" href="categories/game-development/index.html">game-development</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/gpu/0.3.3/gpu/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/hex/index.html">hex</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.2</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Hexadecimal encoding and decoding</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/encoding/index.html">encoding</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/hex/0.1.2/hex/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/http/index.html">http</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.4</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Async HTTP/1.1 and HTTP/2 client and server</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/web-programming/index.html">web-programming</a><a class="meta-pill cat-pill" href="categories/network-programming/index.html">network-programming</a><a class="meta-pill cat-pill" href="categories/asynchronous/index.html">asynchronous</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/http/0.1.4/http/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/ignore/index.html">ignore</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.2</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Fast, .gitignore-aware single-threaded and parallel directory walker</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/filesystem/index.html">filesystem</a><a class="meta-pill cat-pill" href="categories/text-processing/index.html">text-processing</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/ignore/0.1.2/ignore/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/image/index.html">image</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.2.2</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Pure-Fero image decoding, encoding (PNG, JPEG, WebP, OpenEXR, HDR, QOI, BMP, TGA, PPM), color conversion, and resizing</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/graphics/index.html">graphics</a><a class="meta-pill cat-pill" href="categories/encoding/index.html">encoding</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/image/0.2.2/image/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/imui/index.html">imui</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.3</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Modern customizable immediate-mode UI library with cross-frame memory, flexible layouts, and pluggable StylePainter built on canvas for Fero</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/gui/index.html">gui</a><a class="meta-pill cat-pill" href="categories/game-development/index.html">game-development</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/imui/0.1.3/imui/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/jobserver/index.html">jobserver</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.2</sl-tag>
+</div>
+</div>
+<p class="crate-desc">GNU Make and Cargo compatible cross-process jobserver client and server</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/concurrency/index.html">concurrency</a><a class="meta-pill cat-pill" href="categories/development-tools/index.html">development-tools</a><a class="meta-pill cat-pill" href="categories/os/index.html">os</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/jobserver/0.1.2/jobserver/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/json/index.html">json</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.6</sl-tag>
+</div>
+</div>
+<p class="crate-desc">JSON parser, serializer, streaming reader/writer, and Value DOM</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/encoding/index.html">encoding</a><a class="meta-pill cat-pill" href="categories/parser-implementations/index.html">parser-implementations</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/json/0.1.6/json/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/log/index.html">log</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.3</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Lightweight logging facade and configurable env logger</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/development-tools/index.html">development-tools</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/log/0.1.3/log/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/lru/index.html">lru</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.0</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Fast, zero-dependency, safe O(1) LRU and weight-bounded LRU caches for Fero</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/caching/index.html">caching</a><a class="meta-pill cat-pill" href="categories/data-structures/index.html">data-structures</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/lru/0.1.0/lru/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/lua/index.html">lua</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.2.1</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Pure-Fero sandboxed Lua 5.4 bytecode VM with generic host bindings, UserData traits, coroutines, GC, and optional serde support</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/game-development/index.html">game-development</a><a class="meta-pill cat-pill" href="categories/parser-implementations/index.html">parser-implementations</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/lua/0.2.1/lua/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/markdown/index.html">markdown</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.2.1</sl-tag>
+</div>
+</div>
+<p class="crate-desc">CommonMark-inspired Markdown to HTML renderer with tables and multi-language syntax highlighting</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/text-processing/index.html">text-processing</a><a class="meta-pill cat-pill" href="categories/parser-implementations/index.html">parser-implementations</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/markdown/0.2.1/markdown/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/math/index.html">math</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.2</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Fast, zero-dependency 2D/3D linear algebra and geometry math for graphics and games</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/mathematics/index.html">mathematics</a><a class="meta-pill cat-pill" href="categories/graphics/index.html">graphics</a><a class="meta-pill cat-pill" href="categories/game-development/index.html">game-development</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/math/0.1.2/math/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/notify/index.html">notify</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.1</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Cross-platform filesystem change watcher with built-in event debouncer</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/filesystem/index.html">filesystem</a><a class="meta-pill cat-pill" href="categories/os/index.html">os</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/notify/0.1.1/notify/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/open/index.html">open</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.3</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Cross-platform utility to open URLs, files, and folders in the default web browser or application</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/os/index.html">os</a><a class="meta-pill cat-pill" href="categories/command-line-utilities/index.html">command-line-utilities</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/open/0.1.3/open/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/pbar/index.html">pbar</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.2</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Cross-platform terminal progress bars and spinners with above-bar logging</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/command-line-utilities/index.html">command-line-utilities</a><a class="meta-pill cat-pill" href="categories/os/index.html">os</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/pbar/0.1.2/pbar/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/pem/index.html">pem</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.4</sl-tag>
+</div>
+</div>
+<p class="crate-desc">PEM armored block encoding and decoding</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/encoding/index.html">encoding</a><a class="meta-pill cat-pill" href="categories/cryptography/index.html">cryptography</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/pem/0.1.4/pem/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/rand/index.html">rand</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.5</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Cryptographic and fast random number generators, distributions, and shuffling</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/algorithms/index.html">algorithms</a><a class="meta-pill cat-pill" href="categories/cryptography/index.html">cryptography</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/rand/0.1.5/rand/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/regex/index.html">regex</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.7</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Regular expression engine with capture groups and replacement</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/text-processing/index.html">text-processing</a><a class="meta-pill cat-pill" href="categories/parser-implementations/index.html">parser-implementations</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/regex/0.1.7/regex/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/rope/index.html">rope</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.3</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Zero-dependency, copy-on-write B-tree rope text buffer for Fero</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/data-structures/index.html">data-structures</a><a class="meta-pill cat-pill" href="categories/text-processing/index.html">text-processing</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/rope/0.1.3/rope/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/semver/index.html">semver</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.4</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Semantic Versioning 2.0 parsing, comparison, and version requirement matching</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/development-tools/index.html">development-tools</a><a class="meta-pill cat-pill" href="categories/parser-implementations/index.html">parser-implementations</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/semver/0.1.4/semver/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/serde/index.html">serde</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.5</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Generic serialization and deserialization framework with derive macros</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/encoding/index.html">encoding</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/serde/0.1.5/serde/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/syntax/index.html">syntax</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.2.1</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Pure-Fero declarative syntax highlighting, language injection, bracket matching, and symbol outline</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/text-processing/index.html">text-processing</a><a class="meta-pill cat-pill" href="categories/parser-implementations/index.html">parser-implementations</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/syntax/0.2.1/syntax/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/sysinfo/index.html">sysinfo</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.3</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Cross-platform hardware and operating system information (CPU, caches, memory, OS version, hostname)</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/os/index.html">os</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/sysinfo/0.1.3/sysinfo/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/tempfile/index.html">tempfile</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.2</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Cross-platform temporary files and directories with automatic cleanup on drop</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/filesystem/index.html">filesystem</a><a class="meta-pill cat-pill" href="categories/os/index.html">os</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/tempfile/0.1.2/tempfile/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/term/index.html">term</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.2.3</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Cross-platform terminal colors, styling, TTY detection, ANSI control, raw mode, and input events</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/command-line-utilities/index.html">command-line-utilities</a><a class="meta-pill cat-pill" href="categories/os/index.html">os</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/term/0.2.3/term/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/text/index.html">text</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.2.2</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Cross-platform GPU text rendering for Fero with dynamic glyph atlas, instanced batching, and alpha/SDF WGSL shaders</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/graphics/index.html">graphics</a><a class="meta-pill cat-pill" href="categories/gui/index.html">gui</a><a class="meta-pill cat-pill" href="categories/text-processing/index.html">text-processing</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/text/0.2.2/text/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/tls/index.html">tls</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.3</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Pure-Fero async TLS 1.3 client and server</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/cryptography/index.html">cryptography</a><a class="meta-pill cat-pill" href="categories/network-programming/index.html">network-programming</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/tls/0.1.3/tls/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/tmpl/index.html">tmpl</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.2.3</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Type-safe compile-time template engine for Fero with HTML auto-escaping</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/template-engine/index.html">template-engine</a><a class="meta-pill cat-pill" href="categories/web-programming/index.html">web-programming</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/tmpl/0.2.3/tmpl/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/toml/index.html">toml</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.5</sl-tag>
+</div>
+</div>
+<p class="crate-desc">TOML 1.0 parser, serializer, and DOM with serde support</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/encoding/index.html">encoding</a><a class="meta-pill cat-pill" href="categories/config/index.html">config</a><a class="meta-pill cat-pill" href="categories/parser-implementations/index.html">parser-implementations</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/toml/0.1.5/toml/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/tui/index.html">tui</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.2</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Cell-grid terminal UI framework with layout solver, Unicode-aware double-buffered rendering, and core widgets</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/command-line-utilities/index.html">command-line-utilities</a><a class="meta-pill cat-pill" href="categories/gui/index.html">gui</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/tui/0.1.2/tui/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/unicode/index.html">unicode</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.1</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Zero-dependency Unicode display width, UAX #29 grapheme segmentation, and UAX #14 line breaking</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/text-processing/index.html">text-processing</a><a class="meta-pill cat-pill" href="categories/algorithms/index.html">algorithms</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/unicode/0.1.1/unicode/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/url/index.html">url</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.5</sl-tag>
+</div>
+</div>
+<p class="crate-desc">WHATWG URL parser, percent-encoding, and query serializer</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/web-programming/index.html">web-programming</a><a class="meta-pill cat-pill" href="categories/parser-implementations/index.html">parser-implementations</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/url/0.1.5/url/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/websocket/index.html">websocket</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.4</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Async RFC 6455 WebSocket client and server over TCP and TLS</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/network-programming/index.html">network-programming</a><a class="meta-pill cat-pill" href="categories/asynchronous/index.html">asynchronous</a><a class="meta-pill cat-pill" href="categories/web-programming/index.html">web-programming</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/websocket/0.1.4/websocket/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/which/index.html">which</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.1</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Cross-platform utility to locate executable programs in PATH</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/os/index.html">os</a><a class="meta-pill cat-pill" href="categories/command-line-utilities/index.html">command-line-utilities</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/which/0.1.1/which/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/window/index.html">window</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.6</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Cross-platform native window creation, input events, and raw graphics handles for Fero</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/gui/index.html">gui</a><a class="meta-pill cat-pill" href="categories/graphics/index.html">graphics</a><a class="meta-pill cat-pill" href="categories/os/index.html">os</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/window/0.1.6/window/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/zip/index.html">zip</a>
+<div class="crate-badges">
+
+<sl-tag class="ver-tag" size="small" pill>v0.1.4</sl-tag>
+</div>
+</div>
+<p class="crate-desc">Pure-Fero deterministic ZIP archive reader and writer (Store + Deflate)</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+<span class="meta-pill">MIT</span>
+<a class="meta-pill cat-pill" href="categories/compression/index.html">compression</a><a class="meta-pill cat-pill" href="categories/encoding/index.html">encoding</a><a class="meta-pill cat-pill" href="categories/filesystem/index.html">filesystem</a>
+</div>
+<div class="crate-actions">
+
+<sl-button variant="default" size="small" href="docs/zip/0.1.4/zip/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+
+</div>
+</div>
+</article>
+</div>
+<h2 class="section">Categories <span class="section-count">26</span></h2>
+<div class="cat-grid">
+<a class="cat-card surface-card" href="categories/algorithms/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">Algorithms</span>
+<span class="cat-card-count">6</span>
+</div>
+<p class="cat-card-desc">General-purpose algorithms and computational methods</p>
+</a>
+<a class="cat-card surface-card" href="categories/asynchronous/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">Asynchronous</span>
+<span class="cat-card-count">2</span>
+</div>
+<p class="cat-card-desc">Async runtimes, futures, streams, and non-blocking I/O</p>
+</a>
+<a class="cat-card surface-card" href="categories/caching/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">Caching</span>
+<span class="cat-card-count">1</span>
+</div>
+<p class="cat-card-desc">In-memory and distributed caching libraries</p>
+</a>
+<a class="cat-card surface-card" href="categories/command-line-utilities/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">Command-line utilities</span>
+<span class="cat-card-count">6</span>
+</div>
+<p class="cat-card-desc">CLI argument parsing, terminal UI, and shell tools</p>
+</a>
+<a class="cat-card surface-card" href="categories/compression/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">Compression</span>
+<span class="cat-card-count">2</span>
+</div>
+<p class="cat-card-desc">Data compression and archive formats</p>
+</a>
+<a class="cat-card surface-card" href="categories/concurrency/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">Concurrency</span>
+<span class="cat-card-count">1</span>
+</div>
+<p class="cat-card-desc">Locks, channels, atomics, and parallel execution</p>
+</a>
+<a class="cat-card surface-card" href="categories/config/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">Configuration</span>
+<span class="cat-card-count">2</span>
+</div>
+<p class="cat-card-desc">Configuration file loaders and environment parsing</p>
+</a>
+<a class="cat-card surface-card" href="categories/cryptography/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">Cryptography</span>
+<span class="cat-card-count">4</span>
+</div>
+<p class="cat-card-desc">Hashing, encryption, signing, TLS, and key management</p>
+</a>
+<a class="cat-card surface-card" href="categories/data-structures/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">Data structures</span>
+<span class="cat-card-count">2</span>
+</div>
+<p class="cat-card-desc">Specialized collections, trees, graphs, and indexes</p>
+</a>
+<a class="cat-card surface-card" href="categories/database/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">Database</span>
+<span class="cat-card-count">0</span>
+</div>
+<p class="cat-card-desc">Database drivers, ORMs, query builders, and embedded stores</p>
+</a>
+<a class="cat-card surface-card" href="categories/date-and-time/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">Date and time</span>
+<span class="cat-card-count">1</span>
+</div>
+<p class="cat-card-desc">Calendars, timezones, durations, and formatting</p>
+</a>
+<a class="cat-card surface-card" href="categories/development-tools/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">Development tools</span>
+<span class="cat-card-count">3</span>
+</div>
+<p class="cat-card-desc">Testing, benchmarking, code generation, and diagnostics</p>
+</a>
+<a class="cat-card surface-card" href="categories/encoding/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">Encoding</span>
+<span class="cat-card-count">12</span>
+</div>
+<p class="cat-card-desc">Serialization, binary codecs, and text encoding formats</p>
+</a>
+<a class="cat-card surface-card" href="categories/filesystem/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">Filesystem</span>
+<span class="cat-card-count">6</span>
+</div>
+<p class="cat-card-desc">File walking, watching, temporary files, and path utilities</p>
+</a>
+<a class="cat-card surface-card" href="categories/game-development/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">Game development</span>
+<span class="cat-card-count">6</span>
+</div>
+<p class="cat-card-desc">Game engines, physics, audio, and entity-component systems</p>
+</a>
+<a class="cat-card surface-card" href="categories/graphics/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">Graphics</span>
+<span class="cat-card-count">7</span>
+</div>
+<p class="cat-card-desc">2D/3D rendering, image processing, and GPU bindings</p>
+</a>
+<a class="cat-card surface-card" href="categories/gui/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">GUI</span>
+<span class="cat-card-count">5</span>
+</div>
+<p class="cat-card-desc">Desktop and cross-platform graphical user interfaces</p>
+</a>
+<a class="cat-card surface-card" href="categories/mathematics/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">Mathematics</span>
+<span class="cat-card-count">1</span>
+</div>
+<p class="cat-card-desc">Linear algebra, statistics, geometry, and numerical computing</p>
+</a>
+<a class="cat-card surface-card" href="categories/network-programming/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">Network programming</span>
+<span class="cat-card-count">3</span>
+</div>
+<p class="cat-card-desc">TCP/UDP protocols, DNS, RPC, and low-level networking</p>
+</a>
+<a class="cat-card surface-card" href="categories/os/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">OS</span>
+<span class="cat-card-count">10</span>
+</div>
+<p class="cat-card-desc">Operating system bindings, processes, and platform APIs</p>
+</a>
+<a class="cat-card surface-card" href="categories/parser-implementations/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">Parser implementations</span>
+<span class="cat-card-count">9</span>
+</div>
+<p class="cat-card-desc">Lexers, parser combinators, and language parsers</p>
+</a>
+<a class="cat-card surface-card" href="categories/science/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">Science</span>
+<span class="cat-card-count">0</span>
+</div>
+<p class="cat-card-desc">Scientific computing, bioinformatics, and simulation</p>
+</a>
+<a class="cat-card surface-card" href="categories/template-engine/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">Template engine</span>
+<span class="cat-card-count">1</span>
+</div>
+<p class="cat-card-desc">HTML and text templating engines</p>
+</a>
+<a class="cat-card surface-card" href="categories/text-processing/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">Text processing</span>
+<span class="cat-card-count">11</span>
+</div>
+<p class="cat-card-desc">String manipulation, Markdown, Unicode, and search</p>
+</a>
+<a class="cat-card surface-card" href="categories/wasm/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">WebAssembly</span>
+<span class="cat-card-count">0</span>
+</div>
+<p class="cat-card-desc">WebAssembly bindings, browser APIs, and JS interop</p>
+</a>
+<a class="cat-card surface-card" href="categories/web-programming/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">Web programming</span>
+<span class="cat-card-count">4</span>
+</div>
+<p class="cat-card-desc">HTTP servers, clients, routing, WebSockets, and APIs</p>
+</a>
+</div>
+
+</div>
+<footer class="footer">
+<span>Fero Programming Language · Package Registry</span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
 </main>
+</div>
 <script>window.FERO_ROOT = "";</script>
 <script src="search-index.js"></script>
 <script src="app.js"></script>
