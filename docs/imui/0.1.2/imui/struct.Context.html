@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Context in imui - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../imui/index.html">imui</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3><a href="#implementations">Methods</a></h3>
+<ul class="block"><li><a href="#method.canvas">canvas</a></li><li><a href="#method.cursor_icon">cursor_icon</a></li><li><a href="#method.handle_window_event">handle_window_event</a></li><li><a href="#method.ime_cursor_rect">ime_cursor_rect</a></li><li><a href="#method.input">input</a></li><li><a href="#method.input_mut">input_mut</a></li><li><a href="#method.keyboard_navigation">keyboard_navigation</a></li><li><a href="#method.new">new</a></li><li><a href="#method.run">run</a></li><li><a href="#method.run_with_fonts">run_with_fonts</a></li><li><a href="#method.set_keyboard_navigation">set_keyboard_navigation</a></li><li><a href="#method.set_painter">set_painter</a></li><li><a href="#method.set_theme">set_theme</a></li><li><a href="#method.sync_window">sync_window</a></li><li><a href="#method.theme">theme</a></li><li><a href="#method.theme_mut">theme_mut</a></li><li><a href="#method.wants_keyboard">wants_keyboard</a></li><li><a href="#method.wants_pointer">wants_pointer</a></li><li><a href="#method.with_theme">with_theme</a></li></ul>
+<h3><a href="#trait-implementations">Trait Implementations</a></h3>
+<ul class="block"><li>Default</li></ul>
+<h3><a href="../imui/index.html">In imui</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Struct <a href="../imui/index.html">imui</a>::<span class="struct">Context</span></h1><a class="src" href="../src/imui/ui.fr.html#124">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">struct</span> <span class="struct">Context</span> {
+    <span class="comment">/* private fields */</span>
+}</code></pre>
+<div class="docblock"><p>Top-level immediate-mode UI context holding persistent cross-frame state, active <a href="../imui/struct.Theme.html"><code>Theme</code></a>,
+pluggable <a href="../imui/trait.StylePainter.html"><code>StylePainter</code></a>, <a href="../imui/struct.InputState.html"><code>InputState</code></a>, and output [<code>canvas::Canvas</code>].</p>
+<p>Typical game loop integration:</p>
+<ol>
+<li>Forward input events into <code>ctx.input_mut()</code> (or <code>ctx.input_mut().handle_window_event(&amp;ev)</code>).</li>
+<li>Call <code>let canvas = ctx.run(width, height, dt, |ui| { ... });</code>.</li>
+<li>Render <code>canvas</code> via <code>canvas::CanvasRenderer</code> (GPU) or <code>canvas::SoftwareRenderer</code> (CPU).</li>
+</ol>
+</div>
+<h2 id="implementations" class="section">Implementations</h2>
+<details class="impl" open><summary><a class="src" href="../src/imui/ui.fr.html#140">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../imui/struct.Context.html" title="struct imui::imui::ui::Context">Context</a></h3></summary>
+<div class="impl-items">
+<section id="method.new" class="method"><a href="#method.new" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.new">new</a>() -&gt; <a class="struct" href="../imui/struct.Context.html" title="struct imui::imui::ui::Context">Context</a></h4><a class="src" href="../src/imui/ui.fr.html#142">source</a></section>
+<div class="docblock"><p>Creates a new <a href="../imui/struct.Context.html"><code>Context</code></a> using <a href="../imui/struct.Theme.html#method.dark"><code>Theme::dark</code></a> and <a href="../imui/struct.DefaultPainter.html"><code>DefaultPainter</code></a>.</p>
+</div>
+<section id="method.with_theme" class="method"><a href="#method.with_theme" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.with_theme">with_theme</a>(theme: <a class="struct" href="../imui/struct.Theme.html" title="struct imui::imui::theme::Theme">Theme</a>) -&gt; <a class="struct" href="../imui/struct.Context.html" title="struct imui::imui::ui::Context">Context</a></h4><a class="src" href="../src/imui/ui.fr.html#147">source</a></section>
+<div class="docblock"><p>Creates a new <a href="../imui/struct.Context.html"><code>Context</code></a> with an explicit initial <a href="../imui/struct.Theme.html"><code>Theme</code></a>.</p>
+</div>
+<section id="method.set_painter" class="method"><a href="#method.set_painter" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.set_painter">set_painter</a>&lt;P: <a class="trait" href="../imui/trait.StylePainter.html" title="trait imui::imui::painter::StylePainter">StylePainter</a> + 'static&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, painter: P)</h4><a class="src" href="../src/imui/ui.fr.html#160">source</a></section>
+<div class="docblock"><p>Replaces the active <a href="../imui/trait.StylePainter.html"><code>StylePainter</code></a> used to draw widgets across the entire UI.</p>
+</div>
+<section id="method.theme" class="method"><a href="#method.theme" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.theme">theme</a>(&amp;<span class="kw">self</span>) -&gt; &amp;<a class="struct" href="../imui/struct.Theme.html" title="struct imui::imui::theme::Theme">Theme</a></h4><a class="src" href="../src/imui/ui.fr.html#166">source</a></section>
+<div class="docblock"><p>Returns a reference to the active <a href="../imui/struct.Theme.html"><code>Theme</code></a>.</p>
+</div>
+<section id="method.theme_mut" class="method"><a href="#method.theme_mut" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.theme_mut">theme_mut</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; &amp;mut <a class="struct" href="../imui/struct.Theme.html" title="struct imui::imui::theme::Theme">Theme</a></h4><a class="src" href="../src/imui/ui.fr.html#172">source</a></section>
+<div class="docblock"><p>Returns a mutable reference to the active <a href="../imui/struct.Theme.html"><code>Theme</code></a>.</p>
+</div>
+<section id="method.set_theme" class="method"><a href="#method.set_theme" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.set_theme">set_theme</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, theme: <a class="struct" href="../imui/struct.Theme.html" title="struct imui::imui::theme::Theme">Theme</a>)</h4><a class="src" href="../src/imui/ui.fr.html#177">source</a></section>
+<div class="docblock"><p>Replaces the active <a href="../imui/struct.Theme.html"><code>Theme</code></a>.</p>
+</div>
+<section id="method.input" class="method"><a href="#method.input" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.input">input</a>(&amp;<span class="kw">self</span>) -&gt; &amp;<a class="struct" href="../imui/struct.InputState.html" title="struct imui::imui::input::InputState">InputState</a></h4><a class="src" href="../src/imui/ui.fr.html#183">source</a></section>
+<div class="docblock"><p>Returns a reference to the current <a href="../imui/struct.InputState.html"><code>InputState</code></a>.</p>
+</div>
+<section id="method.input_mut" class="method"><a href="#method.input_mut" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.input_mut">input_mut</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; &amp;mut <a class="struct" href="../imui/struct.InputState.html" title="struct imui::imui::input::InputState">InputState</a></h4><a class="src" href="../src/imui/ui.fr.html#189">source</a></section>
+<div class="docblock"><p>Returns a mutable reference to the <a href="../imui/struct.InputState.html"><code>InputState</code></a> for feeding host events.</p>
+</div>
+<section id="method.canvas" class="method"><a href="#method.canvas" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.canvas">canvas</a>(&amp;<span class="kw">self</span>) -&gt; &amp;Canvas</h4><a class="src" href="../src/imui/ui.fr.html#195">source</a></section>
+<div class="docblock"><p>Returns a reference to the underlying [<code>canvas::Canvas</code>] recorded during the last frame.</p>
+</div>
+<section id="method.wants_pointer" class="method"><a href="#method.wants_pointer" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.wants_pointer">wants_pointer</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../src/imui/ui.fr.html#202">source</a></section>
+<div class="docblock"><p>Returns <code>true</code> if the pointer is currently hovering over or interacting with UI
+(games should ignore world clicks when this returns <code>true</code>).</p>
+</div>
+<section id="method.wants_keyboard" class="method"><a href="#method.wants_keyboard" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.wants_keyboard">wants_keyboard</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../src/imui/ui.fr.html#209">source</a></section>
+<div class="docblock"><p>Returns <code>true</code> if a UI widget (such as a <code>text_input</code>) currently owns keyboard focus
+(games should pause movement/hotkeys when this returns <code>true</code>).</p>
+</div>
+<section id="method.cursor_icon" class="method"><a href="#method.cursor_icon" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.cursor_icon">cursor_icon</a>(&amp;<span class="kw">self</span>) -&gt; <a class="enum" href="../imui/enum.CursorIcon.html" title="enum imui::imui::input::CursorIcon">CursorIcon</a></h4><a class="src" href="../src/imui/ui.fr.html#215">source</a></section>
+<div class="docblock"><p>Returns the recommended <a href="../imui/enum.CursorIcon.html"><code>CursorIcon</code></a> for the pointer this frame.</p>
+</div>
+<section id="method.ime_cursor_rect" class="method"><a href="#method.ime_cursor_rect" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.ime_cursor_rect">ime_cursor_rect</a>(&amp;<span class="kw">self</span>) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<a class="struct" href="../imui/struct.Rect.html" title="struct canvas::canvas::paint::Rect">Rect</a>&gt;</h4><a class="src" href="../src/imui/ui.fr.html#222">source</a></section>
+<div class="docblock"><p>Returns the logical screen-space caret rectangle of the currently focused text editor,
+suitable for positioning the OS IME candidate bar via <code>window::Window::set_ime_cursor_area</code>.</p>
+</div>
+<section id="method.set_keyboard_navigation" class="method"><a href="#method.set_keyboard_navigation" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.set_keyboard_navigation">set_keyboard_navigation</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, enabled: <span class="primitive">bool</span>)</h4><a class="src" href="../src/imui/ui.fr.html#230">source</a></section>
+<div class="docblock"><p>Enables or disables global keyboard <code>Tab</code> / <code>Shift+Tab</code> focus navigation (default <code>true</code>).</p>
+<p>When set to <code>false</code>, <code>Tab</code> does not cycle widget focus and keyboard focus rings are hidden,
+while clicking text inputs with the pointer continues to focus and edit text normally.</p>
+</div>
+<section id="method.keyboard_navigation" class="method"><a href="#method.keyboard_navigation" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.keyboard_navigation">keyboard_navigation</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../src/imui/ui.fr.html#239">source</a></section>
+<div class="docblock"><p>Returns <code>true</code> if global keyboard <code>Tab</code> focus navigation is enabled.</p>
+</div>
+<section id="method.handle_window_event" class="method"><a href="#method.handle_window_event" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.handle_window_event">handle_window_event</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, win: &amp;Window, event: &amp;Event) <span class="cfg-badge">window</span></h4><a class="src" href="../src/imui/ui.fr.html#246">source</a></section>
+<div class="docblock"><p>Translates a <code>window::Event</code> into <a href="../imui/struct.InputState.html"><code>InputState</code></a> and automatically fetches OS clipboard
+text when <code>Ctrl/Cmd+V</code> is pressed.</p>
+</div>
+<section id="method.sync_window" class="method"><a href="#method.sync_window" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.sync_window">sync_window</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, win: &amp;mut Window) <span class="cfg-badge">window</span></h4><a class="src" href="../src/imui/ui.fr.html#266">source</a></section>
+<div class="docblock"><p>Synchronizes frame outputs back to a <code>window::Window</code> in one call: updates the OS cursor
+icon, positions the OS IME candidate bar at the focused caret, and writes any copied/cut
+text to the OS clipboard.</p>
+</div>
+<section id="method.run" class="method"><a href="#method.run" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.run">run</a>&lt;F&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, width: <span class="primitive">f32</span>, height: <span class="primitive">f32</span>, dt: <span class="primitive">f32</span>, build: F) -&gt; &amp;Canvas
+<span class="where">where
+    F: <a class="trait" href="../../../std/std/ops/trait.FnOnce.html" title="trait std::std::ops::FnOnce">FnOnce</a>&lt;(&amp;mut <a class="struct" href="../imui/struct.Ui.html" title="struct imui::imui::ui::Ui">Ui</a>&lt;'_&gt;,), Output = ()&gt;</span></h4><a class="src" href="../src/imui/ui.fr.html#283">source</a></section>
+<div class="docblock"><p>Runs a complete immediate-mode UI frame for a logical viewport of <code>width × height</code> pixels
+and returns the populated [<code>canvas::Canvas</code>] ready for GPU or CPU rendering.</p>
+</div>
+<section id="method.run_with_fonts" class="method"><a href="#method.run_with_fonts" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.run_with_fonts">run_with_fonts</a>&lt;F&gt;(
+    &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+    width: <span class="primitive">f32</span>,
+    height: <span class="primitive">f32</span>,
+    dt: <span class="primitive">f32</span>,
+    fonts: &amp;FontCollection,
+    build: F,
+) -&gt; &amp;Canvas
+<span class="where">where
+    F: <a class="trait" href="../../../std/std/ops/trait.FnOnce.html" title="trait std::std::ops::FnOnce">FnOnce</a>&lt;(&amp;mut <a class="struct" href="../imui/struct.Ui.html" title="struct imui::imui::ui::Ui">Ui</a>&lt;'_&gt;,), Output = ()&gt;</span> <span class="cfg-badge">font</span></h4><a class="src" href="../src/imui/ui.fr.html#293">source</a></section>
+<div class="docblock"><p>Runs an immediate-mode UI frame using an exact <code>font::FontCollection</code> for TrueType text
+width and caret measurement.</p>
+</div>
+</div></details>
+<h2 id="trait-implementations" class="section">Trait Implementations</h2>
+<details class="impl"><summary><a class="src" href="../src/imui/ui.fr.html#134">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../../std/std/default/trait.Default.html" title="trait std::std::default::Default">Default</a> <span class="kw">for</span> <a class="struct" href="../imui/struct.Context.html" title="struct imui::imui::ui::Context">Context</a></h3></summary>
+<div class="impl-items">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../std/std/default/trait.Default.html#tymethod.default">default</a>() -&gt; <a class="struct" href="../imui/struct.Context.html" title="struct imui::imui::ui::Context">Context</a></h4><a class="src" href="../src/imui/ui.fr.html#135">source</a></section>
+</div></details>
+</section>
+</main>
+<script data-fero-registry-crate="imui" data-fero-registry-vers="0.1.2" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>
