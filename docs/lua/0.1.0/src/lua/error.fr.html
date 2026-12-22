@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>error.fr - source - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../lua/index.html">lua</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3>Source Files</h3>
+<ul class="block">
+<li><a href="../../src/lua/ast.fr.html">ast.fr</a></li>
+<li><a href="../../src/lua/bytecode.fr.html">bytecode.fr</a></li>
+<li><a href="../../src/lua/compiler.fr.html">compiler.fr</a></li>
+<li><a class="current" href="../../src/lua/error.fr.html">error.fr</a></li>
+<li><a href="../../src/lua/lexer.fr.html">lexer.fr</a></li>
+<li><a href="../../src/lua/lib.fr.html">lib.fr</a></li>
+<li><a href="../../src/lua/parser.fr.html">parser.fr</a></li>
+<li><a href="../../src/lua/pattern.fr.html">pattern.fr</a></li>
+<li><a href="../../src/lua/stdlib/base.fr.html">stdlib/base.fr</a></li>
+<li><a href="../../src/lua/stdlib/coroutine.fr.html">stdlib/coroutine.fr</a></li>
+<li><a href="../../src/lua/stdlib/math.fr.html">stdlib/math.fr</a></li>
+<li><a href="../../src/lua/stdlib/mod.fr.html">stdlib/mod.fr</a></li>
+<li><a href="../../src/lua/stdlib/os_io.fr.html">stdlib/os_io.fr</a></li>
+<li><a href="../../src/lua/stdlib/package.fr.html">stdlib/package.fr</a></li>
+<li><a href="../../src/lua/stdlib/string.fr.html">stdlib/string.fr</a></li>
+<li><a href="../../src/lua/stdlib/table.fr.html">stdlib/table.fr</a></li>
+<li><a href="../../src/lua/stdlib/utf8.fr.html">stdlib/utf8.fr</a></li>
+<li><a href="../../src/lua/value.fr.html">value.fr</a></li>
+<li><a href="../../src/lua/vm.fr.html">vm.fr</a></li>
+</ul>
+</nav>
+<main class="src-main">
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Source lua / error.fr</h1></div>
+<div class="src-view">
+<div class="src-line" id="1"><a class="line-no" href="#1">1</a><span class="line-code"><span class="doccomment">//! Error types and stack trace formatting for the Lua 5.4 VM.</span></span></div>
+<div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"></span></div>
+<div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"><span class="kw">use</span> std::fmt;</span></div>
+<div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code"></span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code"><span class="doccomment">/// Result alias returned by all fallible Lua VM operations.</span></span></div>
+<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code"><span class="kw">pub</span> <span class="kw">type</span> <span class="type">LuaResult</span>&lt;<span class="type">T</span>&gt; = <span class="type">Result</span>&lt;<span class="type">T</span>, <span class="type">LuaError</span>&gt;;</span></div>
+<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code"></span></div>
+<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code"><span class="doccomment">/// Structured error produced during Lua lexing, parsing, compilation, or runtime execution.</span></span></div>
+<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code"><span class="attr">#[derive(Clone, Debug, PartialEq)]</span></span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code"><span class="kw">pub</span> <span class="kw">enum</span> <span class="type">LuaError</span> {</span></div>
+<div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code">    <span class="doccomment">/// Lexical or syntactic error with chunk name, 1-based line number, and diagnostic message.</span></span></div>
+<div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code">    <span class="type">Syntax</span> {</span></div>
+<div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code">        <span class="doccomment">/// Chunk / source name (e.g. `&quot;mod.lua&quot;` or `&quot;[string \&quot;...\&quot;]&quot;`).</span></span></div>
+<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code">        source: <span class="type">String</span>,</span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code">        <span class="doccomment">/// 1-based line number where the syntax error occurred.</span></span></div>
+<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code">        line: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code">        <span class="doccomment">/// Human-readable error description.</span></span></div>
+<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code">        message: <span class="type">String</span>,</span></div>
+<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code">    },</span></div>
+<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code">    <span class="doccomment">/// Runtime error raised by the VM or by Lua's `error()` function.</span></span></div>
+<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code">    <span class="type">Runtime</span> {</span></div>
+<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code">        <span class="doccomment">/// Error message (converted from the thrown Lua value).</span></span></div>
+<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code">        message: <span class="type">String</span>,</span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code">        <span class="doccomment">/// Optional formatted Lua call stack traceback.</span></span></div>
+<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code">        traceback: <span class="type">String</span>,</span></div>
+<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code">    },</span></div>
+<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code">    <span class="doccomment">/// Sandbox instruction budget (`set_instruction_limit`) exceeded.</span></span></div>
+<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code">    <span class="type">InstructionLimit</span> {</span></div>
+<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code">        <span class="doccomment">/// Configured instruction limit.</span></span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code">        limit: <span class="type">u64</span>,</span></div>
+<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code">    },</span></div>
+<div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code">    <span class="doccomment">/// Sandbox heap memory budget (`set_memory_limit`) exceeded.</span></span></div>
+<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code">    <span class="type">MemoryLimit</span> {</span></div>
+<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code">        <span class="doccomment">/// Configured byte limit.</span></span></div>
+<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code">        limit: <span class="type">usize</span>,</span></div>
+<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code">    },</span></div>
+<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code">    <span class="doccomment">/// Host API type mismatch when converting or inspecting Lua values.</span></span></div>
+<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code">    <span class="type">TypeError</span> {</span></div>
+<div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code">        <span class="doccomment">/// Expected Lua type name.</span></span></div>
+<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code">        expected: &amp;<span class="lifetime">'static</span> <span class="type">str</span>,</span></div>
+<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code">        <span class="doccomment">/// Actual Lua type name observed.</span></span></div>
+<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code">        got: &amp;<span class="lifetime">'static</span> <span class="type">str</span>,</span></div>
+<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code">    },</span></div>
+<div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code">    <span class="doccomment">/// I/O error raised when reading or writing files.</span></span></div>
+<div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code">    <span class="type">Io</span>(<span class="type">String</span>),</span></div>
+<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code">}</span></div>
+<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code"></span></div>
+<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code"><span class="kw">impl</span> <span class="type">LuaError</span> {</span></div>
+<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code">    <span class="doccomment">/// Creates a [`LuaError::Syntax`] diagnostic.</span></span></div>
+<div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">syntax</span>(source: &amp;<span class="type">str</span>, line: <span class="type">u32</span>, message: <span class="type">String</span>) -&gt; <span class="type">LuaError</span> {</span></div>
+<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code">        <span class="type">LuaError</span>::<span class="type">Syntax</span> {</span></div>
+<div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code">            source: source.<span class="fn">to_string</span>(),</span></div>
+<div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code">            line,</span></div>
+<div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code">            message,</span></div>
+<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code">        }</span></div>
+<div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code">    }</span></div>
+<div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code"></span></div>
+<div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code">    <span class="doccomment">/// Creates a [`LuaError::Runtime`] without traceback.</span></span></div>
+<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">runtime</span>(message: <span class="type">String</span>) -&gt; <span class="type">LuaError</span> {</span></div>
+<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code">        <span class="type">LuaError</span>::<span class="type">Runtime</span> {</span></div>
+<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code">            message,</span></div>
+<div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code">            traceback: <span class="type">String</span>::<span class="fn">new</span>(),</span></div>
+<div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code">        }</span></div>
+<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code">    }</span></div>
+<div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code"></span></div>
+<div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code">    <span class="doccomment">/// Creates a [`LuaError::Runtime`] with an attached Lua stack traceback.</span></span></div>
+<div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">runtime_with_trace</span>(message: <span class="type">String</span>, traceback: <span class="type">String</span>) -&gt; <span class="type">LuaError</span> {</span></div>
+<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code">        <span class="type">LuaError</span>::<span class="type">Runtime</span> { message, traceback }</span></div>
+<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code">    }</span></div>
+<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code"></span></div>
+<div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code">    <span class="doccomment">/// Creates a [`LuaError::TypeError`].</span></span></div>
+<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">type_error</span>(expected: &amp;<span class="lifetime">'static</span> <span class="type">str</span>, got: &amp;<span class="lifetime">'static</span> <span class="type">str</span>) -&gt; <span class="type">LuaError</span> {</span></div>
+<div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code">        <span class="type">LuaError</span>::<span class="type">TypeError</span> { expected, got }</span></div>
+<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code">    }</span></div>
+<div class="src-line" id="75"><a class="line-no" href="#75">75</a><span class="line-code"></span></div>
+<div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code">    <span class="doccomment">/// Returns the primary message text of this error (useful for `pcall` / `xpcall` handlers).</span></span></div>
+<div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">message_text</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">String</span> {</span></div>
+<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code">        <span class="kw-2">match</span> <span class="kw">self</span> {</span></div>
+<div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code">            <span class="type">LuaError</span>::<span class="type">Syntax</span> {</span></div>
+<div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code">                source,</span></div>
+<div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code">                line,</span></div>
+<div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code">                message,</span></div>
+<div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code">            } =&gt; <span class="macro">format!</span>(<span class="string">&quot;{}:{}: {}&quot;</span>, source, line, message),</span></div>
+<div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code">            <span class="type">LuaError</span>::<span class="type">Runtime</span> { message, .. } =&gt; message.<span class="fn">clone</span>(),</span></div>
+<div class="src-line" id="85"><a class="line-no" href="#85">85</a><span class="line-code">            <span class="type">LuaError</span>::<span class="type">InstructionLimit</span> { limit } =&gt; {</span></div>
+<div class="src-line" id="86"><a class="line-no" href="#86">86</a><span class="line-code">                <span class="macro">format!</span>(<span class="string">&quot;instruction limit exceeded ({} steps)&quot;</span>, limit)</span></div>
+<div class="src-line" id="87"><a class="line-no" href="#87">87</a><span class="line-code">            }</span></div>
+<div class="src-line" id="88"><a class="line-no" href="#88">88</a><span class="line-code">            <span class="type">LuaError</span>::<span class="type">MemoryLimit</span> { limit } =&gt; <span class="macro">format!</span>(<span class="string">&quot;memory limit exceeded ({} bytes)&quot;</span>, limit),</span></div>
+<div class="src-line" id="89"><a class="line-no" href="#89">89</a><span class="line-code">            <span class="type">LuaError</span>::<span class="type">TypeError</span> { expected, got } =&gt; <span class="macro">format!</span>(<span class="string">&quot;expected {}, got {}&quot;</span>, expected, got),</span></div>
+<div class="src-line" id="90"><a class="line-no" href="#90">90</a><span class="line-code">            <span class="type">LuaError</span>::<span class="type">Io</span>(m) =&gt; m.<span class="fn">clone</span>(),</span></div>
+<div class="src-line" id="91"><a class="line-no" href="#91">91</a><span class="line-code">        }</span></div>
+<div class="src-line" id="92"><a class="line-no" href="#92">92</a><span class="line-code">    }</span></div>
+<div class="src-line" id="93"><a class="line-no" href="#93">93</a><span class="line-code">}</span></div>
+<div class="src-line" id="94"><a class="line-no" href="#94">94</a><span class="line-code"></span></div>
+<div class="src-line" id="95"><a class="line-no" href="#95">95</a><span class="line-code"><span class="kw">impl</span> fmt::<span class="type">Display</span> <span class="kw-2">for</span> <span class="type">LuaError</span> {</span></div>
+<div class="src-line" id="96"><a class="line-no" href="#96">96</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>&lt;<span class="lifetime">'_</span>&gt;) -&gt; fmt::<span class="type">Result</span> {</span></div>
+<div class="src-line" id="97"><a class="line-no" href="#97">97</a><span class="line-code">        <span class="kw-2">match</span> <span class="kw">self</span> {</span></div>
+<div class="src-line" id="98"><a class="line-no" href="#98">98</a><span class="line-code">            <span class="type">LuaError</span>::<span class="type">Syntax</span> {</span></div>
+<div class="src-line" id="99"><a class="line-no" href="#99">99</a><span class="line-code">                source,</span></div>
+<div class="src-line" id="100"><a class="line-no" href="#100">100</a><span class="line-code">                line,</span></div>
+<div class="src-line" id="101"><a class="line-no" href="#101">101</a><span class="line-code">                message,</span></div>
+<div class="src-line" id="102"><a class="line-no" href="#102">102</a><span class="line-code">            } =&gt; <span class="macro">write!</span>(f, <span class="string">&quot;{}:{}: {}&quot;</span>, source, line, message),</span></div>
+<div class="src-line" id="103"><a class="line-no" href="#103">103</a><span class="line-code">            <span class="type">LuaError</span>::<span class="type">Runtime</span> { message, traceback } =&gt; {</span></div>
+<div class="src-line" id="104"><a class="line-no" href="#104">104</a><span class="line-code">                <span class="kw-2">if</span> traceback.<span class="fn">is_empty</span>() {</span></div>
+<div class="src-line" id="105"><a class="line-no" href="#105">105</a><span class="line-code">                    <span class="macro">write!</span>(f, <span class="string">&quot;{}&quot;</span>, message)</span></div>
+<div class="src-line" id="106"><a class="line-no" href="#106">106</a><span class="line-code">                } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="107"><a class="line-no" href="#107">107</a><span class="line-code">                    <span class="macro">write!</span>(f, <span class="string">&quot;{}</span><span class="escape">\n</span><span class="string">{}&quot;</span>, message, traceback)</span></div>
+<div class="src-line" id="108"><a class="line-no" href="#108">108</a><span class="line-code">                }</span></div>
+<div class="src-line" id="109"><a class="line-no" href="#109">109</a><span class="line-code">            }</span></div>
+<div class="src-line" id="110"><a class="line-no" href="#110">110</a><span class="line-code">            <span class="type">LuaError</span>::<span class="type">InstructionLimit</span> { limit } =&gt; {</span></div>
+<div class="src-line" id="111"><a class="line-no" href="#111">111</a><span class="line-code">                <span class="macro">write!</span>(f, <span class="string">&quot;lua sandbox error: instruction limit ({}) exceeded&quot;</span>, limit)</span></div>
+<div class="src-line" id="112"><a class="line-no" href="#112">112</a><span class="line-code">            }</span></div>
+<div class="src-line" id="113"><a class="line-no" href="#113">113</a><span class="line-code">            <span class="type">LuaError</span>::<span class="type">MemoryLimit</span> { limit } =&gt; {</span></div>
+<div class="src-line" id="114"><a class="line-no" href="#114">114</a><span class="line-code">                <span class="macro">write!</span>(f, <span class="string">&quot;lua sandbox error: memory limit ({} bytes) exceeded&quot;</span>, limit)</span></div>
+<div class="src-line" id="115"><a class="line-no" href="#115">115</a><span class="line-code">            }</span></div>
+<div class="src-line" id="116"><a class="line-no" href="#116">116</a><span class="line-code">            <span class="type">LuaError</span>::<span class="type">TypeError</span> { expected, got } =&gt; {</span></div>
+<div class="src-line" id="117"><a class="line-no" href="#117">117</a><span class="line-code">                <span class="macro">write!</span>(f, <span class="string">&quot;lua type error: expected {}, got {}&quot;</span>, expected, got)</span></div>
+<div class="src-line" id="118"><a class="line-no" href="#118">118</a><span class="line-code">            }</span></div>
+<div class="src-line" id="119"><a class="line-no" href="#119">119</a><span class="line-code">            <span class="type">LuaError</span>::<span class="type">Io</span>(m) =&gt; <span class="macro">write!</span>(f, <span class="string">&quot;lua io error: {}&quot;</span>, m),</span></div>
+<div class="src-line" id="120"><a class="line-no" href="#120">120</a><span class="line-code">        }</span></div>
+<div class="src-line" id="121"><a class="line-no" href="#121">121</a><span class="line-code">    }</span></div>
+<div class="src-line" id="122"><a class="line-no" href="#122">122</a><span class="line-code">}</span></div>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="lua" data-fero-registry-vers="0.1.0" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>
