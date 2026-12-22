@@ -51,14 +51,14 @@
 <div class="search"><input id="search" type="search" placeholder="Search crates by name, keyword, or description (press '/' or 's')..." autocomplete="off"></div>
 <div id="results" hidden></div>
 <div id="content">
-<h1 class="title">Crate <span class="mod">gpu</span> <span class="ver">0.3.1</span></h1>
+<h1 class="title">Crate <span class="mod">gpu</span> <span class="ver">0.3.2</span></h1>
 <p class="docblock">Cross-platform safe GPU compute and rendering library for Fero (Metal, Direct3D 12, Vulkan, WebGPU)</p>
 <h2 class="section">Install</h2>
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">gpu</span> = <span class="string">&quot;0.3.1&quot;</span></code></pre>
+<span class="prop">gpu</span> = <span class="string">&quot;0.3.2&quot;</span></code></pre>
 <h2 class="section">Links &amp; Metadata</h2>
 <dl class="items">
-<dt>Documentation</dt><dd><a href="../../docs/gpu/0.3.1/gpu/index.html">docs/gpu/0.3.1</a></dd>
+<dt>Documentation</dt><dd><a href="../../docs/gpu/0.3.2/gpu/index.html">docs/gpu/0.3.2</a></dd>
 <dt>Repository</dt><dd><a href="https://github.com/fero-crates/gpu">https://github.com/fero-crates/gpu</a></dd>
 <dt>License</dt><dd><code>MIT</code></dd>
 <dt>Categories</dt><dd><a class="tag cat" href="../../categories/graphics/index.html">graphics</a> <a class="tag cat" href="../../categories/game-development/index.html">game-development</a></dd>
@@ -114,16 +114,21 @@
 <p>Headless offscreen snapshot mode (renders to a 1280×800 PPM image without opening a window):</p>
 <pre class="lang-sh"><code>fero run --example singularity -- --snapshot frame.ppm <span class="number">180</span> <span class="number">0</span></code></pre>
 <h4 id="misty-dawn-forest-forest"><a class="anchor" href="#misty-dawn-forest-forest">§</a>Misty Dawn Forest (<code>forest</code>)</h4>
-<p>A 3D scene: a pine forest at daybreak with thick ground fog, a low sun and crepuscular light
-shafts (the Tyndall effect) breaking through the canopy, plus sunlit dust motes drifting in the
-beams. It exercises the 3D side of the API: instanced trunks and alpha-tested foliage cards
-from vertex/index buffers with instance data in storage buffers, a heightfield ground, a sun
-shadow map rendered to an <code>R32Float</code> target and read with <code>textureLoad</code>, a depth buffer, a
-compute pass for the dust, additive blending, and a per-pixel volumetric fog march that tests
-the shadow map at every step.</p>
+<p>A 3D scene: a beech and oak forest at daybreak with thick ground fog, a low sun and
+crepuscular light shafts (the Tyndall effect) breaking through the canopy, plus sunlit dust
+motes drifting in the beams. It exercises the 3D side of the API: trunks and branches from one
+instanced cylinder that the vertex shader bends and flares into roots, canopies of tens of
+thousands of leaf sprigs and a field of grass blades generated in the vertex shader from
+storage buffers, triangle-strip ferns, a detailed forest path (soil, pebbles, roots, leaves), a
+sun shadow map in an <code>R32Float</code> target, a 4x MSAA HDR pass with two colour targets resolved at
+the end of the pass and alpha-to-coverage for the leaf cut-outs, a half-resolution volumetric
+fog pass that marches the shadow map and is upsampled depth-aware in a final composite pass
+(ACES tone mapping), and a compute pass for the dust.</p>
 <pre class="lang-sh"><code>fero run --example forest</code></pre>
-<p>Drag the mouse to look around, <code>W</code>/<code>S</code>/<code>A</code>/<code>D</code> to walk, <code>F</code> cycles the fog density, <code>Space</code>
-pauses time. <code>fero run --example forest -- --snapshot forest.ppm 60</code> renders offscreen.</p>
+<p>FPS-style controls: the mouse looks around (the cursor is captured; <code>Esc</code> releases it, a click
+captures it again), <code>W</code>/<code>S</code>/<code>A</code>/<code>D</code> to walk, <code>F</code> cycles the fog density, <code>Space</code> pauses
+time. <code>--no-vsync</code> shows the uncapped frame rate in the title bar, and
+<code>fero run --example forest -- --snapshot forest.ppm 60</code> renders offscreen.</p>
 <h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
 <p>All backends and the WGSL compiler are enabled by default (<code>default = [&quot;wgsl&quot;, &quot;vulkan&quot;, &quot;dx12&quot;, &quot;metal&quot;, &quot;webgpu&quot;]</code>). Disable <code>wgsl</code> when shipping precompiled native shaders, or select a single backend on Windows (<code>dx12</code> vs <code>vulkan</code>).</p>
 <h3 id="debugging"><a class="anchor" href="#debugging">§</a>Debugging</h3>
@@ -142,12 +147,20 @@ if nothing shows up, export <code>MTL_DEBUG_LAYER=1</code> in the shell before l
 <li><strong>WebGPU</strong>: nothing to enable; the browser reports validation errors in its console.</li>
 </ul>
 <p>Validation adds CPU overhead to every call: use it while developing, not in release builds.</p>
+<p>On Windows the crate picks Direct3D 12 first and falls back to Vulkan. Set
+<code>FERO_GPU_BACKEND=vulkan</code> to try Vulkan first instead, which is handy for checking a shader
+against both backends on one machine:</p>
+<pre class="lang-sh"><code>FERO_GPU_BACKEND=vulkan FERO_GPU_DEBUG=<span class="number">1</span> fero run --example forest</code></pre>
+<p>With <code>FERO_GPU_DEBUG=1</code> the Vulkan backend also writes every SPIR-V module it creates to the
+system temp directory as <code>fero_gpu_shader_&lt;n&gt;.spv</code>, ready for <code>spirv-val</code> / <code>spirv-dis</code> from
+the Vulkan SDK.</p>
 <h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
 <p>MIT</p>
 </div>
 <h2 class="section">Versions</h2>
 <table class="versions">
 <tr><th>Version</th><th>Docs</th><th>Archive</th><th>Published</th></tr>
+<tr><td><code>0.3.2</code></td><td><a href="../../docs/gpu/0.3.2/gpu/index.html">Docs</a></td><td><a href="https://github.com/fero-lang/registry/releases/download/gpu-0.3.2/gpu-0.3.2.zip">.zip</a></td><td><time datetime="2026-12-22T10:08:48Z" title="2026-12-22T10:08:48Z">2026-12-22 10:08 UTC</time></td></tr>
 <tr><td><code>0.3.1</code></td><td><a href="../../docs/gpu/0.3.1/gpu/index.html">Docs</a></td><td><a href="https://github.com/fero-lang/registry/releases/download/gpu-0.3.1/gpu-0.3.1.zip">.zip</a></td><td><time datetime="2026-12-22T07:56:03Z" title="2026-12-22T07:56:03Z">2026-12-22 07:56 UTC</time></td></tr>
 <tr><td><code>0.3.0</code></td><td><a href="../../docs/gpu/0.3.0/gpu/index.html">Docs</a></td><td><a href="https://github.com/fero-lang/registry/releases/download/gpu-0.3.0/gpu-0.3.0.zip">.zip</a></td><td><time datetime="2026-12-22T06:46:43Z" title="2026-12-22T06:46:43Z">2026-12-22 06:46 UTC</time></td></tr>
 <tr><td><code>0.2.3</code></td><td><a href="../../docs/gpu/0.2.3/gpu/index.html">Docs</a></td><td><a href="https://github.com/fero-lang/registry/releases/download/gpu-0.2.3/gpu-0.2.3.zip">.zip</a></td><td><time datetime="2026-12-22T02:50:36Z" title="2026-12-22T02:50:36Z">2026-12-22 02:50 UTC</time></td></tr>
