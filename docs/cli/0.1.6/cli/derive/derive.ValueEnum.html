@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ValueEnum in cli::derive - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../cli/index.html">cli</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3><a href="../../cli/derive/index.html">In cli::derive</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Derive Macro <a href="../../cli/index.html">cli</a>::<a href="../../cli/derive/index.html">derive</a>::<span class="derive">ValueEnum</span></h1><a class="src" href="../../src/cli/derive.fr.html#989">source</a></div>
+<pre class="fero item-decl"><code><span class="attr">#[derive(<span class="macro">ValueEnum</span>)]</span></code></pre>
+<div class="docblock"><p>Derives <a href="../../cli/trait.ValueEnum.html"><code>ValueEnum</code></a>, <code>FromStr</code> and <code>Display</code> for an
+enum of unit variants.</p>
+<p>Each variant's name is its own in kebab-case, or
+<code>#[value(name = &quot;...&quot;)]</code>; <code>FromStr</code> accepts exactly those names, and
+<code>Display</code> writes them.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">CommandFactory</span>, <span class="type">Parser</span>, <span class="type">ValueEnum</span>};
+
+<span class="attr">#[derive(ValueEnum, Clone, Debug, PartialEq)]</span>
+<span class="kw">enum</span> <span class="type">Level</span> {
+    <span class="type">Low</span>,
+    <span class="type">High</span>,
+    <span class="attr">#[value(name = &quot;max&quot;)]</span>
+    <span class="type">Maximum</span>,
+}
+
+<span class="attr">#[derive(Parser)]</span>
+<span class="attr">#[command(name = &quot;fan&quot;)]</span>
+<span class="kw">struct</span> <span class="type">Cli</span> {
+    <span class="attr">#[arg(value_enum)]</span>
+    level: <span class="type">Level</span>,
+}
+
+<span class="macro">assert_eq!</span>(<span class="type">Cli</span>::<span class="fn">parse_from</span>([<span class="string">&quot;fan&quot;</span>, <span class="string">&quot;max&quot;</span>]).level, <span class="type">Level</span>::<span class="type">Maximum</span>);
+<span class="macro">assert_eq!</span>(<span class="type">Level</span>::<span class="fn">value_names</span>(), <span class="macro">vec!</span>[<span class="string">&quot;low&quot;</span>, <span class="string">&quot;high&quot;</span>, <span class="string">&quot;max&quot;</span>]);
+<span class="macro">assert_eq!</span>(<span class="type">Level</span>::<span class="type">High</span>.<span class="fn">to_string</span>(), <span class="string">&quot;high&quot;</span>);
+<span class="macro">assert_eq!</span>(<span class="string">&quot;low&quot;</span>.parse::&lt;<span class="type">Level</span>&gt;(), <span class="type">Ok</span>(<span class="type">Level</span>::<span class="type">Low</span>));
+<span class="macro">assert!</span>(<span class="type">Cli</span>::<span class="fn">command</span>()
+        .<span class="fn">render_help</span>()
+        .<span class="fn">contains</span>(<span class="string">&quot;[possible values: low, high, max]&quot;</span>));</code></pre>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="cli" data-fero-registry-vers="0.1.6" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoundStream in audio - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../audio/index.html">audio</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3><a href="#implementations">Methods</a></h3>
+<ul class="block"><li><a href="#method.channel_layout" title="channel_layout">channel_layout</a></li><li><a href="#method.channels" title="channels">channels</a></li><li><a href="#method.duration_secs" title="duration_secs">duration_secs</a></li><li><a href="#method.from_bytes" title="from_bytes">from_bytes</a></li><li><a href="#method.from_file" title="from_file">from_file</a></li><li><a href="#method.from_flac_bytes" title="from_flac_bytes">from_flac_bytes</a></li><li><a href="#method.from_flac_file" title="from_flac_file">from_flac_file</a></li><li><a href="#method.from_qoa_bytes" title="from_qoa_bytes">from_qoa_bytes</a></li><li><a href="#method.from_qoa_file" title="from_qoa_file">from_qoa_file</a></li><li><a href="#method.from_sound_data" title="from_sound_data">from_sound_data</a></li><li><a href="#method.from_wav_bytes" title="from_wav_bytes">from_wav_bytes</a></li><li><a href="#method.from_wav_file" title="from_wav_file">from_wav_file</a></li><li><a href="#method.read_frames" title="read_frames">read_frames</a></li><li><a href="#method.rewind" title="rewind">rewind</a></li><li><a href="#method.sample_rate" title="sample_rate">sample_rate</a></li><li><a href="#method.seek_frame" title="seek_frame">seek_frame</a></li><li><a href="#method.total_frames" title="total_frames">total_frames</a></li></ul>
+<h3><a href="../audio/index.html">In audio</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Struct <a href="../audio/index.html">audio</a>::<span class="struct">SoundStream</span></h1><a class="src" href="../src/audio/stream.fr.html#833">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">struct</span> <span class="struct">SoundStream</span> {
+    <span class="comment">/* private fields */</span>
+}</code></pre>
+<div class="docblock"><p>Incremental, low-memory audio stream decoded on demand (WAV, QOA, or FLAC).</p>
+<p>Unlike <a href="../audio/struct.SoundData.html"><code>SoundData</code></a>, which decodes an entire audio file into RAM up front,
+<code>SoundStream</code> keeps only a small rolling frame buffer (a few kilobytes) in memory,
+making it ideal for long background music (BGM) and ambient tracks.</p>
+<h2 id="example"><a class="anchor" href="#example">§</a>Example</h2>
+<pre class="fero"><code><span class="kw">use</span> audio::{<span class="type">Mixer</span>, <span class="type">PlayOptions</span>, <span class="type">SoundData</span>, <span class="type">SoundStream</span>, codec::wav::encode_wav_pcm16};
+
+<span class="kw">let</span> clip = <span class="type">SoundData</span>::<span class="fn">new</span>(<span class="macro">vec!</span>[<span class="number">0.4</span>; <span class="number">960</span>], <span class="number">48_000</span>, <span class="number">2</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> wav_bytes = <span class="fn">encode_wav_pcm16</span>(&amp;clip);
+<span class="kw">let</span> stream = <span class="type">SoundStream</span>::<span class="fn">from_bytes</span>(wav_bytes).<span class="fn">unwrap</span>();
+
+<span class="kw">let</span> <span class="kw">mut</span> mixer = <span class="type">Mixer</span>::<span class="fn">new</span>(<span class="number">48_000</span>);
+mixer.<span class="fn">play_stream_with</span>(stream, <span class="type">PlayOptions</span>::<span class="fn">music</span>());
+<span class="kw">let</span> <span class="kw">mut</span> out = <span class="macro">vec!</span>[<span class="number">0.0f32</span>; <span class="number">256</span>];
+mixer.<span class="fn">render</span>(&amp;<span class="kw">mut</span> out);
+<span class="macro">assert!</span>(out[<span class="number">0</span>] &gt; <span class="number">0.2</span>);</code></pre>
+</div>
+<h2 id="implementations" class="section">Implementations</h2>
+<details class="impl" open><summary><a class="src" href="../src/audio/stream.fr.html#837">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../audio/struct.SoundStream.html" title="struct audio::audio::stream::SoundStream">SoundStream</a></h3></summary>
+<div class="impl-items">
+<section id="method.from_file" class="method"><a href="#method.from_file" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.from_file">from_file</a>&lt;P: <a class="trait" href="../../../std/std/convert/trait.AsRef.html" title="trait std::std::convert::AsRef">AsRef</a>&lt;<a class="struct" href="../../../std/std/path/struct.Path.html" title="struct std::std::path::Path">Path</a>&gt;&gt;(path: P) -&gt; <a class="type" href="../audio/type.AudioResult.html" title="type audio::audio::error::AudioResult">AudioResult</a>&lt;<a class="struct" href="../audio/struct.SoundStream.html" title="struct audio::audio::stream::SoundStream">SoundStream</a>&gt;</h4><a class="src" href="../src/audio/stream.fr.html#839">source</a></section>
+<div class="docblock"><p>Opens an audio file on disk and auto-detects WAV, QOA, or FLAC for streaming playback.</p>
+</div>
+<section id="method.from_bytes" class="method"><a href="#method.from_bytes" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.from_bytes">from_bytes</a>(bytes: <a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<span class="primitive">u8</span>&gt;) -&gt; <a class="type" href="../audio/type.AudioResult.html" title="type audio::audio::error::AudioResult">AudioResult</a>&lt;<a class="struct" href="../audio/struct.SoundStream.html" title="struct audio::audio::stream::SoundStream">SoundStream</a>&gt;</h4><a class="src" href="../src/audio/stream.fr.html#846">source</a></section>
+<div class="docblock"><p>Creates a streaming decoder over owned compressed audio bytes (WAV, QOA, or FLAC)
+without expanding the entire track to <code>f32</code>.</p>
+</div>
+<section id="method.from_wav_file" class="method"><a href="#method.from_wav_file" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.from_wav_file">from_wav_file</a>&lt;P: <a class="trait" href="../../../std/std/convert/trait.AsRef.html" title="trait std::std::convert::AsRef">AsRef</a>&lt;<a class="struct" href="../../../std/std/path/struct.Path.html" title="struct std::std::path::Path">Path</a>&gt;&gt;(path: P) -&gt; <a class="type" href="../audio/type.AudioResult.html" title="type audio::audio::error::AudioResult">AudioResult</a>&lt;<a class="struct" href="../audio/struct.SoundStream.html" title="struct audio::audio::stream::SoundStream">SoundStream</a>&gt; <span class="cfg-badge">wav</span></h4><a class="src" href="../src/audio/stream.fr.html#853">source</a></section>
+<div class="docblock"><p>Opens a RIFF/WAVE file on disk for chunked streaming playback.</p>
+</div>
+<section id="method.from_wav_bytes" class="method"><a href="#method.from_wav_bytes" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.from_wav_bytes">from_wav_bytes</a>(bytes: <a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<span class="primitive">u8</span>&gt;) -&gt; <a class="type" href="../audio/type.AudioResult.html" title="type audio::audio::error::AudioResult">AudioResult</a>&lt;<a class="struct" href="../audio/struct.SoundStream.html" title="struct audio::audio::stream::SoundStream">SoundStream</a>&gt; <span class="cfg-badge">wav</span></h4><a class="src" href="../src/audio/stream.fr.html#862">source</a></section>
+<div class="docblock"><p>Creates a chunked WAV stream from owned RIFF/WAVE bytes.</p>
+</div>
+<section id="method.from_qoa_file" class="method"><a href="#method.from_qoa_file" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.from_qoa_file">from_qoa_file</a>&lt;P: <a class="trait" href="../../../std/std/convert/trait.AsRef.html" title="trait std::std::convert::AsRef">AsRef</a>&lt;<a class="struct" href="../../../std/std/path/struct.Path.html" title="struct std::std::path::Path">Path</a>&gt;&gt;(path: P) -&gt; <a class="type" href="../audio/type.AudioResult.html" title="type audio::audio::error::AudioResult">AudioResult</a>&lt;<a class="struct" href="../audio/struct.SoundStream.html" title="struct audio::audio::stream::SoundStream">SoundStream</a>&gt; <span class="cfg-badge">qoa</span></h4><a class="src" href="../src/audio/stream.fr.html#871">source</a></section>
+<div class="docblock"><p>Opens a QOA file on disk for frame-by-frame streaming playback.</p>
+</div>
+<section id="method.from_qoa_bytes" class="method"><a href="#method.from_qoa_bytes" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.from_qoa_bytes">from_qoa_bytes</a>(bytes: <a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<span class="primitive">u8</span>&gt;) -&gt; <a class="type" href="../audio/type.AudioResult.html" title="type audio::audio::error::AudioResult">AudioResult</a>&lt;<a class="struct" href="../audio/struct.SoundStream.html" title="struct audio::audio::stream::SoundStream">SoundStream</a>&gt; <span class="cfg-badge">qoa</span></h4><a class="src" href="../src/audio/stream.fr.html#880">source</a></section>
+<div class="docblock"><p>Creates a frame-by-frame QOA stream from owned QOA bytes.</p>
+</div>
+<section id="method.from_flac_file" class="method"><a href="#method.from_flac_file" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.from_flac_file">from_flac_file</a>&lt;P: <a class="trait" href="../../../std/std/convert/trait.AsRef.html" title="trait std::std::convert::AsRef">AsRef</a>&lt;<a class="struct" href="../../../std/std/path/struct.Path.html" title="struct std::std::path::Path">Path</a>&gt;&gt;(path: P) -&gt; <a class="type" href="../audio/type.AudioResult.html" title="type audio::audio::error::AudioResult">AudioResult</a>&lt;<a class="struct" href="../audio/struct.SoundStream.html" title="struct audio::audio::stream::SoundStream">SoundStream</a>&gt; <span class="cfg-badge">flac</span></h4><a class="src" href="../src/audio/stream.fr.html#889">source</a></section>
+<div class="docblock"><p>Opens a lossless FLAC file on disk for frame-by-frame streaming playback.</p>
+</div>
+<section id="method.from_flac_bytes" class="method"><a href="#method.from_flac_bytes" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.from_flac_bytes">from_flac_bytes</a>(bytes: <a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<span class="primitive">u8</span>&gt;) -&gt; <a class="type" href="../audio/type.AudioResult.html" title="type audio::audio::error::AudioResult">AudioResult</a>&lt;<a class="struct" href="../audio/struct.SoundStream.html" title="struct audio::audio::stream::SoundStream">SoundStream</a>&gt; <span class="cfg-badge">flac</span></h4><a class="src" href="../src/audio/stream.fr.html#898">source</a></section>
+<div class="docblock"><p>Creates a frame-by-frame FLAC stream from owned FLAC bytes.</p>
+</div>
+<section id="method.from_sound_data" class="method"><a href="#method.from_sound_data" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.from_sound_data">from_sound_data</a>(sound: <a class="struct" href="../audio/struct.SoundData.html" title="struct audio::audio::sound::SoundData">SoundData</a>) -&gt; <a class="struct" href="../audio/struct.SoundStream.html" title="struct audio::audio::stream::SoundStream">SoundStream</a></h4><a class="src" href="../src/audio/stream.fr.html#906">source</a></section>
+<div class="docblock"><p>Wraps an already-decoded <a href="../audio/struct.SoundData.html"><code>SoundData</code></a> clip as a <a href="../audio/struct.SoundStream.html"><code>SoundStream</code></a>.</p>
+</div>
+<section id="method.sample_rate" class="method"><a href="#method.sample_rate" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.sample_rate">sample_rate</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u32</span></h4><a class="src" href="../src/audio/stream.fr.html#936">source</a></section>
+<div class="docblock"><p>Returns the stream's native sample rate in Hz.</p>
+</div>
+<section id="method.channels" class="method"><a href="#method.channels" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.channels">channels</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u16</span></h4><a class="src" href="../src/audio/stream.fr.html#941">source</a></section>
+<div class="docblock"><p>Returns the number of interleaved audio channels.</p>
+</div>
+<section id="method.channel_layout" class="method"><a href="#method.channel_layout" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.channel_layout">channel_layout</a>(&amp;<span class="kw">self</span>) -&gt; <a class="enum" href="../audio/enum.ChannelLayout.html" title="enum audio::audio::sound::ChannelLayout">ChannelLayout</a></h4><a class="src" href="../src/audio/stream.fr.html#946">source</a></section>
+<div class="docblock"><p>Returns the stream's <a href="../audio/enum.ChannelLayout.html"><code>ChannelLayout</code></a>.</p>
+</div>
+<section id="method.total_frames" class="method"><a href="#method.total_frames" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.total_frames">total_frames</a>(&amp;<span class="kw">self</span>) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<span class="primitive">u64</span>&gt;</h4><a class="src" href="../src/audio/stream.fr.html#955">source</a></section>
+<div class="docblock"><p>Returns the total frame count if declared by the container header.</p>
+</div>
+<section id="method.duration_secs" class="method"><a href="#method.duration_secs" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.duration_secs">duration_secs</a>(&amp;<span class="kw">self</span>) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<span class="primitive">f64</span>&gt;</h4><a class="src" href="../src/audio/stream.fr.html#960">source</a></section>
+<div class="docblock"><p>Returns the total playback duration in seconds if known from the header.</p>
+</div>
+<section id="method.seek_frame" class="method"><a href="#method.seek_frame" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.seek_frame">seek_frame</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, frame: <span class="primitive">u64</span>) -&gt; <a class="type" href="../audio/type.AudioResult.html" title="type audio::audio::error::AudioResult">AudioResult</a>&lt;()&gt;</h4><a class="src" href="../src/audio/stream.fr.html#966">source</a></section>
+<div class="docblock"><p>Seeks the stream to an exact multi-channel frame index.</p>
+</div>
+<section id="method.rewind" class="method"><a href="#method.rewind" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.rewind">rewind</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="type" href="../audio/type.AudioResult.html" title="type audio::audio::error::AudioResult">AudioResult</a>&lt;()&gt;</h4><a class="src" href="../src/audio/stream.fr.html#971">source</a></section>
+<div class="docblock"><p>Rewinds the stream back to frame 0 (convenience wrapper around <a href="../audio/struct.SoundStream.html#method.seek_frame"><code>SoundStream::seek_frame</code></a>).</p>
+</div>
+<section id="method.read_frames" class="method"><a href="#method.read_frames" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.read_frames">read_frames</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, out: &amp;mut [<span class="primitive">f32</span>]) -&gt; <span class="primitive">usize</span></h4><a class="src" href="../src/audio/stream.fr.html#977">source</a></section>
+<div class="docblock"><p>Decodes the next batch of interleaved <code>f32</code> frames into <code>out</code> and returns the
+number of multi-channel frames written (<code>0</code> indicates end-of-stream).</p>
+</div>
+</div></details>
+</section>
+</main>
+<script data-fero-registry-crate="audio" data-fero-registry-vers="0.1.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

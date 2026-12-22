@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ValueEnum in cli - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../cli/index.html">cli</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3><a href="#required-methods">Required Methods</a></h3>
+<ul class="block"><li><a href="#tymethod.value_names" title="value_names">value_names</a></li></ul>
+<h3><a href="../cli/index.html">In cli</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Trait <a href="../cli/index.html">cli</a>::<span class="trait">ValueEnum</span></h1><a class="src" href="../src/cli/lib.fr.html#3542">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">trait</span> <span class="trait">ValueEnum</span> {
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.value_names">value_names</a>() -&gt; <a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;&amp;'static <span class="primitive">str</span>&gt;;
+}</code></pre>
+<div class="docblock"><p>An enum whose values are given by name on the command line.</p>
+<p><code>#[derive(ValueEnum)]</code> implements it on an enum of unit variants, named
+in kebab-case (<code>SlowAndSafe</code> is <code>slow-and-safe</code>) or by
+<code>#[value(name = &quot;...&quot;)]</code>. The derive also implements <a href="../../../std/std/str/trait.FromStr.html"><code>FromStr</code></a> and
+<a href="../../../std/std/fmt/trait.Display.html"><code>Display</code></a> with those names. With <code>#[arg(value_enum)]</code> on a field of
+the type, the names are the argument's possible values.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Parser</span>, <span class="type">ValueEnum</span>};
+
+<span class="attr">#[derive(ValueEnum, Clone, Debug, PartialEq)]</span>
+<span class="kw">enum</span> <span class="type">Mode</span> {
+    <span class="type">Fast</span>,
+    <span class="type">SlowAndSafe</span>,
+    <span class="attr">#[value(name = &quot;x&quot;)]</span>
+    <span class="type">Other</span>,
+}
+
+<span class="attr">#[derive(Parser)]</span>
+<span class="attr">#[command(name = &quot;prog&quot;)]</span>
+<span class="kw">struct</span> <span class="type">Cli</span> {
+    <span class="attr">#[arg(long, value_enum, default_value = &quot;fast&quot;)]</span>
+    mode: <span class="type">Mode</span>,
+}
+
+<span class="macro">assert_eq!</span>(<span class="type">Cli</span>::<span class="fn">parse_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--mode&quot;</span>, <span class="string">&quot;slow-and-safe&quot;</span>]).mode, <span class="type">Mode</span>::<span class="type">SlowAndSafe</span>);
+<span class="macro">assert_eq!</span>(<span class="type">Cli</span>::<span class="fn">parse_from</span>([<span class="string">&quot;prog&quot;</span>]).mode, <span class="type">Mode</span>::<span class="type">Fast</span>);
+<span class="macro">assert!</span>(<span class="type">Cli</span>::<span class="fn">try_parse_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--mode&quot;</span>, <span class="string">&quot;medium&quot;</span>]).<span class="fn">is_err</span>());
+
+<span class="macro">assert_eq!</span>(<span class="string">&quot;x&quot;</span>.parse::&lt;<span class="type">Mode</span>&gt;(), <span class="type">Ok</span>(<span class="type">Mode</span>::<span class="type">Other</span>));
+<span class="macro">assert_eq!</span>(<span class="type">Mode</span>::<span class="type">SlowAndSafe</span>.<span class="fn">to_string</span>(), <span class="string">&quot;slow-and-safe&quot;</span>);</code></pre>
+</div>
+<h2 id="required-methods" class="section">Required Methods</h2>
+<div class="methods">
+<section id="tymethod.value_names" class="method"><a href="#tymethod.value_names" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.value_names">value_names</a>() -&gt; <a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;&amp;'static <span class="primitive">str</span>&gt;</h4><a class="src" href="../src/cli/lib.fr.html#3559">source</a></section>
+<div class="docblock"><p>Returns the names of the values, as written on the command line.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">ValueEnum</span>;
+
+<span class="attr">#[derive(ValueEnum, Clone, Debug)]</span>
+<span class="kw">enum</span> <span class="type">Color</span> {
+    <span class="type">Auto</span>,
+    <span class="type">Always</span>,
+    <span class="type">Never</span>,
+}
+
+<span class="macro">assert_eq!</span>(<span class="type">Color</span>::<span class="fn">value_names</span>(), <span class="macro">vec!</span>[<span class="string">&quot;auto&quot;</span>, <span class="string">&quot;always&quot;</span>, <span class="string">&quot;never&quot;</span>]);</code></pre>
+</div>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="cli" data-fero-registry-vers="0.1.6" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>
