@@ -1,0 +1,90 @@
+# canvas
+
+Cross-platform, GPU-accelerated 2D vector graphics, charts, and HUD drawing library for Fero — inspired by HTML5 Canvas 2D and built natively on [`gpu`](https://github.com/fero-crates/gpu), [`math`](https://github.com/fero-crates/math), [`image`](https://github.com/fero-crates/image), [`font`](https://github.com/fero-crates/font), and [`text`](https://github.com/fero-crates/text).
+
+## Highlights
+
+- **Analytic GPU SDF Primitives**: Resolution-independent anti-aliased rounded rectangles, crisp borders, circles, and soft drop shadows in a single instanced GPU pass.
+- **2D Vector Path Tessellation**: `move_to`, `line_to`, `quad_to`, `cubic_to`, `arc`, `arc_to`, `circle`, `ellipse`, `ellipse_arc`, `round_rect`, `polygon`, hole-bridging concave polygon triangulation (`FillRule::NonZero` / `FillRule::EvenOdd`), `is_point_in_path` / `is_point_in_stroke` hit-testing, and anti-aliased stroke expansion with line caps (`Butt`, `Round`, `Square`), joins (`Miter`, `Bevel`, `Round`), and dash patterns.
+- **Canvas 2D State Machine**: `save` / `restore`, 2D affine transforms (`translate`, `rotate`, `scale`), rectangular & arbitrary nested path clipping (`clip_rect`, `clip`, `clip_path`), `global_alpha`, `BlendMode` (`SourceOver`, `Additive`, `Multiply`, `Screen`), automatic generalized drop shadows (`set_shadow` on shapes, paths, images, and text), linear / radial / conic gradients, tiled texture patterns (`Paint::Pattern` with `Repeat` / `RepeatX` / `RepeatY` / `NoRepeat`), and exact painter's-order batch merging.
+- **Built-in Charts (`canvas::chart`)**: Ready-to-use `line_chart` (multi-series with translucent area fill), `bar_chart`, `donut_chart`, and `radar_chart` for game HUDs and telemetry dashboards.
+- **HiDPI Typography & GPU Sprites**: Integrated `font` + `text::GlyphAtlas` text rendering (`draw_text`, `measure_text`, and zero-relayout `draw_text_layout` for pre-wrapped `font::TextLayout` blocks), plus rounded GPU texture sprites via `image::Image`.
+- **Cross-Platform**: Runs on Metal (macOS), Direct3D 12 (Windows), Vulkan (Linux/Windows), and WebGPU (`js-wasm32`).
+
+## Quick Start
+
+```fero
+use canvas::prelude::*;
+
+let mut ctx = Canvas::new(1280.0, 800.0);
+ctx.draw_shadow(
+    Rect::new(40.0, 40.0, 320.0, 180.0),
+    14.0,
+    18.0,
+    Color::rgba(0.0, 0.0, 0.0, 0.45),
+);
+ctx.fill_round_rect(
+    Rect::new(40.0, 40.0, 320.0, 180.0),
+    14.0,
+    Paint::linear_gradient(
+        40.0,
+        40.0,
+        360.0,
+        220.0,
+        Color::hex(0x162038),
+        Color::hex(0x0E1526),
+    ),
+);
+ctx.stroke_round_rect(
+    Rect::new(40.0, 40.0, 320.0, 180.0),
+    14.0,
+    Paint::color(Color::CYAN.with_alpha(0.45)),
+    1.5,
+);
+ctx.draw_text("GAME TELEMETRY", 60.0, 62.0, 18.0, Color::WHITE);
+
+// Upload & render onto any `gpu::RenderPass`:
+// renderer.prepare(&device, &queue, &ctx, scale_factor)?;
+// renderer.render(&mut rpass);
+```
+
+## Interactive Example
+
+Run the live animated Game HUD & Telemetry Dashboard:
+
+```sh
+fero run --example dashboard
+```
+
+Or capture a headless 1280×800 GPU snapshot:
+
+```sh
+fero run --example dashboard -- --snapshot preview.ppm
+```
+
+## Feature Flags
+
+| Feature | Default | Description |
+| :--- | :---: | :--- |
+| `gpu` | Yes | Enables `CanvasRenderer` backed by `gpu` (Metal / DX12 / Vulkan / WebGPU). |
+| `text` | Yes | Enables HiDPI TrueType/OpenType GPU text rendering via `font` + `text::GlyphAtlas` (implies `font` and `gpu`). |
+| `software` | No | Enables pure-CPU `SoftwareRenderer` rasterizing any `Canvas` into an `image::Image` with zero GPU dependency. |
+| `font` | No | Enables CPU TrueType font loading, `Canvas::draw_text_layout`, and text rendering for `SoftwareRenderer` without requiring `gpu`. |
+
+Pure-CPU headless chart/image export (zero GPU dependency):
+
+```toml
+[dependencies]
+canvas = { version = "0.1.1", default-features = false, features = ["software", "font"] }
+```
+
+Lightweight CPU-only `Canvas` command recorder and tessellator:
+
+```toml
+[dependencies]
+canvas = { version = "0.1.1", default-features = false }
+```
+
+## License
+
+MIT

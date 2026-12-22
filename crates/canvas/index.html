@@ -51,22 +51,91 @@
 <div class="search"><input id="search" type="search" placeholder="Search crates by name, keyword, or description (press '/' or 's')..." autocomplete="off"></div>
 <div id="results" hidden></div>
 <div id="content">
-<h1 class="title">Crate <span class="mod">canvas</span> <span class="ver">0.1.1</span></h1>
+<h1 class="title">Crate <span class="mod">canvas</span> <span class="ver">0.1.2</span></h1>
 <p class="docblock">Cross-platform, GPU-accelerated 2D vector graphics, charts, and HUD drawing library inspired by HTML5 Canvas 2D for Fero</p>
 <h2 class="section">Install</h2>
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">canvas</span> = <span class="string">&quot;0.1.1&quot;</span></code></pre>
+<span class="prop">canvas</span> = <span class="string">&quot;0.1.2&quot;</span></code></pre>
 <h2 class="section">Links &amp; Metadata</h2>
 <dl class="items">
-<dt>Documentation</dt><dd><a href="../../docs/canvas/0.1.1/canvas/index.html">docs/canvas/0.1.1</a></dd>
+<dt>Documentation</dt><dd><a href="../../docs/canvas/0.1.2/canvas/index.html">docs/canvas/0.1.2</a></dd>
 <dt>Repository</dt><dd><a href="https://github.com/fero-crates/canvas">https://github.com/fero-crates/canvas</a></dd>
 <dt>License</dt><dd><code>MIT</code></dd>
 <dt>Categories</dt><dd><a class="tag cat" href="../../categories/graphics/index.html">graphics</a> <a class="tag cat" href="../../categories/game-development/index.html">game-development</a> <a class="tag cat" href="../../categories/gui/index.html">gui</a></dd>
 <dt>Keywords</dt><dd><a class="tag" href="../../index.html?search=canvas">#canvas</a> <a class="tag" href="../../index.html?search=2d">#2d</a> <a class="tag" href="../../index.html?search=vector">#vector</a> <a class="tag" href="../../index.html?search=charts">#charts</a> <a class="tag" href="../../index.html?search=graphics">#graphics</a></dd>
 </dl>
+<h2 class="section">README</h2>
+<div class="docblock"><h2 id="canvas"><a class="anchor" href="#canvas">§</a>canvas</h2>
+<p>Cross-platform, GPU-accelerated 2D vector graphics, charts, and HUD drawing library for Fero — inspired by HTML5 Canvas 2D and built natively on <a href="https://github.com/fero-crates/gpu"><code>gpu</code></a>, <a href="https://github.com/fero-crates/math"><code>math</code></a>, <a href="https://github.com/fero-crates/image"><code>image</code></a>, <a href="https://github.com/fero-crates/font"><code>font</code></a>, and <a href="https://github.com/fero-crates/text"><code>text</code></a>.</p>
+<h3 id="highlights"><a class="anchor" href="#highlights">§</a>Highlights</h3>
+<ul>
+<li><strong>Analytic GPU SDF Primitives</strong>: Resolution-independent anti-aliased rounded rectangles, crisp borders, circles, and soft drop shadows in a single instanced GPU pass.</li>
+<li><strong>2D Vector Path Tessellation</strong>: <code>move_to</code>, <code>line_to</code>, <code>quad_to</code>, <code>cubic_to</code>, <code>arc</code>, <code>arc_to</code>, <code>circle</code>, <code>ellipse</code>, <code>ellipse_arc</code>, <code>round_rect</code>, <code>polygon</code>, hole-bridging concave polygon triangulation (<code>FillRule::NonZero</code> / <code>FillRule::EvenOdd</code>), <code>is_point_in_path</code> / <code>is_point_in_stroke</code> hit-testing, and anti-aliased stroke expansion with line caps (<code>Butt</code>, <code>Round</code>, <code>Square</code>), joins (<code>Miter</code>, <code>Bevel</code>, <code>Round</code>), and dash patterns.</li>
+<li><strong>Canvas 2D State Machine</strong>: <code>save</code> / <code>restore</code>, 2D affine transforms (<code>translate</code>, <code>rotate</code>, <code>scale</code>), rectangular &amp; arbitrary nested path clipping (<code>clip_rect</code>, <code>clip</code>, <code>clip_path</code>), <code>global_alpha</code>, <code>BlendMode</code> (<code>SourceOver</code>, <code>Additive</code>, <code>Multiply</code>, <code>Screen</code>), automatic generalized drop shadows (<code>set_shadow</code> on shapes, paths, images, and text), linear / radial / conic gradients, tiled texture patterns (<code>Paint::Pattern</code> with <code>Repeat</code> / <code>RepeatX</code> / <code>RepeatY</code> / <code>NoRepeat</code>), and exact painter's-order batch merging.</li>
+<li><strong>Built-in Charts (<code>canvas::chart</code>)</strong>: Ready-to-use <code>line_chart</code> (multi-series with translucent area fill), <code>bar_chart</code>, <code>donut_chart</code>, and <code>radar_chart</code> for game HUDs and telemetry dashboards.</li>
+<li><strong>HiDPI Typography &amp; GPU Sprites</strong>: Integrated <code>font</code> + <code>text::GlyphAtlas</code> text rendering (<code>draw_text</code>, <code>measure_text</code>, and zero-relayout <code>draw_text_layout</code> for pre-wrapped <code>font::TextLayout</code> blocks), plus rounded GPU texture sprites via <code>image::Image</code>.</li>
+<li><strong>Cross-Platform</strong>: Runs on Metal (macOS), Direct3D 12 (Windows), Vulkan (Linux/Windows), and WebGPU (<code>js-wasm32</code>).</li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> canvas::prelude::*;
+
+<span class="kw">let</span> <span class="kw">mut</span> ctx = <span class="type">Canvas</span>::<span class="fn">new</span>(<span class="number">1280.0</span>, <span class="number">800.0</span>);
+ctx.<span class="fn">draw_shadow</span>(
+    <span class="type">Rect</span>::<span class="fn">new</span>(<span class="number">40.0</span>, <span class="number">40.0</span>, <span class="number">320.0</span>, <span class="number">180.0</span>),
+    <span class="number">14.0</span>,
+    <span class="number">18.0</span>,
+    <span class="type">Color</span>::<span class="fn">rgba</span>(<span class="number">0.0</span>, <span class="number">0.0</span>, <span class="number">0.0</span>, <span class="number">0.45</span>),
+);
+ctx.<span class="fn">fill_round_rect</span>(
+    <span class="type">Rect</span>::<span class="fn">new</span>(<span class="number">40.0</span>, <span class="number">40.0</span>, <span class="number">320.0</span>, <span class="number">180.0</span>),
+    <span class="number">14.0</span>,
+    <span class="type">Paint</span>::<span class="fn">linear_gradient</span>(
+        <span class="number">40.0</span>,
+        <span class="number">40.0</span>,
+        <span class="number">360.0</span>,
+        <span class="number">220.0</span>,
+        <span class="type">Color</span>::<span class="fn">hex</span>(<span class="number">0x162038</span>),
+        <span class="type">Color</span>::<span class="fn">hex</span>(<span class="number">0x0E1526</span>),
+    ),
+);
+ctx.<span class="fn">stroke_round_rect</span>(
+    <span class="type">Rect</span>::<span class="fn">new</span>(<span class="number">40.0</span>, <span class="number">40.0</span>, <span class="number">320.0</span>, <span class="number">180.0</span>),
+    <span class="number">14.0</span>,
+    <span class="type">Paint</span>::<span class="fn">color</span>(<span class="type">Color</span>::<span class="constant">CYAN</span>.<span class="fn">with_alpha</span>(<span class="number">0.45</span>)),
+    <span class="number">1.5</span>,
+);
+ctx.<span class="fn">draw_text</span>(<span class="string">&quot;GAME TELEMETRY&quot;</span>, <span class="number">60.0</span>, <span class="number">62.0</span>, <span class="number">18.0</span>, <span class="type">Color</span>::<span class="constant">WHITE</span>);
+
+<span class="comment">// Upload &amp; render onto any `gpu::RenderPass`:</span>
+<span class="comment">// renderer.prepare(&amp;device, &amp;queue, &amp;ctx, scale_factor)?;</span>
+<span class="comment">// renderer.render(&amp;mut rpass);</span></code></pre>
+<h3 id="interactive-example"><a class="anchor" href="#interactive-example">§</a>Interactive Example</h3>
+<p>Run the live animated Game HUD &amp; Telemetry Dashboard:</p>
+<pre class="lang-sh"><code>fero run --example dashboard</code></pre>
+<p>Or capture a headless 1280×800 GPU snapshot:</p>
+<pre class="lang-sh"><code>fero run --example dashboard -- --snapshot preview.ppm</code></pre>
+<h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
+<table>
+<thead><tr><th style="text-align:left">Feature</th><th style="text-align:center">Default</th><th style="text-align:left">Description</th></tr></thead>
+<tbody>
+<tr><td style="text-align:left"><code>gpu</code></td><td style="text-align:center">Yes</td><td style="text-align:left">Enables <code>CanvasRenderer</code> backed by <code>gpu</code> (Metal / DX12 / Vulkan / WebGPU).</td></tr>
+<tr><td style="text-align:left"><code>text</code></td><td style="text-align:center">Yes</td><td style="text-align:left">Enables HiDPI TrueType/OpenType GPU text rendering via <code>font</code> + <code>text::GlyphAtlas</code> (implies <code>font</code> and <code>gpu</code>).</td></tr>
+<tr><td style="text-align:left"><code>software</code></td><td style="text-align:center">No</td><td style="text-align:left">Enables pure-CPU <code>SoftwareRenderer</code> rasterizing any <code>Canvas</code> into an <code>image::Image</code> with zero GPU dependency.</td></tr>
+<tr><td style="text-align:left"><code>font</code></td><td style="text-align:center">No</td><td style="text-align:left">Enables CPU TrueType font loading, <code>Canvas::draw_text_layout</code>, and text rendering for <code>SoftwareRenderer</code> without requiring <code>gpu</code>.</td></tr>
+</tbody></table>
+<p>Pure-CPU headless chart/image export (zero GPU dependency):</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">canvas</span> = { <span class="prop">version</span> = <span class="string">&quot;0.1.1&quot;</span>, <span class="prop">default-features</span> = <span class="constant">false</span>, <span class="prop">features</span> = [<span class="string">&quot;software&quot;</span>, <span class="string">&quot;font&quot;</span>] }</code></pre>
+<p>Lightweight CPU-only <code>Canvas</code> command recorder and tessellator:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">canvas</span> = { <span class="prop">version</span> = <span class="string">&quot;0.1.1&quot;</span>, <span class="prop">default-features</span> = <span class="constant">false</span> }</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
 <h2 class="section">Versions</h2>
 <table class="versions">
 <tr><th>Version</th><th>Docs</th><th>Archive</th><th>Published</th></tr>
+<tr><td><code>0.1.2</code></td><td><a href="../../docs/canvas/0.1.2/canvas/index.html">Docs</a></td><td><a href="https://github.com/fero-lang/registry/releases/download/canvas-0.1.2/canvas-0.1.2.zip">.zip</a></td><td><time datetime="2026-12-22T08:03:13Z" title="2026-12-22T08:03:13Z">2026-12-22 08:03 UTC</time></td></tr>
 <tr><td><code>0.1.1</code></td><td><a href="../../docs/canvas/0.1.1/canvas/index.html">Docs</a></td><td><a href="https://github.com/fero-lang/registry/releases/download/canvas-0.1.1/canvas-0.1.1.zip">.zip</a></td><td><time datetime="2026-12-22T02:57:52Z" title="2026-12-22T02:57:52Z">2026-12-22 02:57 UTC</time></td></tr>
 <tr><td><code>0.1.0</code></td><td><a href="../../docs/canvas/0.1.0/canvas/index.html">Docs</a></td><td><a href="https://github.com/fero-lang/registry/releases/download/canvas-0.1.0/canvas-0.1.0.zip">.zip</a></td><td><time datetime="2026-12-22T02:41:29Z" title="2026-12-22T02:41:29Z">2026-12-22 02:41 UTC</time></td></tr>
 </table>
