@@ -51,22 +51,54 @@
 <div class="search"><input id="search" type="search" placeholder="Search crates by name, keyword, or description (press '/' or 's')..." autocomplete="off"></div>
 <div id="results" hidden></div>
 <div id="content">
-<h1 class="title">Crate <span class="mod">window</span> <span class="ver">0.1.5</span></h1>
+<h1 class="title">Crate <span class="mod">window</span> <span class="ver">0.1.6</span></h1>
 <p class="docblock">Cross-platform native window creation, input events, and raw graphics handles for Fero</p>
 <h2 class="section">Install</h2>
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">window</span> = <span class="string">&quot;0.1.5&quot;</span></code></pre>
+<span class="prop">window</span> = <span class="string">&quot;0.1.6&quot;</span></code></pre>
 <h2 class="section">Links &amp; Metadata</h2>
 <dl class="items">
-<dt>Documentation</dt><dd><a href="../../docs/window/0.1.5/window/index.html">docs/window/0.1.5</a></dd>
+<dt>Documentation</dt><dd><a href="../../docs/window/0.1.6/window/index.html">docs/window/0.1.6</a></dd>
 <dt>Repository</dt><dd><a href="https://github.com/fero-crates/window">https://github.com/fero-crates/window</a></dd>
 <dt>License</dt><dd><code>MIT</code></dd>
 <dt>Categories</dt><dd><a class="tag cat" href="../../categories/gui/index.html">gui</a> <a class="tag cat" href="../../categories/graphics/index.html">graphics</a> <a class="tag cat" href="../../categories/os/index.html">os</a></dd>
 <dt>Keywords</dt><dd><a class="tag" href="../../index.html?search=window">#window</a> <a class="tag" href="../../index.html?search=appkit">#appkit</a> <a class="tag" href="../../index.html?search=wayland">#wayland</a> <a class="tag" href="../../index.html?search=win32">#win32</a> <a class="tag" href="../../index.html?search=graphics">#graphics</a></dd>
 </dl>
+<h2 class="section">README</h2>
+<div class="docblock"><h2 id="window"><a class="anchor" href="#window">§</a>window</h2>
+<p>Cross-platform native window creation, event polling, and raw graphics surface handles for Fero — written in pure Fero with zero third-party dependencies.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Native OS backends</strong>:
+<ul>
+<li><strong>macOS</strong>: Native <code>AppKit</code> (<code>NSWindow</code> + <code>NSView</code> + dynamic <code>NSWindowDelegate</code>) with an attached <code>CAMetalLayer</code> ready for <code>gpu::Surface</code>.</li>
+<li><strong>Linux</strong>: Dynamic X11 (<code>libX11.so.6</code>) and pure Wayland (<code>libwayland-client.so.0</code> + <code>xdg-shell</code> <code>xdg_wm_base</code> / <code>xdg_surface</code> / <code>xdg_toplevel</code>).</li>
+<li><strong>Windows</strong>: Native Win32 (<code>user32</code> / <code>kernel32</code>).</li>
+<li><strong>Web (<code>js-wasm32</code>)</strong>: Browser HTML <code>&lt;canvas&gt;</code> via <code>std::js</code> with Pointer Lock support.</li>
+</ul></li>
+<li><strong>Game &amp; app input</strong>: Non-blocking <code>poll_events()</code>, blocking <code>wait_event()</code>, keyboard/mouse/scroll/focus/resize events, cursor visibility, cursor grab (<code>set_cursor_grab</code>), raw relative <code>MouseMotion</code>, system clipboard (<code>clipboard_get_text</code>/<code>clipboard_set_text</code>), file drag-and-drop (<code>HoveredFile</code>/<code>DroppedFile</code>), IME composition (<code>ImeEvent</code>, <code>set_ime_allowed</code>, <code>set_ime_cursor_area</code>), and native gamepads (<code>connected_gamepads</code> via GameController / XInput / Linux <code>/dev/input/js*</code> / Web Gamepad API).</li>
+<li><strong>Decoupled graphics integration</strong>: Exposes <code>RawWindowHandle</code> (<code>AppKit</code>, <code>Xlib</code>, <code>Wayland</code>, <code>Win32</code>, <code>WebCanvas</code>) for zero-coupling integration with <code>gpu</code>.</li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> window::{<span class="type">WindowAttributes</span>};
+
+<span class="kw">let</span> attrs = <span class="type">WindowAttributes</span>::<span class="fn">default</span>()
+    .<span class="fn">with_title</span>(<span class="string">&quot;Hello Fero&quot;</span>)
+    .<span class="fn">with_inner_size</span>(<span class="number">800</span>, <span class="number">600</span>);
+<span class="macro">assert_eq!</span>(attrs.width, <span class="number">800</span>);</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+<h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
+<ul>
+<li><code>x11</code> <em>(default)</em>: Dynamic Linux X11 backend (<code>libX11.so.6</code>).</li>
+<li><code>wayland</code> <em>(default)</em>: Pure Linux Wayland <code>xdg-shell</code> backend (<code>libwayland-client.so.0</code>).</li>
+<li><code>gamepad</code> <em>(default)</em>: Native gamepad polling (<code>GameController</code> / <code>XInput</code> / <code>/dev/input/js*</code> / Web Gamepad API).</li>
+</ul>
+</div>
 <h2 class="section">Versions</h2>
 <table class="versions">
 <tr><th>Version</th><th>Docs</th><th>Archive</th><th>Published</th></tr>
+<tr><td><code>0.1.6</code></td><td><a href="../../docs/window/0.1.6/window/index.html">Docs</a></td><td><a href="https://github.com/fero-lang/registry/releases/download/window-0.1.6/window-0.1.6.zip">.zip</a></td><td><time datetime="2026-12-22T10:04:14Z" title="2026-12-22T10:04:14Z">2026-12-22 10:04 UTC</time></td></tr>
 <tr><td><code>0.1.5</code></td><td><a href="../../docs/window/0.1.5/window/index.html">Docs</a></td><td><a href="https://github.com/fero-lang/registry/releases/download/window-0.1.5/window-0.1.5.zip">.zip</a></td><td><time datetime="2026-12-22T06:18:13Z" title="2026-12-22T06:18:13Z">2026-12-22 06:18 UTC</time></td></tr>
 <tr><td><code>0.1.4</code></td><td><a href="../../docs/window/0.1.4/window/index.html">Docs</a></td><td><a href="https://github.com/fero-lang/registry/releases/download/window-0.1.4/window-0.1.4.zip">.zip</a></td><td><time datetime="2026-12-22T05:58:27Z" title="2026-12-22T05:58:27Z">2026-12-22 05:58 UTC</time></td></tr>
 <tr><td><code>0.1.3</code></td><td><a href="../../docs/window/0.1.3/window/index.html">Docs</a></td><td><a href="https://github.com/fero-lang/registry/releases/download/window-0.1.3/window-0.1.3.zip">.zip</a></td><td><time datetime="2026-12-22T05:16:39Z" title="2026-12-22T05:16:39Z">2026-12-22 05:16 UTC</time></td></tr>
