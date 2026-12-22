@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">math</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.1.2</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.2.0</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Fast, zero-dependency 2D/3D linear algebra and geometry math for graphics and games</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/math/0.1.2/math/index.html">
+<sl-button variant="primary" size="small" href="../../docs/math/0.2.0/math/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">math</span> = <span class="string">&quot;0.1.2&quot;</span></code></pre>
+<span class="prop">math</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-math = &quot;0.1.2&quot;"></sl-copy-button>
+math = &quot;0.2.0&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ math = &quot;0.1.2&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/math/0.1.2/math/index.html">docs/math/0.1.2</a></dd>
+<dd><a href="../../docs/math/0.2.0/math/index.html">docs/math/0.2.0</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/math" target="_blank" rel="noopener">https://github.com/fero-crates/math</a></dd>
 <dt>License</dt>
@@ -164,14 +164,17 @@ math = &quot;0.1.2&quot;"></sl-copy-button>
 <p>Fast, zero-dependency 2D/3D linear algebra and geometry math library for Fero, designed for GPU rendering, simulation, and games.</p>
 <h3 id="highlights"><a class="anchor" href="#highlights">§</a>Highlights</h3>
 <ul>
-<li><strong>Vectors</strong>: <code>Vec2</code>, <code>Vec3</code>, <code>Vec4</code> (<code>f32</code>), <code>DVec2</code>, <code>DVec3</code>, <code>DVec4</code> (<code>f64</code>), <code>IVec2</code>, <code>IVec3</code>, <code>IVec4</code> (<code>i32</code>), <code>UVec2</code>, <code>UVec3</code>, <code>UVec4</code> (<code>u32</code>).</li>
-<li><strong>Matrices</strong> (column-major, <code>#[repr(C)]</code>, matching WGSL/Metal/Vulkan/HLSL): <code>Mat2</code>, <code>Mat3</code>, <code>Mat4</code> with perspective/orthographic projections (<code>0..1</code> and <code>-1..1</code> depth ranges), <code>look_at</code>, TRS composition/decomposition, inverse, transpose.</li>
-<li><strong>Rotations &amp; Transforms</strong>: <code>Quat</code> (axis-angle, Euler, slerp/nlerp, matrix conversion), <code>Affine2</code>, and <code>Affine3</code>.</li>
+<li><strong>Vectors</strong>: <code>Vec2</code>, <code>Vec3</code>, <code>Vec4</code> (<code>f32</code>), <code>DVec2</code>, <code>DVec3</code>, <code>DVec4</code> (<code>f64</code>), <code>IVec2</code>, <code>IVec3</code>, <code>IVec4</code> (<code>i32</code>), <code>UVec2</code>, <code>UVec3</code>, <code>UVec4</code> (<code>u32</code>) with full operator, indexing, <code>From</code>/<code>AsRef</code>, <code>Sum</code>/<code>Product</code>, and comparison mask parity.</li>
+<li><strong>Boolean Masks</strong>: <code>BVec2</code>, <code>BVec3</code>, <code>BVec4</code> with bitwise ops (<code>&amp;</code>, <code>|</code>, <code>^</code>, <code>!</code>), <code>any</code>, <code>all</code>, <code>bitmask</code>, and branchless <code>select</code>.</li>
+<li><strong>Matrices</strong> (column-major, <code>#[repr(C)]</code>, matching WGSL/Metal/Vulkan/HLSL): <code>Mat2</code>, <code>Mat3</code>, <code>Mat4</code> (<code>f32</code>) and <code>DMat2</code>, <code>DMat3</code>, <code>DMat4</code> (<code>f64</code>) with perspective/orthographic projections (<code>0..1</code> and <code>-1..1</code> depth ranges), <code>look_at</code>, TRS composition/decomposition, inverse, transpose, and batch slice transforms (<code>mul_vec4_slice</code>, <code>transform_point3_slice</code>, <code>transform_vector3_slice</code>).</li>
+<li><strong>SIMD Acceleration</strong>: <code>Mat4</code> multiplication, inversion, and batch slice transforms automatically use baseline SSE2 on <code>x86_64</code> and NEON on <code>aarch64</code> (zero runtime dispatch overhead), with automatic scalar fallback on WebAssembly and other targets.</li>
+<li><strong>Rotations &amp; Transforms</strong>: <code>Quat</code> / <code>DQuat</code> (axis-angle, Euler, slerp/nlerp, matrix conversion), <code>Affine2</code> / <code>DAffine2</code>, and <code>Affine3</code> / <code>DAffine3</code>.</li>
 <li><strong>Geometry</strong>: <code>Rect</code>, <code>IRect</code>, <code>Aabb</code>, <code>Sphere</code>, <code>Ray</code>, <code>Plane</code>, and <code>Frustum</code> culling.</li>
-<li><strong>GPU-ready memory layout</strong>: All core types are <code>#[repr(C)]</code> with <code>as_bytes()</code> and <code>to_cols_array()</code> helpers for direct buffer uploads.</li>
+<li><strong>Safe GPU-ready memory layout</strong>: All numeric core types are <code>#[repr(C)]</code> and implement the sealed [<code>Pod</code>] trait for safe zero-copy <code>as_bytes()</code> and <code>slice_as_bytes()</code> buffer uploads.</li>
+<li><strong>Scalar helpers</strong>: [<code>Float</code>] extension trait (<code>lerp</code>, <code>smoothstep</code>, <code>remap</code>, <code>approx_eq</code>) for <code>f32</code> and <code>f64</code>, plus free-function helpers.</li>
 </ul>
 <h3 id="quick-example"><a class="anchor" href="#quick-example">§</a>Quick Example</h3>
-<pre class="fero"><code><span class="kw">use</span> math::{<span class="type">Mat4</span>, <span class="type">Quat</span>, <span class="type">Vec3</span>, vec3};
+<pre class="fero"><code><span class="kw">use</span> math::{<span class="type">Mat4</span>, <span class="type">Quat</span>, <span class="type">Vec3</span>, slice_as_bytes, vec3};
 
 <span class="kw">let</span> eye = <span class="fn">vec3</span>(<span class="number">0.0</span>, <span class="number">2.0</span>, <span class="number">5.0</span>);
 <span class="kw">let</span> view = <span class="type">Mat4</span>::<span class="fn">look_at_rh</span>(eye, <span class="type">Vec3</span>::<span class="constant">ZERO</span>, <span class="type">Vec3</span>::<span class="type">Y</span>);
@@ -181,25 +184,31 @@ math = &quot;0.1.2&quot;"></sl-copy-button>
     <span class="fn">vec3</span>(<span class="number">1.0</span>, <span class="number">0.0</span>, <span class="number">0.0</span>),
 );
 <span class="kw">let</span> mvp = proj * view * model;
-<span class="kw">let</span> bytes: &amp;[<span class="type">u8</span>] = mvp.<span class="fn">as_bytes</span>();
+<span class="kw">let</span> bytes: &amp;[<span class="type">u8</span>] = <span class="fn">slice_as_bytes</span>(&amp;[mvp]);
 <span class="macro">assert_eq!</span>(bytes.<span class="fn">len</span>(), <span class="number">64</span>);</code></pre>
 <h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
 <p>MIT</p>
 <h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
 <ul>
-<li><code>serde</code> <em>(off by default)</em>: Enables <code>serde::Serialize</code> and <code>serde::Deserialize</code> for all vector, matrix, quaternion, affine, and geometry types.</li>
+<li><code>serde</code> <em>(off by default)</em>: Enables <code>serde::Serialize</code> and <code>serde::Deserialize</code> for all vector, mask, matrix, quaternion, affine, and geometry types.</li>
 </ul>
 </div>
 </section>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">3 releases</span>
+<span class="panel-sub">4 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.2.0</code></td>
+<td><a class="table-link" href="../../docs/math/0.2.0/math/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/math-0.2.0/math-0.2.0.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-22T23:55:35Z" title="2026-12-22T23:55:35Z">2026-12-22 23:55 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.1.2</code></td>
 <td><a class="table-link" href="../../docs/math/0.1.2/math/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
