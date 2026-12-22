@@ -294,14 +294,11 @@ fn ensure_std_docs(site_dir: &str, fero_bin: &str, fero_ver: &str) -> Result<(),
     if prev == fero_ver && Path::new(index_file.as_str()).exists() {
         return Ok(());
     }
-    let std_src = match find_std_dir(fero_bin) {
-        Some(s) => s,
-        None => {
-            return Err(
-                "cannot locate Fero standard library directory (set FERO_STD or install via install.sh)"
-                    .to_string(),
-            );
-        }
+    let Some(std_src) = find_std_dir(fero_bin) else {
+        return Err(
+            "cannot locate Fero standard library directory (set FERO_STD or install via install.sh)"
+                .to_string(),
+        );
     };
     println!("generating shared std docs ({}) from {}...", fero_ver, std_src);
     let _ = fs::remove_dir_all(std_dest.as_str());
