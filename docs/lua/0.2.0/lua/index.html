@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lua - Fero</title>
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../lua/index.html">lua</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<ul class="block">
+<li><a href="#features">Features</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#traits">Traits</a></li>
+<li><a href="#types">Type Aliases</a></li>
+</ul>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Crate <span class="mod">lua</span></h1><a class="src" href="../src/lua/lib.fr.html#1">source</a></div>
+<div class="docblock"><p>A pure-Fero, zero-dependency, sandboxed Lua 5.4 bytecode virtual machine
+with generic Rust/Fero ↔ Lua type conversions, declarative <a href="../lua/trait.UserData.html"><code>UserData</code></a> bindings,
+stackful coroutines, and optional <code>serde</code> integration.</p>
+<h2 id="highlights"><a class="anchor" href="#highlights">§</a>Highlights</h2>
+<ul>
+<li><strong>Full Lua 5.4 language</strong>: 64-bit integers &amp; IEEE-754 floats, byte-safe strings, hybrid
+tables, closures &amp; upvalues, all metamethods, <code>&lt;const&gt;</code> &amp; <code>&lt;close&gt;</code> variables,
+<code>goto</code>/<code>::label::</code>, varargs, multi-returns, proper tail calls, and stackful coroutines.</li>
+<li><strong>Ergonomic generic host API (zero <code>RefCell</code>)</strong>: <a href="../lua/trait.IntoLua.html"><code>IntoLua</code></a>, <a href="../lua/trait.FromLua.html"><code>FromLua</code></a>, <a href="../lua/trait.IntoLuaMulti.html"><code>IntoLuaMulti</code></a>,
+and <a href="../lua/trait.FromLuaMulti.html"><code>FromLuaMulti</code></a> automatically map primitives, strings, <code>Option</code>, <code>Vec</code>, <code>HashMap</code>,
+tuples, and Lua handles across <a href="../lua/struct.Lua.html#method.eval"><code>Lua::eval</code></a>, <a href="../lua/struct.Lua.html#method.set_function"><code>Lua::set_function</code></a>, <a href="../lua/struct.Table.html#method.get"><code>Table::get</code></a>,
+<a href="../lua/struct.Table.html#method.set"><code>Table::set</code></a>, <a href="../lua/struct.Function.html#method.call"><code>Function::call</code></a>, and <a href="../lua/struct.Thread.html#method.resume"><code>Thread::resume</code></a>.</li>
+<li><strong>Declarative <a href="../lua/trait.UserData.html"><code>UserData</code></a></strong>: implement <a href="../lua/trait.UserData.html"><code>UserData</code></a> once for a Fero struct to get automatic
+type-checked methods, metamethods, and cached metatables.</li>
+<li><strong>Sandbox-first design</strong>: <a href="../lua/struct.Lua.html#method.new"><code>Lua::new</code></a> installs <a href="../lua/struct.StdLib.html#associatedconstant.SAFE"><code>StdLib::SAFE</code></a> (omitting filesystem, OS
+process, and shell access), supports instruction budgets (<a href="../lua/struct.Lua.html#method.set_instruction_limit"><code>Lua::set_instruction_limit</code></a>),
+memory budgets (<a href="../lua/struct.Lua.html#method.set_memory_limit"><code>Lua::set_memory_limit</code></a>), custom <code>print</code> sinks, and virtual modules for
+<code>require</code>.</li>
+<li><strong>Optional <code>serde</code> feature</strong>: enable <code>features = [&quot;serde&quot;]</code> for <a href="../lua/struct.Lua.html#method.to_value"><code>Lua::to_value</code></a> and
+<a href="../lua/struct.Lua.html#method.from_value"><code>Lua::from_value</code></a> to convert any <code>Serialize</code> / <code>DeserializeOwned</code> type directly to and from
+Lua tables.</li>
+</ul>
+<h2 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h2>
+<pre class="fero"><code><span class="kw">use</span> lua::prelude::*;
+
+<span class="kw">let</span> <span class="kw">mut</span> lua = <span class="type">Lua</span>::<span class="fn">new</span>().<span class="fn">unwrap</span>();
+lua.<span class="fn">set_instruction_limit</span>(<span class="type">Some</span>(<span class="number">100_000</span>));
+
+<span class="comment">// Typed host callbacks with automatic argument unpacking &amp; return conversion</span>
+lua.<span class="fn">set_function</span>(<span class="string">&quot;add&quot;</span>, |_, (a, b): (<span class="type">i64</span>, <span class="type">i64</span>)| <span class="type">Ok</span>(a + b))
+    .<span class="fn">unwrap</span>();
+lua.<span class="fn">set_function</span>(<span class="string">&quot;greet&quot;</span>, |_, name: <span class="type">String</span>| <span class="type">Ok</span>(<span class="macro">format!</span>(<span class="string">&quot;Hello, {}!&quot;</span>, name)))
+    .<span class="fn">unwrap</span>();
+
+<span class="kw">let</span> sum: <span class="type">i64</span> = lua.<span class="fn">eval</span>(<span class="string">&quot;add(20, 22)&quot;</span>).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(sum, <span class="number">42</span>);
+<span class="kw">let</span> msg: <span class="type">String</span> = lua.<span class="fn">eval</span>(<span class="string">&quot;greet('Fero')&quot;</span>).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(msg, <span class="string">&quot;Hello, Fero!&quot;</span>);
+
+<span class="comment">// Generic table &amp; function handles</span>
+<span class="kw">let</span> cfg = lua.<span class="fn">create_table</span>().<span class="fn">unwrap</span>();
+cfg.<span class="fn">set</span>(&amp;<span class="kw">mut</span> lua, <span class="string">&quot;width&quot;</span>, <span class="number">1280</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> width: <span class="type">i64</span> = cfg.<span class="fn">get</span>(&amp;<span class="kw">mut</span> lua, <span class="string">&quot;width&quot;</span>).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(width, <span class="number">1280</span>);</code></pre>
+</div>
+<h2 id="features" class="section">Features</h2>
+<dl class="items">
+<dt><code>default</code></dt><dd></dd>
+<dt><code>serde</code></dt><dd>Enables <code>dep:serde</code></dd>
+</dl>
+<h2 id="modules" class="section">Modules</h2>
+<dl class="items">
+<dt><a class="mod" href="prelude/index.html">prelude</a></dt><dd>Curated imports for working with the Lua 5.4 VM.</dd>
+</dl>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.AnyUserData.html">AnyUserData</a></dt><dd>GC-rooted handle to a host-owned UserData object.</dd>
+<dt><a class="struct" href="struct.Function.html">Function</a></dt><dd>GC-rooted handle to a callable Lua function (closure, built-in, or host callback).</dd>
+<dt><a class="struct" href="struct.Lua.html">Lua</a></dt><dd>Sandboxed Lua 5.4 virtual machine with Mark-Sweep GC, full standard library,
+generic host interop, and stackful coroutines.</dd>
+<dt><a class="struct" href="struct.LuaBytes.html">LuaBytes</a></dt><dd>Wrapper around raw byte slices (<code>Vec&lt;u8&gt;</code>) that converts to and from a Lua byte string
+rather than a Lua array of integers (which <code>Vec&lt;u8&gt;</code> maps to via <code>Vec&lt;T&gt;</code>).</dd>
+<dt><a class="struct" href="struct.MultiValue.html">MultiValue</a></dt><dd>Stack-first queue of Lua <a href="../lua/enum.Value.html"><code>Value</code></a>s supporting <code>O(1)</code> push/pop with zero heap allocations
+for up to 8 values (spilling to a heap <code>Vec</code> automatically if more than 8 values are pushed).</dd>
+<dt><a class="struct" href="struct.StdLib.html">StdLib</a></dt><dd>Bitflag mask selecting which Lua 5.4 standard libraries are installed into a <a href="../lua/struct.Lua.html"><code>Lua</code></a> VM.</dd>
+<dt><a class="struct" href="struct.Table.html">Table</a></dt><dd>GC-rooted handle to a Lua table.</dd>
+<dt><a class="struct" href="struct.Thread.html">Thread</a></dt><dd>GC-rooted handle to a Lua coroutine (stackful thread).</dd>
+<dt><a class="struct" href="struct.UserDataMethods.html">UserDataMethods</a></dt><dd>Collector used inside <a href="../lua/trait.UserData.html#method.add_methods"><code>UserData::add_methods</code></a> to register methods and metamethods for <code>T</code>.</dd>
+<dt><a class="struct" href="struct.Variadic.html">Variadic</a></dt><dd>Wrapper representing a variable number of Lua arguments or return values of type <code>T</code>.</dd>
+</dl>
+<h2 id="enums" class="section">Enums</h2>
+<dl class="items">
+<dt><a class="enum" href="enum.LuaError.html">LuaError</a></dt><dd>Structured error produced during Lua lexing, parsing, compilation, or runtime execution.</dd>
+<dt><a class="enum" href="enum.Value.html">Value</a></dt><dd>Host-side representation of any Lua 5.4 runtime value.</dd>
+</dl>
+<h2 id="traits" class="section">Traits</h2>
+<dl class="items">
+<dt><a class="trait" href="trait.FromLua.html">FromLua</a></dt><dd>Converts a single Lua <a href="../lua/enum.Value.html"><code>Value</code></a> into a Fero value.</dd>
+<dt><a class="trait" href="trait.FromLuaMulti.html">FromLuaMulti</a></dt><dd>Consumes zero or more Lua <a href="../lua/enum.Value.html"><code>Value</code></a>s from a <a href="../lua/struct.MultiValue.html"><code>MultiValue</code></a> cursor in <code>O(1)</code> per element.</dd>
+<dt><a class="trait" href="trait.IntoLua.html">IntoLua</a></dt><dd>Converts a Fero value into a single Lua <a href="../lua/enum.Value.html"><code>Value</code></a>.</dd>
+<dt><a class="trait" href="trait.IntoLuaMulti.html">IntoLuaMulti</a></dt><dd>Pushes zero or more Lua <a href="../lua/enum.Value.html"><code>Value</code></a>s into a reusable <a href="../lua/struct.MultiValue.html"><code>MultiValue</code></a> buffer without allocating
+for typical calls (<code>&lt;= 8</code> values).</dd>
+<dt><a class="trait" href="trait.UserData.html">UserData</a></dt><dd>Trait implemented by host types exposed to Lua via <a href="../lua/struct.Lua.html#method.create_userdata"><code>Lua::create_userdata</code></a>.</dd>
+</dl>
+<h2 id="types" class="section">Type Aliases</h2>
+<dl class="items">
+<dt><a class="type" href="type.LuaResult.html">LuaResult</a></dt><dd>Result alias returned by all fallible Lua VM operations.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="lua" data-fero-registry-vers="0.2.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body></html>

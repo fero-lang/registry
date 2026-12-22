@@ -51,14 +51,14 @@
 <div class="search"><input id="search" type="search" placeholder="Search crates by name, keyword, or description (press '/' or 's')..." autocomplete="off"></div>
 <div id="results" hidden></div>
 <div id="content">
-<h1 class="title">Crate <span class="mod">lua</span> <span class="ver">0.1.0</span></h1>
-<p class="docblock">Pure-Fero sandboxed Lua 5.4 bytecode VM with coroutines, metatables, GC, and game-modding host bindings</p>
+<h1 class="title">Crate <span class="mod">lua</span> <span class="ver">0.2.0</span></h1>
+<p class="docblock">Pure-Fero sandboxed Lua 5.4 bytecode VM with generic host bindings, UserData traits, coroutines, GC, and optional serde support</p>
 <h2 class="section">Install</h2>
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">lua</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
+<span class="prop">lua</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
 <h2 class="section">Links &amp; Metadata</h2>
 <dl class="items">
-<dt>Documentation</dt><dd><a href="../../docs/lua/0.1.0/lua/index.html">docs/lua/0.1.0</a></dd>
+<dt>Documentation</dt><dd><a href="../../docs/lua/0.2.0/lua/index.html">docs/lua/0.2.0</a></dd>
 <dt>Repository</dt><dd><a href="https://github.com/fero-crates/lua">https://github.com/fero-crates/lua</a></dd>
 <dt>License</dt><dd><code>MIT</code></dd>
 <dt>Categories</dt><dd><a class="tag cat" href="../../categories/game-development/index.html">game-development</a> <a class="tag cat" href="../../categories/parser-implementations/index.html">parser-implementations</a></dd>
@@ -66,28 +66,17 @@
 </dl>
 <h2 class="section">README</h2>
 <div class="docblock"><h2 id="lua"><a class="anchor" href="#lua">§</a>lua</h2>
-<p>A pure-Fero, zero-dependency, sandboxed <strong>Lua 5.4</strong> bytecode virtual machine designed for game modding, embedded scripting, and cross-platform runtimes (Linux, macOS, Windows, and <code>js-wasm32</code>).</p>
+<p>A pure-Fero, zero-dependency, sandboxed <strong>Lua 5.4</strong> bytecode virtual machine with generic host bindings, declarative <code>UserData</code> traits, stackful coroutines, and optional <code>serde</code> support (Linux, macOS, Windows, and <code>js-wasm32</code>).</p>
 <h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
 <ul>
 <li><strong>Full Lua 5.4 language</strong>: 64-bit integers &amp; IEEE-754 floats, byte-safe strings, hybrid array/hash tables, lexical closures &amp; upvalues, all metamethods, <code>&lt;const&gt;</code> &amp; <code>&lt;close&gt;</code> variables, <code>goto</code>/<code>::label::</code>, varargs, multi-returns, proper tail calls, and stackful coroutines.</li>
-<li><strong>Mark-Sweep Garbage Collector</strong>: automatically collects cyclic tables, closures, coroutines, and unreferenced host callbacks.</li>
-<li><strong>Sandbox-first for game mods</strong>:
-<ul>
-<li><code>Lua::new()</code> enables <code>StdLib::SAFE</code> only (no filesystem, shell, or OS process access).</li>
-<li>Uncatchable instruction budget (<code>set_instruction_limit</code>) prevents infinite loops.</li>
-<li>Uncatchable heap memory budget (<code>set_memory_limit</code>) prevents OOM attacks.</li>
-<li>Custom <code>print</code> handler &amp; sandboxed virtual module loader for <code>require</code>.</li>
-<li>Per-mod isolated environments via <code>load_with_env</code>.</li>
-</ul></li>
-<li><strong>Ergonomic host interop</strong>:
-<ul>
-<li>Register host functions with <code>set_function</code> / <code>create_function</code>.</li>
-<li>Expose typed host objects via <code>create_userdata</code> with metatables (<code>__index</code>, <code>__tostring</code>, <code>__add</code>, etc.).</li>
-<li>Yield Lua coroutines directly from host functions (<code>ctx.yield_values(...)</code>) for frame-paced AI/dialogue scripts (<code>wait(1.5)</code>).</li>
-</ul></li>
+<li><strong>Zero-<code>RefCell</code> generic host API</strong>: <code>IntoLua</code>, <code>FromLua</code>, <code>IntoLuaMulti</code>, and <code>FromLuaMulti</code> (backed by a stack-first zero-allocation <code>MultiValue</code> buffer) automatically convert primitives, strings, <code>Option</code>, <code>Vec</code>, <code>HashMap</code>, <code>BTreeMap</code>, tuples, and Lua handles across <code>Lua::eval</code>, <code>Lua::set_function</code>, <code>Table::get</code>/<code>set</code>, <code>Function::call</code>, and <code>Thread::resume</code>.</li>
+<li><strong>Declarative <code>UserData</code></strong>: implement <code>UserData</code> once for any Fero struct to register typed methods, mutating methods, and metamethods with automatically cached metatables.</li>
+<li><strong>Optional <code>serde</code> feature</strong>: enable <code>features = [&quot;serde&quot;]</code> for <code>Lua::to_value</code> / <code>Lua::from_value</code> direct conversion between any <code>Serialize</code> / <code>DeserializeOwned</code> Fero type and Lua tables.</li>
+<li><strong>Sandbox-first</strong>: <code>Lua::new()</code> enables <code>StdLib::SAFE</code> only (no filesystem, shell, or OS access), with uncatchable instruction (<code>set_instruction_limit</code>) and memory (<code>set_memory_limit</code>) budgets, custom <code>print</code> sinks, virtual <code>require</code> modules, and per-mod isolated environments (<code>load_with_env</code>).</li>
 <li><strong>Complete standard libraries</strong>:
 <ul>
-<li>Default (<code>StdLib::SAFE</code>): <code>base</code>, <code>math</code> (deterministic <code>xoshiro256**</code>), <code>table</code>, <code>string</code> (including full Lua 5.4 pattern matching, <code>format</code>, and <code>pack</code>/<code>unpack</code>/<code>packsize</code>), <code>utf8</code>, <code>coroutine</code>, and sandboxed <code>package</code>/<code>require</code>.</li>
+<li>Default (<code>StdLib::SAFE</code>): <code>base</code>, <code>math</code> (deterministic <code>xoshiro256**</code>), <code>table</code>, <code>string</code> (full Lua 5.4 patterns, <code>format</code>, <code>pack</code>/<code>unpack</code>/<code>packsize</code>), <code>utf8</code>, <code>coroutine</code>, and virtual <code>package</code>/<code>require</code>.</li>
 <li>Opt-in (<code>StdLib::OS_TIME</code>, <code>StdLib::IO</code>, <code>StdLib::OS</code>, <code>StdLib::DEBUG</code>, <code>StdLib::ALL</code>).</li>
 </ul></li>
 </ul>
@@ -95,22 +84,27 @@
 <pre class="fero"><code><span class="kw">use</span> lua::prelude::*;
 
 <span class="kw">fn</span> <span class="fn">main</span>() -&gt; <span class="type">LuaResult</span>&lt;()&gt; {
-    <span class="kw">let</span> <span class="kw">mut</span> vm = <span class="type">Lua</span>::<span class="fn">new</span>()?;
-    vm.<span class="fn">set_instruction_limit</span>(<span class="type">Some</span>(<span class="number">100_000</span>));
-    vm.<span class="fn">set_memory_limit</span>(<span class="type">Some</span>(<span class="number">4</span> * <span class="number">1024</span> * <span class="number">1024</span>));
+    <span class="kw">let</span> <span class="kw">mut</span> lua = <span class="type">Lua</span>::<span class="fn">new</span>()?;
+    lua.<span class="fn">set_instruction_limit</span>(<span class="type">Some</span>(<span class="number">100_000</span>));
 
-    vm.<span class="fn">set_function</span>(<span class="string">&quot;deal_damage&quot;</span>, |ctx| {
-        <span class="kw">let</span> target = ctx.<span class="fn">arg_str</span>(<span class="number">0</span>)?;
-        <span class="kw">let</span> amount = ctx.<span class="fn">arg_int</span>(<span class="number">1</span>)?;
-        <span class="type">Ok</span>(<span class="macro">vec!</span>[<span class="type">Value</span>::<span class="fn">from</span>(<span class="macro">format!</span>(<span class="string">&quot;{} took {} damage&quot;</span>, target, amount))])
-    })?;
+    <span class="comment">// Typed host callbacks with automatic argument unpacking &amp; return conversion</span>
+    lua.<span class="fn">set_function</span>(<span class="string">&quot;add&quot;</span>, |_, (a, b): (<span class="type">i64</span>, <span class="type">i64</span>)| <span class="type">Ok</span>(a + b))?;
+    lua.<span class="fn">set_function</span>(<span class="string">&quot;greet&quot;</span>, |_, name: <span class="type">String</span>| <span class="type">Ok</span>(<span class="macro">format!</span>(<span class="string">&quot;Hello, {}!&quot;</span>, name)))?;
 
-    <span class="kw">let</span> res = vm.<span class="fn">eval</span>(<span class="string">&quot;deal_damage('Goblin', 25)&quot;</span>)?;
-    <span class="macro">println!</span>(<span class="string">&quot;{}&quot;</span>, res);
+    <span class="kw">let</span> sum: <span class="type">i64</span> = lua.<span class="fn">eval</span>(<span class="string">&quot;add(20, 22)&quot;</span>)?;
+    <span class="kw">let</span> msg: <span class="type">String</span> = lua.<span class="fn">eval</span>(<span class="string">&quot;greet('Fero')&quot;</span>)?;
+    <span class="macro">println!</span>(<span class="string">&quot;{} ({})&quot;</span>, msg, sum);
+
+    <span class="comment">// Generic table &amp; function handles</span>
+    <span class="kw">let</span> cfg = lua.<span class="fn">create_table</span>()?;
+    cfg.<span class="fn">set</span>(&amp;<span class="kw">mut</span> lua, <span class="string">&quot;width&quot;</span>, <span class="number">1280</span>)?;
+    <span class="kw">let</span> width: <span class="type">i64</span> = cfg.<span class="fn">get</span>(&amp;<span class="kw">mut</span> lua, <span class="string">&quot;width&quot;</span>)?;
+    <span class="macro">println!</span>(<span class="string">&quot;width = {}&quot;</span>, width);
     <span class="type">Ok</span>(())
 }</code></pre>
 <h3 id="running-examples-tests-benchmarks"><a class="anchor" href="#running-examples-tests-benchmarks">§</a>Running Examples, Tests &amp; Benchmarks</h3>
 <pre class="lang-bash"><code>fero test
+fero test --all-features
 fero run --example basic
 fero bench</code></pre>
 <h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
@@ -119,6 +113,7 @@ fero bench</code></pre>
 <h2 class="section">Versions</h2>
 <table class="versions">
 <tr><th>Version</th><th>Docs</th><th>Archive</th><th>Published</th></tr>
+<tr><td><code>0.2.0</code></td><td><a href="../../docs/lua/0.2.0/lua/index.html">Docs</a></td><td><a href="https://github.com/fero-lang/registry/releases/download/lua-0.2.0/lua-0.2.0.zip">.zip</a></td><td><time datetime="2026-12-22T09:54:34Z" title="2026-12-22T09:54:34Z">2026-12-22 09:54 UTC</time></td></tr>
 <tr><td><code>0.1.0</code></td><td><a href="../../docs/lua/0.1.0/lua/index.html">Docs</a></td><td><a href="https://github.com/fero-lang/registry/releases/download/lua-0.1.0/lua-0.1.0.zip">.zip</a></td><td><time datetime="2026-12-22T09:27:03Z" title="2026-12-22T09:27:03Z">2026-12-22 09:27 UTC</time></td></tr>
 </table>
 
