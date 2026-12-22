@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cli::derive - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../cli/index.html">cli</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3 class="location">Module derive</h3>
+<ul class="block">
+<li><a href="#derives">Derive Macros</a></li>
+</ul>
+<h3><a href="../../cli/index.html">In cli</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Module <a href="../../cli/index.html">cli</a>::<span class="mod">derive</span></h1><a class="src" href="../../src/cli/derive.fr.html#1">source</a></div>
+<div class="docblock"><p>The derive macros of <a href="../../cli/index.html"><code>std::cli</code></a>: <code>#[derive(Parser)]</code>,
+<code>#[derive(Args)]</code>, <code>#[derive(Subcommand)]</code> and <code>#[derive(ValueEnum)]</code>.</p>
+<p>The macros are re-exported from <code>std::cli</code> together with the traits of
+the same names, so <code>use cli::Parser;</code> brings in both. They generate
+code on the builder API of <code>std::cli</code> (<a href="../../cli/struct.Command.html"><code>Command</code></a>,
+<a href="../../cli/struct.Arg.html"><code>Arg</code></a>).</p>
+<ul>
+<li><code>Parser</code>, on a struct, implements <a href="../../cli/trait.CommandFactory.html"><code>CommandFactory</code></a> (the command,
+named by <code>#[command(name = &quot;...&quot;)]</code> or the package's name), <a href="../../cli/trait.Args.html"><code>Args</code></a>,
+<a href="../../cli/trait.FromArgMatches.html"><code>FromArgMatches</code></a> and <a href="../../cli/trait.Parser.html"><code>Parser</code></a> (<code>parse</code>, <code>try_parse</code>,
+<code>parse_from</code>, <code>try_parse_from</code>).</li>
+<li><code>Args</code>, on a struct, implements <a href="../../cli/trait.Args.html"><code>Args</code></a> and
+<a href="../../cli/trait.FromArgMatches.html"><code>FromArgMatches</code></a>: a group of arguments for a <code>#[command(flatten)]</code>
+field or a subcommand variant.</li>
+<li><code>Subcommand</code>, on an enum, makes a subcommand of each variant, named by the variant in
+kebab-case or by <code>#[command(name = &quot;...&quot;)]</code>. A unit variant takes no arguments; a variant with
+named fields takes them as a struct's fields; a variant with one unnamed field takes that
+type's arguments (an <code>Args</code> type, or with <code>#[command(subcommand)]</code> a <code>Subcommand</code> type, for
+nested subcommands).</li>
+<li><code>ValueEnum</code>, on an enum of unit variants, implements <a href="../../cli/trait.ValueEnum.html"><code>ValueEnum</code></a>,
+<code>FromStr</code> and <code>Display</code> with the variants' names in kebab-case, or <code>#[value(name = &quot;...&quot;)]</code>.</li>
+</ul>
+<h2 id="fields"><a class="anchor" href="#fields">§</a>Fields</h2>
+<p>A field's type determines what kind of argument it is:</p>
+<table>
+<thead><tr><th>Type</th><th>Argument</th></tr></thead>
+<tbody>
+<tr><td><code>bool</code></td><td>a flag (<a href="../../cli/enum.ArgAction.html#variant.SetTrue"><code>ArgAction::SetTrue</code></a>)</td></tr>
+<tr><td><code>Option&lt;T&gt;</code></td><td>optional</td></tr>
+<tr><td><code>Option&lt;Option&lt;T&gt;&gt;</code></td><td>optional option with an optional value (<code>num_args(0..=1)</code>): <code>None</code> when omitted, <code>Some(None)</code> when given without a value, <code>Some(Some(v))</code> when given with a value</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code></td><td>any number of values (<a href="../../cli/enum.ArgAction.html#variant.Append"><code>ArgAction::Append</code></a>)</td></tr>
+<tr><td>other <code>T</code></td><td>required, unless it has a <code>default_value</code></td></tr>
+</tbody></table>
+<p>Each argument's values are parsed as its <code>T</code> while the command line is
+read (<a href="../../cli/struct.ValueParser.html#method.of"><code>ValueParser::of::&lt;T&gt;()</code></a>, with <code>T</code>'s
+<code>FromStr</code>, whose error must implement <code>Display</code>): a value that does not
+parse is an error then, with the <code>FromStr</code> error's message. A field
+without <code>short</code> or <code>long</code> is a positional.
+Its <code>///</code> comment is the help: the first paragraph, with one trailing
+period dropped, is the help, and the whole comment the long help. The
+<code>///</code> comment of the type is the command's about.</p>
+<h2 id="attributes"><a class="anchor" href="#attributes">§</a>Attributes</h2>
+<p><code>#[command(...)]</code> on the type or a subcommand variant:</p>
+<ul>
+<li><code>name = &quot;...&quot;</code>, <code>version = &quot;...&quot;</code>, <code>about = &quot;...&quot;</code>, <code>author = &quot;...&quot;</code>; <code>version</code>, <code>about</code> and
+<code>author</code> alone take the package metadata from <code>std::build</code>;</li>
+<li><code>long_about = &quot;...&quot;</code>, <code>after_help = &quot;...&quot;</code>;</li>
+<li><code>arg_required_else_help</code>, <code>disable_help_flag</code>, <code>disable_version_flag</code>, <code>hide</code> (a subcommand
+left out of the help), <code>trailing_var_arg</code>.</li>
+</ul>
+<p><code>#[command(...)]</code> on a field: <code>subcommand</code> (the field is a
+<code>Subcommand</code> enum, or an <code>Option</code> of one when it may be left out) or
+<code>flatten</code> (the field is an <code>Args</code> struct whose arguments are added).</p>
+<p><code>#[arg(...)]</code> on a field:</p>
+<ul>
+<li><code>short</code> (the field name's first letter) or <code>short = 'c'</code>; <code>long</code> (the field name in
+kebab-case) or <code>long = &quot;name&quot;</code>;</li>
+<li><code>help</code>, <code>long_help</code>, <code>default_value</code>, <code>default_missing_value</code>, <code>num_args</code>, <code>require_equals</code>,
+<code>required</code>, <code>value_name</code> (default: the field name in capitals), <code>env</code>, <code>alias</code>, <code>short_alias</code>,
+<code>hide</code>, <code>conflicts_with</code>, <code>requires</code>, <code>global</code>, <code>value_delimiter</code>, <code>last</code>,
+<code>allow_hyphen_values</code>, <code>id</code>: as the <a href="../../cli/struct.Arg.html"><code>Arg</code></a> methods of the same names;</li>
+<li><code>action = ArgAction::Count</code> (or another <a href="../../cli/enum.ArgAction.html"><code>ArgAction</code></a>);</li>
+<li><code>value_enum</code>: the field's type is a <code>ValueEnum</code>, whose names are the possible values;</li>
+<li><code>skip</code>: not an argument; the field is <code>Default::default()</code>.</li>
+</ul>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Args</span>, <span class="type">Parser</span>, <span class="type">Subcommand</span>, <span class="type">ValueEnum</span>};
+
+<span class="attr">#[derive(Parser, Debug)]</span>
+<span class="attr">#[command(name = &quot;tool&quot;, version = &quot;1.0&quot;)]</span>
+<span class="doccomment">/// A build tool.</span>
+<span class="kw">struct</span> <span class="type">Cli</span> {
+    <span class="doccomment">/// Print more (repeat for even more)</span>
+    <span class="attr">#[arg(short, action = cli::ArgAction::Count)]</span>
+    verbose: <span class="type">u8</span>,
+    <span class="attr">#[command(subcommand)]</span>
+    command: <span class="type">Commands</span>,
+}
+
+<span class="attr">#[derive(Subcommand, Debug, PartialEq)]</span>
+<span class="kw">enum</span> <span class="type">Commands</span> {
+    <span class="doccomment">/// Builds the project</span>
+    <span class="type">Build</span> {
+        <span class="attr">#[arg(long, value_enum, default_value = &quot;debug&quot;)]</span>
+        profile: <span class="type">Profile</span>,
+        <span class="doccomment">/// Only these packages</span>
+        packages: <span class="type">Vec</span>&lt;<span class="type">String</span>&gt;,
+    },
+    <span class="doccomment">/// Runs the tests</span>
+    <span class="type">Test</span>(<span class="type">TestArgs</span>),
+}
+
+<span class="attr">#[derive(Args, Debug, PartialEq)]</span>
+<span class="kw">struct</span> <span class="type">TestArgs</span> {
+    <span class="attr">#[arg(long, default_value = &quot;60&quot;)]</span>
+    timeout: <span class="type">u32</span>,
+    filter: <span class="type">Option</span>&lt;<span class="type">String</span>&gt;,
+}
+
+<span class="attr">#[derive(ValueEnum, Clone, Debug, PartialEq)]</span>
+<span class="kw">enum</span> <span class="type">Profile</span> {
+    <span class="type">Debug</span>,
+    <span class="type">Release</span>,
+}
+
+<span class="kw">let</span> cli = <span class="type">Cli</span>::<span class="fn">parse_from</span>([<span class="string">&quot;tool&quot;</span>, <span class="string">&quot;-vv&quot;</span>, <span class="string">&quot;build&quot;</span>, <span class="string">&quot;--profile&quot;</span>, <span class="string">&quot;release&quot;</span>, <span class="string">&quot;core&quot;</span>]);
+<span class="macro">assert_eq!</span>(cli.verbose, <span class="number">2</span>);
+<span class="macro">assert_eq!</span>(cli.command, <span class="type">Commands</span>::<span class="type">Build</span> {
+        profile: <span class="type">Profile</span>::<span class="type">Release</span>,
+        packages: <span class="macro">vec!</span>[<span class="string">&quot;core&quot;</span>.<span class="fn">to_string</span>()],
+    });
+
+<span class="kw">let</span> cli = <span class="type">Cli</span>::<span class="fn">parse_from</span>([<span class="string">&quot;tool&quot;</span>, <span class="string">&quot;test&quot;</span>, <span class="string">&quot;parse&quot;</span>]);
+<span class="macro">assert_eq!</span>(cli.command, <span class="type">Commands</span>::<span class="type">Test</span>(<span class="type">TestArgs</span> {
+        timeout: <span class="number">60</span>,
+        filter: <span class="type">Some</span>(<span class="string">&quot;parse&quot;</span>.<span class="fn">to_string</span>()),
+    }));</code></pre>
+</div>
+<h2 id="derives" class="section">Derive Macros</h2>
+<dl class="items">
+<dt><a class="derive" href="derive.Args.html">Args</a></dt><dd>Derives <a href="../../cli/trait.Args.html"><code>Args</code></a> and <a href="../../cli/trait.FromArgMatches.html"><code>FromArgMatches</code></a>
+for a struct whose fields are a group of arguments.</dd>
+<dt><a class="derive" href="derive.Parser.html">Parser</a></dt><dd>Derives <a href="../../cli/trait.Parser.html"><code>Parser</code></a> and the traits it needs for a struct
+whose fields are a program's arguments.</dd>
+<dt><a class="derive" href="derive.Subcommand.html">Subcommand</a></dt><dd>Derives <a href="../../cli/trait.Subcommand.html"><code>Subcommand</code></a> and
+<a href="../../cli/trait.FromArgMatches.html"><code>FromArgMatches</code></a> for an enum with a subcommand
+per variant.</dd>
+<dt><a class="derive" href="derive.ValueEnum.html">ValueEnum</a></dt><dd>Derives <a href="../../cli/trait.ValueEnum.html"><code>ValueEnum</code></a>, <code>FromStr</code> and <code>Display</code> for an
+enum of unit variants.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="cli" data-fero-registry-vers="0.1.5" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>
