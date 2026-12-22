@@ -64,6 +64,49 @@
 <dt>Categories</dt><dd><a class="tag cat" href="../../categories/algorithms/index.html">algorithms</a> <a class="tag cat" href="../../categories/text-processing/index.html">text-processing</a></dd>
 <dt>Keywords</dt><dd><a class="tag" href="../../index.html?search=fuzzy">#fuzzy</a> <a class="tag" href="../../index.html?search=search">#search</a> <a class="tag" href="../../index.html?search=matcher">#matcher</a> <a class="tag" href="../../index.html?search=picker">#picker</a> <a class="tag" href="../../index.html?search=smith-waterman">#smith-waterman</a></dd>
 </dl>
+<h2 class="section">README</h2>
+<div class="docblock"><h2 id="fuzzy"><a class="anchor" href="#fuzzy">§</a>fuzzy</h2>
+<p>High-performance, zero-dependency, multi-threaded fuzzy matcher and scorer for file pickers, command palettes, and symbol search in Fero.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Zero-allocation steady-state <code>Matcher</code></strong>: reuses internal Smith-Waterman DP and traceback scratch buffers across candidates.</li>
+<li><strong>Fast ASCII path + full Unicode fallback</strong>: byte-level subsequence prefilter rejects non-matches in nanoseconds, with full Unicode character classification and case folding when non-ASCII text is present.</li>
+<li><strong>Rich scoring model</strong>: affine-gap Smith-Waterman alignment rewarding consecutive runs, word/delimiter boundaries (<code>/</code> <code>\</code> <code>_</code> <code>-</code> <code>.</code> whitespace), <code>camelCase</code> transitions, prefix matches, and filename matches in <code>Config::path()</code> mode.</li>
+<li><strong>Extended multi-atom <code>Pattern</code> queries</strong>: space-separated AND atoms with <code>!negation</code>, <code>^prefix</code>, <code>suffix$</code>, <code>'substring</code>, and <code>^exact$</code> modifiers plus backslash escapes.</li>
+<li><strong>Built-in multi-threaded parallel search with cancellation</strong>: <code>match_list</code>, <code>match_strings</code>, and <code>ParallelMatcher</code> automatically parallelize across CPU cores above <code>PARALLEL_THRESHOLD</code> (4,096 items) with lock-free per-worker scratch buffers, exact Top-K pruning, and cooperative <code>AtomicBool</code> cancellation.</li>
+</ul>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<pre class="fero"><code><span class="kw">use</span> std::sync::atomic::<span class="type">AtomicBool</span>;
+<span class="kw">use</span> fuzzy::{<span class="type">Config</span>, <span class="type">Matcher</span>, <span class="type">ParallelMatcher</span>, <span class="type">Pattern</span>, match_list};
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="comment">// Single-threaded zero-allocation matcher with character indices.</span>
+    <span class="kw">let</span> <span class="kw">mut</span> matcher = <span class="type">Matcher</span>::<span class="fn">new</span>(<span class="type">Config</span>::<span class="fn">path</span>());
+    <span class="kw">let</span> <span class="kw">mut</span> indices = <span class="type">Vec</span>::<span class="fn">new</span>();
+    <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(score) = matcher.<span class="fn">fuzzy_indices</span>(<span class="string">&quot;src/utils/main.fr&quot;</span>, <span class="string">&quot;main&quot;</span>, &amp;<span class="kw">mut</span> indices) {
+        <span class="macro">println!</span>(<span class="string">&quot;score={} indices={:?}&quot;</span>, score, indices);
+    }
+
+    <span class="comment">// Multi-atom extended pattern matching.</span>
+    <span class="kw">let</span> pattern = <span class="type">Pattern</span>::<span class="fn">parse</span>(<span class="string">&quot;src main !test .fr$&quot;</span>, <span class="type">Config</span>::<span class="fn">path</span>().case_matching);
+    <span class="macro">assert!</span>(matcher.<span class="fn">match_pattern</span>(<span class="string">&quot;src/utils/main.fr&quot;</span>, &amp;pattern).<span class="fn">is_some</span>());
+    <span class="macro">assert!</span>(matcher.<span class="fn">match_pattern</span>(<span class="string">&quot;src/tests/main_test.fr&quot;</span>, &amp;pattern).<span class="fn">is_none</span>());
+
+    <span class="comment">// Parallel search over a list of paths (auto-parallelized for 4096+ items).</span>
+    <span class="kw">let</span> items = [<span class="string">&quot;src/main.fr&quot;</span>, <span class="string">&quot;src/lib.fr&quot;</span>, <span class="string">&quot;tests/main_test.fr&quot;</span>];
+    <span class="kw">let</span> hits = <span class="fn">match_list</span>(&amp;items, <span class="string">&quot;main !test&quot;</span>, <span class="type">Config</span>::<span class="fn">path</span>(), <span class="number">20</span>);
+    <span class="macro">println!</span>(<span class="string">&quot;top hit: {}&quot;</span>, items[hits[<span class="number">0</span>].index]);
+
+    <span class="comment">// Reusable Arc-backed snapshot with cooperative cancellation.</span>
+    <span class="kw">let</span> pm = <span class="type">ParallelMatcher</span>::<span class="fn">new</span>(
+        <span class="macro">vec!</span>[<span class="type">String</span>::<span class="fn">from</span>(<span class="string">&quot;src/main.fr&quot;</span>), <span class="type">String</span>::<span class="fn">from</span>(<span class="string">&quot;src/score.fr&quot;</span>)],
+        <span class="type">Config</span>::<span class="fn">path</span>(),
+    );
+    <span class="kw">let</span> cancel = <span class="type">AtomicBool</span>::<span class="fn">new</span>(<span class="constant">false</span>);
+    <span class="kw">let</span> top = pm.<span class="fn">search_cancel</span>(<span class="string">&quot;score&quot;</span>, <span class="number">10</span>, &amp;cancel);
+    <span class="macro">println!</span>(<span class="string">&quot;best: {:?}&quot;</span>, pm.<span class="fn">get</span>(top[<span class="number">0</span>].index));
+}</code></pre>
+</div>
 <h2 class="section">Versions</h2>
 <table class="versions">
 <tr><th>Version</th><th>Docs</th><th>Archive</th><th>Published</th></tr>

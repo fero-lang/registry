@@ -64,6 +64,29 @@
 <dt>Categories</dt><dd><a class="tag cat" href="../../categories/caching/index.html">caching</a> <a class="tag cat" href="../../categories/data-structures/index.html">data-structures</a></dd>
 <dt>Keywords</dt><dd><a class="tag" href="../../index.html?search=lru">#lru</a> <a class="tag" href="../../index.html?search=cache">#cache</a> <a class="tag" href="../../index.html?search=eviction">#eviction</a> <a class="tag" href="../../index.html?search=data-structures">#data-structures</a> <a class="tag" href="../../index.html?search=weighted">#weighted</a></dd>
 </dl>
+<h2 class="section">README</h2>
+<div class="docblock"><h2 id="lru"><a class="anchor" href="#lru">§</a>lru</h2>
+<p>Fast, zero-dependency, safe O(1) LRU and weight-bounded LRU caches for Fero.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>100% Safe Pure Fero (<code>0</code> <code>unsafe</code>)</strong>: Backed by an index-based doubly-linked list arena with free-list slot reuse + <code>HashMap&lt;K, usize&gt;</code>.</li>
+<li><strong><code>LruCache&lt;K, V&gt;</code></strong>: O(1) <code>get</code>, <code>get_mut</code>, <code>peek</code>, <code>peek_mut</code>, <code>peek_mru</code>, <code>peek_lru</code>, <code>put</code>, <code>push</code>, <code>get_or_insert</code>, <code>get_or_try_insert</code>, <code>pop</code>, <code>pop_lru</code>, <code>promote</code>, <code>demote</code>, <code>resize</code>, <code>clear</code>, and MRU → LRU <code>iter()</code>.</li>
+<li><strong><code>WeightedLruCache&lt;K, V&gt;</code></strong>: O(1) amortized weight/byte/pixel-budget LRU cache that automatically evicts least recently used entries to stay within <code>max_weight</code> (ideal for GPU texture atlases, image caches, and HTTP response caches).</li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> lru::{<span class="type">LruCache</span>, <span class="type">WeightedLruCache</span>};
+
+<span class="kw">let</span> <span class="kw">mut</span> cache = <span class="type">LruCache</span>::<span class="fn">new</span>(<span class="number">2</span>);
+cache.<span class="fn">put</span>(<span class="string">&quot;a&quot;</span>, <span class="number">1</span>);
+cache.<span class="fn">put</span>(<span class="string">&quot;b&quot;</span>, <span class="number">2</span>);
+<span class="kw">let</span> _ = cache.<span class="fn">get</span>(&amp;<span class="string">&quot;a&quot;</span>); <span class="comment">// promotes &quot;a&quot;</span>
+<span class="macro">assert_eq!</span>(cache.<span class="fn">push</span>(<span class="string">&quot;c&quot;</span>, <span class="number">3</span>), <span class="type">Some</span>((<span class="string">&quot;b&quot;</span>, <span class="number">2</span>)));
+
+<span class="kw">let</span> <span class="kw">mut</span> bytes_cache = <span class="type">WeightedLruCache</span>::<span class="fn">new</span>(<span class="number">1024</span>);
+bytes_cache.<span class="fn">push</span>(<span class="string">&quot;icon.png&quot;</span>, <span class="macro">vec!</span>[<span class="number">0u8</span>; <span class="number">512</span>], <span class="number">512</span>);</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
 <h2 class="section">Versions</h2>
 <table class="versions">
 <tr><th>Version</th><th>Docs</th><th>Archive</th><th>Published</th></tr>

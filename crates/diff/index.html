@@ -64,6 +64,54 @@
 <dt>Categories</dt><dd><a class="tag cat" href="../../categories/algorithms/index.html">algorithms</a> <a class="tag cat" href="../../categories/text-processing/index.html">text-processing</a></dd>
 <dt>Keywords</dt><dd><a class="tag" href="../../index.html?search=diff">#diff</a> <a class="tag" href="../../index.html?search=histogram">#histogram</a> <a class="tag" href="../../index.html?search=myers">#myers</a> <a class="tag" href="../../index.html?search=patch">#patch</a> <a class="tag" href="../../index.html?search=unified-diff">#unified-diff</a></dd>
 </dl>
+<h2 class="section">README</h2>
+<div class="docblock"><h2 id="diff"><a class="anchor" href="#diff">§</a>diff</h2>
+<p>Fast, zero-dependency text and slice diffing for Fero, implementing <strong>Histogram</strong> (Git's preferred readable diff, matching <code>imara-diff</code>) and linear-space <strong>Myers</strong> algorithms.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Histogram diff (<code>Algorithm::Histogram</code>, default)</strong>: anchors matches on the lowest-occurrence common token (unique function headers over ubiquitous <code>}</code> or blank lines), falling back cleanly to linear-space Myers when all common tokens exceed the occurrence threshold (64).</li>
+<li><strong>Linear-space Myers diff (<code>Algorithm::Myers</code>)</strong>: divide-and-conquer Hirschberg/Myers (<code>O((N + M) D)</code> time, <code>O(N + M)</code> space, <code>O(log N)</code> stack depth) that never OOMs on large dissimilar inputs.</li>
+<li><strong>Token interning (<code>InternedInput&lt;T&gt;</code>)</strong>: maps arbitrary <code>Hash + Eq</code> tokens (lines, words, bytes, or custom types) to dense <code>u32</code> IDs without requiring <code>T: Clone</code>.</li>
+<li><strong>Hunk compaction &amp; indentation heuristic</strong>: strips common prefixes/suffixes and slides hunk boundaries to align cleanly on blank lines and lower-indented block boundaries.</li>
+<li><strong>Unified diff output</strong>: <code>Diff::unified_diff</code> formats standard <code>git diff -U&lt;context&gt;</code> patches.</li>
+<li><strong>Zero dependencies</strong>: pure Fero standard library only.</li>
+</ul>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<pre class="fero"><code><span class="kw">use</span> diff::{<span class="type">Algorithm</span>, <span class="type">Diff</span>, <span class="type">DiffOp</span>};
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> before = <span class="string">&quot;fn main() {</span><span class="escape">\n</span><span class="string">    let x = 1;</span><span class="escape">\n</span><span class="string">    println!(</span><span class="escape">\&quot;</span><span class="string">{}</span><span class="escape">\&quot;</span><span class="string">, x);</span><span class="escape">\n</span><span class="string">}</span><span class="escape">\n</span><span class="string">&quot;</span>;
+    <span class="kw">let</span> after = <span class="string">&quot;fn main() {</span><span class="escape">\n</span><span class="string">    let x = 2;</span><span class="escape">\n</span><span class="string">    let y = 3;</span><span class="escape">\n</span><span class="string">    println!(</span><span class="escape">\&quot;</span><span class="string">{}</span><span class="escape">\&quot;</span><span class="string">, x);</span><span class="escape">\n</span><span class="string">}</span><span class="escape">\n</span><span class="string">&quot;</span>;
+
+    <span class="kw">let</span> d = <span class="type">Diff</span>::<span class="fn">diff_lines</span>(before, after);
+    <span class="macro">println!</span>(<span class="string">&quot;removed: {}, added: {}&quot;</span>, d.<span class="fn">count_removals</span>(), d.<span class="fn">count_additions</span>());
+    <span class="macro">print!</span>(<span class="string">&quot;{}&quot;</span>, d.<span class="fn">unified_diff</span>(before, after, <span class="number">3</span>));
+
+    <span class="kw-2">for</span> op <span class="kw-2">in</span> d.<span class="fn">ops</span>() {
+        <span class="kw-2">match</span> op {
+            <span class="type">DiffOp</span>::<span class="type">Equal</span> { old, new } =&gt; <span class="macro">println!</span>(<span class="string">&quot;equal {:?} == {:?}&quot;</span>, old, new),
+            <span class="type">DiffOp</span>::<span class="type">Delete</span> { old, .. } =&gt; <span class="macro">println!</span>(<span class="string">&quot;delete {:?}&quot;</span>, old),
+            <span class="type">DiffOp</span>::<span class="type">Insert</span> { new, .. } =&gt; <span class="macro">println!</span>(<span class="string">&quot;insert {:?}&quot;</span>, new),
+            <span class="type">DiffOp</span>::<span class="type">Replace</span> { old, new } =&gt; <span class="macro">println!</span>(<span class="string">&quot;replace {:?} -&gt; {:?}&quot;</span>, old, new),
+        }
+    }
+}</code></pre>
+<h4 id="diffing-arbitrary-slices-or-token-streams"><a class="anchor" href="#diffing-arbitrary-slices-or-token-streams">§</a>Diffing Arbitrary Slices or Token Streams</h4>
+<pre class="fero"><code><span class="kw">use</span> diff::{<span class="type">Algorithm</span>, <span class="type">Diff</span>, <span class="type">InternedInput</span>};
+
+<span class="kw">let</span> a = [<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>];
+<span class="kw">let</span> b = [<span class="number">1</span>, <span class="number">2</span>, <span class="number">99</span>, <span class="number">4</span>, <span class="number">5</span>];
+<span class="kw">let</span> d = <span class="type">Diff</span>::<span class="fn">diff_slices</span>(<span class="type">Algorithm</span>::<span class="type">Myers</span>, &amp;a, &amp;b);
+<span class="macro">assert_eq!</span>(d.<span class="fn">count_removals</span>(), <span class="number">1</span>);
+<span class="macro">assert_eq!</span>(d.<span class="fn">count_additions</span>(), <span class="number">2</span>);
+
+<span class="kw">let</span> input = <span class="type">InternedInput</span>::<span class="fn">new</span>(
+    <span class="string">&quot;the quick brown fox&quot;</span>.<span class="fn">split_whitespace</span>(),
+    <span class="string">&quot;the fast brown dog&quot;</span>.<span class="fn">split_whitespace</span>(),
+);
+<span class="kw">let</span> word_diff = <span class="type">Diff</span>::<span class="fn">compute</span>(<span class="type">Algorithm</span>::<span class="type">Histogram</span>, &amp;input);
+<span class="macro">assert_eq!</span>(word_diff.<span class="fn">hunks</span>().<span class="fn">len</span>(), <span class="number">2</span>);</code></pre>
+</div>
 <h2 class="section">Versions</h2>
 <table class="versions">
 <tr><th>Version</th><th>Docs</th><th>Archive</th><th>Published</th></tr>

@@ -290,24 +290,23 @@
 <div class="src-line" id="150"><a class="line-no" href="#150">150</a><span class="line-code"></span></div>
 <div class="src-line" id="151"><a class="line-no" href="#151">151</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="kw">crate</span>::ops::<span class="type">Drop</span> <span class="kw-2">for</span> <span class="type">Notified</span>&lt;<span class="lifetime">'a</span>&gt; {</span></div>
 <div class="src-line" id="152"><a class="line-no" href="#152">152</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">drop</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) {</span></div>
-<div class="src-line" id="153"><a class="line-no" href="#153">153</a><span class="line-code">        <span class="kw">let</span> w = <span class="kw-2">match</span> <span class="kw">self</span>.waiter.<span class="fn">take</span>() {</span></div>
-<div class="src-line" id="154"><a class="line-no" href="#154">154</a><span class="line-code">            <span class="type">Some</span>(w) =&gt; w,</span></div>
-<div class="src-line" id="155"><a class="line-no" href="#155">155</a><span class="line-code">            <span class="type">None</span> =&gt; <span class="kw-2">return</span>,</span></div>
-<div class="src-line" id="156"><a class="line-no" href="#156">156</a><span class="line-code">        };</span></div>
-<div class="src-line" id="157"><a class="line-no" href="#157">157</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">self</span>.done {</span></div>
-<div class="src-line" id="158"><a class="line-no" href="#158">158</a><span class="line-code">            <span class="kw-2">return</span>;</span></div>
-<div class="src-line" id="159"><a class="line-no" href="#159">159</a><span class="line-code">        }</span></div>
-<div class="src-line" id="160"><a class="line-no" href="#160">160</a><span class="line-code">        <span class="kw-2">if</span> w.notified.<span class="fn">load</span>(<span class="type">Ordering</span>::<span class="type">Acquire</span>) {</span></div>
-<div class="src-line" id="161"><a class="line-no" href="#161">161</a><span class="line-code">            <span class="comment">// (Notified but never taken: passed on, as tokio's.)</span></span></div>
-<div class="src-line" id="162"><a class="line-no" href="#162">162</a><span class="line-code">            <span class="kw">self</span>.notify.<span class="fn">notify_one</span>();</span></div>
-<div class="src-line" id="163"><a class="line-no" href="#163">163</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
-<div class="src-line" id="164"><a class="line-no" href="#164">164</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> s = <span class="kw">self</span>.notify.state.<span class="fn">lock</span>().<span class="fn">unwrap</span>();</span></div>
-<div class="src-line" id="165"><a class="line-no" href="#165">165</a><span class="line-code">            s.waiters.<span class="fn">retain</span>(|x| !<span class="type">Arc</span>::<span class="fn">ptr_eq</span>(x, &amp;w));</span></div>
-<div class="src-line" id="166"><a class="line-no" href="#166">166</a><span class="line-code">        }</span></div>
-<div class="src-line" id="167"><a class="line-no" href="#167">167</a><span class="line-code">    }</span></div>
-<div class="src-line" id="168"><a class="line-no" href="#168">168</a><span class="line-code">}</span></div>
+<div class="src-line" id="153"><a class="line-no" href="#153">153</a><span class="line-code">        <span class="kw">let</span> <span class="type">Some</span>(w) = <span class="kw">self</span>.waiter.<span class="fn">take</span>() <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="154"><a class="line-no" href="#154">154</a><span class="line-code">            <span class="kw-2">return</span>;</span></div>
+<div class="src-line" id="155"><a class="line-no" href="#155">155</a><span class="line-code">        };</span></div>
+<div class="src-line" id="156"><a class="line-no" href="#156">156</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">self</span>.done {</span></div>
+<div class="src-line" id="157"><a class="line-no" href="#157">157</a><span class="line-code">            <span class="kw-2">return</span>;</span></div>
+<div class="src-line" id="158"><a class="line-no" href="#158">158</a><span class="line-code">        }</span></div>
+<div class="src-line" id="159"><a class="line-no" href="#159">159</a><span class="line-code">        <span class="kw-2">if</span> w.notified.<span class="fn">load</span>(<span class="type">Ordering</span>::<span class="type">Acquire</span>) {</span></div>
+<div class="src-line" id="160"><a class="line-no" href="#160">160</a><span class="line-code">            <span class="comment">// (Notified but never taken: passed on, as tokio's.)</span></span></div>
+<div class="src-line" id="161"><a class="line-no" href="#161">161</a><span class="line-code">            <span class="kw">self</span>.notify.<span class="fn">notify_one</span>();</span></div>
+<div class="src-line" id="162"><a class="line-no" href="#162">162</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="163"><a class="line-no" href="#163">163</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> s = <span class="kw">self</span>.notify.state.<span class="fn">lock</span>().<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="164"><a class="line-no" href="#164">164</a><span class="line-code">            s.waiters.<span class="fn">retain</span>(|x| !<span class="type">Arc</span>::<span class="fn">ptr_eq</span>(x, &amp;w));</span></div>
+<div class="src-line" id="165"><a class="line-no" href="#165">165</a><span class="line-code">        }</span></div>
+<div class="src-line" id="166"><a class="line-no" href="#166">166</a><span class="line-code">    }</span></div>
+<div class="src-line" id="167"><a class="line-no" href="#167">167</a><span class="line-code">}</span></div>
 </div>
 </section>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.13.0" data-fero-registry-depth="4" src="../../../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.14.0" data-fero-registry-depth="4" src="../../../../../versions.js"></script>
 </body></html>

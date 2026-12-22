@@ -1,0 +1,43 @@
+# which
+
+Cross-platform utility to locate executable programs in `PATH` or by direct path.
+
+Part of the official [fero-crates](https://github.com/fero-crates) ecosystem for the [Fero](https://github.com/fero-lang/fero) programming language.
+
+## Platform Behavior
+
+- **Windows**: respects `PATHEXT` (defaulting to `.COM;.EXE;.BAT;.CMD` when unset). Candidates that already end with a `PATHEXT` entry (ASCII case-insensitive) or have a file extension are checked as-is first, followed by appending each `PATHEXT` entry. Requires the target to be a regular file, and treats `/`, `\`, and drive prefixes (such as `C:`) as direct paths.
+- **Unix (Linux / macOS)**: splits `PATH` on `:` and requires the target to be a regular file with at least one execute permission bit set (`mode & 0o111 != 0`). Treats `/` as a direct path separator.
+
+## Usage
+
+Add `which` to your `fero.toml`:
+
+```toml
+[dependencies]
+which = "0.1.0"
+```
+
+```fero
+use std::ffi::OsStr;
+
+fn main() -> Result<(), which::Error> {
+    let path = which::which("fero")?;
+    println!("{}", path.display());
+
+    let all = which::which_all("fero")?;
+    println!("found {} match(es)", all.len());
+
+    let custom = which::which_in("my-tool", Some(OsStr::new("/usr/local/bin")), ".")?;
+    println!("{}", custom.display());
+    Ok(())
+}
+```
+
+## Documentation
+
+API documentation is hosted on the [Fero Registry](https://fero-lang.github.io/registry/crates/which.html).
+
+## License
+
+MIT

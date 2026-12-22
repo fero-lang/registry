@@ -64,6 +64,54 @@
 <dt>Categories</dt><dd><a class="tag cat" href="../../categories/filesystem/index.html">filesystem</a> <a class="tag cat" href="../../categories/text-processing/index.html">text-processing</a></dd>
 <dt>Keywords</dt><dd><a class="tag" href="../../index.html?search=glob">#glob</a> <a class="tag" href="../../index.html?search=globset">#globset</a> <a class="tag" href="../../index.html?search=gitignore">#gitignore</a> <a class="tag" href="../../index.html?search=pattern">#pattern</a> <a class="tag" href="../../index.html?search=path">#path</a></dd>
 </dl>
+<h2 class="section">README</h2>
+<div class="docblock"><h2 id="glob"><a class="anchor" href="#glob">§</a>glob</h2>
+<p>Fast, zero-dependency glob pattern compiler and multi-pattern <code>GlobSet</code> matcher for Fero.</p>
+<p>Designed for <code>.gitignore</code> rules, LSP file-watch globs, build tools, and general cross-platform path matching.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Full glob syntax</strong>:
+<ul>
+<li><code>?</code> matches any single character (excluding <code>/</code> when <code>literal_separator</code> is enabled, the default).</li>
+<li><code>*</code> matches zero or more characters (not crossing <code>/</code> when <code>literal_separator</code> is enabled).</li>
+<li><code>**</code> matches zero or more path segments (<code>**/foo</code>, <code>foo/**</code>, <code>a/**/b</code>).</li>
+<li><code>[abc]</code>, <code>[a-z]</code>, <code>[!a-z]</code> / <code>[^a-z]</code> character classes (with escaped <code>\]</code>, <code>\-</code>).</li>
+<li><code>{a,b,c}</code> alternation braces, including arbitrarily nested braces (<code>{src,lib}/**/*.{fr,rs}</code>).</li>
+<li>Configurable <code>\</code> escaping (<code>backslash_escape</code>), case-insensitivity (<code>case_insensitive</code>), and path-separator handling (<code>literal_separator</code>).</li>
+</ul></li>
+<li><strong>Seamless cross-platform path matching</strong>: Windows <code>\</code> separators in candidate paths are normalized to <code>/</code> automatically, so <code>src\main.fr</code> matches <code>src/*.fr</code>.</li>
+<li><strong>Fast-path dispatch</strong>: Common patterns (<code>*.rs</code>, <code>**/*.tmp</code>, <code>target</code>, <code>**/node_modules/**</code>, <code>src/*</code>, <code>src/**/*.fr</code>, <code>*.{fr,rs}</code>) hit O(1) hash maps or direct prefix/suffix checks without invoking the general engine.</li>
+<li><strong>Linear-time, ReDoS-proof fallback</strong>: General patterns compile to a bitset-accelerated Thompson NFA with zero catastrophic backtracking (<code>*a*a*a*a*a*a*b</code> runs in linear time).</li>
+<li><strong>Ordered multi-pattern matching</strong>: <code>GlobSet::matches</code> / <code>GlobSet::matches_into</code> return all matching pattern indices in ascending insertion order, ideal for <code>.gitignore</code> last-match-wins negation rules.</li>
+</ul>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<pre class="fero"><code><span class="kw">use</span> glob::{<span class="type">Glob</span>, <span class="type">GlobOptions</span>, <span class="type">GlobSetBuilder</span>};
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> g = <span class="type">Glob</span>::<span class="fn">new</span>(<span class="string">&quot;{src,lib}/**/*.{fr,rs}&quot;</span>).<span class="fn">unwrap</span>();
+    <span class="macro">assert!</span>(g.<span class="fn">is_match</span>(<span class="string">&quot;src/main.fr&quot;</span>));
+    <span class="macro">assert!</span>(g.<span class="fn">is_match</span>(<span class="string">&quot;lib</span><span class="escape">\\</span><span class="string">sub</span><span class="escape">\\</span><span class="string">mod.rs&quot;</span>));
+
+    <span class="kw">let</span> <span class="kw">mut</span> builder = <span class="type">GlobSetBuilder</span>::<span class="fn">new</span>();
+    builder.<span class="fn">add</span>(<span class="type">Glob</span>::<span class="fn">new</span>(<span class="string">&quot;*.tmp&quot;</span>).<span class="fn">unwrap</span>());
+    builder.<span class="fn">add</span>(<span class="type">Glob</span>::<span class="fn">new</span>(<span class="string">&quot;target/**&quot;</span>).<span class="fn">unwrap</span>());
+    builder.<span class="fn">add</span>(<span class="type">Glob</span>::<span class="fn">new</span>(<span class="string">&quot;src/**/*.fr&quot;</span>).<span class="fn">unwrap</span>());
+    <span class="kw">let</span> set = builder.<span class="fn">build</span>().<span class="fn">unwrap</span>();
+
+    <span class="macro">assert!</span>(set.<span class="fn">is_match</span>(<span class="string">&quot;target/debug/app&quot;</span>));
+    <span class="macro">assert_eq!</span>(set.<span class="fn">matches</span>(<span class="string">&quot;src/parser/ast.fr&quot;</span>), <span class="macro">vec!</span>[<span class="number">2</span>]);
+
+    <span class="kw">let</span> ci = <span class="type">Glob</span>::<span class="fn">with_options</span>(
+        <span class="string">&quot;*.MD&quot;</span>,
+        <span class="type">GlobOptions</span> {
+            case_insensitive: <span class="constant">true</span>,
+            ..<span class="type">GlobOptions</span>::<span class="fn">default</span>()
+        },
+    )
+    .<span class="fn">unwrap</span>();
+    <span class="macro">assert!</span>(ci.<span class="fn">is_match</span>(<span class="string">&quot;readme.md&quot;</span>));
+}</code></pre>
+</div>
 <h2 class="section">Versions</h2>
 <table class="versions">
 <tr><th>Version</th><th>Docs</th><th>Archive</th><th>Published</th></tr>

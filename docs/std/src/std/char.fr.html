@@ -1907,90 +1907,89 @@
 <div class="src-line" id="1767"><a class="line-no" href="#1767">1767</a><span class="line-code">            <span class="comment">// (A trailing surrogate first.)</span></span></div>
 <div class="src-line" id="1768"><a class="line-no" href="#1768">1768</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Some</span>(<span class="type">Err</span>(<span class="type">DecodeUtf16Error</span> { code: u }));</span></div>
 <div class="src-line" id="1769"><a class="line-no" href="#1769">1769</a><span class="line-code">        }</span></div>
-<div class="src-line" id="1770"><a class="line-no" href="#1770">1770</a><span class="line-code">        <span class="kw">let</span> u2 = <span class="kw-2">match</span> <span class="kw">self</span>.iter.<span class="fn">next</span>() {</span></div>
-<div class="src-line" id="1771"><a class="line-no" href="#1771">1771</a><span class="line-code">            <span class="type">Some</span>(u2) =&gt; u2,</span></div>
-<div class="src-line" id="1772"><a class="line-no" href="#1772">1772</a><span class="line-code">            <span class="type">None</span> =&gt; <span class="kw-2">return</span> <span class="type">Some</span>(<span class="type">Err</span>(<span class="type">DecodeUtf16Error</span> { code: u })),</span></div>
-<div class="src-line" id="1773"><a class="line-no" href="#1773">1773</a><span class="line-code">        };</span></div>
-<div class="src-line" id="1774"><a class="line-no" href="#1774">1774</a><span class="line-code">        <span class="kw-2">if</span> u2 &lt; <span class="number">0xDC00</span> || u2 &gt; <span class="number">0xDFFF</span> {</span></div>
-<div class="src-line" id="1775"><a class="line-no" href="#1775">1775</a><span class="line-code">            <span class="comment">// (Not a trailing surrogate: it is decoded next.)</span></span></div>
-<div class="src-line" id="1776"><a class="line-no" href="#1776">1776</a><span class="line-code">            <span class="kw">self</span>.buf = <span class="type">Some</span>(u2);</span></div>
-<div class="src-line" id="1777"><a class="line-no" href="#1777">1777</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Some</span>(<span class="type">Err</span>(<span class="type">DecodeUtf16Error</span> { code: u }));</span></div>
-<div class="src-line" id="1778"><a class="line-no" href="#1778">1778</a><span class="line-code">        }</span></div>
-<div class="src-line" id="1779"><a class="line-no" href="#1779">1779</a><span class="line-code">        <span class="kw">let</span> c = (((u &amp; <span class="number">0x3FF</span>) <span class="kw">as</span> <span class="type">u32</span>) &lt;&lt; <span class="number">10</span> | (u2 &amp; <span class="number">0x3FF</span>) <span class="kw">as</span> <span class="type">u32</span>) + <span class="number">0x1_0000</span>;</span></div>
-<div class="src-line" id="1780"><a class="line-no" href="#1780">1780</a><span class="line-code">        <span class="type">Some</span>(<span class="type">Ok</span>(<span class="fn">char_of</span>(c)))</span></div>
-<div class="src-line" id="1781"><a class="line-no" href="#1781">1781</a><span class="line-code">    }</span></div>
-<div class="src-line" id="1782"><a class="line-no" href="#1782">1782</a><span class="line-code"></span></div>
-<div class="src-line" id="1783"><a class="line-no" href="#1783">1783</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">size_hint</span>(&amp;<span class="kw">self</span>) -&gt; (<span class="type">usize</span>, <span class="type">Option</span>&lt;<span class="type">usize</span>&gt;) {</span></div>
-<div class="src-line" id="1784"><a class="line-no" href="#1784">1784</a><span class="line-code">        <span class="kw">let</span> (low, high) = <span class="kw">self</span>.iter.<span class="fn">size_hint</span>();</span></div>
-<div class="src-line" id="1785"><a class="line-no" href="#1785">1785</a><span class="line-code">        <span class="kw">let</span> (low_buf, high_buf) = <span class="kw-2">match</span> <span class="kw">self</span>.buf {</span></div>
-<div class="src-line" id="1786"><a class="line-no" href="#1786">1786</a><span class="line-code">            <span class="type">None</span> =&gt; (<span class="number">0</span>, <span class="number">0</span>),</span></div>
-<div class="src-line" id="1787"><a class="line-no" href="#1787">1787</a><span class="line-code">            <span class="type">Some</span>(u) <span class="kw-2">if</span> u &lt; <span class="number">0xD800</span> || u &gt; <span class="number">0xDFFF</span> =&gt; (<span class="number">1</span>, <span class="number">1</span>),</span></div>
-<div class="src-line" id="1788"><a class="line-no" href="#1788">1788</a><span class="line-code">            <span class="comment">// (A leading surrogate: it and the next unit may be one char.)</span></span></div>
-<div class="src-line" id="1789"><a class="line-no" href="#1789">1789</a><span class="line-code">            <span class="type">Some</span>(u) <span class="kw-2">if</span> u &lt; <span class="number">0xDC00</span> =&gt; (<span class="number">0</span>, <span class="number">1</span>),</span></div>
-<div class="src-line" id="1790"><a class="line-no" href="#1790">1790</a><span class="line-code">            <span class="type">Some</span>(_) =&gt; (<span class="number">1</span>, <span class="number">1</span>),</span></div>
-<div class="src-line" id="1791"><a class="line-no" href="#1791">1791</a><span class="line-code">        };</span></div>
-<div class="src-line" id="1792"><a class="line-no" href="#1792">1792</a><span class="line-code">        <span class="kw">let</span> low = low / <span class="number">2</span> + low % <span class="number">2</span> + low_buf;</span></div>
-<div class="src-line" id="1793"><a class="line-no" href="#1793">1793</a><span class="line-code">        <span class="kw">let</span> high = <span class="kw-2">match</span> high {</span></div>
-<div class="src-line" id="1794"><a class="line-no" href="#1794">1794</a><span class="line-code">            <span class="type">Some</span>(h) =&gt; h.<span class="fn">checked_add</span>(high_buf),</span></div>
-<div class="src-line" id="1795"><a class="line-no" href="#1795">1795</a><span class="line-code">            <span class="type">None</span> =&gt; <span class="type">None</span>,</span></div>
-<div class="src-line" id="1796"><a class="line-no" href="#1796">1796</a><span class="line-code">        };</span></div>
-<div class="src-line" id="1797"><a class="line-no" href="#1797">1797</a><span class="line-code">        (low, high)</span></div>
-<div class="src-line" id="1798"><a class="line-no" href="#1798">1798</a><span class="line-code">    }</span></div>
-<div class="src-line" id="1799"><a class="line-no" href="#1799">1799</a><span class="line-code">}</span></div>
-<div class="src-line" id="1800"><a class="line-no" href="#1800">1800</a><span class="line-code"></span></div>
-<div class="src-line" id="1801"><a class="line-no" href="#1801">1801</a><span class="line-code"><span class="kw">impl</span> <span class="type">char</span> {</span></div>
-<div class="src-line" id="1802"><a class="line-no" href="#1802">1802</a><span class="line-code">    <span class="doccomment">/// Creates an iterator over the UTF-16 encoded code points in `iter`,</span></span></div>
-<div class="src-line" id="1803"><a class="line-no" href="#1803">1803</a><span class="line-code">    <span class="doccomment">/// returning unpaired surrogates as `Err`s (`std::char::decode_utf16`).</span></span></div>
-<div class="src-line" id="1804"><a class="line-no" href="#1804">1804</a><span class="line-code">    <span class="doccomment">///</span></span></div>
-<div class="src-line" id="1805"><a class="line-no" href="#1805">1805</a><span class="line-code">    <span class="doccomment">/// # Examples</span></span></div>
-<div class="src-line" id="1806"><a class="line-no" href="#1806">1806</a><span class="line-code">    <span class="doccomment">///</span></span></div>
-<div class="src-line" id="1807"><a class="line-no" href="#1807">1807</a><span class="line-code">    <span class="doccomment">/// ```</span></span></div>
-<div class="src-line" id="1808"><a class="line-no" href="#1808">1808</a><span class="line-code">    <span class="doccomment">/// let s: String = char::decode_utf16([0x68u16, 0x69])</span></span></div>
-<div class="src-line" id="1809"><a class="line-no" href="#1809">1809</a><span class="line-code">    <span class="doccomment">///     .map(|r| r.unwrap())</span></span></div>
-<div class="src-line" id="1810"><a class="line-no" href="#1810">1810</a><span class="line-code">    <span class="doccomment">///     .collect();</span></span></div>
-<div class="src-line" id="1811"><a class="line-no" href="#1811">1811</a><span class="line-code">    <span class="doccomment">/// assert_eq!(s, &quot;hi&quot;);</span></span></div>
-<div class="src-line" id="1812"><a class="line-no" href="#1812">1812</a><span class="line-code">    <span class="doccomment">/// ```</span></span></div>
-<div class="src-line" id="1813"><a class="line-no" href="#1813">1813</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">decode_utf16</span>&lt;<span class="type">I</span>: <span class="kw">crate</span>::iter::<span class="type">IntoIterator</span>&lt;<span class="type">Item</span> = <span class="type">u16</span>&gt;&gt;(</span></div>
-<div class="src-line" id="1814"><a class="line-no" href="#1814">1814</a><span class="line-code">        iter: <span class="type">I</span>,</span></div>
-<div class="src-line" id="1815"><a class="line-no" href="#1815">1815</a><span class="line-code">    ) -&gt; <span class="type">DecodeUtf16</span>&lt;<span class="type">I</span>::<span class="type">IntoIter</span>&gt; {</span></div>
-<div class="src-line" id="1816"><a class="line-no" href="#1816">1816</a><span class="line-code">        <span class="fn">decode_utf16</span>(iter)</span></div>
-<div class="src-line" id="1817"><a class="line-no" href="#1817">1817</a><span class="line-code">    }</span></div>
-<div class="src-line" id="1818"><a class="line-no" href="#1818">1818</a><span class="line-code"></span></div>
-<div class="src-line" id="1819"><a class="line-no" href="#1819">1819</a><span class="line-code">    <span class="doccomment">/// Encodes this character as UTF-16 into the provided `u16` buffer, and</span></span></div>
-<div class="src-line" id="1820"><a class="line-no" href="#1820">1820</a><span class="line-code">    <span class="doccomment">/// then returns the subslice of the buffer that contains the encoded</span></span></div>
-<div class="src-line" id="1821"><a class="line-no" href="#1821">1821</a><span class="line-code">    <span class="doccomment">/// character.</span></span></div>
-<div class="src-line" id="1822"><a class="line-no" href="#1822">1822</a><span class="line-code">    <span class="doccomment">///</span></span></div>
-<div class="src-line" id="1823"><a class="line-no" href="#1823">1823</a><span class="line-code">    <span class="doccomment">/// # Panics</span></span></div>
-<div class="src-line" id="1824"><a class="line-no" href="#1824">1824</a><span class="line-code">    <span class="doccomment">///</span></span></div>
-<div class="src-line" id="1825"><a class="line-no" href="#1825">1825</a><span class="line-code">    <span class="doccomment">/// Panics if the buffer is not large enough. A buffer of length 2 is</span></span></div>
-<div class="src-line" id="1826"><a class="line-no" href="#1826">1826</a><span class="line-code">    <span class="doccomment">/// large enough to encode any `char`.</span></span></div>
-<div class="src-line" id="1827"><a class="line-no" href="#1827">1827</a><span class="line-code">    <span class="doccomment">///</span></span></div>
-<div class="src-line" id="1828"><a class="line-no" href="#1828">1828</a><span class="line-code">    <span class="doccomment">/// # Examples</span></span></div>
-<div class="src-line" id="1829"><a class="line-no" href="#1829">1829</a><span class="line-code">    <span class="doccomment">///</span></span></div>
-<div class="src-line" id="1830"><a class="line-no" href="#1830">1830</a><span class="line-code">    <span class="doccomment">/// ```</span></span></div>
-<div class="src-line" id="1831"><a class="line-no" href="#1831">1831</a><span class="line-code">    <span class="doccomment">/// let mut b = [0u16; 2];</span></span></div>
-<div class="src-line" id="1832"><a class="line-no" href="#1832">1832</a><span class="line-code">    <span class="doccomment">/// let r = '𝕊'.encode_utf16(b.as_mut_slice());</span></span></div>
-<div class="src-line" id="1833"><a class="line-no" href="#1833">1833</a><span class="line-code">    <span class="doccomment">/// assert_eq!(r.len(), 2);</span></span></div>
-<div class="src-line" id="1834"><a class="line-no" href="#1834">1834</a><span class="line-code">    <span class="doccomment">/// assert_eq!(b, [0xD835, 0xDD4A]);</span></span></div>
-<div class="src-line" id="1835"><a class="line-no" href="#1835">1835</a><span class="line-code">    <span class="doccomment">/// ```</span></span></div>
-<div class="src-line" id="1836"><a class="line-no" href="#1836">1836</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">encode_utf16</span>(<span class="kw">self</span>, dst: &amp;<span class="kw">mut</span> [<span class="type">u16</span>]) -&gt; &amp;<span class="kw">mut</span> [<span class="type">u16</span>] {</span></div>
-<div class="src-line" id="1837"><a class="line-no" href="#1837">1837</a><span class="line-code">        <span class="kw">let</span> n = <span class="kw">self</span>.<span class="fn">len_utf16</span>();</span></div>
-<div class="src-line" id="1838"><a class="line-no" href="#1838">1838</a><span class="line-code">        <span class="kw-2">if</span> dst.<span class="fn">len</span>() &lt; n {</span></div>
-<div class="src-line" id="1839"><a class="line-no" href="#1839">1839</a><span class="line-code">            <span class="kw">crate</span>::<span class="macro">panic!</span>(<span class="string">&quot;encode_utf16: need {} units to encode U+{:X}, but the buffer has {}&quot;</span>, n, <span class="kw">self</span> <span class="kw">as</span> <span class="type">u32</span>, dst.<span class="fn">len</span>());</span></div>
-<div class="src-line" id="1840"><a class="line-no" href="#1840">1840</a><span class="line-code">        }</span></div>
-<div class="src-line" id="1841"><a class="line-no" href="#1841">1841</a><span class="line-code">        <span class="kw">let</span> v = <span class="kw">self</span> <span class="kw">as</span> <span class="type">u32</span>;</span></div>
-<div class="src-line" id="1842"><a class="line-no" href="#1842">1842</a><span class="line-code">        <span class="kw-2">if</span> n == <span class="number">1</span> {</span></div>
-<div class="src-line" id="1843"><a class="line-no" href="#1843">1843</a><span class="line-code">            dst[<span class="number">0</span>] = v <span class="kw">as</span> <span class="type">u16</span>;</span></div>
-<div class="src-line" id="1844"><a class="line-no" href="#1844">1844</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
-<div class="src-line" id="1845"><a class="line-no" href="#1845">1845</a><span class="line-code">            <span class="kw">let</span> c = v - <span class="number">0x1_0000</span>;</span></div>
-<div class="src-line" id="1846"><a class="line-no" href="#1846">1846</a><span class="line-code">            dst[<span class="number">0</span>] = <span class="number">0xD800</span> | (c &gt;&gt; <span class="number">10</span>) <span class="kw">as</span> <span class="type">u16</span>;</span></div>
-<div class="src-line" id="1847"><a class="line-no" href="#1847">1847</a><span class="line-code">            dst[<span class="number">1</span>] = <span class="number">0xDC00</span> | (c &amp; <span class="number">0x3FF</span>) <span class="kw">as</span> <span class="type">u16</span>;</span></div>
-<div class="src-line" id="1848"><a class="line-no" href="#1848">1848</a><span class="line-code">        }</span></div>
-<div class="src-line" id="1849"><a class="line-no" href="#1849">1849</a><span class="line-code">        &amp;<span class="kw">mut</span> dst[..n]</span></div>
-<div class="src-line" id="1850"><a class="line-no" href="#1850">1850</a><span class="line-code">    }</span></div>
-<div class="src-line" id="1851"><a class="line-no" href="#1851">1851</a><span class="line-code">}</span></div>
+<div class="src-line" id="1770"><a class="line-no" href="#1770">1770</a><span class="line-code">        <span class="kw">let</span> <span class="type">Some</span>(u2) = <span class="kw">self</span>.iter.<span class="fn">next</span>() <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="1771"><a class="line-no" href="#1771">1771</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Some</span>(<span class="type">Err</span>(<span class="type">DecodeUtf16Error</span> { code: u }));</span></div>
+<div class="src-line" id="1772"><a class="line-no" href="#1772">1772</a><span class="line-code">        };</span></div>
+<div class="src-line" id="1773"><a class="line-no" href="#1773">1773</a><span class="line-code">        <span class="kw-2">if</span> u2 &lt; <span class="number">0xDC00</span> || u2 &gt; <span class="number">0xDFFF</span> {</span></div>
+<div class="src-line" id="1774"><a class="line-no" href="#1774">1774</a><span class="line-code">            <span class="comment">// (Not a trailing surrogate: it is decoded next.)</span></span></div>
+<div class="src-line" id="1775"><a class="line-no" href="#1775">1775</a><span class="line-code">            <span class="kw">self</span>.buf = <span class="type">Some</span>(u2);</span></div>
+<div class="src-line" id="1776"><a class="line-no" href="#1776">1776</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Some</span>(<span class="type">Err</span>(<span class="type">DecodeUtf16Error</span> { code: u }));</span></div>
+<div class="src-line" id="1777"><a class="line-no" href="#1777">1777</a><span class="line-code">        }</span></div>
+<div class="src-line" id="1778"><a class="line-no" href="#1778">1778</a><span class="line-code">        <span class="kw">let</span> c = (((u &amp; <span class="number">0x3FF</span>) <span class="kw">as</span> <span class="type">u32</span>) &lt;&lt; <span class="number">10</span> | (u2 &amp; <span class="number">0x3FF</span>) <span class="kw">as</span> <span class="type">u32</span>) + <span class="number">0x1_0000</span>;</span></div>
+<div class="src-line" id="1779"><a class="line-no" href="#1779">1779</a><span class="line-code">        <span class="type">Some</span>(<span class="type">Ok</span>(<span class="fn">char_of</span>(c)))</span></div>
+<div class="src-line" id="1780"><a class="line-no" href="#1780">1780</a><span class="line-code">    }</span></div>
+<div class="src-line" id="1781"><a class="line-no" href="#1781">1781</a><span class="line-code"></span></div>
+<div class="src-line" id="1782"><a class="line-no" href="#1782">1782</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">size_hint</span>(&amp;<span class="kw">self</span>) -&gt; (<span class="type">usize</span>, <span class="type">Option</span>&lt;<span class="type">usize</span>&gt;) {</span></div>
+<div class="src-line" id="1783"><a class="line-no" href="#1783">1783</a><span class="line-code">        <span class="kw">let</span> (low, high) = <span class="kw">self</span>.iter.<span class="fn">size_hint</span>();</span></div>
+<div class="src-line" id="1784"><a class="line-no" href="#1784">1784</a><span class="line-code">        <span class="kw">let</span> (low_buf, high_buf) = <span class="kw-2">match</span> <span class="kw">self</span>.buf {</span></div>
+<div class="src-line" id="1785"><a class="line-no" href="#1785">1785</a><span class="line-code">            <span class="type">None</span> =&gt; (<span class="number">0</span>, <span class="number">0</span>),</span></div>
+<div class="src-line" id="1786"><a class="line-no" href="#1786">1786</a><span class="line-code">            <span class="type">Some</span>(u) <span class="kw-2">if</span> u &lt; <span class="number">0xD800</span> || u &gt; <span class="number">0xDFFF</span> =&gt; (<span class="number">1</span>, <span class="number">1</span>),</span></div>
+<div class="src-line" id="1787"><a class="line-no" href="#1787">1787</a><span class="line-code">            <span class="comment">// (A leading surrogate: it and the next unit may be one char.)</span></span></div>
+<div class="src-line" id="1788"><a class="line-no" href="#1788">1788</a><span class="line-code">            <span class="type">Some</span>(u) <span class="kw-2">if</span> u &lt; <span class="number">0xDC00</span> =&gt; (<span class="number">0</span>, <span class="number">1</span>),</span></div>
+<div class="src-line" id="1789"><a class="line-no" href="#1789">1789</a><span class="line-code">            <span class="type">Some</span>(_) =&gt; (<span class="number">1</span>, <span class="number">1</span>),</span></div>
+<div class="src-line" id="1790"><a class="line-no" href="#1790">1790</a><span class="line-code">        };</span></div>
+<div class="src-line" id="1791"><a class="line-no" href="#1791">1791</a><span class="line-code">        <span class="kw">let</span> low = low / <span class="number">2</span> + low % <span class="number">2</span> + low_buf;</span></div>
+<div class="src-line" id="1792"><a class="line-no" href="#1792">1792</a><span class="line-code">        <span class="kw">let</span> high = <span class="kw-2">match</span> high {</span></div>
+<div class="src-line" id="1793"><a class="line-no" href="#1793">1793</a><span class="line-code">            <span class="type">Some</span>(h) =&gt; h.<span class="fn">checked_add</span>(high_buf),</span></div>
+<div class="src-line" id="1794"><a class="line-no" href="#1794">1794</a><span class="line-code">            <span class="type">None</span> =&gt; <span class="type">None</span>,</span></div>
+<div class="src-line" id="1795"><a class="line-no" href="#1795">1795</a><span class="line-code">        };</span></div>
+<div class="src-line" id="1796"><a class="line-no" href="#1796">1796</a><span class="line-code">        (low, high)</span></div>
+<div class="src-line" id="1797"><a class="line-no" href="#1797">1797</a><span class="line-code">    }</span></div>
+<div class="src-line" id="1798"><a class="line-no" href="#1798">1798</a><span class="line-code">}</span></div>
+<div class="src-line" id="1799"><a class="line-no" href="#1799">1799</a><span class="line-code"></span></div>
+<div class="src-line" id="1800"><a class="line-no" href="#1800">1800</a><span class="line-code"><span class="kw">impl</span> <span class="type">char</span> {</span></div>
+<div class="src-line" id="1801"><a class="line-no" href="#1801">1801</a><span class="line-code">    <span class="doccomment">/// Creates an iterator over the UTF-16 encoded code points in `iter`,</span></span></div>
+<div class="src-line" id="1802"><a class="line-no" href="#1802">1802</a><span class="line-code">    <span class="doccomment">/// returning unpaired surrogates as `Err`s (`std::char::decode_utf16`).</span></span></div>
+<div class="src-line" id="1803"><a class="line-no" href="#1803">1803</a><span class="line-code">    <span class="doccomment">///</span></span></div>
+<div class="src-line" id="1804"><a class="line-no" href="#1804">1804</a><span class="line-code">    <span class="doccomment">/// # Examples</span></span></div>
+<div class="src-line" id="1805"><a class="line-no" href="#1805">1805</a><span class="line-code">    <span class="doccomment">///</span></span></div>
+<div class="src-line" id="1806"><a class="line-no" href="#1806">1806</a><span class="line-code">    <span class="doccomment">/// ```</span></span></div>
+<div class="src-line" id="1807"><a class="line-no" href="#1807">1807</a><span class="line-code">    <span class="doccomment">/// let s: String = char::decode_utf16([0x68u16, 0x69])</span></span></div>
+<div class="src-line" id="1808"><a class="line-no" href="#1808">1808</a><span class="line-code">    <span class="doccomment">///     .map(|r| r.unwrap())</span></span></div>
+<div class="src-line" id="1809"><a class="line-no" href="#1809">1809</a><span class="line-code">    <span class="doccomment">///     .collect();</span></span></div>
+<div class="src-line" id="1810"><a class="line-no" href="#1810">1810</a><span class="line-code">    <span class="doccomment">/// assert_eq!(s, &quot;hi&quot;);</span></span></div>
+<div class="src-line" id="1811"><a class="line-no" href="#1811">1811</a><span class="line-code">    <span class="doccomment">/// ```</span></span></div>
+<div class="src-line" id="1812"><a class="line-no" href="#1812">1812</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">decode_utf16</span>&lt;<span class="type">I</span>: <span class="kw">crate</span>::iter::<span class="type">IntoIterator</span>&lt;<span class="type">Item</span> = <span class="type">u16</span>&gt;&gt;(</span></div>
+<div class="src-line" id="1813"><a class="line-no" href="#1813">1813</a><span class="line-code">        iter: <span class="type">I</span>,</span></div>
+<div class="src-line" id="1814"><a class="line-no" href="#1814">1814</a><span class="line-code">    ) -&gt; <span class="type">DecodeUtf16</span>&lt;<span class="type">I</span>::<span class="type">IntoIter</span>&gt; {</span></div>
+<div class="src-line" id="1815"><a class="line-no" href="#1815">1815</a><span class="line-code">        <span class="fn">decode_utf16</span>(iter)</span></div>
+<div class="src-line" id="1816"><a class="line-no" href="#1816">1816</a><span class="line-code">    }</span></div>
+<div class="src-line" id="1817"><a class="line-no" href="#1817">1817</a><span class="line-code"></span></div>
+<div class="src-line" id="1818"><a class="line-no" href="#1818">1818</a><span class="line-code">    <span class="doccomment">/// Encodes this character as UTF-16 into the provided `u16` buffer, and</span></span></div>
+<div class="src-line" id="1819"><a class="line-no" href="#1819">1819</a><span class="line-code">    <span class="doccomment">/// then returns the subslice of the buffer that contains the encoded</span></span></div>
+<div class="src-line" id="1820"><a class="line-no" href="#1820">1820</a><span class="line-code">    <span class="doccomment">/// character.</span></span></div>
+<div class="src-line" id="1821"><a class="line-no" href="#1821">1821</a><span class="line-code">    <span class="doccomment">///</span></span></div>
+<div class="src-line" id="1822"><a class="line-no" href="#1822">1822</a><span class="line-code">    <span class="doccomment">/// # Panics</span></span></div>
+<div class="src-line" id="1823"><a class="line-no" href="#1823">1823</a><span class="line-code">    <span class="doccomment">///</span></span></div>
+<div class="src-line" id="1824"><a class="line-no" href="#1824">1824</a><span class="line-code">    <span class="doccomment">/// Panics if the buffer is not large enough. A buffer of length 2 is</span></span></div>
+<div class="src-line" id="1825"><a class="line-no" href="#1825">1825</a><span class="line-code">    <span class="doccomment">/// large enough to encode any `char`.</span></span></div>
+<div class="src-line" id="1826"><a class="line-no" href="#1826">1826</a><span class="line-code">    <span class="doccomment">///</span></span></div>
+<div class="src-line" id="1827"><a class="line-no" href="#1827">1827</a><span class="line-code">    <span class="doccomment">/// # Examples</span></span></div>
+<div class="src-line" id="1828"><a class="line-no" href="#1828">1828</a><span class="line-code">    <span class="doccomment">///</span></span></div>
+<div class="src-line" id="1829"><a class="line-no" href="#1829">1829</a><span class="line-code">    <span class="doccomment">/// ```</span></span></div>
+<div class="src-line" id="1830"><a class="line-no" href="#1830">1830</a><span class="line-code">    <span class="doccomment">/// let mut b = [0u16; 2];</span></span></div>
+<div class="src-line" id="1831"><a class="line-no" href="#1831">1831</a><span class="line-code">    <span class="doccomment">/// let r = '𝕊'.encode_utf16(b.as_mut_slice());</span></span></div>
+<div class="src-line" id="1832"><a class="line-no" href="#1832">1832</a><span class="line-code">    <span class="doccomment">/// assert_eq!(r.len(), 2);</span></span></div>
+<div class="src-line" id="1833"><a class="line-no" href="#1833">1833</a><span class="line-code">    <span class="doccomment">/// assert_eq!(b, [0xD835, 0xDD4A]);</span></span></div>
+<div class="src-line" id="1834"><a class="line-no" href="#1834">1834</a><span class="line-code">    <span class="doccomment">/// ```</span></span></div>
+<div class="src-line" id="1835"><a class="line-no" href="#1835">1835</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">encode_utf16</span>(<span class="kw">self</span>, dst: &amp;<span class="kw">mut</span> [<span class="type">u16</span>]) -&gt; &amp;<span class="kw">mut</span> [<span class="type">u16</span>] {</span></div>
+<div class="src-line" id="1836"><a class="line-no" href="#1836">1836</a><span class="line-code">        <span class="kw">let</span> n = <span class="kw">self</span>.<span class="fn">len_utf16</span>();</span></div>
+<div class="src-line" id="1837"><a class="line-no" href="#1837">1837</a><span class="line-code">        <span class="kw-2">if</span> dst.<span class="fn">len</span>() &lt; n {</span></div>
+<div class="src-line" id="1838"><a class="line-no" href="#1838">1838</a><span class="line-code">            <span class="kw">crate</span>::<span class="macro">panic!</span>(<span class="string">&quot;encode_utf16: need {} units to encode U+{:X}, but the buffer has {}&quot;</span>, n, <span class="kw">self</span> <span class="kw">as</span> <span class="type">u32</span>, dst.<span class="fn">len</span>());</span></div>
+<div class="src-line" id="1839"><a class="line-no" href="#1839">1839</a><span class="line-code">        }</span></div>
+<div class="src-line" id="1840"><a class="line-no" href="#1840">1840</a><span class="line-code">        <span class="kw">let</span> v = <span class="kw">self</span> <span class="kw">as</span> <span class="type">u32</span>;</span></div>
+<div class="src-line" id="1841"><a class="line-no" href="#1841">1841</a><span class="line-code">        <span class="kw-2">if</span> n == <span class="number">1</span> {</span></div>
+<div class="src-line" id="1842"><a class="line-no" href="#1842">1842</a><span class="line-code">            dst[<span class="number">0</span>] = v <span class="kw">as</span> <span class="type">u16</span>;</span></div>
+<div class="src-line" id="1843"><a class="line-no" href="#1843">1843</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="1844"><a class="line-no" href="#1844">1844</a><span class="line-code">            <span class="kw">let</span> c = v - <span class="number">0x1_0000</span>;</span></div>
+<div class="src-line" id="1845"><a class="line-no" href="#1845">1845</a><span class="line-code">            dst[<span class="number">0</span>] = <span class="number">0xD800</span> | (c &gt;&gt; <span class="number">10</span>) <span class="kw">as</span> <span class="type">u16</span>;</span></div>
+<div class="src-line" id="1846"><a class="line-no" href="#1846">1846</a><span class="line-code">            dst[<span class="number">1</span>] = <span class="number">0xDC00</span> | (c &amp; <span class="number">0x3FF</span>) <span class="kw">as</span> <span class="type">u16</span>;</span></div>
+<div class="src-line" id="1847"><a class="line-no" href="#1847">1847</a><span class="line-code">        }</span></div>
+<div class="src-line" id="1848"><a class="line-no" href="#1848">1848</a><span class="line-code">        &amp;<span class="kw">mut</span> dst[..n]</span></div>
+<div class="src-line" id="1849"><a class="line-no" href="#1849">1849</a><span class="line-code">    }</span></div>
+<div class="src-line" id="1850"><a class="line-no" href="#1850">1850</a><span class="line-code">}</span></div>
 </div>
 </section>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.13.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.14.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
 </body></html>

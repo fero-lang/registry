@@ -58,6 +58,20 @@
       }
     });
   }
+  function openTarget(hash) {
+    var id = hash && hash.charAt(0) === '#' ? hash.slice(1) : "";
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    var d = el.tagName === "DETAILS" ? el : (el.closest ? el.closest("details") : null);
+    if (d) d.open = true;
+  }
+  window.addEventListener("hashchange", function () { openTarget(location.hash); });
+  document.addEventListener("click", function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest("a[href^='#']") : null;
+    if (a) openTarget(a.getAttribute("href"));
+  });
+  openTarget(location.hash);
   var q = new URL(location.href).searchParams.get("search");
   if (q) { input.value = q; window.addEventListener("load", function () { run(q); }); }
 })();

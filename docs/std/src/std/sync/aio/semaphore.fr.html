@@ -401,95 +401,94 @@
 <div class="src-line" id="261"><a class="line-no" href="#261">261</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">self</span>.done {</span></div>
 <div class="src-line" id="262"><a class="line-no" href="#262">262</a><span class="line-code">            <span class="kw-2">return</span>;</span></div>
 <div class="src-line" id="263"><a class="line-no" href="#263">263</a><span class="line-code">        }</span></div>
-<div class="src-line" id="264"><a class="line-no" href="#264">264</a><span class="line-code">        <span class="kw">let</span> w = <span class="kw-2">match</span> <span class="kw">self</span>.waiter.<span class="fn">take</span>() {</span></div>
-<div class="src-line" id="265"><a class="line-no" href="#265">265</a><span class="line-code">            <span class="type">Some</span>(w) =&gt; w,</span></div>
-<div class="src-line" id="266"><a class="line-no" href="#266">266</a><span class="line-code">            <span class="type">None</span> =&gt; <span class="kw-2">return</span>,</span></div>
-<div class="src-line" id="267"><a class="line-no" href="#267">267</a><span class="line-code">        };</span></div>
-<div class="src-line" id="268"><a class="line-no" href="#268">268</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> wake: <span class="kw">crate</span>::vec::<span class="type">Vec</span>&lt;<span class="type">Waker</span>&gt; = <span class="kw">crate</span>::vec::<span class="type">Vec</span>::<span class="fn">new</span>();</span></div>
-<div class="src-line" id="269"><a class="line-no" href="#269">269</a><span class="line-code">        {</span></div>
-<div class="src-line" id="270"><a class="line-no" href="#270">270</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> s = <span class="kw">self</span>.sem.state.<span class="fn">lock</span>().<span class="fn">unwrap</span>();</span></div>
-<div class="src-line" id="271"><a class="line-no" href="#271">271</a><span class="line-code">            <span class="kw-2">if</span> w.granted.<span class="fn">load</span>(<span class="type">Ordering</span>::<span class="type">Acquire</span>) {</span></div>
-<div class="src-line" id="272"><a class="line-no" href="#272">272</a><span class="line-code">                <span class="comment">// (Granted, never taken: given back.)</span></span></div>
-<div class="src-line" id="273"><a class="line-no" href="#273">273</a><span class="line-code">                s.permits += w.need;</span></div>
-<div class="src-line" id="274"><a class="line-no" href="#274">274</a><span class="line-code">            } <span class="kw-2">else</span> {</span></div>
-<div class="src-line" id="275"><a class="line-no" href="#275">275</a><span class="line-code">                s.waiters.<span class="fn">retain</span>(|x| !<span class="type">Arc</span>::<span class="fn">ptr_eq</span>(x, &amp;w));</span></div>
-<div class="src-line" id="276"><a class="line-no" href="#276">276</a><span class="line-code">            }</span></div>
-<div class="src-line" id="277"><a class="line-no" href="#277">277</a><span class="line-code">            <span class="type">Semaphore</span>::<span class="fn">grant</span>(&amp;<span class="kw">mut</span> s, &amp;<span class="kw">mut</span> wake);</span></div>
-<div class="src-line" id="278"><a class="line-no" href="#278">278</a><span class="line-code">        }</span></div>
-<div class="src-line" id="279"><a class="line-no" href="#279">279</a><span class="line-code">        <span class="kw-2">for</span> k <span class="kw-2">in</span> wake {</span></div>
-<div class="src-line" id="280"><a class="line-no" href="#280">280</a><span class="line-code">            k.<span class="fn">wake</span>();</span></div>
-<div class="src-line" id="281"><a class="line-no" href="#281">281</a><span class="line-code">        }</span></div>
-<div class="src-line" id="282"><a class="line-no" href="#282">282</a><span class="line-code">    }</span></div>
-<div class="src-line" id="283"><a class="line-no" href="#283">283</a><span class="line-code">}</span></div>
-<div class="src-line" id="284"><a class="line-no" href="#284">284</a><span class="line-code"></span></div>
-<div class="src-line" id="285"><a class="line-no" href="#285">285</a><span class="line-code"><span class="doccomment">/// Permits of a Semaphore, given back when dropped.</span></span></div>
-<div class="src-line" id="286"><a class="line-no" href="#286">286</a><span class="line-code"><span class="attr">#[must_use]</span></span></div>
-<div class="src-line" id="287"><a class="line-no" href="#287">287</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">SemaphorePermit</span>&lt;<span class="lifetime">'a</span>&gt; {</span></div>
-<div class="src-line" id="288"><a class="line-no" href="#288">288</a><span class="line-code">    sem: &amp;<span class="lifetime">'a</span> <span class="type">Semaphore</span>,</span></div>
-<div class="src-line" id="289"><a class="line-no" href="#289">289</a><span class="line-code">    permits: <span class="type">usize</span>,</span></div>
-<div class="src-line" id="290"><a class="line-no" href="#290">290</a><span class="line-code">}</span></div>
-<div class="src-line" id="291"><a class="line-no" href="#291">291</a><span class="line-code"></span></div>
-<div class="src-line" id="292"><a class="line-no" href="#292">292</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="type">SemaphorePermit</span>&lt;<span class="lifetime">'a</span>&gt; {</span></div>
-<div class="src-line" id="293"><a class="line-no" href="#293">293</a><span class="line-code">    <span class="doccomment">/// Keeps the permits (not given back).</span></span></div>
-<div class="src-line" id="294"><a class="line-no" href="#294">294</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">forget</span>(<span class="kw">mut</span> <span class="kw">self</span>) {</span></div>
-<div class="src-line" id="295"><a class="line-no" href="#295">295</a><span class="line-code">        <span class="kw">self</span>.permits = <span class="number">0</span>;</span></div>
-<div class="src-line" id="296"><a class="line-no" href="#296">296</a><span class="line-code">    }</span></div>
-<div class="src-line" id="297"><a class="line-no" href="#297">297</a><span class="line-code"></span></div>
-<div class="src-line" id="298"><a class="line-no" href="#298">298</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">num_permits</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">usize</span> {</span></div>
-<div class="src-line" id="299"><a class="line-no" href="#299">299</a><span class="line-code">        <span class="kw">self</span>.permits</span></div>
-<div class="src-line" id="300"><a class="line-no" href="#300">300</a><span class="line-code">    }</span></div>
-<div class="src-line" id="301"><a class="line-no" href="#301">301</a><span class="line-code">}</span></div>
-<div class="src-line" id="302"><a class="line-no" href="#302">302</a><span class="line-code"></span></div>
-<div class="src-line" id="303"><a class="line-no" href="#303">303</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="kw">crate</span>::ops::<span class="type">Drop</span> <span class="kw-2">for</span> <span class="type">SemaphorePermit</span>&lt;<span class="lifetime">'a</span>&gt; {</span></div>
-<div class="src-line" id="304"><a class="line-no" href="#304">304</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">drop</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) {</span></div>
-<div class="src-line" id="305"><a class="line-no" href="#305">305</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">self</span>.permits &gt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="306"><a class="line-no" href="#306">306</a><span class="line-code">            <span class="kw">self</span>.sem.<span class="fn">add_permits</span>(<span class="kw">self</span>.permits);</span></div>
-<div class="src-line" id="307"><a class="line-no" href="#307">307</a><span class="line-code">        }</span></div>
-<div class="src-line" id="308"><a class="line-no" href="#308">308</a><span class="line-code">    }</span></div>
-<div class="src-line" id="309"><a class="line-no" href="#309">309</a><span class="line-code">}</span></div>
-<div class="src-line" id="310"><a class="line-no" href="#310">310</a><span class="line-code"></span></div>
-<div class="src-line" id="311"><a class="line-no" href="#311">311</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">SemaphorePermit</span>&lt;<span class="lifetime">'a</span>&gt; {</span></div>
-<div class="src-line" id="312"><a class="line-no" href="#312">312</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
-<div class="src-line" id="313"><a class="line-no" href="#313">313</a><span class="line-code">        f.<span class="fn">debug_struct</span>(<span class="string">&quot;SemaphorePermit&quot;</span>)</span></div>
-<div class="src-line" id="314"><a class="line-no" href="#314">314</a><span class="line-code">            .<span class="fn">field</span>(<span class="string">&quot;permits&quot;</span>, &amp;<span class="kw">self</span>.permits)</span></div>
-<div class="src-line" id="315"><a class="line-no" href="#315">315</a><span class="line-code">            .<span class="fn">finish</span>()</span></div>
-<div class="src-line" id="316"><a class="line-no" href="#316">316</a><span class="line-code">    }</span></div>
-<div class="src-line" id="317"><a class="line-no" href="#317">317</a><span class="line-code">}</span></div>
-<div class="src-line" id="318"><a class="line-no" href="#318">318</a><span class="line-code"></span></div>
-<div class="src-line" id="319"><a class="line-no" href="#319">319</a><span class="line-code"><span class="doccomment">/// A permit of an Arc'd Semaphore.</span></span></div>
-<div class="src-line" id="320"><a class="line-no" href="#320">320</a><span class="line-code"><span class="attr">#[must_use]</span></span></div>
-<div class="src-line" id="321"><a class="line-no" href="#321">321</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">OwnedSemaphorePermit</span> {</span></div>
-<div class="src-line" id="322"><a class="line-no" href="#322">322</a><span class="line-code">    sem: <span class="type">Arc</span>&lt;<span class="type">Semaphore</span>&gt;,</span></div>
-<div class="src-line" id="323"><a class="line-no" href="#323">323</a><span class="line-code">    permits: <span class="type">usize</span>,</span></div>
-<div class="src-line" id="324"><a class="line-no" href="#324">324</a><span class="line-code">}</span></div>
-<div class="src-line" id="325"><a class="line-no" href="#325">325</a><span class="line-code"></span></div>
-<div class="src-line" id="326"><a class="line-no" href="#326">326</a><span class="line-code"><span class="kw">impl</span> <span class="type">OwnedSemaphorePermit</span> {</span></div>
-<div class="src-line" id="327"><a class="line-no" href="#327">327</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">forget</span>(<span class="kw">mut</span> <span class="kw">self</span>) {</span></div>
-<div class="src-line" id="328"><a class="line-no" href="#328">328</a><span class="line-code">        <span class="kw">self</span>.permits = <span class="number">0</span>;</span></div>
-<div class="src-line" id="329"><a class="line-no" href="#329">329</a><span class="line-code">    }</span></div>
-<div class="src-line" id="330"><a class="line-no" href="#330">330</a><span class="line-code"></span></div>
-<div class="src-line" id="331"><a class="line-no" href="#331">331</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">num_permits</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">usize</span> {</span></div>
-<div class="src-line" id="332"><a class="line-no" href="#332">332</a><span class="line-code">        <span class="kw">self</span>.permits</span></div>
-<div class="src-line" id="333"><a class="line-no" href="#333">333</a><span class="line-code">    }</span></div>
-<div class="src-line" id="334"><a class="line-no" href="#334">334</a><span class="line-code">}</span></div>
-<div class="src-line" id="335"><a class="line-no" href="#335">335</a><span class="line-code"></span></div>
-<div class="src-line" id="336"><a class="line-no" href="#336">336</a><span class="line-code"><span class="kw">impl</span> <span class="kw">crate</span>::ops::<span class="type">Drop</span> <span class="kw-2">for</span> <span class="type">OwnedSemaphorePermit</span> {</span></div>
-<div class="src-line" id="337"><a class="line-no" href="#337">337</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">drop</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) {</span></div>
-<div class="src-line" id="338"><a class="line-no" href="#338">338</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">self</span>.permits &gt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="339"><a class="line-no" href="#339">339</a><span class="line-code">            <span class="kw">self</span>.sem.<span class="fn">add_permits</span>(<span class="kw">self</span>.permits);</span></div>
-<div class="src-line" id="340"><a class="line-no" href="#340">340</a><span class="line-code">        }</span></div>
-<div class="src-line" id="341"><a class="line-no" href="#341">341</a><span class="line-code">    }</span></div>
-<div class="src-line" id="342"><a class="line-no" href="#342">342</a><span class="line-code">}</span></div>
-<div class="src-line" id="343"><a class="line-no" href="#343">343</a><span class="line-code"></span></div>
-<div class="src-line" id="344"><a class="line-no" href="#344">344</a><span class="line-code"><span class="kw">impl</span> fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">OwnedSemaphorePermit</span> {</span></div>
-<div class="src-line" id="345"><a class="line-no" href="#345">345</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
-<div class="src-line" id="346"><a class="line-no" href="#346">346</a><span class="line-code">        f.<span class="fn">debug_struct</span>(<span class="string">&quot;OwnedSemaphorePermit&quot;</span>)</span></div>
-<div class="src-line" id="347"><a class="line-no" href="#347">347</a><span class="line-code">            .<span class="fn">field</span>(<span class="string">&quot;permits&quot;</span>, &amp;<span class="kw">self</span>.permits)</span></div>
-<div class="src-line" id="348"><a class="line-no" href="#348">348</a><span class="line-code">            .<span class="fn">finish</span>()</span></div>
-<div class="src-line" id="349"><a class="line-no" href="#349">349</a><span class="line-code">    }</span></div>
-<div class="src-line" id="350"><a class="line-no" href="#350">350</a><span class="line-code">}</span></div>
+<div class="src-line" id="264"><a class="line-no" href="#264">264</a><span class="line-code">        <span class="kw">let</span> <span class="type">Some</span>(w) = <span class="kw">self</span>.waiter.<span class="fn">take</span>() <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="265"><a class="line-no" href="#265">265</a><span class="line-code">            <span class="kw-2">return</span>;</span></div>
+<div class="src-line" id="266"><a class="line-no" href="#266">266</a><span class="line-code">        };</span></div>
+<div class="src-line" id="267"><a class="line-no" href="#267">267</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> wake: <span class="kw">crate</span>::vec::<span class="type">Vec</span>&lt;<span class="type">Waker</span>&gt; = <span class="kw">crate</span>::vec::<span class="type">Vec</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="268"><a class="line-no" href="#268">268</a><span class="line-code">        {</span></div>
+<div class="src-line" id="269"><a class="line-no" href="#269">269</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> s = <span class="kw">self</span>.sem.state.<span class="fn">lock</span>().<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="270"><a class="line-no" href="#270">270</a><span class="line-code">            <span class="kw-2">if</span> w.granted.<span class="fn">load</span>(<span class="type">Ordering</span>::<span class="type">Acquire</span>) {</span></div>
+<div class="src-line" id="271"><a class="line-no" href="#271">271</a><span class="line-code">                <span class="comment">// (Granted, never taken: given back.)</span></span></div>
+<div class="src-line" id="272"><a class="line-no" href="#272">272</a><span class="line-code">                s.permits += w.need;</span></div>
+<div class="src-line" id="273"><a class="line-no" href="#273">273</a><span class="line-code">            } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="274"><a class="line-no" href="#274">274</a><span class="line-code">                s.waiters.<span class="fn">retain</span>(|x| !<span class="type">Arc</span>::<span class="fn">ptr_eq</span>(x, &amp;w));</span></div>
+<div class="src-line" id="275"><a class="line-no" href="#275">275</a><span class="line-code">            }</span></div>
+<div class="src-line" id="276"><a class="line-no" href="#276">276</a><span class="line-code">            <span class="type">Semaphore</span>::<span class="fn">grant</span>(&amp;<span class="kw">mut</span> s, &amp;<span class="kw">mut</span> wake);</span></div>
+<div class="src-line" id="277"><a class="line-no" href="#277">277</a><span class="line-code">        }</span></div>
+<div class="src-line" id="278"><a class="line-no" href="#278">278</a><span class="line-code">        <span class="kw-2">for</span> k <span class="kw-2">in</span> wake {</span></div>
+<div class="src-line" id="279"><a class="line-no" href="#279">279</a><span class="line-code">            k.<span class="fn">wake</span>();</span></div>
+<div class="src-line" id="280"><a class="line-no" href="#280">280</a><span class="line-code">        }</span></div>
+<div class="src-line" id="281"><a class="line-no" href="#281">281</a><span class="line-code">    }</span></div>
+<div class="src-line" id="282"><a class="line-no" href="#282">282</a><span class="line-code">}</span></div>
+<div class="src-line" id="283"><a class="line-no" href="#283">283</a><span class="line-code"></span></div>
+<div class="src-line" id="284"><a class="line-no" href="#284">284</a><span class="line-code"><span class="doccomment">/// Permits of a Semaphore, given back when dropped.</span></span></div>
+<div class="src-line" id="285"><a class="line-no" href="#285">285</a><span class="line-code"><span class="attr">#[must_use]</span></span></div>
+<div class="src-line" id="286"><a class="line-no" href="#286">286</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">SemaphorePermit</span>&lt;<span class="lifetime">'a</span>&gt; {</span></div>
+<div class="src-line" id="287"><a class="line-no" href="#287">287</a><span class="line-code">    sem: &amp;<span class="lifetime">'a</span> <span class="type">Semaphore</span>,</span></div>
+<div class="src-line" id="288"><a class="line-no" href="#288">288</a><span class="line-code">    permits: <span class="type">usize</span>,</span></div>
+<div class="src-line" id="289"><a class="line-no" href="#289">289</a><span class="line-code">}</span></div>
+<div class="src-line" id="290"><a class="line-no" href="#290">290</a><span class="line-code"></span></div>
+<div class="src-line" id="291"><a class="line-no" href="#291">291</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="type">SemaphorePermit</span>&lt;<span class="lifetime">'a</span>&gt; {</span></div>
+<div class="src-line" id="292"><a class="line-no" href="#292">292</a><span class="line-code">    <span class="doccomment">/// Keeps the permits (not given back).</span></span></div>
+<div class="src-line" id="293"><a class="line-no" href="#293">293</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">forget</span>(<span class="kw">mut</span> <span class="kw">self</span>) {</span></div>
+<div class="src-line" id="294"><a class="line-no" href="#294">294</a><span class="line-code">        <span class="kw">self</span>.permits = <span class="number">0</span>;</span></div>
+<div class="src-line" id="295"><a class="line-no" href="#295">295</a><span class="line-code">    }</span></div>
+<div class="src-line" id="296"><a class="line-no" href="#296">296</a><span class="line-code"></span></div>
+<div class="src-line" id="297"><a class="line-no" href="#297">297</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">num_permits</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">usize</span> {</span></div>
+<div class="src-line" id="298"><a class="line-no" href="#298">298</a><span class="line-code">        <span class="kw">self</span>.permits</span></div>
+<div class="src-line" id="299"><a class="line-no" href="#299">299</a><span class="line-code">    }</span></div>
+<div class="src-line" id="300"><a class="line-no" href="#300">300</a><span class="line-code">}</span></div>
+<div class="src-line" id="301"><a class="line-no" href="#301">301</a><span class="line-code"></span></div>
+<div class="src-line" id="302"><a class="line-no" href="#302">302</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="kw">crate</span>::ops::<span class="type">Drop</span> <span class="kw-2">for</span> <span class="type">SemaphorePermit</span>&lt;<span class="lifetime">'a</span>&gt; {</span></div>
+<div class="src-line" id="303"><a class="line-no" href="#303">303</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">drop</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) {</span></div>
+<div class="src-line" id="304"><a class="line-no" href="#304">304</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">self</span>.permits &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="305"><a class="line-no" href="#305">305</a><span class="line-code">            <span class="kw">self</span>.sem.<span class="fn">add_permits</span>(<span class="kw">self</span>.permits);</span></div>
+<div class="src-line" id="306"><a class="line-no" href="#306">306</a><span class="line-code">        }</span></div>
+<div class="src-line" id="307"><a class="line-no" href="#307">307</a><span class="line-code">    }</span></div>
+<div class="src-line" id="308"><a class="line-no" href="#308">308</a><span class="line-code">}</span></div>
+<div class="src-line" id="309"><a class="line-no" href="#309">309</a><span class="line-code"></span></div>
+<div class="src-line" id="310"><a class="line-no" href="#310">310</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">SemaphorePermit</span>&lt;<span class="lifetime">'a</span>&gt; {</span></div>
+<div class="src-line" id="311"><a class="line-no" href="#311">311</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
+<div class="src-line" id="312"><a class="line-no" href="#312">312</a><span class="line-code">        f.<span class="fn">debug_struct</span>(<span class="string">&quot;SemaphorePermit&quot;</span>)</span></div>
+<div class="src-line" id="313"><a class="line-no" href="#313">313</a><span class="line-code">            .<span class="fn">field</span>(<span class="string">&quot;permits&quot;</span>, &amp;<span class="kw">self</span>.permits)</span></div>
+<div class="src-line" id="314"><a class="line-no" href="#314">314</a><span class="line-code">            .<span class="fn">finish</span>()</span></div>
+<div class="src-line" id="315"><a class="line-no" href="#315">315</a><span class="line-code">    }</span></div>
+<div class="src-line" id="316"><a class="line-no" href="#316">316</a><span class="line-code">}</span></div>
+<div class="src-line" id="317"><a class="line-no" href="#317">317</a><span class="line-code"></span></div>
+<div class="src-line" id="318"><a class="line-no" href="#318">318</a><span class="line-code"><span class="doccomment">/// A permit of an Arc'd Semaphore.</span></span></div>
+<div class="src-line" id="319"><a class="line-no" href="#319">319</a><span class="line-code"><span class="attr">#[must_use]</span></span></div>
+<div class="src-line" id="320"><a class="line-no" href="#320">320</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">OwnedSemaphorePermit</span> {</span></div>
+<div class="src-line" id="321"><a class="line-no" href="#321">321</a><span class="line-code">    sem: <span class="type">Arc</span>&lt;<span class="type">Semaphore</span>&gt;,</span></div>
+<div class="src-line" id="322"><a class="line-no" href="#322">322</a><span class="line-code">    permits: <span class="type">usize</span>,</span></div>
+<div class="src-line" id="323"><a class="line-no" href="#323">323</a><span class="line-code">}</span></div>
+<div class="src-line" id="324"><a class="line-no" href="#324">324</a><span class="line-code"></span></div>
+<div class="src-line" id="325"><a class="line-no" href="#325">325</a><span class="line-code"><span class="kw">impl</span> <span class="type">OwnedSemaphorePermit</span> {</span></div>
+<div class="src-line" id="326"><a class="line-no" href="#326">326</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">forget</span>(<span class="kw">mut</span> <span class="kw">self</span>) {</span></div>
+<div class="src-line" id="327"><a class="line-no" href="#327">327</a><span class="line-code">        <span class="kw">self</span>.permits = <span class="number">0</span>;</span></div>
+<div class="src-line" id="328"><a class="line-no" href="#328">328</a><span class="line-code">    }</span></div>
+<div class="src-line" id="329"><a class="line-no" href="#329">329</a><span class="line-code"></span></div>
+<div class="src-line" id="330"><a class="line-no" href="#330">330</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">num_permits</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">usize</span> {</span></div>
+<div class="src-line" id="331"><a class="line-no" href="#331">331</a><span class="line-code">        <span class="kw">self</span>.permits</span></div>
+<div class="src-line" id="332"><a class="line-no" href="#332">332</a><span class="line-code">    }</span></div>
+<div class="src-line" id="333"><a class="line-no" href="#333">333</a><span class="line-code">}</span></div>
+<div class="src-line" id="334"><a class="line-no" href="#334">334</a><span class="line-code"></span></div>
+<div class="src-line" id="335"><a class="line-no" href="#335">335</a><span class="line-code"><span class="kw">impl</span> <span class="kw">crate</span>::ops::<span class="type">Drop</span> <span class="kw-2">for</span> <span class="type">OwnedSemaphorePermit</span> {</span></div>
+<div class="src-line" id="336"><a class="line-no" href="#336">336</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">drop</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) {</span></div>
+<div class="src-line" id="337"><a class="line-no" href="#337">337</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">self</span>.permits &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="338"><a class="line-no" href="#338">338</a><span class="line-code">            <span class="kw">self</span>.sem.<span class="fn">add_permits</span>(<span class="kw">self</span>.permits);</span></div>
+<div class="src-line" id="339"><a class="line-no" href="#339">339</a><span class="line-code">        }</span></div>
+<div class="src-line" id="340"><a class="line-no" href="#340">340</a><span class="line-code">    }</span></div>
+<div class="src-line" id="341"><a class="line-no" href="#341">341</a><span class="line-code">}</span></div>
+<div class="src-line" id="342"><a class="line-no" href="#342">342</a><span class="line-code"></span></div>
+<div class="src-line" id="343"><a class="line-no" href="#343">343</a><span class="line-code"><span class="kw">impl</span> fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">OwnedSemaphorePermit</span> {</span></div>
+<div class="src-line" id="344"><a class="line-no" href="#344">344</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
+<div class="src-line" id="345"><a class="line-no" href="#345">345</a><span class="line-code">        f.<span class="fn">debug_struct</span>(<span class="string">&quot;OwnedSemaphorePermit&quot;</span>)</span></div>
+<div class="src-line" id="346"><a class="line-no" href="#346">346</a><span class="line-code">            .<span class="fn">field</span>(<span class="string">&quot;permits&quot;</span>, &amp;<span class="kw">self</span>.permits)</span></div>
+<div class="src-line" id="347"><a class="line-no" href="#347">347</a><span class="line-code">            .<span class="fn">finish</span>()</span></div>
+<div class="src-line" id="348"><a class="line-no" href="#348">348</a><span class="line-code">    }</span></div>
+<div class="src-line" id="349"><a class="line-no" href="#349">349</a><span class="line-code">}</span></div>
 </div>
 </section>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.13.0" data-fero-registry-depth="4" src="../../../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.14.0" data-fero-registry-depth="4" src="../../../../../versions.js"></script>
 </body></html>

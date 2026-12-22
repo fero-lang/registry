@@ -64,6 +64,90 @@
 <dt>Categories</dt><dd><a class="tag cat" href="../../categories/filesystem/index.html">filesystem</a> <a class="tag cat" href="../../categories/text-processing/index.html">text-processing</a></dd>
 <dt>Keywords</dt><dd><a class="tag" href="../../index.html?search=gitignore">#gitignore</a> <a class="tag" href="../../index.html?search=ignore">#ignore</a> <a class="tag" href="../../index.html?search=walk">#walk</a> <a class="tag" href="../../index.html?search=walkdir">#walkdir</a> <a class="tag" href="../../index.html?search=directory">#directory</a></dd>
 </dl>
+<h2 class="section">README</h2>
+<div class="docblock"><h2 id="ignore"><a class="anchor" href="#ignore">§</a>ignore</h2>
+<p>Fast, <code>.gitignore</code>-aware single-threaded and parallel directory walker for Fero.</p>
+<p>Designed for file pickers, project-wide code search, linters, and build tools.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Standards-compliant <code>.gitignore</code> rule engine (<code>ignore::gitignore</code>)</strong>:
+<ul>
+<li>Backed by <code>glob::Glob</code> and <code>glob::GlobSet</code> fast-path matching.</li>
+<li>Supports <code>#</code> comments, <code>\#</code> / <code>\!</code> escaping, trailing space trimming (respecting <code>\ </code>), <code>!</code> negation (whitelist) rules, directory-only trailing <code>/</code>, leading and internal <code>/</code> anchoring, and <code>**</code> recursive matching.</li>
+<li>Enforces the <code>gitignore(5)</code> parent-exclusion rule (<code>matched_path_or_any_parents</code> never re-includes a file whose parent directory was excluded).</li>
+</ul></li>
+<li><strong>Full ignore hierarchy</strong>:
+<ol>
+<li>High-precedence include/exclude <code>Override</code> globs (<code>OverrideBuilder</code>).</li>
+<li>Hidden files and directories (skipped by default via <code>hidden(true)</code>).</li>
+<li>Custom ignore files (<code>add_custom_ignore_filename</code>).</li>
+<li><code>.ignore</code> files (override <code>.gitignore</code> in the same directory).</li>
+<li>Nested and ancestor <code>.gitignore</code> files up to the enclosing git repository root.</li>
+<li><code>.git/info/exclude</code> (including git worktree/submodule <code>gitdir:</code> pointer files).</li>
+<li>Global gitignore (<code>~/.config/git/ignore</code> via <code>dirs::config_dir()</code> or <code>$HOME/.gitignore_global</code>).</li>
+</ol></li>
+<li><strong>Single-threaded &amp; Parallel walkers</strong>:
+<ul>
+<li>Lazy depth-first <code>Walk</code> (<code>Iterator&lt;Item = Result&lt;DirEntry, Error&gt;&gt;</code>).</li>
+<li>Multi-threaded <code>WalkParallel</code> with shared-queue work distribution, per-worker local continuation, <code>Arc</code>-shared parent matcher chains, and clean <code>WalkState::Skip</code> / <code>WalkState::Quit</code> support.</li>
+</ul></li>
+<li><strong>Symlink loop protection</strong>: Optional <code>follow_links(true)</code> tracks canonical ancestor directories and reports cycles as <code>Error::Loop</code>.</li>
+</ul>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<h4 id="walking-a-directory-tree"><a class="anchor" href="#walking-a-directory-tree">§</a>Walking a directory tree</h4>
+<pre class="fero"><code><span class="kw">use</span> std::path::<span class="type">Path</span>;
+
+<span class="kw">use</span> ignore::{<span class="type">WalkBuilder</span>, <span class="type">WalkState</span>};
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="comment">// Single-threaded walk</span>
+    <span class="kw-2">for</span> result <span class="kw-2">in</span> <span class="type">WalkBuilder</span>::<span class="fn">new</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;.&quot;</span>)).<span class="fn">build</span>() {
+        <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Ok</span>(entry) = result {
+            <span class="kw-2">if</span> entry.<span class="fn">file_type</span>().<span class="fn">map</span>(|ft| ft.<span class="fn">is_file</span>()).<span class="fn">unwrap_or</span>(<span class="constant">false</span>) {
+                <span class="macro">println!</span>(<span class="string">&quot;{}&quot;</span>, entry.<span class="fn">path</span>().<span class="fn">display</span>());
+            }
+        }
+    }
+
+    <span class="comment">// Multi-threaded parallel walk</span>
+    <span class="kw">let</span> paths = <span class="type">WalkBuilder</span>::<span class="fn">new</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;.&quot;</span>))
+        .<span class="fn">threads</span>(<span class="number">4</span>)
+        .<span class="fn">build_parallel</span>()
+        .<span class="fn">collect_paths</span>();
+    <span class="macro">println!</span>(<span class="string">&quot;visited {} entries&quot;</span>, paths.<span class="fn">len</span>());
+
+    <span class="comment">// Early termination / subtree skipping with `visit`</span>
+    <span class="type">WalkBuilder</span>::<span class="fn">new</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;.&quot;</span>))
+        .<span class="fn">build_parallel</span>()
+        .<span class="fn">visit</span>(|res| {
+            <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Ok</span>(entry) = res {
+                <span class="kw-2">if</span> entry.<span class="fn">file_name</span>() == <span class="string">&quot;vendor&quot;</span> {
+                    <span class="kw-2">return</span> <span class="type">WalkState</span>::<span class="type">Skip</span>;
+                }
+            }
+            <span class="type">WalkState</span>::<span class="type">Continue</span>
+        });
+}</code></pre>
+<h4 id="matching-paths-directly-with-gitignore"><a class="anchor" href="#matching-paths-directly-with-gitignore">§</a>Matching paths directly with <code>Gitignore</code></h4>
+<pre class="fero"><code><span class="kw">use</span> std::path::<span class="type">Path</span>;
+
+<span class="kw">use</span> ignore::gitignore::<span class="type">GitignoreBuilder</span>;
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> <span class="kw">mut</span> builder = <span class="type">GitignoreBuilder</span>::<span class="fn">new</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;/repo&quot;</span>));
+    builder.<span class="fn">add_line</span>(<span class="type">None</span>, <span class="string">&quot;*.log&quot;</span>).<span class="fn">unwrap</span>();
+    builder.<span class="fn">add_line</span>(<span class="type">None</span>, <span class="string">&quot;!important.log&quot;</span>).<span class="fn">unwrap</span>();
+    builder.<span class="fn">add_line</span>(<span class="type">None</span>, <span class="string">&quot;target/&quot;</span>).<span class="fn">unwrap</span>();
+    <span class="kw">let</span> gi = builder.<span class="fn">build</span>().<span class="fn">unwrap</span>();
+
+    <span class="macro">assert!</span>(gi.<span class="fn">matched</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;/repo/debug.log&quot;</span>), <span class="constant">false</span>).<span class="fn">is_ignore</span>());
+    <span class="macro">assert!</span>(gi.<span class="fn">matched</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;/repo/sub/important.log&quot;</span>), <span class="constant">false</span>).<span class="fn">is_whitelist</span>());
+    <span class="macro">assert!</span>(gi.<span class="fn">matched</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;/repo/target&quot;</span>), <span class="constant">true</span>).<span class="fn">is_ignore</span>());
+    <span class="macro">assert!</span>(gi.<span class="fn">matched</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;/repo/target&quot;</span>), <span class="constant">false</span>).<span class="fn">is_none</span>());
+}</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
 <h2 class="section">Versions</h2>
 <table class="versions">
 <tr><th>Version</th><th>Docs</th><th>Archive</th><th>Published</th></tr>

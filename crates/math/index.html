@@ -64,6 +64,37 @@
 <dt>Categories</dt><dd><a class="tag cat" href="../../categories/mathematics/index.html">mathematics</a> <a class="tag cat" href="../../categories/graphics/index.html">graphics</a> <a class="tag cat" href="../../categories/game-development/index.html">game-development</a></dd>
 <dt>Keywords</dt><dd><a class="tag" href="../../index.html?search=math">#math</a> <a class="tag" href="../../index.html?search=linear-algebra">#linear-algebra</a> <a class="tag" href="../../index.html?search=vector">#vector</a> <a class="tag" href="../../index.html?search=matrix">#matrix</a> <a class="tag" href="../../index.html?search=graphics">#graphics</a></dd>
 </dl>
+<h2 class="section">README</h2>
+<div class="docblock"><h2 id="math"><a class="anchor" href="#math">§</a>math</h2>
+<p>Fast, zero-dependency 2D/3D linear algebra and geometry math library for Fero, designed for GPU rendering, simulation, and games.</p>
+<h3 id="highlights"><a class="anchor" href="#highlights">§</a>Highlights</h3>
+<ul>
+<li><strong>Vectors</strong>: <code>Vec2</code>, <code>Vec3</code>, <code>Vec4</code> (<code>f32</code>), <code>DVec2</code>, <code>DVec3</code>, <code>DVec4</code> (<code>f64</code>), <code>IVec2</code>, <code>IVec3</code>, <code>IVec4</code> (<code>i32</code>), <code>UVec2</code>, <code>UVec3</code>, <code>UVec4</code> (<code>u32</code>).</li>
+<li><strong>Matrices</strong> (column-major, <code>#[repr(C)]</code>, matching WGSL/Metal/Vulkan/HLSL): <code>Mat2</code>, <code>Mat3</code>, <code>Mat4</code> with perspective/orthographic projections (<code>0..1</code> and <code>-1..1</code> depth ranges), <code>look_at</code>, TRS composition/decomposition, inverse, transpose.</li>
+<li><strong>Rotations &amp; Transforms</strong>: <code>Quat</code> (axis-angle, Euler, slerp/nlerp, matrix conversion), <code>Affine2</code>, and <code>Affine3</code>.</li>
+<li><strong>Geometry</strong>: <code>Rect</code>, <code>IRect</code>, <code>Aabb</code>, <code>Sphere</code>, <code>Ray</code>, <code>Plane</code>, and <code>Frustum</code> culling.</li>
+<li><strong>GPU-ready memory layout</strong>: All core types are <code>#[repr(C)]</code> with <code>as_bytes()</code> and <code>to_cols_array()</code> helpers for direct buffer uploads.</li>
+</ul>
+<h3 id="quick-example"><a class="anchor" href="#quick-example">§</a>Quick Example</h3>
+<pre class="fero"><code><span class="kw">use</span> math::{<span class="type">Mat4</span>, <span class="type">Quat</span>, <span class="type">Vec3</span>, vec3};
+
+<span class="kw">let</span> eye = <span class="fn">vec3</span>(<span class="number">0.0</span>, <span class="number">2.0</span>, <span class="number">5.0</span>);
+<span class="kw">let</span> view = <span class="type">Mat4</span>::<span class="fn">look_at_rh</span>(eye, <span class="type">Vec3</span>::<span class="constant">ZERO</span>, <span class="type">Vec3</span>::<span class="type">Y</span>);
+<span class="kw">let</span> proj = <span class="type">Mat4</span>::<span class="fn">perspective_rh</span>(<span class="number">60.0f32</span>.<span class="fn">to_radians</span>(), <span class="number">16.0</span> / <span class="number">9.0</span>, <span class="number">0.1</span>, <span class="number">100.0</span>);
+<span class="kw">let</span> model = <span class="type">Mat4</span>::<span class="fn">from_rotation_translation</span>(
+    <span class="type">Quat</span>::<span class="fn">from_rotation_y</span>(<span class="number">45.0f32</span>.<span class="fn">to_radians</span>()),
+    <span class="fn">vec3</span>(<span class="number">1.0</span>, <span class="number">0.0</span>, <span class="number">0.0</span>),
+);
+<span class="kw">let</span> mvp = proj * view * model;
+<span class="kw">let</span> bytes: &amp;[<span class="type">u8</span>] = mvp.<span class="fn">as_bytes</span>();
+<span class="macro">assert_eq!</span>(bytes.<span class="fn">len</span>(), <span class="number">64</span>);</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+<h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
+<ul>
+<li><code>serde</code> <em>(off by default)</em>: Enables <code>serde::Serialize</code> and <code>serde::Deserialize</code> for all vector, matrix, quaternion, affine, and geometry types.</li>
+</ul>
+</div>
 <h2 class="section">Versions</h2>
 <table class="versions">
 <tr><th>Version</th><th>Docs</th><th>Archive</th><th>Published</th></tr>

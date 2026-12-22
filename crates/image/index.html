@@ -64,6 +64,40 @@
 <dt>Categories</dt><dd><a class="tag cat" href="../../categories/graphics/index.html">graphics</a> <a class="tag cat" href="../../categories/encoding/index.html">encoding</a></dd>
 <dt>Keywords</dt><dd><a class="tag" href="../../index.html?search=image">#image</a> <a class="tag" href="../../index.html?search=png">#png</a> <a class="tag" href="../../index.html?search=jpeg">#jpeg</a> <a class="tag" href="../../index.html?search=webp">#webp</a> <a class="tag" href="../../index.html?search=exr">#exr</a></dd>
 </dl>
+<h2 class="section">README</h2>
+<div class="docblock"><h2 id="image"><a class="anchor" href="#image">§</a>image</h2>
+<p>Pure-Fero image decoding, encoding, pixel manipulation, color conversion, and resizing library with zero C dependencies.</p>
+<h3 id="supported-formats"><a class="anchor" href="#supported-formats">§</a>Supported Formats</h3>
+<table>
+<thead><tr><th>Format</th><th>Decode</th><th>Encode</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><strong>PNG</strong></td><td>Yes</td><td>Yes</td><td>1/2/4/8/16-bit, Gray, GrayAlpha, RGB, RGBA, Indexed (<code>PLTE</code> + <code>tRNS</code>), all 5 filters, Adam7 interlacing, CRC-32 validation</td></tr>
+<tr><td><strong>JPEG</strong></td><td>Yes</td><td>Yes</td><td>Baseline (<code>SOF0</code>) &amp; Progressive (<code>SOF2</code>) decoding; Baseline DCT encoding with configurable quality</td></tr>
+<tr><td><strong>HDR</strong></td><td>Yes</td><td>Yes</td><td>Radiance RGBE (<code>.hdr</code>) floating-point decoding &amp; encoding</td></tr>
+<tr><td><strong>OpenEXR</strong></td><td>Yes</td><td>Yes</td><td>Scanline <code>NO_COMPRESSION</code> / <code>RLE</code> / <code>ZIPS</code> / <code>ZIP</code>, <code>HALF</code> (<code>f16</code>) / <code>FLOAT</code> / <code>UINT</code></td></tr>
+<tr><td><strong>WebP</strong></td><td>Yes</td><td>Yes</td><td>Lossless <code>VP8L</code> (RFC 9649) with all 4 spatial transforms, color cache &amp; LZ77</td></tr>
+<tr><td><strong>QOI</strong></td><td>Yes</td><td>Yes</td><td>Fast lossless RGB &amp; RGBA (Quite OK Image Format)</td></tr>
+<tr><td><strong>BMP</strong></td><td>Yes</td><td>Yes</td><td>24-bit RGB &amp; 32-bit BGRA, top-down &amp; bottom-up</td></tr>
+<tr><td><strong>TGA</strong></td><td>Yes</td><td>Yes</td><td>Uncompressed &amp; RLE, 8/24/32-bit</td></tr>
+<tr><td><strong>PPM / PGM</strong></td><td>Yes</td><td>Yes</td><td>Binary P5 (grayscale) &amp; P6 (RGB)</td></tr>
+</tbody></table>
+<p>Also includes sRGB/linear color conversion (<code>Color::to_linear</code>, <code>Color::to_srgb</code>), resizing (<code>Nearest</code>, <code>Triangle</code>, <code>CatmullRom</code>, <code>Lanczos3</code>), mipmap chain generation, crop/flip/rotate, and alpha compositing.</p>
+<h3 id="quick-example"><a class="anchor" href="#quick-example">§</a>Quick Example</h3>
+<pre class="fero"><code><span class="kw">use</span> image::{<span class="type">ColorType</span>, <span class="type">FilterType</span>, <span class="type">Image</span>, <span class="type">ImageFormat</span>};
+
+<span class="kw">let</span> <span class="kw">mut</span> img = <span class="type">Image</span>::<span class="fn">new</span>(<span class="number">64</span>, <span class="number">64</span>, <span class="type">ColorType</span>::<span class="type">Rgba8</span>);
+img.<span class="fn">put_pixel_rgba</span>(<span class="number">10</span>, <span class="number">20</span>, [<span class="number">255</span>, <span class="number">128</span>, <span class="number">0</span>, <span class="number">255</span>]);
+<span class="kw">let</span> resized = img.<span class="fn">resize</span>(<span class="number">32</span>, <span class="number">32</span>, <span class="type">FilterType</span>::<span class="type">Triangle</span>);
+<span class="kw">let</span> png_bytes = resized.<span class="fn">encode</span>(<span class="type">ImageFormat</span>::<span class="type">Png</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> decoded = image::<span class="fn">load_from_memory</span>(&amp;png_bytes).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(decoded.<span class="fn">dimensions</span>(), (<span class="number">32</span>, <span class="number">32</span>));</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+<h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
+<p>All codecs are enabled by default (<code>default = [&quot;png&quot;, &quot;jpeg&quot;, &quot;webp&quot;, &quot;exr&quot;, &quot;hdr&quot;, &quot;qoi&quot;, &quot;bmp&quot;, &quot;tga&quot;, &quot;ppm&quot;]</code>). Disabling <code>png</code> and <code>exr</code> drops the optional <code>compress</code> and <code>crc32</code> dependencies completely:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">image</span> = { <span class="prop">version</span> = <span class="string">&quot;0.2.1&quot;</span>, <span class="prop">default-features</span> = <span class="constant">false</span>, <span class="prop">features</span> = [<span class="string">&quot;qoi&quot;</span>, <span class="string">&quot;jpeg&quot;</span>, <span class="string">&quot;webp&quot;</span>] }</code></pre>
+</div>
 <h2 class="section">Versions</h2>
 <table class="versions">
 <tr><th>Version</th><th>Docs</th><th>Archive</th><th>Published</th></tr>

@@ -64,6 +64,33 @@
 <dt>Categories</dt><dd><a class="tag cat" href="../../categories/os/index.html">os</a></dd>
 <dt>Keywords</dt><dd><a class="tag" href="../../index.html?search=sysinfo">#sysinfo</a> <a class="tag" href="../../index.html?search=cpu">#cpu</a> <a class="tag" href="../../index.html?search=memory">#memory</a> <a class="tag" href="../../index.html?search=os">#os</a> <a class="tag" href="../../index.html?search=system">#system</a></dd>
 </dl>
+<h2 class="section">README</h2>
+<div class="docblock"><h2 id="sysinfo"><a class="anchor" href="#sysinfo">§</a>sysinfo</h2>
+<p>Cross-platform hardware and operating system information (CPU model, core counts, L2/L3 caches, memory, OS version, build, architecture, and hostname) with zero external dependencies.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<h3 id="platform-sources"><a class="anchor" href="#platform-sources">§</a>Platform Sources</h3>
+<p>All queries use native platform APIs or kernel filesystems directly without spawning external subprocesses:</p>
+<ul>
+<li><strong>Windows</strong>: Win32 <code>GlobalMemoryStatusEx</code>, <code>GetLogicalProcessorInformationEx</code>, <code>GetComputerNameExW</code> (<code>kernel32</code>), and Registry queries via <code>RegOpenKeyExW</code> / <code>RegQueryValueExW</code> (<code>advapi32</code>).</li>
+<li><strong>Linux</strong>: <code>/proc/cpuinfo</code>, <code>/sys/devices/system/cpu/</code> (frequency, topology, and cache hierarchy), <code>/proc/meminfo</code>, <code>/etc/os-release</code>, <code>/proc/sys/kernel/osrelease</code>, and <code>/proc/sys/kernel/hostname</code>.</li>
+<li><strong>macOS</strong>: <code>sysctlbyname</code> (<code>machdep.cpu.brand_string</code>, <code>hw.*</code>, <code>kern.*</code>) and <code>host_statistics64</code> for available memory.</li>
+<li><strong>Other targets</strong>: Clean defaults populated from compile-time target constants and available parallelism.</li>
+</ul>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>sysinfo</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">sysinfo</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
+<pre class="fero"><code><span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> info = sysinfo::<span class="fn">system_info</span>();
+    <span class="macro">println!</span>(<span class="string">&quot;CPU: {} ({} physical / {} logical cores)&quot;</span>, info.cpu.model, info.cpu.physical_cores, info.cpu.logical_cores);
+    <span class="macro">println!</span>(<span class="string">&quot;Memory: {} / {} bytes available&quot;</span>, info.memory.available_bytes, info.memory.total_bytes);
+    <span class="macro">println!</span>(<span class="string">&quot;OS: {} {} (build {}) on {}&quot;</span>, info.os.name, info.os.version, info.os.build, info.os.hostname);
+}</code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/sysinfo.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
 <h2 class="section">Versions</h2>
 <table class="versions">
 <tr><th>Version</th><th>Docs</th><th>Archive</th><th>Published</th></tr>

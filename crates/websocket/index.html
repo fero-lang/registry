@@ -64,6 +64,67 @@
 <dt>Categories</dt><dd><a class="tag cat" href="../../categories/network-programming/index.html">network-programming</a> <a class="tag cat" href="../../categories/asynchronous/index.html">asynchronous</a> <a class="tag cat" href="../../categories/web-programming/index.html">web-programming</a></dd>
 <dt>Keywords</dt><dd><a class="tag" href="../../index.html?search=websocket">#websocket</a> <a class="tag" href="../../index.html?search=ws">#ws</a> <a class="tag" href="../../index.html?search=wss">#wss</a> <a class="tag" href="../../index.html?search=rfc6455">#rfc6455</a> <a class="tag" href="../../index.html?search=async">#async</a></dd>
 </dl>
+<h2 class="section">README</h2>
+<div class="docblock"><h2 id="websocket"><a class="anchor" href="#websocket">§</a>websocket</h2>
+<p>Async RFC 6455 WebSocket client and server over TCP and TLS.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li>Full RFC 6455 client and server opening handshakes over <code>ws://</code> (TCP) and <code>wss://</code> (TLS)</li>
+<li>Generic <code>WebSocket&lt;S&gt;</code> over any <code>AsyncRead + AsyncWrite + Unpin</code> transport</li>
+<li>Automatic message fragmentation reassembly and interleaved control frame handling</li>
+<li>Automatic Pong replies to Ping frames (configurable) and Close handshake support</li>
+<li>Strict protocol validation (masking rules, reserved bits, control frame limits, UTF-8)</li>
+<li>Configurable frame and message size limits</li>
+<li>Server header inspection, subprotocol negotiation, and handshake rejection via <code>accept_hdr</code></li>
+</ul>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>websocket</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">websocket</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
+<h4 id="client"><a class="anchor" href="#client">§</a>Client</h4>
+<pre class="fero"><code><span class="kw">use</span> websocket::{<span class="type">Message</span>, connect};
+
+<span class="kw">async</span> <span class="kw">fn</span> <span class="fn">run_client</span>() -&gt; <span class="type">Result</span>&lt;(), websocket::<span class="type">Error</span>&gt; {
+    <span class="kw">let</span> (<span class="kw">mut</span> ws, _resp) = <span class="fn">connect</span>(<span class="string">&quot;wss://echo.example.com/ws&quot;</span>).<span class="kw-2">await</span>?;
+    ws.<span class="fn">send_text</span>(<span class="string">&quot;hello&quot;</span>).<span class="kw-2">await</span>?;
+    <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(<span class="type">Message</span>::<span class="type">Text</span>(reply)) = ws.<span class="fn">read</span>().<span class="kw-2">await</span>? {
+        <span class="macro">println!</span>(<span class="string">&quot;received: {}&quot;</span>, reply);
+    }
+    ws.<span class="fn">close</span>(<span class="type">None</span>).<span class="kw-2">await</span>?;
+    <span class="type">Ok</span>(())
+}</code></pre>
+<h4 id="server"><a class="anchor" href="#server">§</a>Server</h4>
+<pre class="fero"><code><span class="kw">use</span> std::net::<span class="type">TcpListener</span>;
+<span class="kw">use</span> websocket::{<span class="type">Message</span>, accept};
+
+<span class="kw">async</span> <span class="kw">fn</span> <span class="fn">run_server</span>() -&gt; <span class="type">Result</span>&lt;(), websocket::<span class="type">Error</span>&gt; {
+    <span class="kw">let</span> listener = <span class="type">TcpListener</span>::<span class="fn">bind</span>(<span class="string">&quot;127.0.0.1:8080&quot;</span>).<span class="kw-2">await</span>?;
+    <span class="kw-2">loop</span> {
+        <span class="kw">let</span> (stream, _) = listener.<span class="fn">accept</span>().<span class="kw-2">await</span>?;
+        std::task::<span class="fn">spawn</span>(<span class="kw">async</span> <span class="kw">move</span> {
+            <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Ok</span>(<span class="kw">mut</span> ws) = <span class="fn">accept</span>(stream).<span class="kw-2">await</span> {
+                <span class="kw-2">while</span> <span class="kw">let</span> <span class="type">Ok</span>(<span class="type">Some</span>(msg)) = ws.<span class="fn">read</span>().<span class="kw-2">await</span> {
+                    <span class="kw-2">match</span> msg {
+                        <span class="type">Message</span>::<span class="type">Text</span>(text) =&gt; {
+                            <span class="kw">let</span> _ = ws.<span class="fn">send_text</span>(text.<span class="fn">as_str</span>()).<span class="kw-2">await</span>;
+                        }
+                        <span class="type">Message</span>::<span class="type">Binary</span>(data) =&gt; {
+                            <span class="kw">let</span> _ = ws.<span class="fn">send_binary</span>(data.<span class="fn">as_slice</span>()).<span class="kw-2">await</span>;
+                        }
+                        <span class="type">Message</span>::<span class="type">Close</span>(_) =&gt; <span class="kw-2">break</span>,
+                        _ =&gt; {}
+                    }
+                }
+            }
+        });
+    }
+}</code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/websocket.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
 <h2 class="section">Versions</h2>
 <table class="versions">
 <tr><th>Version</th><th>Docs</th><th>Archive</th><th>Published</th></tr>

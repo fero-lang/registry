@@ -796,251 +796,250 @@
 <div class="src-line" id="656"><a class="line-no" href="#656">656</a><span class="line-code">    <span class="doccomment">/// file name.</span></span></div>
 <div class="src-line" id="657"><a class="line-no" href="#657">657</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">set_extension</span>&lt;<span class="type">S</span>: <span class="type">AsRef</span>&lt;<span class="type">OsStr</span>&gt;&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, extension: <span class="type">S</span>) -&gt; <span class="type">bool</span> {</span></div>
 <div class="src-line" id="658"><a class="line-no" href="#658">658</a><span class="line-code">        <span class="kw">let</span> stem_end = {</span></div>
-<div class="src-line" id="659"><a class="line-no" href="#659">659</a><span class="line-code">            <span class="kw">let</span> stem = <span class="kw-2">match</span> <span class="kw">self</span>.<span class="fn">file_stem</span>() {</span></div>
-<div class="src-line" id="660"><a class="line-no" href="#660">660</a><span class="line-code">                <span class="type">Some</span>(s) =&gt; s,</span></div>
-<div class="src-line" id="661"><a class="line-no" href="#661">661</a><span class="line-code">                <span class="type">None</span> =&gt; <span class="kw-2">return</span> <span class="constant">false</span>,</span></div>
-<div class="src-line" id="662"><a class="line-no" href="#662">662</a><span class="line-code">            };</span></div>
-<div class="src-line" id="663"><a class="line-no" href="#663">663</a><span class="line-code">            <span class="kw">let</span> base = <span class="kw">self</span>.inner.<span class="fn">as_encoded_bytes</span>().<span class="fn">as_ptr</span>() <span class="kw">as</span> <span class="type">usize</span>;</span></div>
-<div class="src-line" id="664"><a class="line-no" href="#664">664</a><span class="line-code">            stem.<span class="fn">as_encoded_bytes</span>().<span class="fn">as_ptr</span>() <span class="kw">as</span> <span class="type">usize</span> - base + stem.<span class="fn">len</span>()</span></div>
-<div class="src-line" id="665"><a class="line-no" href="#665">665</a><span class="line-code">        };</span></div>
-<div class="src-line" id="666"><a class="line-no" href="#666">666</a><span class="line-code">        <span class="kw">let</span> v = <span class="kw">self</span>.inner.<span class="fn">as_mut_vec</span>();</span></div>
-<div class="src-line" id="667"><a class="line-no" href="#667">667</a><span class="line-code">        v.<span class="fn">truncate</span>(stem_end);</span></div>
-<div class="src-line" id="668"><a class="line-no" href="#668">668</a><span class="line-code">        <span class="kw">let</span> e: &amp;<span class="type">OsStr</span> = extension.<span class="fn">as_ref</span>();</span></div>
-<div class="src-line" id="669"><a class="line-no" href="#669">669</a><span class="line-code">        <span class="kw-2">if</span> !e.<span class="fn">is_empty</span>() {</span></div>
-<div class="src-line" id="670"><a class="line-no" href="#670">670</a><span class="line-code">            v.<span class="fn">push</span>(<span class="string">b'.'</span>);</span></div>
-<div class="src-line" id="671"><a class="line-no" href="#671">671</a><span class="line-code">            v.<span class="fn">extend_from_slice</span>(e.<span class="fn">as_encoded_bytes</span>());</span></div>
-<div class="src-line" id="672"><a class="line-no" href="#672">672</a><span class="line-code">        }</span></div>
-<div class="src-line" id="673"><a class="line-no" href="#673">673</a><span class="line-code">        <span class="constant">true</span></span></div>
-<div class="src-line" id="674"><a class="line-no" href="#674">674</a><span class="line-code">    }</span></div>
-<div class="src-line" id="675"><a class="line-no" href="#675">675</a><span class="line-code"></span></div>
-<div class="src-line" id="676"><a class="line-no" href="#676">676</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">into_os_string</span>(<span class="kw">self</span>) -&gt; <span class="type">OsString</span> {</span></div>
-<div class="src-line" id="677"><a class="line-no" href="#677">677</a><span class="line-code">        <span class="kw">self</span>.inner</span></div>
-<div class="src-line" id="678"><a class="line-no" href="#678">678</a><span class="line-code">    }</span></div>
-<div class="src-line" id="679"><a class="line-no" href="#679">679</a><span class="line-code"></span></div>
-<div class="src-line" id="680"><a class="line-no" href="#680">680</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">as_mut_os_string</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; &amp;<span class="kw">mut</span> <span class="type">OsString</span> {</span></div>
-<div class="src-line" id="681"><a class="line-no" href="#681">681</a><span class="line-code">        &amp;<span class="kw">mut</span> <span class="kw">self</span>.inner</span></div>
-<div class="src-line" id="682"><a class="line-no" href="#682">682</a><span class="line-code">    }</span></div>
-<div class="src-line" id="683"><a class="line-no" href="#683">683</a><span class="line-code"></span></div>
-<div class="src-line" id="684"><a class="line-no" href="#684">684</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">capacity</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">usize</span> {</span></div>
-<div class="src-line" id="685"><a class="line-no" href="#685">685</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">capacity</span>()</span></div>
-<div class="src-line" id="686"><a class="line-no" href="#686">686</a><span class="line-code">    }</span></div>
-<div class="src-line" id="687"><a class="line-no" href="#687">687</a><span class="line-code"></span></div>
-<div class="src-line" id="688"><a class="line-no" href="#688">688</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">clear</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) {</span></div>
-<div class="src-line" id="689"><a class="line-no" href="#689">689</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">clear</span>();</span></div>
-<div class="src-line" id="690"><a class="line-no" href="#690">690</a><span class="line-code">    }</span></div>
-<div class="src-line" id="691"><a class="line-no" href="#691">691</a><span class="line-code"></span></div>
-<div class="src-line" id="692"><a class="line-no" href="#692">692</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">into_boxed_path</span>(<span class="kw">self</span>) -&gt; <span class="kw">crate</span>::boxed::<span class="type">Box</span>&lt;<span class="type">Path</span>&gt; {</span></div>
-<div class="src-line" id="693"><a class="line-no" href="#693">693</a><span class="line-code">        <span class="kw">let</span> b = <span class="kw">self</span>.inner.<span class="fn">into_boxed_os_str</span>();</span></div>
-<div class="src-line" id="694"><a class="line-no" href="#694">694</a><span class="line-code">        <span class="kw">unsafe</span> { <span class="kw">crate</span>::boxed::<span class="type">Box</span>::<span class="fn">from_raw</span>(<span class="kw">crate</span>::boxed::<span class="type">Box</span>::<span class="fn">into_raw</span>(b) <span class="kw">as</span> *<span class="kw">mut</span> <span class="type">Path</span>) }</span></div>
-<div class="src-line" id="695"><a class="line-no" href="#695">695</a><span class="line-code">    }</span></div>
-<div class="src-line" id="696"><a class="line-no" href="#696">696</a><span class="line-code">}</span></div>
-<div class="src-line" id="697"><a class="line-no" href="#697">697</a><span class="line-code"></span></div>
-<div class="src-line" id="698"><a class="line-no" href="#698">698</a><span class="line-code"><span class="kw">impl</span> <span class="type">Deref</span> <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="699"><a class="line-no" href="#699">699</a><span class="line-code">    <span class="kw">type</span> <span class="type">Target</span> = <span class="type">Path</span>;</span></div>
-<div class="src-line" id="700"><a class="line-no" href="#700">700</a><span class="line-code"></span></div>
-<div class="src-line" id="701"><a class="line-no" href="#701">701</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">deref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">Path</span> {</span></div>
-<div class="src-line" id="702"><a class="line-no" href="#702">702</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">as_path</span>()</span></div>
-<div class="src-line" id="703"><a class="line-no" href="#703">703</a><span class="line-code">    }</span></div>
-<div class="src-line" id="704"><a class="line-no" href="#704">704</a><span class="line-code">}</span></div>
-<div class="src-line" id="705"><a class="line-no" href="#705">705</a><span class="line-code"></span></div>
-<div class="src-line" id="706"><a class="line-no" href="#706">706</a><span class="line-code"><span class="kw">impl</span> fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="707"><a class="line-no" href="#707">707</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
-<div class="src-line" id="708"><a class="line-no" href="#708">708</a><span class="line-code">        fmt::<span class="type">Debug</span>::<span class="fn">fmt</span>(<span class="kw">self</span>.<span class="fn">as_path</span>(), f)</span></div>
-<div class="src-line" id="709"><a class="line-no" href="#709">709</a><span class="line-code">    }</span></div>
-<div class="src-line" id="710"><a class="line-no" href="#710">710</a><span class="line-code">}</span></div>
-<div class="src-line" id="711"><a class="line-no" href="#711">711</a><span class="line-code"></span></div>
-<div class="src-line" id="712"><a class="line-no" href="#712">712</a><span class="line-code"><span class="kw">impl</span> <span class="type">From</span>&lt;<span class="type">String</span>&gt; <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="713"><a class="line-no" href="#713">713</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(s: <span class="type">String</span>) -&gt; <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="714"><a class="line-no" href="#714">714</a><span class="line-code">        <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="715"><a class="line-no" href="#715">715</a><span class="line-code">            inner: <span class="type">OsString</span>::<span class="fn">from</span>(s),</span></div>
-<div class="src-line" id="716"><a class="line-no" href="#716">716</a><span class="line-code">        }</span></div>
-<div class="src-line" id="717"><a class="line-no" href="#717">717</a><span class="line-code">    }</span></div>
-<div class="src-line" id="718"><a class="line-no" href="#718">718</a><span class="line-code">}</span></div>
-<div class="src-line" id="719"><a class="line-no" href="#719">719</a><span class="line-code"></span></div>
-<div class="src-line" id="720"><a class="line-no" href="#720">720</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="type">From</span>&lt;&amp;<span class="lifetime">'a</span> <span class="type">str</span>&gt; <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="721"><a class="line-no" href="#721">721</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(s: &amp;<span class="lifetime">'a</span> <span class="type">str</span>) -&gt; <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="722"><a class="line-no" href="#722">722</a><span class="line-code">        <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="723"><a class="line-no" href="#723">723</a><span class="line-code">            inner: <span class="type">OsString</span>::<span class="fn">from</span>(s),</span></div>
-<div class="src-line" id="724"><a class="line-no" href="#724">724</a><span class="line-code">        }</span></div>
-<div class="src-line" id="725"><a class="line-no" href="#725">725</a><span class="line-code">    }</span></div>
-<div class="src-line" id="726"><a class="line-no" href="#726">726</a><span class="line-code">}</span></div>
-<div class="src-line" id="727"><a class="line-no" href="#727">727</a><span class="line-code"></span></div>
-<div class="src-line" id="728"><a class="line-no" href="#728">728</a><span class="line-code"><span class="kw">impl</span> <span class="type">From</span>&lt;<span class="type">OsString</span>&gt; <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="729"><a class="line-no" href="#729">729</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(s: <span class="type">OsString</span>) -&gt; <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="730"><a class="line-no" href="#730">730</a><span class="line-code">        <span class="type">PathBuf</span> { inner: s }</span></div>
-<div class="src-line" id="731"><a class="line-no" href="#731">731</a><span class="line-code">    }</span></div>
-<div class="src-line" id="732"><a class="line-no" href="#732">732</a><span class="line-code">}</span></div>
-<div class="src-line" id="733"><a class="line-no" href="#733">733</a><span class="line-code"></span></div>
-<div class="src-line" id="734"><a class="line-no" href="#734">734</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="type">From</span>&lt;&amp;<span class="lifetime">'a</span> <span class="type">Path</span>&gt; <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="735"><a class="line-no" href="#735">735</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(p: &amp;<span class="lifetime">'a</span> <span class="type">Path</span>) -&gt; <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="736"><a class="line-no" href="#736">736</a><span class="line-code">        p.<span class="fn">to_path_buf</span>()</span></div>
-<div class="src-line" id="737"><a class="line-no" href="#737">737</a><span class="line-code">    }</span></div>
-<div class="src-line" id="738"><a class="line-no" href="#738">738</a><span class="line-code">}</span></div>
-<div class="src-line" id="739"><a class="line-no" href="#739">739</a><span class="line-code"></span></div>
-<div class="src-line" id="740"><a class="line-no" href="#740">740</a><span class="line-code"><span class="kw">impl</span> <span class="type">From</span>&lt;<span class="type">PathBuf</span>&gt; <span class="kw-2">for</span> <span class="type">OsString</span> {</span></div>
-<div class="src-line" id="741"><a class="line-no" href="#741">741</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(p: <span class="type">PathBuf</span>) -&gt; <span class="type">OsString</span> {</span></div>
-<div class="src-line" id="742"><a class="line-no" href="#742">742</a><span class="line-code">        p.inner</span></div>
-<div class="src-line" id="743"><a class="line-no" href="#743">743</a><span class="line-code">    }</span></div>
-<div class="src-line" id="744"><a class="line-no" href="#744">744</a><span class="line-code">}</span></div>
-<div class="src-line" id="745"><a class="line-no" href="#745">745</a><span class="line-code"></span></div>
-<div class="src-line" id="746"><a class="line-no" href="#746">746</a><span class="line-code"><span class="kw">impl</span> <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt; <span class="kw-2">for</span> <span class="type">Path</span> {</span></div>
-<div class="src-line" id="747"><a class="line-no" href="#747">747</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">as_ref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">Path</span> {</span></div>
-<div class="src-line" id="748"><a class="line-no" href="#748">748</a><span class="line-code">        <span class="kw">self</span></span></div>
-<div class="src-line" id="749"><a class="line-no" href="#749">749</a><span class="line-code">    }</span></div>
-<div class="src-line" id="750"><a class="line-no" href="#750">750</a><span class="line-code">}</span></div>
-<div class="src-line" id="751"><a class="line-no" href="#751">751</a><span class="line-code"></span></div>
-<div class="src-line" id="752"><a class="line-no" href="#752">752</a><span class="line-code"><span class="kw">impl</span> <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt; <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="753"><a class="line-no" href="#753">753</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">as_ref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">Path</span> {</span></div>
-<div class="src-line" id="754"><a class="line-no" href="#754">754</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">as_path</span>()</span></div>
-<div class="src-line" id="755"><a class="line-no" href="#755">755</a><span class="line-code">    }</span></div>
-<div class="src-line" id="756"><a class="line-no" href="#756">756</a><span class="line-code">}</span></div>
-<div class="src-line" id="757"><a class="line-no" href="#757">757</a><span class="line-code"></span></div>
-<div class="src-line" id="758"><a class="line-no" href="#758">758</a><span class="line-code"><span class="kw">impl</span> <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt; <span class="kw-2">for</span> <span class="type">str</span> {</span></div>
-<div class="src-line" id="759"><a class="line-no" href="#759">759</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">as_ref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">Path</span> {</span></div>
-<div class="src-line" id="760"><a class="line-no" href="#760">760</a><span class="line-code">        <span class="type">Path</span>::<span class="fn">new</span>(<span class="kw">self</span>)</span></div>
-<div class="src-line" id="761"><a class="line-no" href="#761">761</a><span class="line-code">    }</span></div>
-<div class="src-line" id="762"><a class="line-no" href="#762">762</a><span class="line-code">}</span></div>
-<div class="src-line" id="763"><a class="line-no" href="#763">763</a><span class="line-code"></span></div>
-<div class="src-line" id="764"><a class="line-no" href="#764">764</a><span class="line-code"><span class="kw">impl</span> <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt; <span class="kw-2">for</span> <span class="type">String</span> {</span></div>
-<div class="src-line" id="765"><a class="line-no" href="#765">765</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">as_ref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">Path</span> {</span></div>
-<div class="src-line" id="766"><a class="line-no" href="#766">766</a><span class="line-code">        <span class="type">Path</span>::<span class="fn">new</span>(<span class="kw">self</span>.<span class="fn">as_str</span>())</span></div>
-<div class="src-line" id="767"><a class="line-no" href="#767">767</a><span class="line-code">    }</span></div>
-<div class="src-line" id="768"><a class="line-no" href="#768">768</a><span class="line-code">}</span></div>
-<div class="src-line" id="769"><a class="line-no" href="#769">769</a><span class="line-code"></span></div>
-<div class="src-line" id="770"><a class="line-no" href="#770">770</a><span class="line-code"><span class="kw">impl</span> <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt; <span class="kw-2">for</span> <span class="type">OsStr</span> {</span></div>
-<div class="src-line" id="771"><a class="line-no" href="#771">771</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">as_ref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">Path</span> {</span></div>
-<div class="src-line" id="772"><a class="line-no" href="#772">772</a><span class="line-code">        <span class="type">Path</span>::<span class="fn">new</span>(<span class="kw">self</span>)</span></div>
-<div class="src-line" id="773"><a class="line-no" href="#773">773</a><span class="line-code">    }</span></div>
-<div class="src-line" id="774"><a class="line-no" href="#774">774</a><span class="line-code">}</span></div>
-<div class="src-line" id="775"><a class="line-no" href="#775">775</a><span class="line-code"></span></div>
-<div class="src-line" id="776"><a class="line-no" href="#776">776</a><span class="line-code"><span class="kw">impl</span> <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt; <span class="kw-2">for</span> <span class="type">OsString</span> {</span></div>
-<div class="src-line" id="777"><a class="line-no" href="#777">777</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">as_ref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">Path</span> {</span></div>
-<div class="src-line" id="778"><a class="line-no" href="#778">778</a><span class="line-code">        <span class="type">Path</span>::<span class="fn">new</span>(<span class="kw">self</span>.<span class="fn">as_os_str</span>())</span></div>
-<div class="src-line" id="779"><a class="line-no" href="#779">779</a><span class="line-code">    }</span></div>
-<div class="src-line" id="780"><a class="line-no" href="#780">780</a><span class="line-code">}</span></div>
-<div class="src-line" id="781"><a class="line-no" href="#781">781</a><span class="line-code"></span></div>
-<div class="src-line" id="782"><a class="line-no" href="#782">782</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt; <span class="kw-2">for</span> <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">OsStr</span>&gt; {</span></div>
-<div class="src-line" id="783"><a class="line-no" href="#783">783</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">as_ref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">Path</span> {</span></div>
-<div class="src-line" id="784"><a class="line-no" href="#784">784</a><span class="line-code">        <span class="kw">let</span> o: &amp;<span class="type">OsStr</span> = <span class="kw">self</span>;</span></div>
-<div class="src-line" id="785"><a class="line-no" href="#785">785</a><span class="line-code">        <span class="type">Path</span>::<span class="fn">new</span>(o)</span></div>
-<div class="src-line" id="786"><a class="line-no" href="#786">786</a><span class="line-code">    }</span></div>
-<div class="src-line" id="787"><a class="line-no" href="#787">787</a><span class="line-code">}</span></div>
-<div class="src-line" id="788"><a class="line-no" href="#788">788</a><span class="line-code"></span></div>
-<div class="src-line" id="789"><a class="line-no" href="#789">789</a><span class="line-code"><span class="kw">impl</span> <span class="type">AsRef</span>&lt;<span class="type">OsStr</span>&gt; <span class="kw-2">for</span> <span class="type">Path</span> {</span></div>
-<div class="src-line" id="790"><a class="line-no" href="#790">790</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">as_ref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">OsStr</span> {</span></div>
-<div class="src-line" id="791"><a class="line-no" href="#791">791</a><span class="line-code">        &amp;<span class="kw">self</span>.inner</span></div>
-<div class="src-line" id="792"><a class="line-no" href="#792">792</a><span class="line-code">    }</span></div>
-<div class="src-line" id="793"><a class="line-no" href="#793">793</a><span class="line-code">}</span></div>
-<div class="src-line" id="794"><a class="line-no" href="#794">794</a><span class="line-code"></span></div>
-<div class="src-line" id="795"><a class="line-no" href="#795">795</a><span class="line-code"><span class="kw">impl</span> <span class="type">AsRef</span>&lt;<span class="type">OsStr</span>&gt; <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="796"><a class="line-no" href="#796">796</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">as_ref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">OsStr</span> {</span></div>
-<div class="src-line" id="797"><a class="line-no" href="#797">797</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">as_os_str</span>()</span></div>
-<div class="src-line" id="798"><a class="line-no" href="#798">798</a><span class="line-code">    }</span></div>
-<div class="src-line" id="799"><a class="line-no" href="#799">799</a><span class="line-code">}</span></div>
-<div class="src-line" id="800"><a class="line-no" href="#800">800</a><span class="line-code"></span></div>
-<div class="src-line" id="801"><a class="line-no" href="#801">801</a><span class="line-code"><span class="kw">impl</span> <span class="type">Borrow</span>&lt;<span class="type">Path</span>&gt; <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="802"><a class="line-no" href="#802">802</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">borrow</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">Path</span> {</span></div>
-<div class="src-line" id="803"><a class="line-no" href="#803">803</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">as_path</span>()</span></div>
-<div class="src-line" id="804"><a class="line-no" href="#804">804</a><span class="line-code">    }</span></div>
-<div class="src-line" id="805"><a class="line-no" href="#805">805</a><span class="line-code">}</span></div>
-<div class="src-line" id="806"><a class="line-no" href="#806">806</a><span class="line-code"></span></div>
-<div class="src-line" id="807"><a class="line-no" href="#807">807</a><span class="line-code"><span class="kw">impl</span> <span class="type">ToOwned</span> <span class="kw-2">for</span> <span class="type">Path</span> {</span></div>
-<div class="src-line" id="808"><a class="line-no" href="#808">808</a><span class="line-code">    <span class="kw">type</span> <span class="type">Owned</span> = <span class="type">PathBuf</span>;</span></div>
-<div class="src-line" id="809"><a class="line-no" href="#809">809</a><span class="line-code"></span></div>
-<div class="src-line" id="810"><a class="line-no" href="#810">810</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">to_owned</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="811"><a class="line-no" href="#811">811</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">to_path_buf</span>()</span></div>
-<div class="src-line" id="812"><a class="line-no" href="#812">812</a><span class="line-code">    }</span></div>
-<div class="src-line" id="813"><a class="line-no" href="#813">813</a><span class="line-code">}</span></div>
-<div class="src-line" id="814"><a class="line-no" href="#814">814</a><span class="line-code"></span></div>
-<div class="src-line" id="815"><a class="line-no" href="#815">815</a><span class="line-code"><span class="kw">impl</span> <span class="type">PartialEq</span> <span class="kw-2">for</span> <span class="type">Path</span> {</span></div>
-<div class="src-line" id="816"><a class="line-no" href="#816">816</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">eq</span>(&amp;<span class="kw">self</span>, other: &amp;<span class="type">Path</span>) -&gt; <span class="type">bool</span> {</span></div>
-<div class="src-line" id="817"><a class="line-no" href="#817">817</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">components</span>().<span class="fn">eq</span>(other.<span class="fn">components</span>())</span></div>
-<div class="src-line" id="818"><a class="line-no" href="#818">818</a><span class="line-code">    }</span></div>
-<div class="src-line" id="819"><a class="line-no" href="#819">819</a><span class="line-code">}</span></div>
-<div class="src-line" id="820"><a class="line-no" href="#820">820</a><span class="line-code"></span></div>
-<div class="src-line" id="821"><a class="line-no" href="#821">821</a><span class="line-code"><span class="kw">impl</span> <span class="type">Eq</span> <span class="kw-2">for</span> <span class="type">Path</span> {}</span></div>
-<div class="src-line" id="822"><a class="line-no" href="#822">822</a><span class="line-code"></span></div>
-<div class="src-line" id="823"><a class="line-no" href="#823">823</a><span class="line-code"><span class="kw">impl</span> <span class="type">PartialOrd</span> <span class="kw-2">for</span> <span class="type">Path</span> {</span></div>
-<div class="src-line" id="824"><a class="line-no" href="#824">824</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">partial_cmp</span>(&amp;<span class="kw">self</span>, other: &amp;<span class="type">Path</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">Ordering</span>&gt; {</span></div>
-<div class="src-line" id="825"><a class="line-no" href="#825">825</a><span class="line-code">        <span class="type">Some</span>(<span class="kw">self</span>.<span class="fn">cmp</span>(other))</span></div>
-<div class="src-line" id="826"><a class="line-no" href="#826">826</a><span class="line-code">    }</span></div>
-<div class="src-line" id="827"><a class="line-no" href="#827">827</a><span class="line-code">}</span></div>
-<div class="src-line" id="828"><a class="line-no" href="#828">828</a><span class="line-code"></span></div>
-<div class="src-line" id="829"><a class="line-no" href="#829">829</a><span class="line-code"><span class="kw">impl</span> <span class="type">Ord</span> <span class="kw-2">for</span> <span class="type">Path</span> {</span></div>
-<div class="src-line" id="830"><a class="line-no" href="#830">830</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">cmp</span>(&amp;<span class="kw">self</span>, other: &amp;<span class="type">Path</span>) -&gt; <span class="type">Ordering</span> {</span></div>
-<div class="src-line" id="831"><a class="line-no" href="#831">831</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">components</span>().<span class="fn">cmp</span>(other.<span class="fn">components</span>())</span></div>
-<div class="src-line" id="832"><a class="line-no" href="#832">832</a><span class="line-code">    }</span></div>
-<div class="src-line" id="833"><a class="line-no" href="#833">833</a><span class="line-code">}</span></div>
-<div class="src-line" id="834"><a class="line-no" href="#834">834</a><span class="line-code"></span></div>
-<div class="src-line" id="835"><a class="line-no" href="#835">835</a><span class="line-code"><span class="kw">impl</span> <span class="type">Hash</span> <span class="kw-2">for</span> <span class="type">Path</span> {</span></div>
-<div class="src-line" id="836"><a class="line-no" href="#836">836</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">hash</span>&lt;<span class="type">H</span>: <span class="type">Hasher</span>&gt;(&amp;<span class="kw">self</span>, state: &amp;<span class="kw">mut</span> <span class="type">H</span>) {</span></div>
-<div class="src-line" id="837"><a class="line-no" href="#837">837</a><span class="line-code">        <span class="kw-2">for</span> c <span class="kw-2">in</span> <span class="kw">self</span>.<span class="fn">components</span>() {</span></div>
-<div class="src-line" id="838"><a class="line-no" href="#838">838</a><span class="line-code">            c.<span class="fn">as_os_str</span>().<span class="fn">hash</span>(state);</span></div>
-<div class="src-line" id="839"><a class="line-no" href="#839">839</a><span class="line-code">        }</span></div>
-<div class="src-line" id="840"><a class="line-no" href="#840">840</a><span class="line-code">    }</span></div>
-<div class="src-line" id="841"><a class="line-no" href="#841">841</a><span class="line-code">}</span></div>
-<div class="src-line" id="842"><a class="line-no" href="#842">842</a><span class="line-code"></span></div>
-<div class="src-line" id="843"><a class="line-no" href="#843">843</a><span class="line-code"><span class="kw">impl</span> <span class="type">PartialEq</span> <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="844"><a class="line-no" href="#844">844</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">eq</span>(&amp;<span class="kw">self</span>, other: &amp;<span class="type">PathBuf</span>) -&gt; <span class="type">bool</span> {</span></div>
-<div class="src-line" id="845"><a class="line-no" href="#845">845</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">as_path</span>() == other.<span class="fn">as_path</span>()</span></div>
-<div class="src-line" id="846"><a class="line-no" href="#846">846</a><span class="line-code">    }</span></div>
-<div class="src-line" id="847"><a class="line-no" href="#847">847</a><span class="line-code">}</span></div>
-<div class="src-line" id="848"><a class="line-no" href="#848">848</a><span class="line-code"></span></div>
-<div class="src-line" id="849"><a class="line-no" href="#849">849</a><span class="line-code"><span class="kw">impl</span> <span class="type">Eq</span> <span class="kw-2">for</span> <span class="type">PathBuf</span> {}</span></div>
-<div class="src-line" id="850"><a class="line-no" href="#850">850</a><span class="line-code"></span></div>
-<div class="src-line" id="851"><a class="line-no" href="#851">851</a><span class="line-code"><span class="kw">impl</span> <span class="type">PartialOrd</span> <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="852"><a class="line-no" href="#852">852</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">partial_cmp</span>(&amp;<span class="kw">self</span>, other: &amp;<span class="type">PathBuf</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">Ordering</span>&gt; {</span></div>
-<div class="src-line" id="853"><a class="line-no" href="#853">853</a><span class="line-code">        <span class="type">Some</span>(<span class="kw">self</span>.<span class="fn">as_path</span>().<span class="fn">cmp</span>(other.<span class="fn">as_path</span>()))</span></div>
-<div class="src-line" id="854"><a class="line-no" href="#854">854</a><span class="line-code">    }</span></div>
-<div class="src-line" id="855"><a class="line-no" href="#855">855</a><span class="line-code">}</span></div>
-<div class="src-line" id="856"><a class="line-no" href="#856">856</a><span class="line-code"></span></div>
-<div class="src-line" id="857"><a class="line-no" href="#857">857</a><span class="line-code"><span class="kw">impl</span> <span class="type">Ord</span> <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="858"><a class="line-no" href="#858">858</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">cmp</span>(&amp;<span class="kw">self</span>, other: &amp;<span class="type">PathBuf</span>) -&gt; <span class="type">Ordering</span> {</span></div>
-<div class="src-line" id="859"><a class="line-no" href="#859">859</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">as_path</span>().<span class="fn">cmp</span>(other.<span class="fn">as_path</span>())</span></div>
-<div class="src-line" id="860"><a class="line-no" href="#860">860</a><span class="line-code">    }</span></div>
-<div class="src-line" id="861"><a class="line-no" href="#861">861</a><span class="line-code">}</span></div>
-<div class="src-line" id="862"><a class="line-no" href="#862">862</a><span class="line-code"></span></div>
-<div class="src-line" id="863"><a class="line-no" href="#863">863</a><span class="line-code"><span class="kw">impl</span> <span class="type">Hash</span> <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="864"><a class="line-no" href="#864">864</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">hash</span>&lt;<span class="type">H</span>: <span class="type">Hasher</span>&gt;(&amp;<span class="kw">self</span>, state: &amp;<span class="kw">mut</span> <span class="type">H</span>) {</span></div>
-<div class="src-line" id="865"><a class="line-no" href="#865">865</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">as_path</span>().<span class="fn">hash</span>(state)</span></div>
-<div class="src-line" id="866"><a class="line-no" href="#866">866</a><span class="line-code">    }</span></div>
-<div class="src-line" id="867"><a class="line-no" href="#867">867</a><span class="line-code">}</span></div>
-<div class="src-line" id="868"><a class="line-no" href="#868">868</a><span class="line-code"></span></div>
-<div class="src-line" id="869"><a class="line-no" href="#869">869</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt; <span class="type">FromIterator</span>&lt;<span class="type">P</span>&gt; <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="870"><a class="line-no" href="#870">870</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from_iter</span>&lt;<span class="type">I</span>: <span class="type">IntoIterator</span>&lt;<span class="type">Item</span> = <span class="type">P</span>&gt;&gt;(iter: <span class="type">I</span>) -&gt; <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="871"><a class="line-no" href="#871">871</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> b = <span class="type">PathBuf</span>::<span class="fn">new</span>();</span></div>
-<div class="src-line" id="872"><a class="line-no" href="#872">872</a><span class="line-code">        b.<span class="fn">extend</span>(iter);</span></div>
-<div class="src-line" id="873"><a class="line-no" href="#873">873</a><span class="line-code">        b</span></div>
-<div class="src-line" id="874"><a class="line-no" href="#874">874</a><span class="line-code">    }</span></div>
-<div class="src-line" id="875"><a class="line-no" href="#875">875</a><span class="line-code">}</span></div>
-<div class="src-line" id="876"><a class="line-no" href="#876">876</a><span class="line-code"></span></div>
-<div class="src-line" id="877"><a class="line-no" href="#877">877</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt; <span class="type">Extend</span>&lt;<span class="type">P</span>&gt; <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="878"><a class="line-no" href="#878">878</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">extend</span>&lt;<span class="type">I</span>: <span class="type">IntoIterator</span>&lt;<span class="type">Item</span> = <span class="type">P</span>&gt;&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, iter: <span class="type">I</span>) {</span></div>
-<div class="src-line" id="879"><a class="line-no" href="#879">879</a><span class="line-code">        <span class="kw-2">for</span> p <span class="kw-2">in</span> iter {</span></div>
-<div class="src-line" id="880"><a class="line-no" href="#880">880</a><span class="line-code">            <span class="kw">self</span>.<span class="fn">push</span>(p);</span></div>
-<div class="src-line" id="881"><a class="line-no" href="#881">881</a><span class="line-code">        }</span></div>
-<div class="src-line" id="882"><a class="line-no" href="#882">882</a><span class="line-code">    }</span></div>
-<div class="src-line" id="883"><a class="line-no" href="#883">883</a><span class="line-code">}</span></div>
-<div class="src-line" id="884"><a class="line-no" href="#884">884</a><span class="line-code"></span></div>
-<div class="src-line" id="885"><a class="line-no" href="#885">885</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="type">IntoIterator</span> <span class="kw-2">for</span> &amp;<span class="lifetime">'a</span> <span class="type">Path</span> {</span></div>
-<div class="src-line" id="886"><a class="line-no" href="#886">886</a><span class="line-code">    <span class="kw">type</span> <span class="type">Item</span> = &amp;<span class="lifetime">'a</span> <span class="type">OsStr</span>;</span></div>
-<div class="src-line" id="887"><a class="line-no" href="#887">887</a><span class="line-code">    <span class="kw">type</span> <span class="type">IntoIter</span> = <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>&gt;;</span></div>
-<div class="src-line" id="888"><a class="line-no" href="#888">888</a><span class="line-code"></span></div>
-<div class="src-line" id="889"><a class="line-no" href="#889">889</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">into_iter</span>(<span class="kw">self</span>) -&gt; <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>&gt; {</span></div>
-<div class="src-line" id="890"><a class="line-no" href="#890">890</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">iter</span>()</span></div>
-<div class="src-line" id="891"><a class="line-no" href="#891">891</a><span class="line-code">    }</span></div>
-<div class="src-line" id="892"><a class="line-no" href="#892">892</a><span class="line-code">}</span></div>
-<div class="src-line" id="893"><a class="line-no" href="#893">893</a><span class="line-code"></span></div>
-<div class="src-line" id="894"><a class="line-no" href="#894">894</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="type">IntoIterator</span> <span class="kw-2">for</span> &amp;<span class="lifetime">'a</span> <span class="type">PathBuf</span> {</span></div>
-<div class="src-line" id="895"><a class="line-no" href="#895">895</a><span class="line-code">    <span class="kw">type</span> <span class="type">Item</span> = &amp;<span class="lifetime">'a</span> <span class="type">OsStr</span>;</span></div>
-<div class="src-line" id="896"><a class="line-no" href="#896">896</a><span class="line-code">    <span class="kw">type</span> <span class="type">IntoIter</span> = <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>&gt;;</span></div>
-<div class="src-line" id="897"><a class="line-no" href="#897">897</a><span class="line-code"></span></div>
-<div class="src-line" id="898"><a class="line-no" href="#898">898</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">into_iter</span>(<span class="kw">self</span>) -&gt; <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>&gt; {</span></div>
-<div class="src-line" id="899"><a class="line-no" href="#899">899</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">iter</span>()</span></div>
-<div class="src-line" id="900"><a class="line-no" href="#900">900</a><span class="line-code">    }</span></div>
-<div class="src-line" id="901"><a class="line-no" href="#901">901</a><span class="line-code">}</span></div>
+<div class="src-line" id="659"><a class="line-no" href="#659">659</a><span class="line-code">            <span class="kw">let</span> <span class="type">Some</span>(stem) = <span class="kw">self</span>.<span class="fn">file_stem</span>() <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="660"><a class="line-no" href="#660">660</a><span class="line-code">                <span class="kw-2">return</span> <span class="constant">false</span>;</span></div>
+<div class="src-line" id="661"><a class="line-no" href="#661">661</a><span class="line-code">            };</span></div>
+<div class="src-line" id="662"><a class="line-no" href="#662">662</a><span class="line-code">            <span class="kw">let</span> base = <span class="kw">self</span>.inner.<span class="fn">as_encoded_bytes</span>().<span class="fn">as_ptr</span>() <span class="kw">as</span> <span class="type">usize</span>;</span></div>
+<div class="src-line" id="663"><a class="line-no" href="#663">663</a><span class="line-code">            stem.<span class="fn">as_encoded_bytes</span>().<span class="fn">as_ptr</span>() <span class="kw">as</span> <span class="type">usize</span> - base + stem.<span class="fn">len</span>()</span></div>
+<div class="src-line" id="664"><a class="line-no" href="#664">664</a><span class="line-code">        };</span></div>
+<div class="src-line" id="665"><a class="line-no" href="#665">665</a><span class="line-code">        <span class="kw">let</span> v = <span class="kw">self</span>.inner.<span class="fn">as_mut_vec</span>();</span></div>
+<div class="src-line" id="666"><a class="line-no" href="#666">666</a><span class="line-code">        v.<span class="fn">truncate</span>(stem_end);</span></div>
+<div class="src-line" id="667"><a class="line-no" href="#667">667</a><span class="line-code">        <span class="kw">let</span> e: &amp;<span class="type">OsStr</span> = extension.<span class="fn">as_ref</span>();</span></div>
+<div class="src-line" id="668"><a class="line-no" href="#668">668</a><span class="line-code">        <span class="kw-2">if</span> !e.<span class="fn">is_empty</span>() {</span></div>
+<div class="src-line" id="669"><a class="line-no" href="#669">669</a><span class="line-code">            v.<span class="fn">push</span>(<span class="string">b'.'</span>);</span></div>
+<div class="src-line" id="670"><a class="line-no" href="#670">670</a><span class="line-code">            v.<span class="fn">extend_from_slice</span>(e.<span class="fn">as_encoded_bytes</span>());</span></div>
+<div class="src-line" id="671"><a class="line-no" href="#671">671</a><span class="line-code">        }</span></div>
+<div class="src-line" id="672"><a class="line-no" href="#672">672</a><span class="line-code">        <span class="constant">true</span></span></div>
+<div class="src-line" id="673"><a class="line-no" href="#673">673</a><span class="line-code">    }</span></div>
+<div class="src-line" id="674"><a class="line-no" href="#674">674</a><span class="line-code"></span></div>
+<div class="src-line" id="675"><a class="line-no" href="#675">675</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">into_os_string</span>(<span class="kw">self</span>) -&gt; <span class="type">OsString</span> {</span></div>
+<div class="src-line" id="676"><a class="line-no" href="#676">676</a><span class="line-code">        <span class="kw">self</span>.inner</span></div>
+<div class="src-line" id="677"><a class="line-no" href="#677">677</a><span class="line-code">    }</span></div>
+<div class="src-line" id="678"><a class="line-no" href="#678">678</a><span class="line-code"></span></div>
+<div class="src-line" id="679"><a class="line-no" href="#679">679</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">as_mut_os_string</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; &amp;<span class="kw">mut</span> <span class="type">OsString</span> {</span></div>
+<div class="src-line" id="680"><a class="line-no" href="#680">680</a><span class="line-code">        &amp;<span class="kw">mut</span> <span class="kw">self</span>.inner</span></div>
+<div class="src-line" id="681"><a class="line-no" href="#681">681</a><span class="line-code">    }</span></div>
+<div class="src-line" id="682"><a class="line-no" href="#682">682</a><span class="line-code"></span></div>
+<div class="src-line" id="683"><a class="line-no" href="#683">683</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">capacity</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">usize</span> {</span></div>
+<div class="src-line" id="684"><a class="line-no" href="#684">684</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">capacity</span>()</span></div>
+<div class="src-line" id="685"><a class="line-no" href="#685">685</a><span class="line-code">    }</span></div>
+<div class="src-line" id="686"><a class="line-no" href="#686">686</a><span class="line-code"></span></div>
+<div class="src-line" id="687"><a class="line-no" href="#687">687</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">clear</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) {</span></div>
+<div class="src-line" id="688"><a class="line-no" href="#688">688</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">clear</span>();</span></div>
+<div class="src-line" id="689"><a class="line-no" href="#689">689</a><span class="line-code">    }</span></div>
+<div class="src-line" id="690"><a class="line-no" href="#690">690</a><span class="line-code"></span></div>
+<div class="src-line" id="691"><a class="line-no" href="#691">691</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">into_boxed_path</span>(<span class="kw">self</span>) -&gt; <span class="kw">crate</span>::boxed::<span class="type">Box</span>&lt;<span class="type">Path</span>&gt; {</span></div>
+<div class="src-line" id="692"><a class="line-no" href="#692">692</a><span class="line-code">        <span class="kw">let</span> b = <span class="kw">self</span>.inner.<span class="fn">into_boxed_os_str</span>();</span></div>
+<div class="src-line" id="693"><a class="line-no" href="#693">693</a><span class="line-code">        <span class="kw">unsafe</span> { <span class="kw">crate</span>::boxed::<span class="type">Box</span>::<span class="fn">from_raw</span>(<span class="kw">crate</span>::boxed::<span class="type">Box</span>::<span class="fn">into_raw</span>(b) <span class="kw">as</span> *<span class="kw">mut</span> <span class="type">Path</span>) }</span></div>
+<div class="src-line" id="694"><a class="line-no" href="#694">694</a><span class="line-code">    }</span></div>
+<div class="src-line" id="695"><a class="line-no" href="#695">695</a><span class="line-code">}</span></div>
+<div class="src-line" id="696"><a class="line-no" href="#696">696</a><span class="line-code"></span></div>
+<div class="src-line" id="697"><a class="line-no" href="#697">697</a><span class="line-code"><span class="kw">impl</span> <span class="type">Deref</span> <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="698"><a class="line-no" href="#698">698</a><span class="line-code">    <span class="kw">type</span> <span class="type">Target</span> = <span class="type">Path</span>;</span></div>
+<div class="src-line" id="699"><a class="line-no" href="#699">699</a><span class="line-code"></span></div>
+<div class="src-line" id="700"><a class="line-no" href="#700">700</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">deref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">Path</span> {</span></div>
+<div class="src-line" id="701"><a class="line-no" href="#701">701</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">as_path</span>()</span></div>
+<div class="src-line" id="702"><a class="line-no" href="#702">702</a><span class="line-code">    }</span></div>
+<div class="src-line" id="703"><a class="line-no" href="#703">703</a><span class="line-code">}</span></div>
+<div class="src-line" id="704"><a class="line-no" href="#704">704</a><span class="line-code"></span></div>
+<div class="src-line" id="705"><a class="line-no" href="#705">705</a><span class="line-code"><span class="kw">impl</span> fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="706"><a class="line-no" href="#706">706</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
+<div class="src-line" id="707"><a class="line-no" href="#707">707</a><span class="line-code">        fmt::<span class="type">Debug</span>::<span class="fn">fmt</span>(<span class="kw">self</span>.<span class="fn">as_path</span>(), f)</span></div>
+<div class="src-line" id="708"><a class="line-no" href="#708">708</a><span class="line-code">    }</span></div>
+<div class="src-line" id="709"><a class="line-no" href="#709">709</a><span class="line-code">}</span></div>
+<div class="src-line" id="710"><a class="line-no" href="#710">710</a><span class="line-code"></span></div>
+<div class="src-line" id="711"><a class="line-no" href="#711">711</a><span class="line-code"><span class="kw">impl</span> <span class="type">From</span>&lt;<span class="type">String</span>&gt; <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="712"><a class="line-no" href="#712">712</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(s: <span class="type">String</span>) -&gt; <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="713"><a class="line-no" href="#713">713</a><span class="line-code">        <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="714"><a class="line-no" href="#714">714</a><span class="line-code">            inner: <span class="type">OsString</span>::<span class="fn">from</span>(s),</span></div>
+<div class="src-line" id="715"><a class="line-no" href="#715">715</a><span class="line-code">        }</span></div>
+<div class="src-line" id="716"><a class="line-no" href="#716">716</a><span class="line-code">    }</span></div>
+<div class="src-line" id="717"><a class="line-no" href="#717">717</a><span class="line-code">}</span></div>
+<div class="src-line" id="718"><a class="line-no" href="#718">718</a><span class="line-code"></span></div>
+<div class="src-line" id="719"><a class="line-no" href="#719">719</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="type">From</span>&lt;&amp;<span class="lifetime">'a</span> <span class="type">str</span>&gt; <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="720"><a class="line-no" href="#720">720</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(s: &amp;<span class="lifetime">'a</span> <span class="type">str</span>) -&gt; <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="721"><a class="line-no" href="#721">721</a><span class="line-code">        <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="722"><a class="line-no" href="#722">722</a><span class="line-code">            inner: <span class="type">OsString</span>::<span class="fn">from</span>(s),</span></div>
+<div class="src-line" id="723"><a class="line-no" href="#723">723</a><span class="line-code">        }</span></div>
+<div class="src-line" id="724"><a class="line-no" href="#724">724</a><span class="line-code">    }</span></div>
+<div class="src-line" id="725"><a class="line-no" href="#725">725</a><span class="line-code">}</span></div>
+<div class="src-line" id="726"><a class="line-no" href="#726">726</a><span class="line-code"></span></div>
+<div class="src-line" id="727"><a class="line-no" href="#727">727</a><span class="line-code"><span class="kw">impl</span> <span class="type">From</span>&lt;<span class="type">OsString</span>&gt; <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="728"><a class="line-no" href="#728">728</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(s: <span class="type">OsString</span>) -&gt; <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="729"><a class="line-no" href="#729">729</a><span class="line-code">        <span class="type">PathBuf</span> { inner: s }</span></div>
+<div class="src-line" id="730"><a class="line-no" href="#730">730</a><span class="line-code">    }</span></div>
+<div class="src-line" id="731"><a class="line-no" href="#731">731</a><span class="line-code">}</span></div>
+<div class="src-line" id="732"><a class="line-no" href="#732">732</a><span class="line-code"></span></div>
+<div class="src-line" id="733"><a class="line-no" href="#733">733</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="type">From</span>&lt;&amp;<span class="lifetime">'a</span> <span class="type">Path</span>&gt; <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="734"><a class="line-no" href="#734">734</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(p: &amp;<span class="lifetime">'a</span> <span class="type">Path</span>) -&gt; <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="735"><a class="line-no" href="#735">735</a><span class="line-code">        p.<span class="fn">to_path_buf</span>()</span></div>
+<div class="src-line" id="736"><a class="line-no" href="#736">736</a><span class="line-code">    }</span></div>
+<div class="src-line" id="737"><a class="line-no" href="#737">737</a><span class="line-code">}</span></div>
+<div class="src-line" id="738"><a class="line-no" href="#738">738</a><span class="line-code"></span></div>
+<div class="src-line" id="739"><a class="line-no" href="#739">739</a><span class="line-code"><span class="kw">impl</span> <span class="type">From</span>&lt;<span class="type">PathBuf</span>&gt; <span class="kw-2">for</span> <span class="type">OsString</span> {</span></div>
+<div class="src-line" id="740"><a class="line-no" href="#740">740</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(p: <span class="type">PathBuf</span>) -&gt; <span class="type">OsString</span> {</span></div>
+<div class="src-line" id="741"><a class="line-no" href="#741">741</a><span class="line-code">        p.inner</span></div>
+<div class="src-line" id="742"><a class="line-no" href="#742">742</a><span class="line-code">    }</span></div>
+<div class="src-line" id="743"><a class="line-no" href="#743">743</a><span class="line-code">}</span></div>
+<div class="src-line" id="744"><a class="line-no" href="#744">744</a><span class="line-code"></span></div>
+<div class="src-line" id="745"><a class="line-no" href="#745">745</a><span class="line-code"><span class="kw">impl</span> <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt; <span class="kw-2">for</span> <span class="type">Path</span> {</span></div>
+<div class="src-line" id="746"><a class="line-no" href="#746">746</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">as_ref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">Path</span> {</span></div>
+<div class="src-line" id="747"><a class="line-no" href="#747">747</a><span class="line-code">        <span class="kw">self</span></span></div>
+<div class="src-line" id="748"><a class="line-no" href="#748">748</a><span class="line-code">    }</span></div>
+<div class="src-line" id="749"><a class="line-no" href="#749">749</a><span class="line-code">}</span></div>
+<div class="src-line" id="750"><a class="line-no" href="#750">750</a><span class="line-code"></span></div>
+<div class="src-line" id="751"><a class="line-no" href="#751">751</a><span class="line-code"><span class="kw">impl</span> <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt; <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="752"><a class="line-no" href="#752">752</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">as_ref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">Path</span> {</span></div>
+<div class="src-line" id="753"><a class="line-no" href="#753">753</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">as_path</span>()</span></div>
+<div class="src-line" id="754"><a class="line-no" href="#754">754</a><span class="line-code">    }</span></div>
+<div class="src-line" id="755"><a class="line-no" href="#755">755</a><span class="line-code">}</span></div>
+<div class="src-line" id="756"><a class="line-no" href="#756">756</a><span class="line-code"></span></div>
+<div class="src-line" id="757"><a class="line-no" href="#757">757</a><span class="line-code"><span class="kw">impl</span> <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt; <span class="kw-2">for</span> <span class="type">str</span> {</span></div>
+<div class="src-line" id="758"><a class="line-no" href="#758">758</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">as_ref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">Path</span> {</span></div>
+<div class="src-line" id="759"><a class="line-no" href="#759">759</a><span class="line-code">        <span class="type">Path</span>::<span class="fn">new</span>(<span class="kw">self</span>)</span></div>
+<div class="src-line" id="760"><a class="line-no" href="#760">760</a><span class="line-code">    }</span></div>
+<div class="src-line" id="761"><a class="line-no" href="#761">761</a><span class="line-code">}</span></div>
+<div class="src-line" id="762"><a class="line-no" href="#762">762</a><span class="line-code"></span></div>
+<div class="src-line" id="763"><a class="line-no" href="#763">763</a><span class="line-code"><span class="kw">impl</span> <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt; <span class="kw-2">for</span> <span class="type">String</span> {</span></div>
+<div class="src-line" id="764"><a class="line-no" href="#764">764</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">as_ref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">Path</span> {</span></div>
+<div class="src-line" id="765"><a class="line-no" href="#765">765</a><span class="line-code">        <span class="type">Path</span>::<span class="fn">new</span>(<span class="kw">self</span>.<span class="fn">as_str</span>())</span></div>
+<div class="src-line" id="766"><a class="line-no" href="#766">766</a><span class="line-code">    }</span></div>
+<div class="src-line" id="767"><a class="line-no" href="#767">767</a><span class="line-code">}</span></div>
+<div class="src-line" id="768"><a class="line-no" href="#768">768</a><span class="line-code"></span></div>
+<div class="src-line" id="769"><a class="line-no" href="#769">769</a><span class="line-code"><span class="kw">impl</span> <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt; <span class="kw-2">for</span> <span class="type">OsStr</span> {</span></div>
+<div class="src-line" id="770"><a class="line-no" href="#770">770</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">as_ref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">Path</span> {</span></div>
+<div class="src-line" id="771"><a class="line-no" href="#771">771</a><span class="line-code">        <span class="type">Path</span>::<span class="fn">new</span>(<span class="kw">self</span>)</span></div>
+<div class="src-line" id="772"><a class="line-no" href="#772">772</a><span class="line-code">    }</span></div>
+<div class="src-line" id="773"><a class="line-no" href="#773">773</a><span class="line-code">}</span></div>
+<div class="src-line" id="774"><a class="line-no" href="#774">774</a><span class="line-code"></span></div>
+<div class="src-line" id="775"><a class="line-no" href="#775">775</a><span class="line-code"><span class="kw">impl</span> <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt; <span class="kw-2">for</span> <span class="type">OsString</span> {</span></div>
+<div class="src-line" id="776"><a class="line-no" href="#776">776</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">as_ref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">Path</span> {</span></div>
+<div class="src-line" id="777"><a class="line-no" href="#777">777</a><span class="line-code">        <span class="type">Path</span>::<span class="fn">new</span>(<span class="kw">self</span>.<span class="fn">as_os_str</span>())</span></div>
+<div class="src-line" id="778"><a class="line-no" href="#778">778</a><span class="line-code">    }</span></div>
+<div class="src-line" id="779"><a class="line-no" href="#779">779</a><span class="line-code">}</span></div>
+<div class="src-line" id="780"><a class="line-no" href="#780">780</a><span class="line-code"></span></div>
+<div class="src-line" id="781"><a class="line-no" href="#781">781</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt; <span class="kw-2">for</span> <span class="type">Cow</span>&lt;<span class="lifetime">'a</span>, <span class="type">OsStr</span>&gt; {</span></div>
+<div class="src-line" id="782"><a class="line-no" href="#782">782</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">as_ref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">Path</span> {</span></div>
+<div class="src-line" id="783"><a class="line-no" href="#783">783</a><span class="line-code">        <span class="kw">let</span> o: &amp;<span class="type">OsStr</span> = <span class="kw">self</span>;</span></div>
+<div class="src-line" id="784"><a class="line-no" href="#784">784</a><span class="line-code">        <span class="type">Path</span>::<span class="fn">new</span>(o)</span></div>
+<div class="src-line" id="785"><a class="line-no" href="#785">785</a><span class="line-code">    }</span></div>
+<div class="src-line" id="786"><a class="line-no" href="#786">786</a><span class="line-code">}</span></div>
+<div class="src-line" id="787"><a class="line-no" href="#787">787</a><span class="line-code"></span></div>
+<div class="src-line" id="788"><a class="line-no" href="#788">788</a><span class="line-code"><span class="kw">impl</span> <span class="type">AsRef</span>&lt;<span class="type">OsStr</span>&gt; <span class="kw-2">for</span> <span class="type">Path</span> {</span></div>
+<div class="src-line" id="789"><a class="line-no" href="#789">789</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">as_ref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">OsStr</span> {</span></div>
+<div class="src-line" id="790"><a class="line-no" href="#790">790</a><span class="line-code">        &amp;<span class="kw">self</span>.inner</span></div>
+<div class="src-line" id="791"><a class="line-no" href="#791">791</a><span class="line-code">    }</span></div>
+<div class="src-line" id="792"><a class="line-no" href="#792">792</a><span class="line-code">}</span></div>
+<div class="src-line" id="793"><a class="line-no" href="#793">793</a><span class="line-code"></span></div>
+<div class="src-line" id="794"><a class="line-no" href="#794">794</a><span class="line-code"><span class="kw">impl</span> <span class="type">AsRef</span>&lt;<span class="type">OsStr</span>&gt; <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="795"><a class="line-no" href="#795">795</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">as_ref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">OsStr</span> {</span></div>
+<div class="src-line" id="796"><a class="line-no" href="#796">796</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">as_os_str</span>()</span></div>
+<div class="src-line" id="797"><a class="line-no" href="#797">797</a><span class="line-code">    }</span></div>
+<div class="src-line" id="798"><a class="line-no" href="#798">798</a><span class="line-code">}</span></div>
+<div class="src-line" id="799"><a class="line-no" href="#799">799</a><span class="line-code"></span></div>
+<div class="src-line" id="800"><a class="line-no" href="#800">800</a><span class="line-code"><span class="kw">impl</span> <span class="type">Borrow</span>&lt;<span class="type">Path</span>&gt; <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="801"><a class="line-no" href="#801">801</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">borrow</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">Path</span> {</span></div>
+<div class="src-line" id="802"><a class="line-no" href="#802">802</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">as_path</span>()</span></div>
+<div class="src-line" id="803"><a class="line-no" href="#803">803</a><span class="line-code">    }</span></div>
+<div class="src-line" id="804"><a class="line-no" href="#804">804</a><span class="line-code">}</span></div>
+<div class="src-line" id="805"><a class="line-no" href="#805">805</a><span class="line-code"></span></div>
+<div class="src-line" id="806"><a class="line-no" href="#806">806</a><span class="line-code"><span class="kw">impl</span> <span class="type">ToOwned</span> <span class="kw-2">for</span> <span class="type">Path</span> {</span></div>
+<div class="src-line" id="807"><a class="line-no" href="#807">807</a><span class="line-code">    <span class="kw">type</span> <span class="type">Owned</span> = <span class="type">PathBuf</span>;</span></div>
+<div class="src-line" id="808"><a class="line-no" href="#808">808</a><span class="line-code"></span></div>
+<div class="src-line" id="809"><a class="line-no" href="#809">809</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">to_owned</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="810"><a class="line-no" href="#810">810</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">to_path_buf</span>()</span></div>
+<div class="src-line" id="811"><a class="line-no" href="#811">811</a><span class="line-code">    }</span></div>
+<div class="src-line" id="812"><a class="line-no" href="#812">812</a><span class="line-code">}</span></div>
+<div class="src-line" id="813"><a class="line-no" href="#813">813</a><span class="line-code"></span></div>
+<div class="src-line" id="814"><a class="line-no" href="#814">814</a><span class="line-code"><span class="kw">impl</span> <span class="type">PartialEq</span> <span class="kw-2">for</span> <span class="type">Path</span> {</span></div>
+<div class="src-line" id="815"><a class="line-no" href="#815">815</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">eq</span>(&amp;<span class="kw">self</span>, other: &amp;<span class="type">Path</span>) -&gt; <span class="type">bool</span> {</span></div>
+<div class="src-line" id="816"><a class="line-no" href="#816">816</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">components</span>().<span class="fn">eq</span>(other.<span class="fn">components</span>())</span></div>
+<div class="src-line" id="817"><a class="line-no" href="#817">817</a><span class="line-code">    }</span></div>
+<div class="src-line" id="818"><a class="line-no" href="#818">818</a><span class="line-code">}</span></div>
+<div class="src-line" id="819"><a class="line-no" href="#819">819</a><span class="line-code"></span></div>
+<div class="src-line" id="820"><a class="line-no" href="#820">820</a><span class="line-code"><span class="kw">impl</span> <span class="type">Eq</span> <span class="kw-2">for</span> <span class="type">Path</span> {}</span></div>
+<div class="src-line" id="821"><a class="line-no" href="#821">821</a><span class="line-code"></span></div>
+<div class="src-line" id="822"><a class="line-no" href="#822">822</a><span class="line-code"><span class="kw">impl</span> <span class="type">PartialOrd</span> <span class="kw-2">for</span> <span class="type">Path</span> {</span></div>
+<div class="src-line" id="823"><a class="line-no" href="#823">823</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">partial_cmp</span>(&amp;<span class="kw">self</span>, other: &amp;<span class="type">Path</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">Ordering</span>&gt; {</span></div>
+<div class="src-line" id="824"><a class="line-no" href="#824">824</a><span class="line-code">        <span class="type">Some</span>(<span class="kw">self</span>.<span class="fn">cmp</span>(other))</span></div>
+<div class="src-line" id="825"><a class="line-no" href="#825">825</a><span class="line-code">    }</span></div>
+<div class="src-line" id="826"><a class="line-no" href="#826">826</a><span class="line-code">}</span></div>
+<div class="src-line" id="827"><a class="line-no" href="#827">827</a><span class="line-code"></span></div>
+<div class="src-line" id="828"><a class="line-no" href="#828">828</a><span class="line-code"><span class="kw">impl</span> <span class="type">Ord</span> <span class="kw-2">for</span> <span class="type">Path</span> {</span></div>
+<div class="src-line" id="829"><a class="line-no" href="#829">829</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">cmp</span>(&amp;<span class="kw">self</span>, other: &amp;<span class="type">Path</span>) -&gt; <span class="type">Ordering</span> {</span></div>
+<div class="src-line" id="830"><a class="line-no" href="#830">830</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">components</span>().<span class="fn">cmp</span>(other.<span class="fn">components</span>())</span></div>
+<div class="src-line" id="831"><a class="line-no" href="#831">831</a><span class="line-code">    }</span></div>
+<div class="src-line" id="832"><a class="line-no" href="#832">832</a><span class="line-code">}</span></div>
+<div class="src-line" id="833"><a class="line-no" href="#833">833</a><span class="line-code"></span></div>
+<div class="src-line" id="834"><a class="line-no" href="#834">834</a><span class="line-code"><span class="kw">impl</span> <span class="type">Hash</span> <span class="kw-2">for</span> <span class="type">Path</span> {</span></div>
+<div class="src-line" id="835"><a class="line-no" href="#835">835</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">hash</span>&lt;<span class="type">H</span>: <span class="type">Hasher</span>&gt;(&amp;<span class="kw">self</span>, state: &amp;<span class="kw">mut</span> <span class="type">H</span>) {</span></div>
+<div class="src-line" id="836"><a class="line-no" href="#836">836</a><span class="line-code">        <span class="kw-2">for</span> c <span class="kw-2">in</span> <span class="kw">self</span>.<span class="fn">components</span>() {</span></div>
+<div class="src-line" id="837"><a class="line-no" href="#837">837</a><span class="line-code">            c.<span class="fn">as_os_str</span>().<span class="fn">hash</span>(state);</span></div>
+<div class="src-line" id="838"><a class="line-no" href="#838">838</a><span class="line-code">        }</span></div>
+<div class="src-line" id="839"><a class="line-no" href="#839">839</a><span class="line-code">    }</span></div>
+<div class="src-line" id="840"><a class="line-no" href="#840">840</a><span class="line-code">}</span></div>
+<div class="src-line" id="841"><a class="line-no" href="#841">841</a><span class="line-code"></span></div>
+<div class="src-line" id="842"><a class="line-no" href="#842">842</a><span class="line-code"><span class="kw">impl</span> <span class="type">PartialEq</span> <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="843"><a class="line-no" href="#843">843</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">eq</span>(&amp;<span class="kw">self</span>, other: &amp;<span class="type">PathBuf</span>) -&gt; <span class="type">bool</span> {</span></div>
+<div class="src-line" id="844"><a class="line-no" href="#844">844</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">as_path</span>() == other.<span class="fn">as_path</span>()</span></div>
+<div class="src-line" id="845"><a class="line-no" href="#845">845</a><span class="line-code">    }</span></div>
+<div class="src-line" id="846"><a class="line-no" href="#846">846</a><span class="line-code">}</span></div>
+<div class="src-line" id="847"><a class="line-no" href="#847">847</a><span class="line-code"></span></div>
+<div class="src-line" id="848"><a class="line-no" href="#848">848</a><span class="line-code"><span class="kw">impl</span> <span class="type">Eq</span> <span class="kw-2">for</span> <span class="type">PathBuf</span> {}</span></div>
+<div class="src-line" id="849"><a class="line-no" href="#849">849</a><span class="line-code"></span></div>
+<div class="src-line" id="850"><a class="line-no" href="#850">850</a><span class="line-code"><span class="kw">impl</span> <span class="type">PartialOrd</span> <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="851"><a class="line-no" href="#851">851</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">partial_cmp</span>(&amp;<span class="kw">self</span>, other: &amp;<span class="type">PathBuf</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">Ordering</span>&gt; {</span></div>
+<div class="src-line" id="852"><a class="line-no" href="#852">852</a><span class="line-code">        <span class="type">Some</span>(<span class="kw">self</span>.<span class="fn">as_path</span>().<span class="fn">cmp</span>(other.<span class="fn">as_path</span>()))</span></div>
+<div class="src-line" id="853"><a class="line-no" href="#853">853</a><span class="line-code">    }</span></div>
+<div class="src-line" id="854"><a class="line-no" href="#854">854</a><span class="line-code">}</span></div>
+<div class="src-line" id="855"><a class="line-no" href="#855">855</a><span class="line-code"></span></div>
+<div class="src-line" id="856"><a class="line-no" href="#856">856</a><span class="line-code"><span class="kw">impl</span> <span class="type">Ord</span> <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="857"><a class="line-no" href="#857">857</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">cmp</span>(&amp;<span class="kw">self</span>, other: &amp;<span class="type">PathBuf</span>) -&gt; <span class="type">Ordering</span> {</span></div>
+<div class="src-line" id="858"><a class="line-no" href="#858">858</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">as_path</span>().<span class="fn">cmp</span>(other.<span class="fn">as_path</span>())</span></div>
+<div class="src-line" id="859"><a class="line-no" href="#859">859</a><span class="line-code">    }</span></div>
+<div class="src-line" id="860"><a class="line-no" href="#860">860</a><span class="line-code">}</span></div>
+<div class="src-line" id="861"><a class="line-no" href="#861">861</a><span class="line-code"></span></div>
+<div class="src-line" id="862"><a class="line-no" href="#862">862</a><span class="line-code"><span class="kw">impl</span> <span class="type">Hash</span> <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="863"><a class="line-no" href="#863">863</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">hash</span>&lt;<span class="type">H</span>: <span class="type">Hasher</span>&gt;(&amp;<span class="kw">self</span>, state: &amp;<span class="kw">mut</span> <span class="type">H</span>) {</span></div>
+<div class="src-line" id="864"><a class="line-no" href="#864">864</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">as_path</span>().<span class="fn">hash</span>(state)</span></div>
+<div class="src-line" id="865"><a class="line-no" href="#865">865</a><span class="line-code">    }</span></div>
+<div class="src-line" id="866"><a class="line-no" href="#866">866</a><span class="line-code">}</span></div>
+<div class="src-line" id="867"><a class="line-no" href="#867">867</a><span class="line-code"></span></div>
+<div class="src-line" id="868"><a class="line-no" href="#868">868</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt; <span class="type">FromIterator</span>&lt;<span class="type">P</span>&gt; <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="869"><a class="line-no" href="#869">869</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from_iter</span>&lt;<span class="type">I</span>: <span class="type">IntoIterator</span>&lt;<span class="type">Item</span> = <span class="type">P</span>&gt;&gt;(iter: <span class="type">I</span>) -&gt; <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="870"><a class="line-no" href="#870">870</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> b = <span class="type">PathBuf</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="871"><a class="line-no" href="#871">871</a><span class="line-code">        b.<span class="fn">extend</span>(iter);</span></div>
+<div class="src-line" id="872"><a class="line-no" href="#872">872</a><span class="line-code">        b</span></div>
+<div class="src-line" id="873"><a class="line-no" href="#873">873</a><span class="line-code">    }</span></div>
+<div class="src-line" id="874"><a class="line-no" href="#874">874</a><span class="line-code">}</span></div>
+<div class="src-line" id="875"><a class="line-no" href="#875">875</a><span class="line-code"></span></div>
+<div class="src-line" id="876"><a class="line-no" href="#876">876</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt; <span class="type">Extend</span>&lt;<span class="type">P</span>&gt; <span class="kw-2">for</span> <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="877"><a class="line-no" href="#877">877</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">extend</span>&lt;<span class="type">I</span>: <span class="type">IntoIterator</span>&lt;<span class="type">Item</span> = <span class="type">P</span>&gt;&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, iter: <span class="type">I</span>) {</span></div>
+<div class="src-line" id="878"><a class="line-no" href="#878">878</a><span class="line-code">        <span class="kw-2">for</span> p <span class="kw-2">in</span> iter {</span></div>
+<div class="src-line" id="879"><a class="line-no" href="#879">879</a><span class="line-code">            <span class="kw">self</span>.<span class="fn">push</span>(p);</span></div>
+<div class="src-line" id="880"><a class="line-no" href="#880">880</a><span class="line-code">        }</span></div>
+<div class="src-line" id="881"><a class="line-no" href="#881">881</a><span class="line-code">    }</span></div>
+<div class="src-line" id="882"><a class="line-no" href="#882">882</a><span class="line-code">}</span></div>
+<div class="src-line" id="883"><a class="line-no" href="#883">883</a><span class="line-code"></span></div>
+<div class="src-line" id="884"><a class="line-no" href="#884">884</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="type">IntoIterator</span> <span class="kw-2">for</span> &amp;<span class="lifetime">'a</span> <span class="type">Path</span> {</span></div>
+<div class="src-line" id="885"><a class="line-no" href="#885">885</a><span class="line-code">    <span class="kw">type</span> <span class="type">Item</span> = &amp;<span class="lifetime">'a</span> <span class="type">OsStr</span>;</span></div>
+<div class="src-line" id="886"><a class="line-no" href="#886">886</a><span class="line-code">    <span class="kw">type</span> <span class="type">IntoIter</span> = <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>&gt;;</span></div>
+<div class="src-line" id="887"><a class="line-no" href="#887">887</a><span class="line-code"></span></div>
+<div class="src-line" id="888"><a class="line-no" href="#888">888</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">into_iter</span>(<span class="kw">self</span>) -&gt; <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>&gt; {</span></div>
+<div class="src-line" id="889"><a class="line-no" href="#889">889</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">iter</span>()</span></div>
+<div class="src-line" id="890"><a class="line-no" href="#890">890</a><span class="line-code">    }</span></div>
+<div class="src-line" id="891"><a class="line-no" href="#891">891</a><span class="line-code">}</span></div>
+<div class="src-line" id="892"><a class="line-no" href="#892">892</a><span class="line-code"></span></div>
+<div class="src-line" id="893"><a class="line-no" href="#893">893</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="type">IntoIterator</span> <span class="kw-2">for</span> &amp;<span class="lifetime">'a</span> <span class="type">PathBuf</span> {</span></div>
+<div class="src-line" id="894"><a class="line-no" href="#894">894</a><span class="line-code">    <span class="kw">type</span> <span class="type">Item</span> = &amp;<span class="lifetime">'a</span> <span class="type">OsStr</span>;</span></div>
+<div class="src-line" id="895"><a class="line-no" href="#895">895</a><span class="line-code">    <span class="kw">type</span> <span class="type">IntoIter</span> = <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>&gt;;</span></div>
+<div class="src-line" id="896"><a class="line-no" href="#896">896</a><span class="line-code"></span></div>
+<div class="src-line" id="897"><a class="line-no" href="#897">897</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">into_iter</span>(<span class="kw">self</span>) -&gt; <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>&gt; {</span></div>
+<div class="src-line" id="898"><a class="line-no" href="#898">898</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">iter</span>()</span></div>
+<div class="src-line" id="899"><a class="line-no" href="#899">899</a><span class="line-code">    }</span></div>
+<div class="src-line" id="900"><a class="line-no" href="#900">900</a><span class="line-code">}</span></div>
 </div>
 </section>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.13.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.14.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
 </body></html>
