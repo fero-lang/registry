@@ -51,22 +51,60 @@
 <div class="search"><input id="search" type="search" placeholder="Search crates by name, keyword, or description (press '/' or 's')..." autocomplete="off"></div>
 <div id="results" hidden></div>
 <div id="content">
-<h1 class="title">Crate <span class="mod">text</span> <span class="ver">0.2.0</span></h1>
+<h1 class="title">Crate <span class="mod">text</span> <span class="ver">0.2.1</span></h1>
 <p class="docblock">Cross-platform GPU text rendering for Fero with dynamic glyph atlas, instanced batching, and alpha/SDF WGSL shaders</p>
 <h2 class="section">Install</h2>
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">text</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<span class="prop">text</span> = <span class="string">&quot;0.2.1&quot;</span></code></pre>
 <h2 class="section">Links &amp; Metadata</h2>
 <dl class="items">
-<dt>Documentation</dt><dd><a href="../../docs/text/0.2.0/text/index.html">docs/text/0.2.0</a></dd>
+<dt>Documentation</dt><dd><a href="../../docs/text/0.2.1/text/index.html">docs/text/0.2.1</a></dd>
 <dt>Repository</dt><dd><a href="https://github.com/fero-crates/text">https://github.com/fero-crates/text</a></dd>
 <dt>License</dt><dd><code>MIT</code></dd>
 <dt>Categories</dt><dd><a class="tag cat" href="../../categories/graphics/index.html">graphics</a> <a class="tag cat" href="../../categories/gui/index.html">gui</a> <a class="tag cat" href="../../categories/text-processing/index.html">text-processing</a></dd>
 <dt>Keywords</dt><dd><a class="tag" href="../../index.html?search=text">#text</a> <a class="tag" href="../../index.html?search=gpu">#gpu</a> <a class="tag" href="../../index.html?search=glyph">#glyph</a> <a class="tag" href="../../index.html?search=atlas">#atlas</a> <a class="tag" href="../../index.html?search=font">#font</a></dd>
 </dl>
+<h2 class="section">README</h2>
+<div class="docblock"><h2 id="text"><a class="anchor" href="#text">§</a>text</h2>
+<p>Cross-platform GPU text rendering for Fero built on <a href="https://github.com/fero-crates/font"><code>font</code></a>, <a href="https://github.com/fero-crates/gpu"><code>gpu</code></a>, <a href="https://github.com/fero-crates/lru"><code>lru</code></a>, and <a href="https://github.com/fero-crates/math"><code>math</code></a>.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Dynamic <code>R8Unorm</code> Glyph Atlas (<code>GlyphAtlas</code> + <code>AtlasAllocator</code>)</strong>: Shelf bin packer with 1-texel bleed padding + O(1) <code>lru::LruCache</code> recency tracking, on-demand glyph rasterization, incremental <code>Queue::write_texture</code> uploads, automatic atlas growth (<code>1024 -&gt; 2048 -&gt; 4096</code>), and safe reset on overflow.</li>
+<li><strong>Single-Draw-Call Instanced Batching (<code>TextRenderer</code>)</strong>: Draws all queued <code>TextArea</code> or pre-computed <code>PreparedLayout</code> blocks in a single <code>pass.draw(6, glyph_count, 0, 0)</code> call with per-glyph RGBA color and per-area screen-space <code>ClipRect</code>.</li>
+<li><strong>HiDPI Retina Support</strong>: Pass <code>window.scale_factor()</code> to <code>prepare(...)</code> to rasterize crisp physical-pixel glyphs with 1/4-pixel horizontal subpixel positioning.</li>
+<li><strong>Unified Alpha &amp; Signed Distance Field (SDF) WGSL Shader</strong>: Built-in pure WGSL shader compiling automatically across Metal, Direct3D 12, Vulkan, and WebGPU — switch between <code>TextRenderMode::Alpha</code> (sharp UI/editor text) and <code>TextRenderMode::Sdf</code> (smooth zoomed / 3D transformed text via <code>set_transform(Mat4)</code>).</li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> font::{<span class="type">FontCollection</span>, <span class="type">LayoutOptions</span>, <span class="type">TextStyle</span>};
+<span class="kw">use</span> math::<span class="type">Vec4</span>;
+<span class="kw">use</span> text::{<span class="type">TextArea</span>, <span class="type">TextRenderer</span>, <span class="type">TextRendererConfig</span>};
+
+<span class="kw">let</span> <span class="kw">mut</span> renderer = <span class="type">TextRenderer</span>::<span class="fn">new</span>(&amp;device, surface_format, <span class="type">TextRendererConfig</span>::<span class="fn">default</span>())?;
+renderer.<span class="fn">prepare</span>(
+    &amp;device,
+    &amp;queue,
+    &amp;fonts,
+    (width, height),
+    scale_factor,
+    &amp;[<span class="type">TextArea</span> {
+        text: <span class="string">&quot;Hello Fero GPU!&quot;</span>,
+        x: <span class="number">24.0</span>,
+        y: <span class="number">24.0</span>,
+        color: <span class="type">Vec4</span>::<span class="constant">ONE</span>,
+        style: <span class="type">TextStyle</span>::<span class="fn">default</span>(),
+        options: <span class="type">LayoutOptions</span>::<span class="fn">default</span>(),
+        clip_rect: <span class="type">None</span>,
+    }],
+)?;
+<span class="comment">// Inside your gpu::RenderPass:</span>
+renderer.<span class="fn">render</span>(&amp;<span class="kw">mut</span> pass);</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
 <h2 class="section">Versions</h2>
 <table class="versions">
 <tr><th>Version</th><th>Docs</th><th>Archive</th><th>Published</th></tr>
+<tr><td><code>0.2.1</code></td><td><a href="../../docs/text/0.2.1/text/index.html">Docs</a></td><td><a href="https://github.com/fero-lang/registry/releases/download/text-0.2.1/text-0.2.1.zip">.zip</a></td><td><time datetime="2026-12-22T07:59:32Z" title="2026-12-22T07:59:32Z">2026-12-22 07:59 UTC</time></td></tr>
 <tr><td><code>0.2.0</code></td><td><a href="../../docs/text/0.2.0/text/index.html">Docs</a></td><td><a href="https://github.com/fero-lang/registry/releases/download/text-0.2.0/text-0.2.0.zip">.zip</a></td><td><time datetime="2026-12-21T11:40:24Z" title="2026-12-21T11:40:24Z">2026-12-21 11:40 UTC</time></td></tr>
 <tr><td><code>0.1.0</code></td><td><a href="../../docs/text/0.1.0/text/index.html">Docs</a></td><td><a href="https://github.com/fero-lang/registry/releases/download/text-0.1.0/text-0.1.0.zip">.zip</a></td><td><time datetime="2026-12-21T11:11:51Z" title="2026-12-21T11:11:51Z">2026-12-21 11:11 UTC</time></td></tr>
 </table>
