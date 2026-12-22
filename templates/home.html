@@ -1,18 +1,70 @@
+<section class="hero">
+<div class="hero-top">
 <h1 class="title">Fero Package Registry</h1>
-<p class="docblock">Official package index and multi-version documentation hub for Fero. <strong>{{ crate_count }}</strong> crates across <strong>{{ cat_count }}</strong> categories. Browse the <a href="docs/std/std/index.html"><strong>Fero Standard Library (<code>std</code>)</strong></a> API docs.</p>
-<h2 class="section">Crates</h2>
+<p class="hero-desc">Official package index, SHA-256 verified archive host, and multi-version API documentation hub for the Fero programming language.</p>
+<div class="hero-actions">
+<sl-button variant="primary" size="small" href="docs/std/std/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Browse Standard Library (std)
+</sl-button>
+<sl-button variant="default" size="small" href="https://github.com/fero-lang/registry" target="_blank" rel="noopener">
+<sl-icon slot="prefix" name="upload"></sl-icon>
+Publish a Crate
+</sl-button>
+</div>
+<div class="stat-bar">
+<sl-tag class="stat-chip" size="medium"><sl-icon name="box-seam"></sl-icon><span><strong>{{ crate_count }}</strong> Crates</span></sl-tag>
+<sl-tag class="stat-chip" size="medium"><sl-icon name="grid"></sl-icon><span><strong>{{ cat_count }}</strong> Categories</span></sl-tag>
+<sl-tag class="stat-chip" size="medium"><sl-icon name="shield-check"></sl-icon><span><strong>Immutable</strong> SHA-256 Archives</span></sl-tag>
+</div>
+</div>
+</section>
+
+<h2 class="section">Crates <span class="section-count">{{ crate_count }}</span></h2>
 {% if crates.len() == 0 -%}
-<p class="docblock">No crates published yet. Publish the first one with <code>fero publish</code>!</p>
+<div class="surface-card empty-state">
+<p>No crates published yet. Publish the first one with <code>fero publish</code>!</p>
+</div>
 {% else -%}
-<dl class="items">
+<div class="crate-grid">
 {% for c in crates.iter() -%}
-<dt><a class="mod" href="crates/{{ c.name }}/index.html">{{ c.name }}</a> <span class="ver">{{ c.vers }}</span></dt><dd>{{ c.description }}{% if c.vers.len() > 0 && c.has_lib %} <a class="doc-link" href="docs/{{ c.name }}/{{ c.vers }}/{{ c.mod_name }}/index.html">[docs]</a>{% else if c.has_bins %} <span class="tag">[cli]</span>{% endif %}</dd>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="crates/{{ c.name }}/index.html">{{ c.name }}</a>
+<div class="crate-badges">
+{% if c.has_bins %}<sl-tag class="cli-tag" size="small" pill>[cli]</sl-tag>{% endif %}
+{% if c.vers.len() > 0 %}<sl-tag class="ver-tag" size="small" pill>v{{ c.vers }}</sl-tag>{% endif %}
+</div>
+</div>
+<p class="crate-desc">{{ c.description }}</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+{% if c.license.len() > 0 %}<span class="meta-pill">{{ c.license }}</span>{% endif %}
+{% for slug in c.categories.iter() %}<a class="meta-pill cat-pill" href="categories/{{ slug }}/index.html">{{ slug }}</a>{% endfor %}
+</div>
+<div class="crate-actions">
+{% if c.has_lib && c.vers.len() > 0 %}
+<sl-button variant="default" size="small" href="docs/{{ c.name }}/{{ c.vers }}/{{ c.mod_name }}/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+{% endif %}
+</div>
+</div>
+</article>
 {% endfor -%}
-</dl>
+</div>
 {% endif -%}
-<h2 class="section">Categories</h2>
-<dl class="items">
+
+<h2 class="section">Categories <span class="section-count">{{ cat_count }}</span></h2>
+<div class="cat-grid">
 {% for cat in cats.iter() -%}
-<dt><a class="trait" href="categories/{{ cat.slug }}/index.html">{{ cat.name }}</a> <span class="ver">({{ cat.count }})</span></dt><dd>{{ cat.description }}</dd>
+<a class="cat-card surface-card" href="categories/{{ cat.slug }}/index.html">
+<div class="cat-card-head">
+<span class="cat-card-title">{{ cat.name }}</span>
+<span class="cat-card-count">{{ cat.count }}</span>
+</div>
+<p class="cat-card-desc">{{ cat.description }}</p>
+</a>
 {% endfor -%}
-</dl>
+</div>

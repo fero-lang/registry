@@ -1,11 +1,42 @@
-<h1 class="title">Category <span class="trait">{{ name }}</span></h1>
-<p class="docblock">{{ description }} (<code>{{ slug }}</code>)</p>
+<div class="breadcrumb"><a href="../../index.html">Registry</a> <span>/</span> <span>Categories</span></div>
+<section class="hero">
+<div class="hero-heading-row">
+<h1 class="title">{{ name }}</h1>
+<sl-tag class="meta-tag" size="small" pill>{{ slug }}</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>{{ crates.len() }} crate{% if crates.len() != 1 %}s{% endif %}</sl-tag>
+</div>
+<p class="hero-desc">{{ description }}</p>
+</section>
 {% if crates.len() > 0 -%}
-<dl class="items">
+<div class="crate-grid">
 {% for c in crates.iter() -%}
-<dt><a class="mod" href="../../crates/{{ c.name }}/index.html">{{ c.name }}</a> <span class="ver">{{ c.vers }}</span></dt><dd>{{ c.description }}{% if c.vers.len() > 0 && c.has_lib %} <a class="doc-link" href="../../docs/{{ c.name }}/{{ c.vers }}/{{ c.mod_name }}/index.html">[docs]</a>{% else if c.has_bins %} <span class="tag">[cli]</span>{% endif %}</dd>
+<article class="crate-card surface-card">
+<div class="crate-card-head">
+<a class="crate-name" href="../../crates/{{ c.name }}/index.html">{{ c.name }}</a>
+<div class="crate-badges">
+{% if c.has_bins %}<sl-tag class="cli-tag" size="small" pill>[cli]</sl-tag>{% endif %}
+{% if c.vers.len() > 0 %}<sl-tag class="ver-tag" size="small" pill>v{{ c.vers }}</sl-tag>{% endif %}
+</div>
+</div>
+<p class="crate-desc">{{ c.description }}</p>
+<div class="crate-card-foot">
+<div class="crate-meta">
+{% if c.license.len() > 0 %}<span class="meta-pill">{{ c.license }}</span>{% endif %}
+</div>
+<div class="crate-actions">
+{% if c.has_lib && c.vers.len() > 0 %}
+<sl-button variant="default" size="small" href="../../docs/{{ c.name }}/{{ c.vers }}/{{ c.mod_name }}/index.html">
+<sl-icon slot="prefix" name="book"></sl-icon>
+Docs
+</sl-button>
+{% endif %}
+</div>
+</div>
+</article>
 {% endfor -%}
-</dl>
+</div>
 {% else -%}
-<p class="docblock">No crates in this category yet.</p>
+<div class="surface-card empty-state">
+<p>No crates in this category yet.</p>
+</div>
 {% endif -%}
