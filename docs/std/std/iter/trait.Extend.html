@@ -1,26 +1,65 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Extend in std::iter - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
 <link rel="stylesheet" href="../../static/style.css">
-<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
 <script>var ROOT = "../..";</script>
 <script defer src="../../search-index.js"></script>
 <script defer src="../../static/main.js"></script>
-</head><body>
-<nav class="sidebar"><h2 class="crate"><a href="../../std/index.html">std</a></h2>
-<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../std/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">std</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../std/index.html">std</a></h2>
 <h3><a href="#required-methods">Required Methods</a></h3>
 <ul class="block"><li><a href="#tymethod.extend" title="extend">extend</a></li></ul>
 <h3><a href="#provided-methods">Provided Methods</a></h3>
 <ul class="block"><li><a href="#method.extend_one" title="extend_one">extend_one</a></li></ul>
 <h3><a href="#implementors">Implementors</a></h3>
 <h3><a href="../../std/iter/index.html">In std::iter</a></h3>
+
 </nav>
 <main>
-<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
 <section id="results" hidden></section>
 <section id="content">
-<div class="main-heading"><h1 class="title">Trait <a href="../../std/index.html">std</a>::<a href="../../std/iter/index.html">iter</a>::<span class="trait">Extend</span></h1><a class="src" href="../../src/std/iter.fr.html#1212">source</a></div>
+<div class="main-heading"><h1 class="title"><span class="title-kind">Trait </span><a href="../../std/index.html">std</a>::<a href="../../std/iter/index.html">iter</a>::<span class="trait">Extend</span></h1><a class="src" href="../../src/std/iter.fr.html#1212">source</a></div>
 <pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">trait</span> <span class="trait">Extend</span>&lt;A&gt; {
     <span class="kw">fn</span> <a class="fn" href="#tymethod.extend">extend</a>&lt;T: <a class="trait" href="../../std/iter/trait.IntoIterator.html" title="trait std::std::iter::IntoIterator">IntoIterator</a>&lt;Item = A&gt;&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, iter: T);
     <span class="kw">fn</span> <a class="fn" href="#method.extend_one">extend_one</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, item: A) { ... }
@@ -28,17 +67,21 @@
 <div class="docblock"><p>A collection an iterator's values are added to.</p>
 </div>
 <h2 id="required-methods" class="section">Required Methods</h2>
-<div class="methods">
+<div class="methods surface-card">
+<div class="method-block">
 <section id="tymethod.extend" class="method"><a href="#tymethod.extend" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.extend">extend</a>&lt;T: <a class="trait" href="../../std/iter/trait.IntoIterator.html" title="trait std::std::iter::IntoIterator">IntoIterator</a>&lt;Item = A&gt;&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, iter: T)</h4><a class="src" href="../../src/std/iter.fr.html#1213">source</a></section>
 </div>
+</div>
 <h2 id="provided-methods" class="section">Provided Methods</h2>
-<div class="methods">
+<div class="methods surface-card">
+<div class="method-block">
 <section id="method.extend_one" class="method"><a href="#method.extend_one" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.extend_one">extend_one</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, item: A)</h4><a class="src" href="../../src/std/iter.fr.html#1216">source</a></section>
 <div class="docblock"><p>Adds one value.</p>
 </div>
 </div>
+</div>
 <h2 id="implementors" class="section">Implementors</h2>
-<div class="implementors">
+<div class="implementors surface-card">
 <h3 class="code-header impl"><span class="kw">impl</span> <a class="trait" href="../../std/iter/trait.Extend.html" title="trait std::std::iter::Extend">Extend</a>&lt;()&gt; <span class="kw">for</span> ()</h3>
 <h3 class="code-header impl"><span class="kw">impl</span> <a class="trait" href="../../std/iter/trait.Extend.html" title="trait std::std::iter::Extend">Extend</a>&lt;<a class="struct" href="../../std/string/struct.String.html" title="struct std::std::string::String">String</a>&gt; <span class="kw">for</span> <a class="struct" href="../../std/string/struct.String.html" title="struct std::std::string::String">String</a></h3>
 <h3 class="code-header impl"><span class="kw">impl</span> <a class="trait" href="../../std/iter/trait.Extend.html" title="trait std::std::iter::Extend">Extend</a>&lt;<span class="primitive">char</span>&gt; <span class="kw">for</span> <a class="struct" href="../../std/string/struct.String.html" title="struct std::std::string::String">String</a></h3>
@@ -60,7 +103,14 @@
 <h3 class="code-header impl"><span class="kw">impl</span>&lt;T&gt; <a class="trait" href="../../std/iter/trait.Extend.html" title="trait std::std::iter::Extend">Extend</a>&lt;T&gt; <span class="kw">for</span> <a class="struct" href="../../std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;T&gt;</h3>
 <h3 class="code-header impl"><span class="kw">impl</span>&lt;T&gt; <a class="trait" href="../../std/iter/trait.Extend.html" title="trait std::std::iter::Extend">Extend</a>&lt;T&gt; <span class="kw">for</span> <a class="struct" href="../../std/collections/vec_deque/struct.VecDeque.html" title="struct std::std::collections::vec_deque::VecDeque">VecDeque</a>&lt;T&gt;</h3>
 </div>
+
 </section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.14.1" data-fero-registry-depth="2" src="../../../versions.js"></script>
-</body></html>
+</div>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.14.2" data-fero-registry-depth="2" src="../../../versions.js"></script>
+</body>
+</html>

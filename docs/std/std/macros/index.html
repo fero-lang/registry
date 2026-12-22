@@ -1,14 +1,53 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>std::macros - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
 <link rel="stylesheet" href="../../static/style.css">
-<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
 <script>var ROOT = "../..";</script>
 <script defer src="../../search-index.js"></script>
 <script defer src="../../static/main.js"></script>
-</head><body>
-<nav class="sidebar"><h2 class="crate"><a href="../../std/index.html">std</a></h2>
-<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../std/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">std</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../std/index.html">std</a></h2>
 <h3 class="location">Module macros</h3>
 <ul class="block">
 <li><a href="#structs">Structs</a></li>
@@ -20,12 +59,12 @@
 <li><a href="#derives">Derive Macros</a></li>
 </ul>
 <h3><a href="../../std/index.html">In std</a></h3>
+
 </nav>
 <main>
-<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
 <section id="results" hidden></section>
 <section id="content">
-<div class="main-heading"><h1 class="title">Module <a href="../../std/index.html">std</a>::<span class="mod">macros</span></h1><a class="src" href="../../src/std/macros.fr.html#1">source</a></div>
+<div class="main-heading"><h1 class="title"><span class="title-kind">Module </span><a href="../../std/index.html">std</a>::<span class="mod">macros</span></h1><a class="src" href="../../src/std/macros.fr.html#1">source</a></div>
 <div class="docblock"><p>The API of derive and attribute macros: what a <code>#[derive_macro]</code> or
 <code>#[attr_macro]</code> function sees of the item it expands on, and the code it
 returns.</p>
@@ -72,6 +111,7 @@ a macro's function can be called and its code checked:</p>
 <span class="macro">assert_eq!</span>(code.<span class="fn">text</span>(), <span class="string">&quot;impl Total for Point { fn total(&amp;self) -&gt; i64 { let mut n = 0i64; { n = n + self.x as i64; n = n + self.y as i64; } n } }&quot;</span>);</code></pre>
 </div>
 <h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
 <dl class="items">
 <dt><a class="struct" href="struct.Attr.html">Attr</a></dt><dd>An attribute: <code>#[name(key = value, flag, ...)]</code>.</dd>
 <dt><a class="struct" href="struct.AttrArg.html">AttrArg</a></dt><dd>An argument of an attribute: <code>key = value</code> or a <code>key</code> alone.</dd>
@@ -101,7 +141,9 @@ file: bytes <code>start..end</code> of the text come from position <code>pos</co
 <dt><a class="struct" href="struct.Variant.html">Variant</a></dt><dd>A variant of an enum, or a struct itself (taken as one variant, so that
 <a href="../../std/macros/struct.TypeInfo.html#method.each_variant"><code>TypeInfo::each_variant</code></a> handles both).</dd>
 </dl>
+</div>
 <h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
 <dl class="items">
 <dt><a class="enum" href="enum.AttrValue.html">AttrValue</a></dt><dd>An attribute argument's value, with its position.</dd>
 <dt><a class="enum" href="enum.Item.html">Item</a></dt><dd>The item an attribute macro is on, as written.</dd>
@@ -109,7 +151,9 @@ file: bytes <code>start..end</code> of the text come from position <code>pos</co
 <dt><a class="enum" href="enum.Receiver.html">Receiver</a></dt><dd>How a method takes <code>self</code>.</dd>
 <dt><a class="enum" href="enum.TypeKind.html">TypeKind</a></dt><dd>The parts of a <a href="../../std/macros/struct.TypeRef.html"><code>TypeRef</code></a>.</dd>
 </dl>
+</div>
 <h2 id="traits" class="section">Traits</h2>
+<div class="surface-card list-card">
 <dl class="items">
 <dt><a class="trait" href="trait.FromAttrValue.html">FromAttrValue</a></dt><dd>An attribute value a <a href="../../std/macros/trait.FromAttrs.html"><code>FromAttrs</code></a> field can have (as darling's <code>FromMeta</code>):
 from <code>key = value</code>, from the key alone, or when the key is not given.</dd>
@@ -119,7 +163,9 @@ darling's <code>FromMeta</code>.</dd>
 <a href="../../std/macros/struct.Code.html#method.at"><code>Code::at</code></a> take.</dd>
 <dt><a class="trait" href="trait.ToCode.html">ToCode</a></dt><dd>A value that can be put in a hole of a <a href="../../std/macros/macro.quote.html"><code>quote</code></a> template.</dd>
 </dl>
+</div>
 <h2 id="functions" class="section">Functions</h2>
+<div class="surface-card list-card">
 <dl class="items">
 <dt><a class="fn" href="fn.parse_attrs.html">parse_attrs</a></dt><dd>The <code>#[ns(...)]</code> attributes in <code>attrs</code> parsed as <code>T</code> (<code>pos</code>: where a missing
 key is reported).</dd>
@@ -139,23 +185,37 @@ and the item).</dd>
 automatically invalidate when the file changes (relative paths resolve
 against <code>FERO_MANIFEST_DIR</code>).</dd>
 </dl>
+</div>
 <h2 id="constants" class="section">Constants</h2>
+<div class="surface-card list-card">
 <dl class="items">
 <dt><a class="constant" href="constant.NO_POS.html">NO_POS</a></dt><dd>The position of code that has none of its own: it is reported at the
 <code>#[derive(...)]</code> attribute.</dd>
 </dl>
+</div>
 <h2 id="macros" class="section">Macros</h2>
+<div class="surface-card list-card">
 <dl class="items">
 <dt><a class="macro" href="macro.quote.html">quote</a></dt><dd>Quasiquotes Fero tokens into a <a href="../../std/macros/struct.Code.html"><code>Code</code></a> value, interpolating <code>#ident</code>
 placeholders via <a href="../../std/macros/trait.ToCode.html"><code>ToCode</code></a>.</dd>
 </dl>
+</div>
 <h2 id="derives" class="section">Derive Macros</h2>
+<div class="surface-card list-card">
 <dl class="items">
 <dt><a class="derive" href="derive.FromAttrs.html">FromAttrs</a></dt><dd><code>#[derive(FromAttrs)]</code> (as darling's <code>FromMeta</code> derive): a struct with
 named fields made from an attribute's arguments, each field from the key
 of its name by its type's <a href="../../std/macros/trait.FromAttrValue.html"><code>FromAttrValue</code></a>.</dd>
 </dl>
+</div>
+
 </section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.14.1" data-fero-registry-depth="2" src="../../../versions.js"></script>
-</body></html>
+</div>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.14.2" data-fero-registry-depth="2" src="../../../versions.js"></script>
+</body>
+</html>

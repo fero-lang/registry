@@ -1,14 +1,53 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deserializer in serde::de - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
 <link rel="stylesheet" href="../../static/style.css">
-<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
 <script>var ROOT = "../..";</script>
 <script defer src="../../search-index.js"></script>
 <script defer src="../../static/main.js"></script>
-</head><body>
-<nav class="sidebar"><h2 class="crate"><a href="../../serde/index.html">serde</a></h2>
-<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../serde/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">serde</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../serde/index.html">serde</a></h2>
 <h3><a href="#associated-types">Associated Types</a></h3>
 <ul class="block"><li><a href="#associatedtype.Error" title="Error">Error</a></li></ul>
 <h3><a href="#required-methods">Required Methods</a></h3>
@@ -17,12 +56,12 @@
 <ul class="block"><li><a href="#method.deserialize_bool" title="deserialize_bool">deserialize_bool</a></li><li><a href="#method.deserialize_i8" title="deserialize_i8">deserialize_i8</a></li><li><a href="#method.deserialize_i16" title="deserialize_i16">deserialize_i16</a></li><li><a href="#method.deserialize_i32" title="deserialize_i32">deserialize_i32</a></li><li><a href="#method.deserialize_i64" title="deserialize_i64">deserialize_i64</a></li><li><a href="#method.deserialize_i128" title="deserialize_i128">deserialize_i128</a></li><li><a href="#method.deserialize_u8" title="deserialize_u8">deserialize_u8</a></li><li><a href="#method.deserialize_u16" title="deserialize_u16">deserialize_u16</a></li><li><a href="#method.deserialize_u32" title="deserialize_u32">deserialize_u32</a></li><li><a href="#method.deserialize_u64" title="deserialize_u64">deserialize_u64</a></li><li><a href="#method.deserialize_u128" title="deserialize_u128">deserialize_u128</a></li><li><a href="#method.deserialize_f32" title="deserialize_f32">deserialize_f32</a></li><li><a href="#method.deserialize_f64" title="deserialize_f64">deserialize_f64</a></li><li><a href="#method.deserialize_char" title="deserialize_char">deserialize_char</a></li><li><a href="#method.deserialize_str" title="deserialize_str">deserialize_str</a></li><li><a href="#method.deserialize_string" title="deserialize_string">deserialize_string</a></li><li><a href="#method.deserialize_bytes" title="deserialize_bytes">deserialize_bytes</a></li><li><a href="#method.deserialize_byte_buf" title="deserialize_byte_buf">deserialize_byte_buf</a></li><li><a href="#method.deserialize_option" title="deserialize_option">deserialize_option</a></li><li><a href="#method.deserialize_unit" title="deserialize_unit">deserialize_unit</a></li><li><a href="#method.deserialize_unit_struct" title="deserialize_unit_struct">deserialize_unit_struct</a></li><li><a href="#method.deserialize_newtype_struct" title="deserialize_newtype_struct">deserialize_newtype_struct</a></li><li><a href="#method.deserialize_seq" title="deserialize_seq">deserialize_seq</a></li><li><a href="#method.deserialize_tuple" title="deserialize_tuple">deserialize_tuple</a></li><li><a href="#method.deserialize_tuple_struct" title="deserialize_tuple_struct">deserialize_tuple_struct</a></li><li><a href="#method.deserialize_map" title="deserialize_map">deserialize_map</a></li><li><a href="#method.deserialize_struct" title="deserialize_struct">deserialize_struct</a></li><li><a href="#method.deserialize_enum" title="deserialize_enum">deserialize_enum</a></li><li><a href="#method.deserialize_identifier" title="deserialize_identifier">deserialize_identifier</a></li><li><a href="#method.deserialize_ignored_any" title="deserialize_ignored_any">deserialize_ignored_any</a></li><li><a href="#method.is_human_readable" title="is_human_readable">is_human_readable</a></li></ul>
 <h3><a href="#implementors">Implementors</a></h3>
 <h3><a href="../../serde/de/index.html">In serde::de</a></h3>
+
 </nav>
 <main>
-<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
 <section id="results" hidden></section>
 <section id="content">
-<div class="main-heading"><h1 class="title">Trait <a href="../../serde/index.html">serde</a>::<a href="../../serde/de/index.html">de</a>::<span class="trait">Deserializer</span></h1><a class="src" href="../../src/serde/de.fr.html#267">source</a></div>
+<div class="main-heading"><h1 class="title"><span class="title-kind">Trait </span><a href="../../serde/index.html">serde</a>::<a href="../../serde/de/index.html">de</a>::<span class="trait">Deserializer</span></h1><a class="src" href="../../src/serde/de.fr.html#267">source</a></div>
 <pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">trait</span> <span class="trait">Deserializer</span>&lt;'de&gt;: <a class="trait" href="../../../../std/std/marker/trait.Sized.html" title="trait std::std::marker::Sized">Sized</a> {
     <span class="kw">type</span> <a class="associatedtype" href="#associatedtype.Error">Error</a>: <a class="trait" href="../../serde/de/trait.Error.html" title="trait serde::serde::de::Error">Error</a>;
 
@@ -66,128 +105,201 @@ every other method's default implementation calls it (or a related
 method, as noted on each).</p>
 </div>
 <h2 id="associated-types" class="section">Associated Types</h2>
-<div class="methods">
+<div class="methods surface-card">
+<div class="method-block">
 <section id="associatedtype.Error" class="method"><a href="#associatedtype.Error" class="anchor">§</a><h4 class="code-header"><span class="kw">type</span> <a class="associatedtype" href="#associatedtype.Error">Error</a>: <a class="trait" href="../../serde/de/trait.Error.html" title="trait serde::serde::de::Error">Error</a></h4><a class="src" href="../../src/serde/de.fr.html#269">source</a></section>
 <div class="docblock"><p>The error type when deserialization fails.</p>
 </div>
 </div>
+</div>
 <h2 id="required-methods" class="section">Required Methods</h2>
-<div class="methods">
+<div class="methods surface-card">
+<div class="method-block">
 <section id="tymethod.deserialize_any" class="method"><a href="#tymethod.deserialize_any" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.deserialize_any">deserialize_any</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#273">source</a></section>
 <div class="docblock"><p>Reads whatever value the input holds and passes it to the visitor's
 matching <code>visit_*</code> method.</p>
 </div>
 </div>
+</div>
 <h2 id="provided-methods" class="section">Provided Methods</h2>
-<div class="methods">
+<div class="methods surface-card">
+<div class="method-block">
 <section id="method.deserialize_bool" class="method"><a href="#method.deserialize_bool" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_bool">deserialize_bool</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#276">source</a></section>
 <div class="docblock"><p>Hints that the type expects a <code>bool</code>.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_i8" class="method"><a href="#method.deserialize_i8" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_i8">deserialize_i8</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#281">source</a></section>
 <div class="docblock"><p>Hints that the type expects an <code>i8</code>.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_i16" class="method"><a href="#method.deserialize_i16" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_i16">deserialize_i16</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#286">source</a></section>
 <div class="docblock"><p>Hints that the type expects an <code>i16</code>.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_i32" class="method"><a href="#method.deserialize_i32" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_i32">deserialize_i32</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#291">source</a></section>
 <div class="docblock"><p>Hints that the type expects an <code>i32</code>.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_i64" class="method"><a href="#method.deserialize_i64" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_i64">deserialize_i64</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#296">source</a></section>
 <div class="docblock"><p>Hints that the type expects an <code>i64</code>.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_i128" class="method"><a href="#method.deserialize_i128" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_i128">deserialize_i128</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#301">source</a></section>
 <div class="docblock"><p>Hints that the type expects an <code>i128</code>.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_u8" class="method"><a href="#method.deserialize_u8" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_u8">deserialize_u8</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#306">source</a></section>
 <div class="docblock"><p>Hints that the type expects a <code>u8</code>.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_u16" class="method"><a href="#method.deserialize_u16" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_u16">deserialize_u16</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#311">source</a></section>
 <div class="docblock"><p>Hints that the type expects a <code>u16</code>.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_u32" class="method"><a href="#method.deserialize_u32" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_u32">deserialize_u32</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#316">source</a></section>
 <div class="docblock"><p>Hints that the type expects a <code>u32</code>.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_u64" class="method"><a href="#method.deserialize_u64" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_u64">deserialize_u64</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#321">source</a></section>
 <div class="docblock"><p>Hints that the type expects a <code>u64</code>.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_u128" class="method"><a href="#method.deserialize_u128" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_u128">deserialize_u128</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#326">source</a></section>
 <div class="docblock"><p>Hints that the type expects a <code>u128</code>.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_f32" class="method"><a href="#method.deserialize_f32" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_f32">deserialize_f32</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#331">source</a></section>
 <div class="docblock"><p>Hints that the type expects an <code>f32</code>.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_f64" class="method"><a href="#method.deserialize_f64" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_f64">deserialize_f64</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#336">source</a></section>
 <div class="docblock"><p>Hints that the type expects an <code>f64</code>.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_char" class="method"><a href="#method.deserialize_char" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_char">deserialize_char</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#341">source</a></section>
 <div class="docblock"><p>Hints that the type expects a <code>char</code>.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_str" class="method"><a href="#method.deserialize_str" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_str">deserialize_str</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#347">source</a></section>
 <div class="docblock"><p>Hints that the type expects a string slice (possibly borrowed for
 <code>'de</code>).</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_string" class="method"><a href="#method.deserialize_string" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_string">deserialize_string</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#352">source</a></section>
 <div class="docblock"><p>Hints that the type expects an owned string.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_bytes" class="method"><a href="#method.deserialize_bytes" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_bytes">deserialize_bytes</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#357">source</a></section>
 <div class="docblock"><p>Hints that the type expects a byte slice (possibly borrowed for <code>'de</code>).</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_byte_buf" class="method"><a href="#method.deserialize_byte_buf" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_byte_buf">deserialize_byte_buf</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#362">source</a></section>
 <div class="docblock"><p>Hints that the type expects an owned byte buffer.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_option" class="method"><a href="#method.deserialize_option" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_option">deserialize_option</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#367">source</a></section>
 <div class="docblock"><p>Hints that the type expects an optional value.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_unit" class="method"><a href="#method.deserialize_unit" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_unit">deserialize_unit</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#372">source</a></section>
 <div class="docblock"><p>Hints that the type expects <code>()</code>.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_unit_struct" class="method"><a href="#method.deserialize_unit_struct" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_unit_struct">deserialize_unit_struct</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, name: &amp;<span class="primitive">str</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#377">source</a></section>
 <div class="docblock"><p>Hints that the type expects a unit struct named <code>name</code>.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_newtype_struct" class="method"><a href="#method.deserialize_newtype_struct" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_newtype_struct">deserialize_newtype_struct</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, name: &amp;<span class="primitive">str</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#387">source</a></section>
 <div class="docblock"><p>Hints that the type expects a newtype struct named <code>name</code>.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_seq" class="method"><a href="#method.deserialize_seq" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_seq">deserialize_seq</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#397">source</a></section>
 <div class="docblock"><p>Hints that the type expects a sequence of values.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_tuple" class="method"><a href="#method.deserialize_tuple" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_tuple">deserialize_tuple</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, len: <span class="primitive">usize</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#402">source</a></section>
 <div class="docblock"><p>Hints that the type expects a sequence of <code>len</code> values.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_tuple_struct" class="method"><a href="#method.deserialize_tuple_struct" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_tuple_struct">deserialize_tuple_struct</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, name: &amp;<span class="primitive">str</span>, len: <span class="primitive">usize</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#413">source</a></section>
 <div class="docblock"><p>Hints that the type expects a tuple struct named <code>name</code> with <code>len</code>
 fields.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_map" class="method"><a href="#method.deserialize_map" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_map">deserialize_map</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#424">source</a></section>
 <div class="docblock"><p>Hints that the type expects a map of key-value pairs.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_struct" class="method"><a href="#method.deserialize_struct" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_struct">deserialize_struct</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, name: &amp;<span class="primitive">str</span>, fields: &amp;[&amp;<span class="primitive">str</span>], visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#430">source</a></section>
 <div class="docblock"><p>Hints that the type expects a struct named <code>name</code> with the given
 field names.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_enum" class="method"><a href="#method.deserialize_enum" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_enum">deserialize_enum</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, name: &amp;<span class="primitive">str</span>, variants: &amp;[&amp;<span class="primitive">str</span>], visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#442">source</a></section>
 <div class="docblock"><p>Hints that the type expects an enum named <code>name</code> with the given
 variant names.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_identifier" class="method"><a href="#method.deserialize_identifier" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_identifier">deserialize_identifier</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#454">source</a></section>
 <div class="docblock"><p>Hints that the type expects the name of a struct field or an enum
 variant.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.deserialize_ignored_any" class="method"><a href="#method.deserialize_ignored_any" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.deserialize_ignored_any">deserialize_ignored_any</a>&lt;V: <a class="trait" href="../../serde/de/trait.Visitor.html" title="trait serde::serde::de::Visitor">Visitor</a>&lt;'de&gt;&gt;(<span class="kw">self</span>, visitor: V) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;V::Value, <span class="kw">Self</span>::Error&gt;</h4><a class="src" href="../../src/serde/de.fr.html#459">source</a></section>
 <div class="docblock"><p>Hints that the type will ignore the value, whatever it is.</p>
 </div>
+</div>
+<div class="method-block">
 <section id="method.is_human_readable" class="method"><a href="#method.is_human_readable" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.is_human_readable">is_human_readable</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../../src/serde/de.fr.html#465">source</a></section>
 <div class="docblock"><p>Whether the input is in a human-readable form. The default returns
 <code>true</code>.</p>
 </div>
 </div>
+</div>
 <h2 id="implementors" class="section">Implementors</h2>
-<div class="implementors">
+<div class="implementors surface-card">
 <h3 class="code-header impl"><span class="kw">impl</span>&lt;'a, 'de, E: <a class="trait" href="../../serde/de/trait.Error.html" title="trait serde::serde::de::Error">Error</a>&gt; <a class="trait" href="../../serde/de/trait.Deserializer.html" title="trait serde::serde::de::Deserializer">Deserializer</a>&lt;'de&gt; <span class="kw">for</span> ContentRefDeserializer&lt;'a, 'de, E&gt;</h3>
 <h3 class="code-header impl"><span class="kw">impl</span>&lt;'a, 'de, E: <a class="trait" href="../../serde/de/trait.Error.html" title="trait serde::serde::de::Error">Error</a>&gt; <a class="trait" href="../../serde/de/trait.Deserializer.html" title="trait serde::serde::de::Deserializer">Deserializer</a>&lt;'de&gt; <span class="kw">for</span> FlatMapDeserializer&lt;'a, 'de, E&gt;</h3>
 <h3 class="code-header impl"><span class="kw">impl</span>&lt;'de, 'a, E: <a class="trait" href="../../serde/de/trait.Error.html" title="trait serde::serde::de::Error">Error</a>&gt; <a class="trait" href="../../serde/de/trait.Deserializer.html" title="trait serde::serde::de::Deserializer">Deserializer</a>&lt;'de&gt; <span class="kw">for</span> MissingField&lt;'a, E&gt;</h3>
 <h3 class="code-header impl"><span class="kw">impl</span>&lt;'de, E: <a class="trait" href="../../serde/de/trait.Error.html" title="trait serde::serde::de::Error">Error</a>&gt; <a class="trait" href="../../serde/de/trait.Deserializer.html" title="trait serde::serde::de::Deserializer">Deserializer</a>&lt;'de&gt; <span class="kw">for</span> ContentDeserializer&lt;'de, E&gt;</h3>
 </div>
+
 </section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
 </main>
+</div>
 <script data-fero-registry-crate="serde" data-fero-registry-vers="0.1.4" data-fero-registry-depth="2" src="../../../../versions.js"></script>
-</body></html>
+</body>
+</html>

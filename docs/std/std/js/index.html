@@ -1,14 +1,53 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>std::js - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
 <link rel="stylesheet" href="../../static/style.css">
-<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
 <script>var ROOT = "../..";</script>
 <script defer src="../../search-index.js"></script>
 <script defer src="../../static/main.js"></script>
-</head><body>
-<nav class="sidebar"><h2 class="crate"><a href="../../std/index.html">std</a></h2>
-<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../std/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">std</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../std/index.html">std</a></h2>
 <h3 class="location">Module js</h3>
 <ul class="block">
 <li><a href="#structs">Structs</a></li>
@@ -19,12 +58,12 @@
 <li><a href="#derives">Derive Macros</a></li>
 </ul>
 <h3><a href="../../std/index.html">In std</a></h3>
+
 </nav>
 <main>
-<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
 <section id="results" hidden></section>
 <section id="content">
-<div class="main-heading"><h1 class="title">Module <a href="../../std/index.html">std</a>::<span class="mod">js</span></h1><a class="src" href="../../src/std/js/mod.fr.html#1">source</a></div>
+<div class="main-heading"><h1 class="title"><span class="title-kind">Module </span><a href="../../std/index.html">std</a>::<span class="mod">js</span></h1><a class="src" href="../../src/std/js/mod.fr.html#1">source</a></div>
 <div class="docblock"><p>Interoperability with JavaScript for <code>js-wasm32</code> targets: <a href="../../std/js/struct.Value.html"><code>Value</code></a>
 represents any JS value (number, string, object, function, etc.), and
 <a href="../../std/js/struct.Func.html"><code>Func</code></a> exposes a Fero closure to JavaScript.</p>
@@ -38,6 +77,7 @@ convert with <a href="../../std/js/derive.ToJs.html"><code>ToJs</code></a> and <
 nothing, so the same code builds and tests natively.</p>
 </div>
 <h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
 <dl class="items">
 <dt><a class="struct" href="struct.Func.html">Func</a> <span class="cfg-badge">js-wasm32</span></dt><dd>A Fero function exposed to JavaScript: JS invokes it with <code>this</code> and an
 argument list and receives its return value. It stays callable until
@@ -45,20 +85,26 @@ argument list and receives its return value. It stays callable until
 <dt><a class="struct" href="struct.JsError.html">JsError</a> <span class="cfg-badge">js-wasm32</span></dt><dd>An error an exported function gives JS: the call throws a JS <code>Error</code>
 with its message (a <code>TypeError</code> for an argument JS gave wrongly).</dd>
 <dt><a class="struct" href="struct.Promise.html">Promise</a> <span class="cfg-badge">js-wasm32</span></dt><dd>A JS Promise of a <code>T</code>: what a JS function returning one gives
-(#[wasm_import]); implements <a href="../../std/future/trait.Future.html"><code>Future</code></a> (so it can be <code>.await</code>ed) and
+(<code>#[wasm_import]</code>); implements <a href="../../std/future/trait.Future.html"><code>Future</code></a> (so it can be <code>.await</code>ed) and
 <a href="../../std/js/struct.Promise.html#method.wait"><code>wait</code></a> drives the runtime until it settles.</dd>
 <dt><a class="struct" href="struct.Value.html">Value</a> <span class="cfg-badge">js-wasm32</span></dt><dd>A JavaScript value.</dd>
 </dl>
+</div>
 <h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
 <dl class="items">
 <dt><a class="enum" href="enum.Type.html">Type</a> <span class="cfg-badge">js-wasm32</span></dt><dd>The type of a <a href="../../std/js/struct.Value.html"><code>Value</code></a>, as JavaScript's typeof (with null apart).</dd>
 </dl>
+</div>
 <h2 id="traits" class="section">Traits</h2>
+<div class="surface-card list-card">
 <dl class="items">
 <dt><a class="trait" href="trait.FromJs.html">FromJs</a> <span class="cfg-badge">js-wasm32</span></dt><dd>A JS value as a fero value, or an error if it is not one.</dd>
 <dt><a class="trait" href="trait.ToJs.html">ToJs</a> <span class="cfg-badge">js-wasm32</span></dt><dd>A fero value as a JS value.</dd>
 </dl>
+</div>
 <h2 id="functions" class="section">Functions</h2>
+<div class="surface-card list-card">
 <dl class="items">
 <dt><a class="fn" href="fn.copy_bytes_to_fero.html">copy_bytes_to_fero</a> <span class="cfg-badge">js-wasm32</span></dt><dd>Copies the bytes of src (a Uint8Array or Uint8ClampedArray) to dst: how
 many (the shorter of the two lengths).</dd>
@@ -67,7 +113,9 @@ many (the shorter of the two lengths).</dd>
 <dt><a class="fn" href="fn.module.html">module</a> <span class="cfg-badge">js-wasm32</span></dt><dd>The ES module spec (as #[wasm_import(module = &quot;...&quot;)] names it), which
 the library's generated JS imports.</dd>
 </dl>
+</div>
 <h2 id="attributes" class="section">Attribute Macros</h2>
+<div class="surface-card list-card">
 <dl class="items">
 <dt><a class="attr" href="attr.wasm_export.html">wasm_export</a></dt><dd>Exports to JS (on js-wasm32; elsewhere it adds nothing) a function, a
 struct (a JS class) or the <code>pub</code> functions of an <code>impl</code> block (the
@@ -79,13 +127,23 @@ result <code>Err</code> throws an <code>Error</code> with its message.</dd>
 (<a href="../../std/js/derive.ToJs.html"><code>ToJs</code></a>) and its result (<a href="../../std/js/derive.FromJs.html"><code>FromJs</code></a>; a JS exception, or a result of
 another type, panics); each <code>type Name;</code> is a struct holding a JS value.</dd>
 </dl>
+</div>
 <h2 id="derives" class="section">Derive Macros</h2>
+<div class="surface-card list-card">
 <dl class="items">
 <dt><a class="derive" href="derive.FromJs.html">FromJs</a></dt><dd><code>#[derive(FromJs)]</code>: converts a JS object directly to a struct field by
 field.</dd>
 <dt><a class="derive" href="derive.ToJs.html">ToJs</a></dt><dd><code>#[derive(ToJs)]</code>: converts a struct directly to a JS object field by field.</dd>
 </dl>
+</div>
+
 </section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
 </main>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.14.1" data-fero-registry-depth="2" src="../../../versions.js"></script>
-</body></html>
+</div>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.14.2" data-fero-registry-depth="2" src="../../../versions.js"></script>
+</body>
+</html>
