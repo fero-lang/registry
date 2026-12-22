@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>p256.fr - source - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../crypto/index.html">crypto</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3>Source Files</h3>
+<ul class="block">
+<li><a href="../../src/crypto/aead.fr.html">aead.fr</a></li>
+<li><a href="../../src/crypto/aes.fr.html">aes.fr</a></li>
+<li><a href="../../src/crypto/aes_gcm.fr.html">aes_gcm.fr</a></li>
+<li><a href="../../src/crypto/chacha20poly1305.fr.html">chacha20poly1305.fr</a></li>
+<li><a href="../../src/crypto/der.fr.html">der.fr</a></li>
+<li><a href="../../src/crypto/ec.fr.html">ec.fr</a></li>
+<li><a href="../../src/crypto/ed25519.fr.html">ed25519.fr</a></li>
+<li><a href="../../src/crypto/hkdf.fr.html">hkdf.fr</a></li>
+<li><a href="../../src/crypto/hmac.fr.html">hmac.fr</a></li>
+<li><a href="../../src/crypto/lib.fr.html">lib.fr</a></li>
+<li><a href="../../src/crypto/md5.fr.html">md5.fr</a></li>
+<li><a href="../../src/crypto/nat.fr.html">nat.fr</a></li>
+<li><a href="../../src/crypto/nistec_p256.fr.html">nistec_p256.fr</a></li>
+<li><a href="../../src/crypto/nistec_p384.fr.html">nistec_p384.fr</a></li>
+<li><a class="current" href="../../src/crypto/p256.fr.html">p256.fr</a></li>
+<li><a href="../../src/crypto/p384.fr.html">p384.fr</a></li>
+<li><a href="../../src/crypto/rsa.fr.html">rsa.fr</a></li>
+<li><a href="../../src/crypto/sha1.fr.html">sha1.fr</a></li>
+<li><a href="../../src/crypto/sha2.fr.html">sha2.fr</a></li>
+<li><a href="../../src/crypto/subtle.fr.html">subtle.fr</a></li>
+<li><a href="../../src/crypto/x25519.fr.html">x25519.fr</a></li>
+<li><a href="../../src/crypto/x509.fr.html">x509.fr</a></li>
+</ul>
+</nav>
+<main class="src-main">
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Source crypto / p256.fr</h1></div>
+<div class="src-view">
+<div class="src-line" id="1"><a class="line-no" href="#1">1</a><span class="line-code"><span class="doccomment">//! The NIST P-256 curve (secp256r1):</span></span></div>
+<div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"><span class="doccomment">//! `ecdsa::{SigningKey, VerifyingKey, Signature}` (`sign`/`verify` hash</span></span></div>
+<div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"><span class="doccomment">//! with SHA-256) and `ecdh::{EphemeralSecret, PublicKey, SharedSecret}`.</span></span></div>
+<div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code"><span class="doccomment">//! The curve arithmetic is provided by [`crate::ec`].</span></span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code"><span class="doccomment">//! # Examples</span></span></div>
+<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code"><span class="doccomment">//! ```</span></span></div>
+<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code"><span class="doccomment">//! use crypto::p256::{ecdh::EphemeralSecret, ecdsa::SigningKey};</span></span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code"><span class="doccomment">//! // Signatures.</span></span></div>
+<div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code"><span class="doccomment">//! let key = SigningKey::random();</span></span></div>
+<div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code"><span class="doccomment">//! let sig = key.sign(b&quot;message&quot;);</span></span></div>
+<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code"><span class="doccomment">//! assert!(key.verifying_key().verify(b&quot;message&quot;, &amp;sig).is_ok());</span></span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code"><span class="doccomment">//! // Key agreement.</span></span></div>
+<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code"><span class="doccomment">//! let a = EphemeralSecret::random();</span></span></div>
+<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code"><span class="doccomment">//! let b = EphemeralSecret::random();</span></span></div>
+<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code"><span class="doccomment">//! assert_eq!(a.diffie_hellman(&amp;b.public_key()).raw_secret_bytes(), b.diffie_hellman(&amp;a.public_key()).raw_secret_bytes());</span></span></div>
+<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code"><span class="doccomment">//! ```</span></span></div>
+<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code"></span></div>
+<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code"><span class="kw">use</span> std::sync::<span class="type">LazyLock</span>;</span></div>
+<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code"></span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code"><span class="kw">use</span> <span class="kw">crate</span>::{</span></div>
+<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code">    <span class="type">Digest</span>,</span></div>
+<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code">    ec::{<span class="type">Curve</span>, <span class="type">CurveId</span>},</span></div>
+<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code">    sha2::<span class="type">Sha256</span>,</span></div>
+<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code">};</span></div>
+<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code"></span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code"><span class="doccomment">/// The curve, as a type parameter.</span></span></div>
+<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code"><span class="attr">#[derive(Clone, Copy, Debug, PartialEq, Eq)]</span></span></div>
+<div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">NistP256</span>;</span></div>
+<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code"></span></div>
+<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code"><span class="kw">static</span> <span class="constant">CURVE</span>: <span class="type">LazyLock</span>&lt;<span class="type">Curve</span>&gt; = <span class="type">LazyLock</span>::<span class="fn">new</span>(make);</span></div>
+<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code"></span></div>
+<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code"><span class="kw">fn</span> <span class="fn">make</span>() -&gt; <span class="type">Curve</span> {</span></div>
+<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code">    <span class="type">Curve</span>::<span class="fn">new</span>(</span></div>
+<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code">        <span class="string">&quot;P-256&quot;</span>,</span></div>
+<div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code">        <span class="string">&quot;ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551&quot;</span>,</span></div>
+<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code">    )</span></div>
+<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code">}</span></div>
+<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code"></span></div>
+<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code"><span class="kw">impl</span> <span class="type">CurveId</span> <span class="kw-2">for</span> <span class="type">NistP256</span> {</span></div>
+<div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">curve</span>() -&gt; &amp;<span class="lifetime">'static</span> <span class="type">Curve</span> {</span></div>
+<div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code">        <span class="type">LazyLock</span>::<span class="fn">force</span>(&amp;<span class="constant">CURVE</span>)</span></div>
+<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code">    }</span></div>
+<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code"></span></div>
+<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">hash</span>(msg: &amp;[<span class="type">u8</span>]) -&gt; <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt; {</span></div>
+<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code">        <span class="type">Sha256</span>::<span class="fn">digest</span>(msg)</span></div>
+<div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code">    }</span></div>
+<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code">}</span></div>
+<div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code"></span></div>
+<div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code"><span class="doccomment">/// ECDSA on P-256, hashing messages with SHA-256.</span></span></div>
+<div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code"><span class="kw">pub</span> <span class="kw">mod</span> <span class="mod">ecdsa</span> {</span></div>
+<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">use</span> <span class="kw">crate</span>::ec::<span class="type">Error</span>;</span></div>
+<div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code">    <span class="doccomment">/// An ECDSA/P-256 signature.</span></span></div>
+<div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">type</span> <span class="type">Signature</span> = <span class="kw">crate</span>::ec::<span class="type">Signature</span>&lt;<span class="kw">super</span>::<span class="type">NistP256</span>&gt;;</span></div>
+<div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code">    <span class="doccomment">/// An ECDSA/P-256 public key.</span></span></div>
+<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">type</span> <span class="type">VerifyingKey</span> = <span class="kw">crate</span>::ec::<span class="type">VerifyingKey</span>&lt;<span class="kw">super</span>::<span class="type">NistP256</span>&gt;;</span></div>
+<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code">    <span class="doccomment">/// An ECDSA/P-256 secret key.</span></span></div>
+<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">type</span> <span class="type">SigningKey</span> = <span class="kw">crate</span>::ec::<span class="type">SigningKey</span>&lt;<span class="kw">super</span>::<span class="type">NistP256</span>&gt;;</span></div>
+<div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code">}</span></div>
+<div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code"></span></div>
+<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code"><span class="doccomment">/// Elliptic-curve Diffie-Hellman on P-256.</span></span></div>
+<div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code"><span class="kw">pub</span> <span class="kw">mod</span> <span class="mod">ecdh</span> {</span></div>
+<div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">use</span> <span class="kw">crate</span>::ec::{<span class="type">Error</span>, <span class="type">SharedSecret</span>};</span></div>
+<div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code">    <span class="doccomment">/// An ECDH/P-256 secret key, for one exchange.</span></span></div>
+<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">type</span> <span class="type">EphemeralSecret</span> = <span class="kw">crate</span>::ec::<span class="type">EphemeralSecret</span>&lt;<span class="kw">super</span>::<span class="type">NistP256</span>&gt;;</span></div>
+<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code">    <span class="doccomment">/// An ECDH/P-256 public key.</span></span></div>
+<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">type</span> <span class="type">PublicKey</span> = <span class="kw">crate</span>::ec::<span class="type">PublicKey</span>&lt;<span class="kw">super</span>::<span class="type">NistP256</span>&gt;;</span></div>
+<div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code">}</span></div>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="crypto" data-fero-registry-vers="0.1.6" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

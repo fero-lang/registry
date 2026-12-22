@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crypto::hkdf - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../crypto/index.html">crypto</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3 class="location">Module hkdf</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+</ul>
+<h3><a href="../../crypto/index.html">In crypto</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Module <a href="../../crypto/index.html">crypto</a>::<span class="mod">hkdf</span> <span class="cfg-badge">hkdf</span></h1><a class="src" href="../../src/crypto/hkdf.fr.html#1">source</a></div>
+<div class="docblock"><p>HKDF (RFC 5869), the HMAC-based key derivation function.</p>
+<p>HKDF turns input keying material (a shared secret from a key exchange,
+a master key) into one or more strong keys: <code>Hkdf::&lt;Sha256&gt;::new(salt, ikm)</code> extracts a pseudorandom key, then <code>expand(info, okm)</code> derives
+output keying material for each purpose (<code>info</code>).</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<p>RFC 5869, test case 1:</p>
+<pre class="fero"><code><span class="kw">use</span> crypto::{hkdf::<span class="type">Hkdf</span>, sha2::<span class="type">Sha256</span>};
+<span class="kw">use</span> hex;
+
+<span class="kw">let</span> ikm = hex::<span class="fn">decode</span>(<span class="string">&quot;0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> salt = hex::<span class="fn">decode</span>(<span class="string">&quot;000102030405060708090a0b0c&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> info = hex::<span class="fn">decode</span>(<span class="string">&quot;f0f1f2f3f4f5f6f7f8f9&quot;</span>).<span class="fn">unwrap</span>();
+
+<span class="kw">let</span> hk = <span class="type">Hkdf</span>::&lt;<span class="type">Sha256</span>&gt;::<span class="fn">new</span>(<span class="type">Some</span>(salt.<span class="fn">as_slice</span>()), ikm.<span class="fn">as_slice</span>());
+<span class="kw">let</span> <span class="kw">mut</span> okm = [<span class="number">0u8</span>; <span class="number">42</span>];
+hk.<span class="fn">expand</span>(info.<span class="fn">as_slice</span>(), &amp;<span class="kw">mut</span> okm).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(hex::<span class="fn">encode</span>(okm), <span class="string">&quot;3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865&quot;</span>);</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Hkdf.html">Hkdf</a></dt><dd>HKDF with the hash <code>D</code>: a pseudorandom key, ready to expand into keys.</dd>
+<dt><a class="struct" href="struct.InvalidLength.html">InvalidLength</a></dt><dd>The error returned when more output is asked for than HKDF gives (255
+times the hash's length).</dd>
+<dt><a class="struct" href="struct.InvalidPrkLength.html">InvalidPrkLength</a></dt><dd>The error returned by <a href="../../crypto/hkdf/struct.Hkdf.html#method.from_prk"><code>Hkdf::from_prk</code></a> for a pseudorandom key shorter
+than the hash.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="crypto" data-fero-registry-vers="0.1.6" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>
