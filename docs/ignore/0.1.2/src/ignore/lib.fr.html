@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lib.fr - source - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../ignore/index.html">ignore</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3>Source Files</h3>
+<ul class="block">
+<li><a href="../../src/ignore/error.fr.html">error.fr</a></li>
+<li><a href="../../src/ignore/gitignore.fr.html">gitignore.fr</a></li>
+<li><a class="current" href="../../src/ignore/lib.fr.html">lib.fr</a></li>
+<li><a href="../../src/ignore/matcher.fr.html">matcher.fr</a></li>
+<li><a href="../../src/ignore/overrides.fr.html">overrides.fr</a></li>
+<li><a href="../../src/ignore/walk.fr.html">walk.fr</a></li>
+</ul>
+</nav>
+<main class="src-main">
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Source ignore / lib.fr</h1></div>
+<div class="src-view">
+<div class="src-line" id="1"><a class="line-no" href="#1">1</a><span class="line-code"><span class="doccomment">//! Fast, `.gitignore`-aware single-threaded and multi-threaded directory</span></span></div>
+<div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"><span class="doccomment">//! walking.</span></span></div>
+<div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code"><span class="doccomment">//! `ignore` combines a standards-compliant `gitignore(5)` matcher (backed by</span></span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code"><span class="doccomment">//! `glob::GlobSet`) with both a lazy single-threaded iterator ([`Walk`]) and</span></span></div>
+<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code"><span class="doccomment">//! a low-contention parallel directory walker ([`WalkParallel`]).</span></span></div>
+<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code"><span class="doccomment">//! # Filter Precedence</span></span></div>
+<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code"><span class="doccomment">//! From highest to lowest precedence during directory traversal:</span></span></div>
+<div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code"><span class="doccomment">//! 1. **Overrides** ([`WalkBuilder::overrides`], built with [`OverrideBuilder`])</span></span></div>
+<div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code"><span class="doccomment">//! 2. **Hidden files** ([`WalkBuilder::hidden`], enabled by default)</span></span></div>
+<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code"><span class="doccomment">//! 3. **Custom ignore files** ([`WalkBuilder::add_custom_ignore_filename`])</span></span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code"><span class="doccomment">//! 4. **`.ignore` files** ([`WalkBuilder::ignore`], overrides `.gitignore` in the same directory)</span></span></div>
+<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code"><span class="doccomment">//! 5. **`.gitignore` files** ([`WalkBuilder::git_ignore`], from the deepest directory up to the</span></span></div>
+<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code"><span class="doccomment">//!    enclosing git repository root)</span></span></div>
+<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code"><span class="doccomment">//! 6. **`.git/info/exclude`** ([`WalkBuilder::git_exclude`])</span></span></div>
+<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code"><span class="doccomment">//! 7. **Global gitignore** ([`WalkBuilder::git_global`], via `dirs::config_dir` or</span></span></div>
+<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code"><span class="doccomment">//!    `$HOME/.gitignore_global`)</span></span></div>
+<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code"><span class="doccomment">//! # Examples</span></span></div>
+<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code"><span class="doccomment">//! Matching paths directly with [`gitignore::GitignoreBuilder`]:</span></span></div>
+<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code"><span class="doccomment">//! ```</span></span></div>
+<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code"><span class="doccomment">//! use std::path::Path;</span></span></div>
+<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code"><span class="doccomment">//! use ignore::gitignore::GitignoreBuilder;</span></span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code"><span class="doccomment">//! let mut builder = GitignoreBuilder::new(Path::new(&quot;/project&quot;));</span></span></div>
+<div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code"><span class="doccomment">//! builder.add_line(None, &quot;*.log&quot;).unwrap();</span></span></div>
+<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code"><span class="doccomment">//! builder.add_line(None, &quot;!keep.log&quot;).unwrap();</span></span></div>
+<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code"><span class="doccomment">//! builder.add_line(None, &quot;target/&quot;).unwrap();</span></span></div>
+<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code"><span class="doccomment">//! let gi = builder.build().unwrap();</span></span></div>
+<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code"><span class="doccomment">//! assert!(gi.matched(Path::new(&quot;/project/debug.log&quot;), false).is_ignore());</span></span></div>
+<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code"><span class="doccomment">//! assert!(gi.matched(Path::new(&quot;/project/keep.log&quot;), false).is_whitelist());</span></span></div>
+<div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code"><span class="doccomment">//! assert!(gi.matched(Path::new(&quot;/project/target&quot;), true).is_ignore());</span></span></div>
+<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code"><span class="doccomment">//! assert!(gi.matched(Path::new(&quot;/project/target&quot;), false).is_none());</span></span></div>
+<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code"><span class="doccomment">//! ```</span></span></div>
+<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code"><span class="doccomment">//! Walking a directory tree with [`WalkBuilder`]:</span></span></div>
+<div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code"><span class="doccomment">//! ```no_run</span></span></div>
+<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code"><span class="doccomment">//! use std::path::Path;</span></span></div>
+<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code"><span class="doccomment">//! use ignore::{WalkBuilder, WalkState};</span></span></div>
+<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code"><span class="doccomment">//! // Single-threaded walk</span></span></div>
+<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code"><span class="doccomment">//! for result in WalkBuilder::new(Path::new(&quot;.&quot;)).build() {</span></span></div>
+<div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code"><span class="doccomment">//!     if let Ok(entry) = result {</span></span></div>
+<div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code"><span class="doccomment">//!         let _ = entry.path();</span></span></div>
+<div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code"><span class="doccomment">//!     }</span></span></div>
+<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code"><span class="doccomment">//! }</span></span></div>
+<div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code"><span class="doccomment">//! // Parallel walk with early termination</span></span></div>
+<div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code"><span class="doccomment">//! WalkBuilder::new(Path::new(&quot;.&quot;))</span></span></div>
+<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code"><span class="doccomment">//!     .threads(4)</span></span></div>
+<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code"><span class="doccomment">//!     .build_parallel()</span></span></div>
+<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code"><span class="doccomment">//!     .visit(|result| {</span></span></div>
+<div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code"><span class="doccomment">//!         if let Ok(entry) = result {</span></span></div>
+<div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code"><span class="doccomment">//!             if entry.file_name() == &quot;fero.toml&quot; {</span></span></div>
+<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code"><span class="doccomment">//!                 return WalkState::Quit;</span></span></div>
+<div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code"><span class="doccomment">//!             }</span></span></div>
+<div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code"><span class="doccomment">//!         }</span></span></div>
+<div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code"><span class="doccomment">//!         WalkState::Continue</span></span></div>
+<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code"><span class="doccomment">//!     });</span></span></div>
+<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code"><span class="doccomment">//! ```</span></span></div>
+<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code"></span></div>
+<div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code"><span class="attr">#![deny(missing_docs)]</span></span></div>
+<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code"></span></div>
+<div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code"><span class="kw">mod</span> <span class="mod">error</span>;</span></div>
+<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code"><span class="kw">pub</span> <span class="kw">mod</span> <span class="mod">gitignore</span>;</span></div>
+<div class="src-line" id="75"><a class="line-no" href="#75">75</a><span class="line-code"><span class="kw">mod</span> <span class="mod">matcher</span>;</span></div>
+<div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code"><span class="kw">pub</span> <span class="kw">mod</span> <span class="mod">overrides</span>;</span></div>
+<div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code"><span class="kw">mod</span> <span class="mod">walk</span>;</span></div>
+<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code"></span></div>
+<div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code"><span class="kw">pub</span> <span class="kw">use</span> <span class="kw">crate</span>::{</span></div>
+<div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code">    error::<span class="type">Error</span>,</span></div>
+<div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code">    gitignore::<span class="type">Match</span>,</span></div>
+<div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code">    overrides::{<span class="type">Override</span>, <span class="type">OverrideBuilder</span>},</span></div>
+<div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code">    walk::{<span class="type">DirEntry</span>, <span class="type">Walk</span>, <span class="type">WalkBuilder</span>, <span class="type">WalkParallel</span>, <span class="type">WalkState</span>},</span></div>
+<div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code">};</span></div>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="ignore" data-fero-registry-vers="0.1.2" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>
