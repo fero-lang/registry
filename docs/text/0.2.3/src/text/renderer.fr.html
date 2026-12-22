@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>renderer.fr - source - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../text/index.html">text</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3>Source Files</h3>
+<ul class="block">
+<li><a href="../../src/text/atlas.fr.html">atlas.fr</a></li>
+<li><a href="../../src/text/lib.fr.html">lib.fr</a></li>
+<li><a class="current" href="../../src/text/renderer.fr.html">renderer.fr</a></li>
+</ul>
+</nav>
+<main class="src-main">
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Source text / renderer.fr</h1></div>
+<div class="src-view">
+<div class="src-line" id="1"><a class="line-no" href="#1">1</a><span class="line-code"><span class="doccomment">//! Batched instanced GPU text renderer supporting both crisp alpha coverage and smooth SDF text.</span></span></div>
+<div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"></span></div>
+<div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"><span class="kw">use</span> font::{<span class="type">FontCollection</span>, <span class="type">LayoutOptions</span>, <span class="type">TextLayout</span>, <span class="type">TextStyle</span>};</span></div>
+<div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code"><span class="kw">use</span> gpu::{</span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code">    <span class="type">BindGroup</span>, <span class="type">BindGroupDescriptor</span>, <span class="type">BindGroupEntry</span>, <span class="type">BindGroupLayout</span>, <span class="type">BindGroupLayoutDescriptor</span>,</span></div>
+<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code">    <span class="type">BindGroupLayoutEntry</span>, <span class="type">BindingResource</span>, <span class="type">BindingType</span>, <span class="type">BlendState</span>, <span class="type">Buffer</span>, <span class="type">BufferBindingType</span>,</span></div>
+<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code">    <span class="type">BufferDescriptor</span>, <span class="type">BufferUsages</span>, <span class="type">ColorTargetState</span>, <span class="type">ColorWrites</span>, <span class="type">Device</span>, <span class="type">FragmentState</span>,</span></div>
+<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code">    <span class="type">GpuResult</span>, <span class="type">MultisampleState</span>, <span class="type">PipelineLayoutDescriptor</span>, <span class="type">PrimitiveState</span>, <span class="type">Queue</span>, <span class="type">RenderPass</span>,</span></div>
+<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code">    <span class="type">RenderPipeline</span>, <span class="type">RenderPipelineDescriptor</span>, <span class="type">SamplerBindingType</span>, <span class="type">ShaderModuleDescriptor</span>,</span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code">    <span class="type">ShaderSource</span>, <span class="type">ShaderStages</span>, <span class="type">TextureFormat</span>, <span class="type">TextureSampleType</span>, <span class="type">TextureViewDimension</span>,</span></div>
+<div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code">    <span class="type">VertexAttribute</span>, <span class="type">VertexBufferLayout</span>, <span class="type">VertexFormat</span>, <span class="type">VertexState</span>, <span class="type">VertexStepMode</span>,</span></div>
+<div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code">};</span></div>
+<div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code"><span class="kw">use</span> math::{<span class="type">Mat4</span>, <span class="type">Vec4</span>};</span></div>
+<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code"></span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code"><span class="kw">use</span> <span class="kw">crate</span>::atlas::{<span class="type">GlyphAtlas</span>, <span class="type">GlyphCacheKey</span>};</span></div>
+<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code"></span></div>
+<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code"><span class="kw">const</span> <span class="constant">TEXT_SHADER_WGSL</span>: &amp;<span class="type">str</span> = <span class="string">r#&quot;</span></span></div>
+<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code"><span class="string">struct TextUniforms {</span></span></div>
+<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code"><span class="string">    mvp: mat4x4&lt;f32&gt;,</span></span></div>
+<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code"><span class="string">    sdf_params: vec4&lt;f32&gt;,</span></span></div>
+<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code"><span class="string">};</span></span></div>
+<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code"></span></div>
+<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code"><span class="string">@group(0) @binding(0) var&lt;uniform&gt; params: TextUniforms;</span></span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code"><span class="string">@group(0) @binding(1) var atlas_tex: texture_2d&lt;f32&gt;;</span></span></div>
+<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code"><span class="string">@group(0) @binding(2) var atlas_smp: sampler;</span></span></div>
+<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code"></span></div>
+<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code"><span class="string">struct VsOut {</span></span></div>
+<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code"><span class="string">    @builtin(position) pos: vec4&lt;f32&gt;,</span></span></div>
+<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code"><span class="string">    @location(0) uv: vec2&lt;f32&gt;,</span></span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code"><span class="string">    @location(1) color: vec4&lt;f32&gt;,</span></span></div>
+<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code"><span class="string">    @location(2) screen_pos: vec2&lt;f32&gt;,</span></span></div>
+<div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code"><span class="string">    @location(3) clip_rect: vec4&lt;f32&gt;,</span></span></div>
+<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code"><span class="string">};</span></span></div>
+<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code"></span></div>
+<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code"><span class="string">@vertex</span></span></div>
+<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code"><span class="string">fn vs_main(</span></span></div>
+<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code"><span class="string">    @builtin(vertex_index) vid: u32,</span></span></div>
+<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code"><span class="string">    @location(0) pos_size: vec4&lt;f32&gt;,</span></span></div>
+<div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code"><span class="string">    @location(1) uv_rect: vec4&lt;f32&gt;,</span></span></div>
+<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code"><span class="string">    @location(2) color: vec4&lt;f32&gt;,</span></span></div>
+<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code"><span class="string">    @location(3) clip_rect: vec4&lt;f32&gt;,</span></span></div>
+<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code"><span class="string">) -&gt; VsOut {</span></span></div>
+<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code"><span class="string">    let corners = array&lt;vec2&lt;f32&gt;, 6&gt;(</span></span></div>
+<div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code"><span class="string">        vec2&lt;f32&gt;(0.0, 0.0),</span></span></div>
+<div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code"><span class="string">        vec2&lt;f32&gt;(1.0, 0.0),</span></span></div>
+<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code"><span class="string">        vec2&lt;f32&gt;(0.0, 1.0),</span></span></div>
+<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code"><span class="string">        vec2&lt;f32&gt;(1.0, 0.0),</span></span></div>
+<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code"><span class="string">        vec2&lt;f32&gt;(1.0, 1.0),</span></span></div>
+<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code"><span class="string">        vec2&lt;f32&gt;(0.0, 1.0),</span></span></div>
+<div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code"><span class="string">    );</span></span></div>
+<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code"><span class="string">    let corner = corners[vid];</span></span></div>
+<div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code"><span class="string">    let sp = vec2&lt;f32&gt;(</span></span></div>
+<div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code"><span class="string">        pos_size.x + corner.x * pos_size.z,</span></span></div>
+<div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code"><span class="string">        pos_size.y + corner.y * pos_size.w,</span></span></div>
+<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code"><span class="string">    );</span></span></div>
+<div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code"><span class="string">    let uv = vec2&lt;f32&gt;(</span></span></div>
+<div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code"><span class="string">        uv_rect.x + corner.x * (uv_rect.z - uv_rect.x),</span></span></div>
+<div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code"><span class="string">        uv_rect.y + corner.y * (uv_rect.w - uv_rect.y),</span></span></div>
+<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code"><span class="string">    );</span></span></div>
+<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code"><span class="string">    var out_v: VsOut;</span></span></div>
+<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code"><span class="string">    out_v.pos = params.mvp * vec4&lt;f32&gt;(sp.x, sp.y, 0.0, 1.0);</span></span></div>
+<div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code"><span class="string">    out_v.uv = uv;</span></span></div>
+<div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code"><span class="string">    out_v.color = color;</span></span></div>
+<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code"><span class="string">    out_v.screen_pos = sp;</span></span></div>
+<div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code"><span class="string">    out_v.clip_rect = clip_rect;</span></span></div>
+<div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code"><span class="string">    return out_v;</span></span></div>
+<div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code"><span class="string">}</span></span></div>
+<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code"></span></div>
+<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code"><span class="string">@fragment</span></span></div>
+<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code"><span class="string">fn fs_main(frag: VsOut) -&gt; @location(0) vec4&lt;f32&gt; {</span></span></div>
+<div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code"><span class="string">    if (frag.screen_pos.x &lt; frag.clip_rect.x</span></span></div>
+<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code"><span class="string">        || frag.screen_pos.y &lt; frag.clip_rect.y</span></span></div>
+<div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code"><span class="string">        || frag.screen_pos.x &gt; frag.clip_rect.z</span></span></div>
+<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code"><span class="string">        || frag.screen_pos.y &gt; frag.clip_rect.w)</span></span></div>
+<div class="src-line" id="75"><a class="line-no" href="#75">75</a><span class="line-code"><span class="string">    {</span></span></div>
+<div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code"><span class="string">        discard;</span></span></div>
+<div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code"><span class="string">    }</span></span></div>
+<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code"><span class="string">    let sample_val = textureSample(atlas_tex, atlas_smp, frag.uv).x;</span></span></div>
+<div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code"><span class="string">    var cov: f32 = sample_val;</span></span></div>
+<div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code"><span class="string">    if (params.sdf_params.x &gt; 0.5) {</span></span></div>
+<div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code"><span class="string">        let edge = params.sdf_params.y;</span></span></div>
+<div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code"><span class="string">        let soft = params.sdf_params.z;</span></span></div>
+<div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code"><span class="string">        let t = clamp((sample_val - (edge - soft)) / (2.0 * soft), 0.0, 1.0);</span></span></div>
+<div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code"><span class="string">        cov = t * t * (3.0 - 2.0 * t);</span></span></div>
+<div class="src-line" id="85"><a class="line-no" href="#85">85</a><span class="line-code"><span class="string">    }</span></span></div>
+<div class="src-line" id="86"><a class="line-no" href="#86">86</a><span class="line-code"><span class="string">    return vec4&lt;f32&gt;(frag.color.x, frag.color.y, frag.color.z, frag.color.w * cov);</span></span></div>
+<div class="src-line" id="87"><a class="line-no" href="#87">87</a><span class="line-code"><span class="string">}</span></span></div>
+<div class="src-line" id="88"><a class="line-no" href="#88">88</a><span class="line-code"><span class="string">&quot;#</span>;</span></div>
+<div class="src-line" id="89"><a class="line-no" href="#89">89</a><span class="line-code"></span></div>
+<div class="src-line" id="90"><a class="line-no" href="#90">90</a><span class="line-code"><span class="doccomment">/// Glyph shading mode for [`TextRenderer`].</span></span></div>
+<div class="src-line" id="91"><a class="line-no" href="#91">91</a><span class="line-code"><span class="attr">#[derive(Copy, Clone, Debug, PartialEq)]</span></span></div>
+<div class="src-line" id="92"><a class="line-no" href="#92">92</a><span class="line-code"><span class="kw">pub</span> <span class="kw">enum</span> <span class="type">TextRenderMode</span> {</span></div>
+<div class="src-line" id="93"><a class="line-no" href="#93">93</a><span class="line-code">    <span class="doccomment">/// Crisp physical-pixel analytic coverage (ideal for UI, code editors, and HiDPI text).</span></span></div>
+<div class="src-line" id="94"><a class="line-no" href="#94">94</a><span class="line-code">    <span class="type">Alpha</span>,</span></div>
+<div class="src-line" id="95"><a class="line-no" href="#95">95</a><span class="line-code">    <span class="doccomment">/// Resolution-independent Signed Distance Field rendering (ideal for scaled or 3D text).</span></span></div>
+<div class="src-line" id="96"><a class="line-no" href="#96">96</a><span class="line-code">    <span class="type">Sdf</span> {</span></div>
+<div class="src-line" id="97"><a class="line-no" href="#97">97</a><span class="line-code">        <span class="doccomment">/// Base rasterization pixel size used to generate SDF entries (e.g. `32.0`).</span></span></div>
+<div class="src-line" id="98"><a class="line-no" href="#98">98</a><span class="line-code">        base_size: <span class="type">f32</span>,</span></div>
+<div class="src-line" id="99"><a class="line-no" href="#99">99</a><span class="line-code">        <span class="doccomment">/// Distance field padding in pixels (e.g. `4`).</span></span></div>
+<div class="src-line" id="100"><a class="line-no" href="#100">100</a><span class="line-code">        spread: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="101"><a class="line-no" href="#101">101</a><span class="line-code">        <span class="doccomment">/// Edge softness half-width in `[0.01, 0.25]` (e.g. `0.08`).</span></span></div>
+<div class="src-line" id="102"><a class="line-no" href="#102">102</a><span class="line-code">        softness: <span class="type">f32</span>,</span></div>
+<div class="src-line" id="103"><a class="line-no" href="#103">103</a><span class="line-code">    },</span></div>
+<div class="src-line" id="104"><a class="line-no" href="#104">104</a><span class="line-code">}</span></div>
+<div class="src-line" id="105"><a class="line-no" href="#105">105</a><span class="line-code"></span></div>
+<div class="src-line" id="106"><a class="line-no" href="#106">106</a><span class="line-code"><span class="kw">impl</span> <span class="type">Default</span> <span class="kw-2">for</span> <span class="type">TextRenderMode</span> {</span></div>
+<div class="src-line" id="107"><a class="line-no" href="#107">107</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">default</span>() -&gt; <span class="type">TextRenderMode</span> {</span></div>
+<div class="src-line" id="108"><a class="line-no" href="#108">108</a><span class="line-code">        <span class="type">TextRenderMode</span>::<span class="type">Alpha</span></span></div>
+<div class="src-line" id="109"><a class="line-no" href="#109">109</a><span class="line-code">    }</span></div>
+<div class="src-line" id="110"><a class="line-no" href="#110">110</a><span class="line-code">}</span></div>
+<div class="src-line" id="111"><a class="line-no" href="#111">111</a><span class="line-code"></span></div>
+<div class="src-line" id="112"><a class="line-no" href="#112">112</a><span class="line-code"><span class="doccomment">/// Configuration for creating a [`TextRenderer`].</span></span></div>
+<div class="src-line" id="113"><a class="line-no" href="#113">113</a><span class="line-code"><span class="attr">#[derive(Copy, Clone, Debug, PartialEq)]</span></span></div>
+<div class="src-line" id="114"><a class="line-no" href="#114">114</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">TextRendererConfig</span> {</span></div>
+<div class="src-line" id="115"><a class="line-no" href="#115">115</a><span class="line-code">    <span class="doccomment">/// Initial square atlas texture dimension in texels (default `1024`).</span></span></div>
+<div class="src-line" id="116"><a class="line-no" href="#116">116</a><span class="line-code">    <span class="kw">pub</span> initial_atlas_size: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="117"><a class="line-no" href="#117">117</a><span class="line-code">    <span class="doccomment">/// Maximum atlas texture dimension when auto-growing (default `4096`).</span></span></div>
+<div class="src-line" id="118"><a class="line-no" href="#118">118</a><span class="line-code">    <span class="kw">pub</span> max_atlas_size: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="119"><a class="line-no" href="#119">119</a><span class="line-code">    <span class="doccomment">/// Glyph shading mode (analytic alpha coverage or SDF).</span></span></div>
+<div class="src-line" id="120"><a class="line-no" href="#120">120</a><span class="line-code">    <span class="kw">pub</span> mode: <span class="type">TextRenderMode</span>,</span></div>
+<div class="src-line" id="121"><a class="line-no" href="#121">121</a><span class="line-code">    <span class="doccomment">/// MSAA sample count matching the destination [`gpu::RenderPass`] (default `1`).</span></span></div>
+<div class="src-line" id="122"><a class="line-no" href="#122">122</a><span class="line-code">    <span class="kw">pub</span> sample_count: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="123"><a class="line-no" href="#123">123</a><span class="line-code">}</span></div>
+<div class="src-line" id="124"><a class="line-no" href="#124">124</a><span class="line-code"></span></div>
+<div class="src-line" id="125"><a class="line-no" href="#125">125</a><span class="line-code"><span class="kw">impl</span> <span class="type">Default</span> <span class="kw-2">for</span> <span class="type">TextRendererConfig</span> {</span></div>
+<div class="src-line" id="126"><a class="line-no" href="#126">126</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">default</span>() -&gt; <span class="type">TextRendererConfig</span> {</span></div>
+<div class="src-line" id="127"><a class="line-no" href="#127">127</a><span class="line-code">        <span class="type">TextRendererConfig</span> {</span></div>
+<div class="src-line" id="128"><a class="line-no" href="#128">128</a><span class="line-code">            initial_atlas_size: <span class="number">1024</span>,</span></div>
+<div class="src-line" id="129"><a class="line-no" href="#129">129</a><span class="line-code">            max_atlas_size: <span class="number">4096</span>,</span></div>
+<div class="src-line" id="130"><a class="line-no" href="#130">130</a><span class="line-code">            mode: <span class="type">TextRenderMode</span>::<span class="type">Alpha</span>,</span></div>
+<div class="src-line" id="131"><a class="line-no" href="#131">131</a><span class="line-code">            sample_count: <span class="number">1</span>,</span></div>
+<div class="src-line" id="132"><a class="line-no" href="#132">132</a><span class="line-code">        }</span></div>
+<div class="src-line" id="133"><a class="line-no" href="#133">133</a><span class="line-code">    }</span></div>
+<div class="src-line" id="134"><a class="line-no" href="#134">134</a><span class="line-code">}</span></div>
+<div class="src-line" id="135"><a class="line-no" href="#135">135</a><span class="line-code"></span></div>
+<div class="src-line" id="136"><a class="line-no" href="#136">136</a><span class="line-code"><span class="doccomment">/// Screen-space clip rectangle `[min_x, min_y, max_x, max_y]` in logical pixels.</span></span></div>
+<div class="src-line" id="137"><a class="line-no" href="#137">137</a><span class="line-code"><span class="attr">#[derive(Copy, Clone, Debug, PartialEq)]</span></span></div>
+<div class="src-line" id="138"><a class="line-no" href="#138">138</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">ClipRect</span> {</span></div>
+<div class="src-line" id="139"><a class="line-no" href="#139">139</a><span class="line-code">    <span class="doccomment">/// Left X coordinate.</span></span></div>
+<div class="src-line" id="140"><a class="line-no" href="#140">140</a><span class="line-code">    <span class="kw">pub</span> x: <span class="type">f32</span>,</span></div>
+<div class="src-line" id="141"><a class="line-no" href="#141">141</a><span class="line-code">    <span class="doccomment">/// Top Y coordinate.</span></span></div>
+<div class="src-line" id="142"><a class="line-no" href="#142">142</a><span class="line-code">    <span class="kw">pub</span> y: <span class="type">f32</span>,</span></div>
+<div class="src-line" id="143"><a class="line-no" href="#143">143</a><span class="line-code">    <span class="doccomment">/// Width in logical pixels.</span></span></div>
+<div class="src-line" id="144"><a class="line-no" href="#144">144</a><span class="line-code">    <span class="kw">pub</span> width: <span class="type">f32</span>,</span></div>
+<div class="src-line" id="145"><a class="line-no" href="#145">145</a><span class="line-code">    <span class="doccomment">/// Height in logical pixels.</span></span></div>
+<div class="src-line" id="146"><a class="line-no" href="#146">146</a><span class="line-code">    <span class="kw">pub</span> height: <span class="type">f32</span>,</span></div>
+<div class="src-line" id="147"><a class="line-no" href="#147">147</a><span class="line-code">}</span></div>
+<div class="src-line" id="148"><a class="line-no" href="#148">148</a><span class="line-code"></span></div>
+<div class="src-line" id="149"><a class="line-no" href="#149">149</a><span class="line-code"><span class="kw">impl</span> <span class="type">ClipRect</span> {</span></div>
+<div class="src-line" id="150"><a class="line-no" href="#150">150</a><span class="line-code">    <span class="doccomment">/// Creates a clip rectangle at `(x, y)` with size `(width, height)`.</span></span></div>
+<div class="src-line" id="151"><a class="line-no" href="#151">151</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">new</span>(x: <span class="type">f32</span>, y: <span class="type">f32</span>, width: <span class="type">f32</span>, height: <span class="type">f32</span>) -&gt; <span class="type">ClipRect</span> {</span></div>
+<div class="src-line" id="152"><a class="line-no" href="#152">152</a><span class="line-code">        <span class="type">ClipRect</span> {</span></div>
+<div class="src-line" id="153"><a class="line-no" href="#153">153</a><span class="line-code">            x,</span></div>
+<div class="src-line" id="154"><a class="line-no" href="#154">154</a><span class="line-code">            y,</span></div>
+<div class="src-line" id="155"><a class="line-no" href="#155">155</a><span class="line-code">            width,</span></div>
+<div class="src-line" id="156"><a class="line-no" href="#156">156</a><span class="line-code">            height,</span></div>
+<div class="src-line" id="157"><a class="line-no" href="#157">157</a><span class="line-code">        }</span></div>
+<div class="src-line" id="158"><a class="line-no" href="#158">158</a><span class="line-code">    }</span></div>
+<div class="src-line" id="159"><a class="line-no" href="#159">159</a><span class="line-code">}</span></div>
+<div class="src-line" id="160"><a class="line-no" href="#160">160</a><span class="line-code"></span></div>
+<div class="src-line" id="161"><a class="line-no" href="#161">161</a><span class="line-code"><span class="doccomment">/// A high-level text block queued for batched rendering in [`TextRenderer::prepare`].</span></span></div>
+<div class="src-line" id="162"><a class="line-no" href="#162">162</a><span class="line-code"><span class="attr">#[derive(Copy, Clone, Debug)]</span></span></div>
+<div class="src-line" id="163"><a class="line-no" href="#163">163</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">TextArea</span>&lt;<span class="lifetime">'a</span>&gt; {</span></div>
+<div class="src-line" id="164"><a class="line-no" href="#164">164</a><span class="line-code">    <span class="doccomment">/// UTF-8 text content to lay out and draw.</span></span></div>
+<div class="src-line" id="165"><a class="line-no" href="#165">165</a><span class="line-code">    <span class="kw">pub</span> text: &amp;<span class="lifetime">'a</span> <span class="type">str</span>,</span></div>
+<div class="src-line" id="166"><a class="line-no" href="#166">166</a><span class="line-code">    <span class="doccomment">/// Top-left X origin in logical pixels.</span></span></div>
+<div class="src-line" id="167"><a class="line-no" href="#167">167</a><span class="line-code">    <span class="kw">pub</span> x: <span class="type">f32</span>,</span></div>
+<div class="src-line" id="168"><a class="line-no" href="#168">168</a><span class="line-code">    <span class="doccomment">/// Top-left Y origin in logical pixels.</span></span></div>
+<div class="src-line" id="169"><a class="line-no" href="#169">169</a><span class="line-code">    <span class="kw">pub</span> y: <span class="type">f32</span>,</span></div>
+<div class="src-line" id="170"><a class="line-no" href="#170">170</a><span class="line-code">    <span class="doccomment">/// RGBA text color (`0.0..=1.0`).</span></span></div>
+<div class="src-line" id="171"><a class="line-no" href="#171">171</a><span class="line-code">    <span class="kw">pub</span> color: <span class="type">Vec4</span>,</span></div>
+<div class="src-line" id="172"><a class="line-no" href="#172">172</a><span class="line-code">    <span class="doccomment">/// Typography style (font size, font id, line height, letter spacing).</span></span></div>
+<div class="src-line" id="173"><a class="line-no" href="#173">173</a><span class="line-code">    <span class="kw">pub</span> style: <span class="type">TextStyle</span>,</span></div>
+<div class="src-line" id="174"><a class="line-no" href="#174">174</a><span class="line-code">    <span class="doccomment">/// Wrapping, alignment, and max bounds.</span></span></div>
+<div class="src-line" id="175"><a class="line-no" href="#175">175</a><span class="line-code">    <span class="kw">pub</span> options: <span class="type">LayoutOptions</span>,</span></div>
+<div class="src-line" id="176"><a class="line-no" href="#176">176</a><span class="line-code">    <span class="doccomment">/// Optional clip rectangle restricting rendered fragments to a region.</span></span></div>
+<div class="src-line" id="177"><a class="line-no" href="#177">177</a><span class="line-code">    <span class="kw">pub</span> clip_rect: <span class="type">Option</span>&lt;<span class="type">ClipRect</span>&gt;,</span></div>
+<div class="src-line" id="178"><a class="line-no" href="#178">178</a><span class="line-code">}</span></div>
+<div class="src-line" id="179"><a class="line-no" href="#179">179</a><span class="line-code"></span></div>
+<div class="src-line" id="180"><a class="line-no" href="#180">180</a><span class="line-code"><span class="doccomment">/// A pre-computed [`TextLayout`] positioned at `(x, y)` for zero-relayout rendering.</span></span></div>
+<div class="src-line" id="181"><a class="line-no" href="#181">181</a><span class="line-code"><span class="attr">#[derive(Copy, Clone, Debug)]</span></span></div>
+<div class="src-line" id="182"><a class="line-no" href="#182">182</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">PreparedLayout</span>&lt;<span class="lifetime">'a</span>&gt; {</span></div>
+<div class="src-line" id="183"><a class="line-no" href="#183">183</a><span class="line-code">    <span class="doccomment">/// Previously computed text layout.</span></span></div>
+<div class="src-line" id="184"><a class="line-no" href="#184">184</a><span class="line-code">    <span class="kw">pub</span> layout: &amp;<span class="lifetime">'a</span> <span class="type">TextLayout</span>,</span></div>
+<div class="src-line" id="185"><a class="line-no" href="#185">185</a><span class="line-code">    <span class="doccomment">/// Top-left X origin in logical pixels.</span></span></div>
+<div class="src-line" id="186"><a class="line-no" href="#186">186</a><span class="line-code">    <span class="kw">pub</span> x: <span class="type">f32</span>,</span></div>
+<div class="src-line" id="187"><a class="line-no" href="#187">187</a><span class="line-code">    <span class="doccomment">/// Top-left Y origin in logical pixels.</span></span></div>
+<div class="src-line" id="188"><a class="line-no" href="#188">188</a><span class="line-code">    <span class="kw">pub</span> y: <span class="type">f32</span>,</span></div>
+<div class="src-line" id="189"><a class="line-no" href="#189">189</a><span class="line-code">    <span class="doccomment">/// RGBA text color (`0.0..=1.0`).</span></span></div>
+<div class="src-line" id="190"><a class="line-no" href="#190">190</a><span class="line-code">    <span class="kw">pub</span> color: <span class="type">Vec4</span>,</span></div>
+<div class="src-line" id="191"><a class="line-no" href="#191">191</a><span class="line-code">    <span class="doccomment">/// Optional clip rectangle restricting rendered fragments.</span></span></div>
+<div class="src-line" id="192"><a class="line-no" href="#192">192</a><span class="line-code">    <span class="kw">pub</span> clip_rect: <span class="type">Option</span>&lt;<span class="type">ClipRect</span>&gt;,</span></div>
+<div class="src-line" id="193"><a class="line-no" href="#193">193</a><span class="line-code">}</span></div>
+<div class="src-line" id="194"><a class="line-no" href="#194">194</a><span class="line-code"></span></div>
+<div class="src-line" id="195"><a class="line-no" href="#195">195</a><span class="line-code"><span class="kw">const</span> <span class="constant">INSTANCE_STRIDE</span>: <span class="type">u64</span> = <span class="number">64</span>; <span class="comment">// 4 * vec4&lt;f32&gt; = 16 f32s = 64 bytes</span></span></div>
+<div class="src-line" id="196"><a class="line-no" href="#196">196</a><span class="line-code"></span></div>
+<div class="src-line" id="197"><a class="line-no" href="#197">197</a><span class="line-code"><span class="doccomment">/// Cross-platform batched GPU text renderer powered by [`GlyphAtlas`] and [`gpu`].</span></span></div>
+<div class="src-line" id="198"><a class="line-no" href="#198">198</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="199"><a class="line-no" href="#199">199</a><span class="line-code"><span class="doccomment">/// Draws all prepared text areas in a **single instanced draw call** (`pass.draw(6, glyph_count, 0,</span></span></div>
+<div class="src-line" id="200"><a class="line-no" href="#200">200</a><span class="line-code"><span class="doccomment">/// 0)`).</span></span></div>
+<div class="src-line" id="201"><a class="line-no" href="#201">201</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">TextRenderer</span> {</span></div>
+<div class="src-line" id="202"><a class="line-no" href="#202">202</a><span class="line-code">    atlas: <span class="type">GlyphAtlas</span>,</span></div>
+<div class="src-line" id="203"><a class="line-no" href="#203">203</a><span class="line-code">    atlas_generation: <span class="type">u64</span>,</span></div>
+<div class="src-line" id="204"><a class="line-no" href="#204">204</a><span class="line-code">    mode: <span class="type">TextRenderMode</span>,</span></div>
+<div class="src-line" id="205"><a class="line-no" href="#205">205</a><span class="line-code">    bgl: <span class="type">BindGroupLayout</span>,</span></div>
+<div class="src-line" id="206"><a class="line-no" href="#206">206</a><span class="line-code">    bind_group: <span class="type">BindGroup</span>,</span></div>
+<div class="src-line" id="207"><a class="line-no" href="#207">207</a><span class="line-code">    pipeline: <span class="type">RenderPipeline</span>,</span></div>
+<div class="src-line" id="208"><a class="line-no" href="#208">208</a><span class="line-code">    uniform_buf: <span class="type">Buffer</span>,</span></div>
+<div class="src-line" id="209"><a class="line-no" href="#209">209</a><span class="line-code">    instance_buf: <span class="type">Buffer</span>,</span></div>
+<div class="src-line" id="210"><a class="line-no" href="#210">210</a><span class="line-code">    instance_capacity: <span class="type">usize</span>,</span></div>
+<div class="src-line" id="211"><a class="line-no" href="#211">211</a><span class="line-code">    glyph_count: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="212"><a class="line-no" href="#212">212</a><span class="line-code">    transform: <span class="type">Mat4</span>,</span></div>
+<div class="src-line" id="213"><a class="line-no" href="#213">213</a><span class="line-code">}</span></div>
+<div class="src-line" id="214"><a class="line-no" href="#214">214</a><span class="line-code"></span></div>
+<div class="src-line" id="215"><a class="line-no" href="#215">215</a><span class="line-code"><span class="kw">impl</span> <span class="type">TextRenderer</span> {</span></div>
+<div class="src-line" id="216"><a class="line-no" href="#216">216</a><span class="line-code">    <span class="doccomment">/// Creates a new [`TextRenderer`] targeting render attachments of `target_format`.</span></span></div>
+<div class="src-line" id="217"><a class="line-no" href="#217">217</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">new</span>(</span></div>
+<div class="src-line" id="218"><a class="line-no" href="#218">218</a><span class="line-code">        device: &amp;<span class="type">Device</span>,</span></div>
+<div class="src-line" id="219"><a class="line-no" href="#219">219</a><span class="line-code">        target_format: <span class="type">TextureFormat</span>,</span></div>
+<div class="src-line" id="220"><a class="line-no" href="#220">220</a><span class="line-code">        config: <span class="type">TextRendererConfig</span>,</span></div>
+<div class="src-line" id="221"><a class="line-no" href="#221">221</a><span class="line-code">    ) -&gt; <span class="type">GpuResult</span>&lt;<span class="type">TextRenderer</span>&gt; {</span></div>
+<div class="src-line" id="222"><a class="line-no" href="#222">222</a><span class="line-code">        <span class="kw">let</span> atlas = <span class="type">GlyphAtlas</span>::<span class="fn">new</span>(device, config.initial_atlas_size, config.max_atlas_size)?;</span></div>
+<div class="src-line" id="223"><a class="line-no" href="#223">223</a><span class="line-code">        <span class="kw">let</span> atlas_generation = atlas.<span class="fn">generation</span>();</span></div>
+<div class="src-line" id="224"><a class="line-no" href="#224">224</a><span class="line-code"></span></div>
+<div class="src-line" id="225"><a class="line-no" href="#225">225</a><span class="line-code">        <span class="kw">let</span> bgl = device.<span class="fn">create_bind_group_layout</span>(&amp;<span class="type">BindGroupLayoutDescriptor</span> {</span></div>
+<div class="src-line" id="226"><a class="line-no" href="#226">226</a><span class="line-code">            label: <span class="type">Some</span>(<span class="string">&quot;text_bgl&quot;</span>),</span></div>
+<div class="src-line" id="227"><a class="line-no" href="#227">227</a><span class="line-code">            entries: &amp;[</span></div>
+<div class="src-line" id="228"><a class="line-no" href="#228">228</a><span class="line-code">                <span class="type">BindGroupLayoutEntry</span> {</span></div>
+<div class="src-line" id="229"><a class="line-no" href="#229">229</a><span class="line-code">                    binding: <span class="number">0</span>,</span></div>
+<div class="src-line" id="230"><a class="line-no" href="#230">230</a><span class="line-code">                    visibility: <span class="type">ShaderStages</span>::<span class="constant">VERTEX</span> | <span class="type">ShaderStages</span>::<span class="constant">FRAGMENT</span>,</span></div>
+<div class="src-line" id="231"><a class="line-no" href="#231">231</a><span class="line-code">                    ty: <span class="type">BindingType</span>::<span class="type">Buffer</span> {</span></div>
+<div class="src-line" id="232"><a class="line-no" href="#232">232</a><span class="line-code">                        ty: <span class="type">BufferBindingType</span>::<span class="type">Uniform</span>,</span></div>
+<div class="src-line" id="233"><a class="line-no" href="#233">233</a><span class="line-code">                    },</span></div>
+<div class="src-line" id="234"><a class="line-no" href="#234">234</a><span class="line-code">                },</span></div>
+<div class="src-line" id="235"><a class="line-no" href="#235">235</a><span class="line-code">                <span class="type">BindGroupLayoutEntry</span> {</span></div>
+<div class="src-line" id="236"><a class="line-no" href="#236">236</a><span class="line-code">                    binding: <span class="number">1</span>,</span></div>
+<div class="src-line" id="237"><a class="line-no" href="#237">237</a><span class="line-code">                    visibility: <span class="type">ShaderStages</span>::<span class="constant">FRAGMENT</span>,</span></div>
+<div class="src-line" id="238"><a class="line-no" href="#238">238</a><span class="line-code">                    ty: <span class="type">BindingType</span>::<span class="type">Texture</span> {</span></div>
+<div class="src-line" id="239"><a class="line-no" href="#239">239</a><span class="line-code">                        sample_type: <span class="type">TextureSampleType</span>::<span class="type">Float</span> { filterable: <span class="constant">true</span> },</span></div>
+<div class="src-line" id="240"><a class="line-no" href="#240">240</a><span class="line-code">                        view_dimension: <span class="type">TextureViewDimension</span>::<span class="type">D2</span>,</span></div>
+<div class="src-line" id="241"><a class="line-no" href="#241">241</a><span class="line-code">                    },</span></div>
+<div class="src-line" id="242"><a class="line-no" href="#242">242</a><span class="line-code">                },</span></div>
+<div class="src-line" id="243"><a class="line-no" href="#243">243</a><span class="line-code">                <span class="type">BindGroupLayoutEntry</span> {</span></div>
+<div class="src-line" id="244"><a class="line-no" href="#244">244</a><span class="line-code">                    binding: <span class="number">2</span>,</span></div>
+<div class="src-line" id="245"><a class="line-no" href="#245">245</a><span class="line-code">                    visibility: <span class="type">ShaderStages</span>::<span class="constant">FRAGMENT</span>,</span></div>
+<div class="src-line" id="246"><a class="line-no" href="#246">246</a><span class="line-code">                    ty: <span class="type">BindingType</span>::<span class="type">Sampler</span>(<span class="type">SamplerBindingType</span>::<span class="type">Filtering</span>),</span></div>
+<div class="src-line" id="247"><a class="line-no" href="#247">247</a><span class="line-code">                },</span></div>
+<div class="src-line" id="248"><a class="line-no" href="#248">248</a><span class="line-code">            ],</span></div>
+<div class="src-line" id="249"><a class="line-no" href="#249">249</a><span class="line-code">        });</span></div>
+<div class="src-line" id="250"><a class="line-no" href="#250">250</a><span class="line-code"></span></div>
+<div class="src-line" id="251"><a class="line-no" href="#251">251</a><span class="line-code">        <span class="kw">let</span> uniform_buf = device.<span class="fn">create_buffer</span>(&amp;<span class="type">BufferDescriptor</span> {</span></div>
+<div class="src-line" id="252"><a class="line-no" href="#252">252</a><span class="line-code">            label: <span class="type">Some</span>(<span class="string">&quot;text_uniforms&quot;</span>),</span></div>
+<div class="src-line" id="253"><a class="line-no" href="#253">253</a><span class="line-code">            size: <span class="number">80</span>, <span class="comment">// mat4x4&lt;f32&gt; (64) + vec4&lt;f32&gt; (16)</span></span></div>
+<div class="src-line" id="254"><a class="line-no" href="#254">254</a><span class="line-code">            usage: <span class="type">BufferUsages</span>::<span class="constant">UNIFORM</span> | <span class="type">BufferUsages</span>::<span class="constant">COPY_DST</span>,</span></div>
+<div class="src-line" id="255"><a class="line-no" href="#255">255</a><span class="line-code">            mapped_at_creation: <span class="constant">false</span>,</span></div>
+<div class="src-line" id="256"><a class="line-no" href="#256">256</a><span class="line-code">        })?;</span></div>
+<div class="src-line" id="257"><a class="line-no" href="#257">257</a><span class="line-code"></span></div>
+<div class="src-line" id="258"><a class="line-no" href="#258">258</a><span class="line-code">        <span class="kw">let</span> initial_cap = <span class="number">256usize</span>;</span></div>
+<div class="src-line" id="259"><a class="line-no" href="#259">259</a><span class="line-code">        <span class="kw">let</span> instance_buf = device.<span class="fn">create_buffer</span>(&amp;<span class="type">BufferDescriptor</span> {</span></div>
+<div class="src-line" id="260"><a class="line-no" href="#260">260</a><span class="line-code">            label: <span class="type">Some</span>(<span class="string">&quot;text_instances&quot;</span>),</span></div>
+<div class="src-line" id="261"><a class="line-no" href="#261">261</a><span class="line-code">            size: (initial_cap <span class="kw">as</span> <span class="type">u64</span>) * <span class="constant">INSTANCE_STRIDE</span>,</span></div>
+<div class="src-line" id="262"><a class="line-no" href="#262">262</a><span class="line-code">            usage: <span class="type">BufferUsages</span>::<span class="constant">VERTEX</span> | <span class="type">BufferUsages</span>::<span class="constant">COPY_DST</span>,</span></div>
+<div class="src-line" id="263"><a class="line-no" href="#263">263</a><span class="line-code">            mapped_at_creation: <span class="constant">false</span>,</span></div>
+<div class="src-line" id="264"><a class="line-no" href="#264">264</a><span class="line-code">        })?;</span></div>
+<div class="src-line" id="265"><a class="line-no" href="#265">265</a><span class="line-code"></span></div>
+<div class="src-line" id="266"><a class="line-no" href="#266">266</a><span class="line-code">        <span class="kw">let</span> bind_group = <span class="fn">build_bind_group</span>(device, &amp;bgl, &amp;uniform_buf, &amp;atlas)?;</span></div>
+<div class="src-line" id="267"><a class="line-no" href="#267">267</a><span class="line-code"></span></div>
+<div class="src-line" id="268"><a class="line-no" href="#268">268</a><span class="line-code">        <span class="kw">let</span> shader = device.<span class="fn">create_shader_module</span>(&amp;<span class="type">ShaderModuleDescriptor</span> {</span></div>
+<div class="src-line" id="269"><a class="line-no" href="#269">269</a><span class="line-code">            label: <span class="type">Some</span>(<span class="string">&quot;text_wgsl&quot;</span>),</span></div>
+<div class="src-line" id="270"><a class="line-no" href="#270">270</a><span class="line-code">            source: <span class="type">ShaderSource</span>::<span class="type">Wgsl</span>(<span class="constant">TEXT_SHADER_WGSL</span>),</span></div>
+<div class="src-line" id="271"><a class="line-no" href="#271">271</a><span class="line-code">        })?;</span></div>
+<div class="src-line" id="272"><a class="line-no" href="#272">272</a><span class="line-code"></span></div>
+<div class="src-line" id="273"><a class="line-no" href="#273">273</a><span class="line-code">        <span class="kw">let</span> pl = device.<span class="fn">create_pipeline_layout</span>(&amp;<span class="type">PipelineLayoutDescriptor</span> {</span></div>
+<div class="src-line" id="274"><a class="line-no" href="#274">274</a><span class="line-code">            label: <span class="type">Some</span>(<span class="string">&quot;text_pipeline_layout&quot;</span>),</span></div>
+<div class="src-line" id="275"><a class="line-no" href="#275">275</a><span class="line-code">            bind_group_layouts: &amp;[&amp;bgl],</span></div>
+<div class="src-line" id="276"><a class="line-no" href="#276">276</a><span class="line-code">        });</span></div>
+<div class="src-line" id="277"><a class="line-no" href="#277">277</a><span class="line-code"></span></div>
+<div class="src-line" id="278"><a class="line-no" href="#278">278</a><span class="line-code">        <span class="kw">let</span> attrs = [</span></div>
+<div class="src-line" id="279"><a class="line-no" href="#279">279</a><span class="line-code">            <span class="type">VertexAttribute</span> {</span></div>
+<div class="src-line" id="280"><a class="line-no" href="#280">280</a><span class="line-code">                format: <span class="type">VertexFormat</span>::<span class="type">Float32x4</span>,</span></div>
+<div class="src-line" id="281"><a class="line-no" href="#281">281</a><span class="line-code">                offset: <span class="number">0</span>,</span></div>
+<div class="src-line" id="282"><a class="line-no" href="#282">282</a><span class="line-code">                shader_location: <span class="number">0</span>,</span></div>
+<div class="src-line" id="283"><a class="line-no" href="#283">283</a><span class="line-code">            },</span></div>
+<div class="src-line" id="284"><a class="line-no" href="#284">284</a><span class="line-code">            <span class="type">VertexAttribute</span> {</span></div>
+<div class="src-line" id="285"><a class="line-no" href="#285">285</a><span class="line-code">                format: <span class="type">VertexFormat</span>::<span class="type">Float32x4</span>,</span></div>
+<div class="src-line" id="286"><a class="line-no" href="#286">286</a><span class="line-code">                offset: <span class="number">16</span>,</span></div>
+<div class="src-line" id="287"><a class="line-no" href="#287">287</a><span class="line-code">                shader_location: <span class="number">1</span>,</span></div>
+<div class="src-line" id="288"><a class="line-no" href="#288">288</a><span class="line-code">            },</span></div>
+<div class="src-line" id="289"><a class="line-no" href="#289">289</a><span class="line-code">            <span class="type">VertexAttribute</span> {</span></div>
+<div class="src-line" id="290"><a class="line-no" href="#290">290</a><span class="line-code">                format: <span class="type">VertexFormat</span>::<span class="type">Float32x4</span>,</span></div>
+<div class="src-line" id="291"><a class="line-no" href="#291">291</a><span class="line-code">                offset: <span class="number">32</span>,</span></div>
+<div class="src-line" id="292"><a class="line-no" href="#292">292</a><span class="line-code">                shader_location: <span class="number">2</span>,</span></div>
+<div class="src-line" id="293"><a class="line-no" href="#293">293</a><span class="line-code">            },</span></div>
+<div class="src-line" id="294"><a class="line-no" href="#294">294</a><span class="line-code">            <span class="type">VertexAttribute</span> {</span></div>
+<div class="src-line" id="295"><a class="line-no" href="#295">295</a><span class="line-code">                format: <span class="type">VertexFormat</span>::<span class="type">Float32x4</span>,</span></div>
+<div class="src-line" id="296"><a class="line-no" href="#296">296</a><span class="line-code">                offset: <span class="number">48</span>,</span></div>
+<div class="src-line" id="297"><a class="line-no" href="#297">297</a><span class="line-code">                shader_location: <span class="number">3</span>,</span></div>
+<div class="src-line" id="298"><a class="line-no" href="#298">298</a><span class="line-code">            },</span></div>
+<div class="src-line" id="299"><a class="line-no" href="#299">299</a><span class="line-code">        ];</span></div>
+<div class="src-line" id="300"><a class="line-no" href="#300">300</a><span class="line-code">        <span class="kw">let</span> vbl = [<span class="type">VertexBufferLayout</span> {</span></div>
+<div class="src-line" id="301"><a class="line-no" href="#301">301</a><span class="line-code">            array_stride: <span class="constant">INSTANCE_STRIDE</span>,</span></div>
+<div class="src-line" id="302"><a class="line-no" href="#302">302</a><span class="line-code">            step_mode: <span class="type">VertexStepMode</span>::<span class="type">Instance</span>,</span></div>
+<div class="src-line" id="303"><a class="line-no" href="#303">303</a><span class="line-code">            attributes: &amp;attrs,</span></div>
+<div class="src-line" id="304"><a class="line-no" href="#304">304</a><span class="line-code">        }];</span></div>
+<div class="src-line" id="305"><a class="line-no" href="#305">305</a><span class="line-code">        <span class="kw">let</span> targets = [<span class="type">ColorTargetState</span> {</span></div>
+<div class="src-line" id="306"><a class="line-no" href="#306">306</a><span class="line-code">            format: target_format,</span></div>
+<div class="src-line" id="307"><a class="line-no" href="#307">307</a><span class="line-code">            blend: <span class="type">Some</span>(<span class="type">BlendState</span>::<span class="constant">ALPHA_BLENDING</span>),</span></div>
+<div class="src-line" id="308"><a class="line-no" href="#308">308</a><span class="line-code">            write_mask: <span class="type">ColorWrites</span>::<span class="constant">ALL</span>,</span></div>
+<div class="src-line" id="309"><a class="line-no" href="#309">309</a><span class="line-code">        }];</span></div>
+<div class="src-line" id="310"><a class="line-no" href="#310">310</a><span class="line-code"></span></div>
+<div class="src-line" id="311"><a class="line-no" href="#311">311</a><span class="line-code">        <span class="kw">let</span> pipeline = device.<span class="fn">create_render_pipeline</span>(&amp;<span class="type">RenderPipelineDescriptor</span> {</span></div>
+<div class="src-line" id="312"><a class="line-no" href="#312">312</a><span class="line-code">            label: <span class="type">Some</span>(<span class="string">&quot;text_pipeline&quot;</span>),</span></div>
+<div class="src-line" id="313"><a class="line-no" href="#313">313</a><span class="line-code">            layout: <span class="type">Some</span>(&amp;pl),</span></div>
+<div class="src-line" id="314"><a class="line-no" href="#314">314</a><span class="line-code">            vertex: <span class="type">VertexState</span> {</span></div>
+<div class="src-line" id="315"><a class="line-no" href="#315">315</a><span class="line-code">                module: &amp;shader,</span></div>
+<div class="src-line" id="316"><a class="line-no" href="#316">316</a><span class="line-code">                entry_point: <span class="string">&quot;vs_main&quot;</span>,</span></div>
+<div class="src-line" id="317"><a class="line-no" href="#317">317</a><span class="line-code">                buffers: &amp;vbl,</span></div>
+<div class="src-line" id="318"><a class="line-no" href="#318">318</a><span class="line-code">            },</span></div>
+<div class="src-line" id="319"><a class="line-no" href="#319">319</a><span class="line-code">            primitive: <span class="type">PrimitiveState</span>::<span class="fn">default</span>(),</span></div>
+<div class="src-line" id="320"><a class="line-no" href="#320">320</a><span class="line-code">            depth_stencil: <span class="type">None</span>,</span></div>
+<div class="src-line" id="321"><a class="line-no" href="#321">321</a><span class="line-code">            multisample: <span class="type">MultisampleState</span> {</span></div>
+<div class="src-line" id="322"><a class="line-no" href="#322">322</a><span class="line-code">                count: config.sample_count.<span class="fn">max</span>(<span class="number">1</span>),</span></div>
+<div class="src-line" id="323"><a class="line-no" href="#323">323</a><span class="line-code">                ..<span class="type">MultisampleState</span>::<span class="fn">default</span>()</span></div>
+<div class="src-line" id="324"><a class="line-no" href="#324">324</a><span class="line-code">            },</span></div>
+<div class="src-line" id="325"><a class="line-no" href="#325">325</a><span class="line-code">            fragment: <span class="type">Some</span>(<span class="type">FragmentState</span> {</span></div>
+<div class="src-line" id="326"><a class="line-no" href="#326">326</a><span class="line-code">                module: &amp;shader,</span></div>
+<div class="src-line" id="327"><a class="line-no" href="#327">327</a><span class="line-code">                entry_point: <span class="string">&quot;fs_main&quot;</span>,</span></div>
+<div class="src-line" id="328"><a class="line-no" href="#328">328</a><span class="line-code">                targets: &amp;targets,</span></div>
+<div class="src-line" id="329"><a class="line-no" href="#329">329</a><span class="line-code">            }),</span></div>
+<div class="src-line" id="330"><a class="line-no" href="#330">330</a><span class="line-code">        })?;</span></div>
+<div class="src-line" id="331"><a class="line-no" href="#331">331</a><span class="line-code"></span></div>
+<div class="src-line" id="332"><a class="line-no" href="#332">332</a><span class="line-code">        <span class="type">Ok</span>(<span class="type">TextRenderer</span> {</span></div>
+<div class="src-line" id="333"><a class="line-no" href="#333">333</a><span class="line-code">            atlas,</span></div>
+<div class="src-line" id="334"><a class="line-no" href="#334">334</a><span class="line-code">            atlas_generation,</span></div>
+<div class="src-line" id="335"><a class="line-no" href="#335">335</a><span class="line-code">            mode: config.mode,</span></div>
+<div class="src-line" id="336"><a class="line-no" href="#336">336</a><span class="line-code">            bgl,</span></div>
+<div class="src-line" id="337"><a class="line-no" href="#337">337</a><span class="line-code">            bind_group,</span></div>
+<div class="src-line" id="338"><a class="line-no" href="#338">338</a><span class="line-code">            pipeline,</span></div>
+<div class="src-line" id="339"><a class="line-no" href="#339">339</a><span class="line-code">            uniform_buf,</span></div>
+<div class="src-line" id="340"><a class="line-no" href="#340">340</a><span class="line-code">            instance_buf,</span></div>
+<div class="src-line" id="341"><a class="line-no" href="#341">341</a><span class="line-code">            instance_capacity: initial_cap,</span></div>
+<div class="src-line" id="342"><a class="line-no" href="#342">342</a><span class="line-code">            glyph_count: <span class="number">0</span>,</span></div>
+<div class="src-line" id="343"><a class="line-no" href="#343">343</a><span class="line-code">            transform: <span class="type">Mat4</span>::<span class="constant">IDENTITY</span>,</span></div>
+<div class="src-line" id="344"><a class="line-no" href="#344">344</a><span class="line-code">        })</span></div>
+<div class="src-line" id="345"><a class="line-no" href="#345">345</a><span class="line-code">    }</span></div>
+<div class="src-line" id="346"><a class="line-no" href="#346">346</a><span class="line-code"></span></div>
+<div class="src-line" id="347"><a class="line-no" href="#347">347</a><span class="line-code">    <span class="doccomment">/// Sets an optional 2D/3D model transform multiplied with the viewport orthographic projection.</span></span></div>
+<div class="src-line" id="348"><a class="line-no" href="#348">348</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">set_transform</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, transform: <span class="type">Mat4</span>) {</span></div>
+<div class="src-line" id="349"><a class="line-no" href="#349">349</a><span class="line-code">        <span class="kw">self</span>.transform = transform;</span></div>
+<div class="src-line" id="350"><a class="line-no" href="#350">350</a><span class="line-code">    }</span></div>
+<div class="src-line" id="351"><a class="line-no" href="#351">351</a><span class="line-code"></span></div>
+<div class="src-line" id="352"><a class="line-no" href="#352">352</a><span class="line-code">    <span class="doccomment">/// Returns the active [`TextRenderMode`].</span></span></div>
+<div class="src-line" id="353"><a class="line-no" href="#353">353</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">mode</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">TextRenderMode</span> {</span></div>
+<div class="src-line" id="354"><a class="line-no" href="#354">354</a><span class="line-code">        <span class="kw">self</span>.mode</span></div>
+<div class="src-line" id="355"><a class="line-no" href="#355">355</a><span class="line-code">    }</span></div>
+<div class="src-line" id="356"><a class="line-no" href="#356">356</a><span class="line-code"></span></div>
+<div class="src-line" id="357"><a class="line-no" href="#357">357</a><span class="line-code">    <span class="doccomment">/// Returns the number of glyph instances queued by the last `prepare` call.</span></span></div>
+<div class="src-line" id="358"><a class="line-no" href="#358">358</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">glyph_count</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">u32</span> {</span></div>
+<div class="src-line" id="359"><a class="line-no" href="#359">359</a><span class="line-code">        <span class="kw">self</span>.glyph_count</span></div>
+<div class="src-line" id="360"><a class="line-no" href="#360">360</a><span class="line-code">    }</span></div>
+<div class="src-line" id="361"><a class="line-no" href="#361">361</a><span class="line-code"></span></div>
+<div class="src-line" id="362"><a class="line-no" href="#362">362</a><span class="line-code">    <span class="doccomment">/// Immutable reference to the underlying [`GlyphAtlas`].</span></span></div>
+<div class="src-line" id="363"><a class="line-no" href="#363">363</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">atlas</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">GlyphAtlas</span> {</span></div>
+<div class="src-line" id="364"><a class="line-no" href="#364">364</a><span class="line-code">        &amp;<span class="kw">self</span>.atlas</span></div>
+<div class="src-line" id="365"><a class="line-no" href="#365">365</a><span class="line-code">    }</span></div>
+<div class="src-line" id="366"><a class="line-no" href="#366">366</a><span class="line-code"></span></div>
+<div class="src-line" id="367"><a class="line-no" href="#367">367</a><span class="line-code">    <span class="doccomment">/// Mutable reference to the underlying [`GlyphAtlas`].</span></span></div>
+<div class="src-line" id="368"><a class="line-no" href="#368">368</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">atlas_mut</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; &amp;<span class="kw">mut</span> <span class="type">GlyphAtlas</span> {</span></div>
+<div class="src-line" id="369"><a class="line-no" href="#369">369</a><span class="line-code">        &amp;<span class="kw">mut</span> <span class="kw">self</span>.atlas</span></div>
+<div class="src-line" id="370"><a class="line-no" href="#370">370</a><span class="line-code">    }</span></div>
+<div class="src-line" id="371"><a class="line-no" href="#371">371</a><span class="line-code"></span></div>
+<div class="src-line" id="372"><a class="line-no" href="#372">372</a><span class="line-code">    <span class="doccomment">/// Lays out `areas`, rasterizes &amp; uploads any uncached glyphs to the atlas, and updates</span></span></div>
+<div class="src-line" id="373"><a class="line-no" href="#373">373</a><span class="line-code">    <span class="doccomment">/// GPU buffers for rendering in the next [`TextRenderer::render`] call.</span></span></div>
+<div class="src-line" id="374"><a class="line-no" href="#374">374</a><span class="line-code">    <span class="doccomment">///</span></span></div>
+<div class="src-line" id="375"><a class="line-no" href="#375">375</a><span class="line-code">    <span class="doccomment">/// `viewport` is `(width, height)` in **logical** pixels; `scale_factor` is the HiDPI scale</span></span></div>
+<div class="src-line" id="376"><a class="line-no" href="#376">376</a><span class="line-code">    <span class="doccomment">/// (e.g. `2.0` on Retina displays so glyphs are rasterized at crisp physical resolution).</span></span></div>
+<div class="src-line" id="377"><a class="line-no" href="#377">377</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">prepare</span>(</span></div>
+<div class="src-line" id="378"><a class="line-no" href="#378">378</a><span class="line-code">        &amp;<span class="kw">mut</span> <span class="kw">self</span>,</span></div>
+<div class="src-line" id="379"><a class="line-no" href="#379">379</a><span class="line-code">        device: &amp;<span class="type">Device</span>,</span></div>
+<div class="src-line" id="380"><a class="line-no" href="#380">380</a><span class="line-code">        queue: &amp;<span class="type">Queue</span>,</span></div>
+<div class="src-line" id="381"><a class="line-no" href="#381">381</a><span class="line-code">        fonts: &amp;<span class="type">FontCollection</span>,</span></div>
+<div class="src-line" id="382"><a class="line-no" href="#382">382</a><span class="line-code">        viewport: (<span class="type">u32</span>, <span class="type">u32</span>),</span></div>
+<div class="src-line" id="383"><a class="line-no" href="#383">383</a><span class="line-code">        scale_factor: <span class="type">f32</span>,</span></div>
+<div class="src-line" id="384"><a class="line-no" href="#384">384</a><span class="line-code">        areas: &amp;[<span class="type">TextArea</span>],</span></div>
+<div class="src-line" id="385"><a class="line-no" href="#385">385</a><span class="line-code">    ) -&gt; <span class="type">GpuResult</span>&lt;()&gt; {</span></div>
+<div class="src-line" id="386"><a class="line-no" href="#386">386</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> layouts = <span class="type">Vec</span>::<span class="fn">with_capacity</span>(areas.<span class="fn">len</span>());</span></div>
+<div class="src-line" id="387"><a class="line-no" href="#387">387</a><span class="line-code">        <span class="kw-2">for</span> a <span class="kw-2">in</span> areas.<span class="fn">iter</span>() {</span></div>
+<div class="src-line" id="388"><a class="line-no" href="#388">388</a><span class="line-code">            layouts.<span class="fn">push</span>(<span class="type">TextLayout</span>::<span class="fn">compute</span>(fonts, a.text, a.style, a.options));</span></div>
+<div class="src-line" id="389"><a class="line-no" href="#389">389</a><span class="line-code">        }</span></div>
+<div class="src-line" id="390"><a class="line-no" href="#390">390</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> prepared = <span class="type">Vec</span>::<span class="fn">with_capacity</span>(areas.<span class="fn">len</span>());</span></div>
+<div class="src-line" id="391"><a class="line-no" href="#391">391</a><span class="line-code">        <span class="kw-2">for</span> (i, a) <span class="kw-2">in</span> areas.<span class="fn">iter</span>().<span class="fn">enumerate</span>() {</span></div>
+<div class="src-line" id="392"><a class="line-no" href="#392">392</a><span class="line-code">            prepared.<span class="fn">push</span>(<span class="type">PreparedLayout</span> {</span></div>
+<div class="src-line" id="393"><a class="line-no" href="#393">393</a><span class="line-code">                layout: &amp;layouts[i],</span></div>
+<div class="src-line" id="394"><a class="line-no" href="#394">394</a><span class="line-code">                x: a.x,</span></div>
+<div class="src-line" id="395"><a class="line-no" href="#395">395</a><span class="line-code">                y: a.y,</span></div>
+<div class="src-line" id="396"><a class="line-no" href="#396">396</a><span class="line-code">                color: a.color,</span></div>
+<div class="src-line" id="397"><a class="line-no" href="#397">397</a><span class="line-code">                clip_rect: a.clip_rect,</span></div>
+<div class="src-line" id="398"><a class="line-no" href="#398">398</a><span class="line-code">            });</span></div>
+<div class="src-line" id="399"><a class="line-no" href="#399">399</a><span class="line-code">        }</span></div>
+<div class="src-line" id="400"><a class="line-no" href="#400">400</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">prepare_layouts</span>(device, queue, fonts, viewport, scale_factor, &amp;prepared)</span></div>
+<div class="src-line" id="401"><a class="line-no" href="#401">401</a><span class="line-code">    }</span></div>
+<div class="src-line" id="402"><a class="line-no" href="#402">402</a><span class="line-code"></span></div>
+<div class="src-line" id="403"><a class="line-no" href="#403">403</a><span class="line-code">    <span class="doccomment">/// Prepares pre-computed [`PreparedLayout`] items without re-running line wrapping or shaping.</span></span></div>
+<div class="src-line" id="404"><a class="line-no" href="#404">404</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">prepare_layouts</span>(</span></div>
+<div class="src-line" id="405"><a class="line-no" href="#405">405</a><span class="line-code">        &amp;<span class="kw">mut</span> <span class="kw">self</span>,</span></div>
+<div class="src-line" id="406"><a class="line-no" href="#406">406</a><span class="line-code">        device: &amp;<span class="type">Device</span>,</span></div>
+<div class="src-line" id="407"><a class="line-no" href="#407">407</a><span class="line-code">        queue: &amp;<span class="type">Queue</span>,</span></div>
+<div class="src-line" id="408"><a class="line-no" href="#408">408</a><span class="line-code">        fonts: &amp;<span class="type">FontCollection</span>,</span></div>
+<div class="src-line" id="409"><a class="line-no" href="#409">409</a><span class="line-code">        viewport: (<span class="type">u32</span>, <span class="type">u32</span>),</span></div>
+<div class="src-line" id="410"><a class="line-no" href="#410">410</a><span class="line-code">        scale_factor: <span class="type">f32</span>,</span></div>
+<div class="src-line" id="411"><a class="line-no" href="#411">411</a><span class="line-code">        layouts: &amp;[<span class="type">PreparedLayout</span>],</span></div>
+<div class="src-line" id="412"><a class="line-no" href="#412">412</a><span class="line-code">    ) -&gt; <span class="type">GpuResult</span>&lt;()&gt; {</span></div>
+<div class="src-line" id="413"><a class="line-no" href="#413">413</a><span class="line-code">        <span class="kw">let</span> sf = scale_factor.<span class="fn">max</span>(<span class="number">0.25</span>);</span></div>
+<div class="src-line" id="414"><a class="line-no" href="#414">414</a><span class="line-code">        <span class="kw">let</span> inv_sf = <span class="number">1.0</span> / sf;</span></div>
+<div class="src-line" id="415"><a class="line-no" href="#415">415</a><span class="line-code">        <span class="kw">let</span> vw = viewport.<span class="number">0</span>.<span class="fn">max</span>(<span class="number">1</span>) <span class="kw">as</span> <span class="type">f32</span>;</span></div>
+<div class="src-line" id="416"><a class="line-no" href="#416">416</a><span class="line-code">        <span class="kw">let</span> vh = viewport.<span class="number">1</span>.<span class="fn">max</span>(<span class="number">1</span>) <span class="kw">as</span> <span class="type">f32</span>;</span></div>
+<div class="src-line" id="417"><a class="line-no" href="#417">417</a><span class="line-code"></span></div>
+<div class="src-line" id="418"><a class="line-no" href="#418">418</a><span class="line-code">        <span class="kw">let</span> (is_sdf, sdf_base, sdf_spread, sdf_soft) = <span class="kw-2">match</span> <span class="kw">self</span>.mode {</span></div>
+<div class="src-line" id="419"><a class="line-no" href="#419">419</a><span class="line-code">            <span class="type">TextRenderMode</span>::<span class="type">Alpha</span> =&gt; (<span class="constant">false</span>, <span class="number">0.0f32</span>, <span class="number">0u32</span>, <span class="number">0.08f32</span>),</span></div>
+<div class="src-line" id="420"><a class="line-no" href="#420">420</a><span class="line-code">            <span class="type">TextRenderMode</span>::<span class="type">Sdf</span> {</span></div>
+<div class="src-line" id="421"><a class="line-no" href="#421">421</a><span class="line-code">                base_size,</span></div>
+<div class="src-line" id="422"><a class="line-no" href="#422">422</a><span class="line-code">                spread,</span></div>
+<div class="src-line" id="423"><a class="line-no" href="#423">423</a><span class="line-code">                softness,</span></div>
+<div class="src-line" id="424"><a class="line-no" href="#424">424</a><span class="line-code">            } =&gt; (<span class="constant">true</span>, base_size.<span class="fn">max</span>(<span class="number">8.0</span>), spread.<span class="fn">max</span>(<span class="number">2</span>), softness.<span class="fn">max</span>(<span class="number">0.01</span>)),</span></div>
+<div class="src-line" id="425"><a class="line-no" href="#425">425</a><span class="line-code">        };</span></div>
+<div class="src-line" id="426"><a class="line-no" href="#426">426</a><span class="line-code"></span></div>
+<div class="src-line" id="427"><a class="line-no" href="#427">427</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> instance_floats: <span class="type">Vec</span>&lt;<span class="type">f32</span>&gt; = <span class="type">Vec</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="428"><a class="line-no" href="#428">428</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> count = <span class="number">0u32</span>;</span></div>
+<div class="src-line" id="429"><a class="line-no" href="#429">429</a><span class="line-code"></span></div>
+<div class="src-line" id="430"><a class="line-no" href="#430">430</a><span class="line-code">        <span class="kw-2">for</span> item <span class="kw-2">in</span> layouts.<span class="fn">iter</span>() {</span></div>
+<div class="src-line" id="431"><a class="line-no" href="#431">431</a><span class="line-code">            <span class="kw">let</span> clip = <span class="kw-2">match</span> item.clip_rect {</span></div>
+<div class="src-line" id="432"><a class="line-no" href="#432">432</a><span class="line-code">                <span class="type">Some</span>(c) =&gt; [c.x, c.y, c.x + c.width, c.y + c.height],</span></div>
+<div class="src-line" id="433"><a class="line-no" href="#433">433</a><span class="line-code">                <span class="type">None</span> =&gt; [-<span class="number">1.0e6</span>, -<span class="number">1.0e6</span>, <span class="number">1.0e6</span>, <span class="number">1.0e6</span>],</span></div>
+<div class="src-line" id="434"><a class="line-no" href="#434">434</a><span class="line-code">            };</span></div>
+<div class="src-line" id="435"><a class="line-no" href="#435">435</a><span class="line-code">            <span class="kw-2">for</span> g <span class="kw-2">in</span> item.layout.<span class="fn">glyphs</span>().<span class="fn">iter</span>() {</span></div>
+<div class="src-line" id="436"><a class="line-no" href="#436">436</a><span class="line-code">                <span class="kw">let</span> <span class="type">Some</span>(font) = fonts.<span class="fn">get</span>(g.font_id) <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="437"><a class="line-no" href="#437">437</a><span class="line-code">                    <span class="kw-2">continue</span>;</span></div>
+<div class="src-line" id="438"><a class="line-no" href="#438">438</a><span class="line-code">                };</span></div>
+<div class="src-line" id="439"><a class="line-no" href="#439">439</a><span class="line-code">                <span class="kw">let</span> (rast_px, draw_scale) = <span class="kw-2">if</span> is_sdf {</span></div>
+<div class="src-line" id="440"><a class="line-no" href="#440">440</a><span class="line-code">                    (sdf_base, g.font_size / sdf_base)</span></div>
+<div class="src-line" id="441"><a class="line-no" href="#441">441</a><span class="line-code">                } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="442"><a class="line-no" href="#442">442</a><span class="line-code">                    (g.font_size * sf, inv_sf)</span></div>
+<div class="src-line" id="443"><a class="line-no" href="#443">443</a><span class="line-code">                };</span></div>
+<div class="src-line" id="444"><a class="line-no" href="#444">444</a><span class="line-code">                <span class="kw">let</span> key =</span></div>
+<div class="src-line" id="445"><a class="line-no" href="#445">445</a><span class="line-code">                    <span class="type">GlyphCacheKey</span>::<span class="fn">new</span>(g.font_id, g.glyph_id, rast_px, g.subpixel_bin, is_sdf);</span></div>
+<div class="src-line" id="446"><a class="line-no" href="#446">446</a><span class="line-code">                <span class="kw">let</span> cached = <span class="kw">self</span></span></div>
+<div class="src-line" id="447"><a class="line-no" href="#447">447</a><span class="line-code">                    .atlas</span></div>
+<div class="src-line" id="448"><a class="line-no" href="#448">448</a><span class="line-code">                    .<span class="fn">get_or_insert</span>(device, queue, font, key, sdf_spread)?;</span></div>
+<div class="src-line" id="449"><a class="line-no" href="#449">449</a><span class="line-code">                <span class="kw-2">if</span> cached.width == <span class="number">0</span> || cached.height == <span class="number">0</span> {</span></div>
+<div class="src-line" id="450"><a class="line-no" href="#450">450</a><span class="line-code">                    <span class="kw-2">continue</span>;</span></div>
+<div class="src-line" id="451"><a class="line-no" href="#451">451</a><span class="line-code">                }</span></div>
+<div class="src-line" id="452"><a class="line-no" href="#452">452</a><span class="line-code"></span></div>
+<div class="src-line" id="453"><a class="line-no" href="#453">453</a><span class="line-code">                <span class="kw">let</span> quad_w = (cached.width <span class="kw">as</span> <span class="type">f32</span>) * draw_scale;</span></div>
+<div class="src-line" id="454"><a class="line-no" href="#454">454</a><span class="line-code">                <span class="kw">let</span> quad_h = (cached.height <span class="kw">as</span> <span class="type">f32</span>) * draw_scale;</span></div>
+<div class="src-line" id="455"><a class="line-no" href="#455">455</a><span class="line-code">                <span class="kw">let</span> pen_x = <span class="kw-2">if</span> is_sdf {</span></div>
+<div class="src-line" id="456"><a class="line-no" href="#456">456</a><span class="line-code">                    item.x + g.x</span></div>
+<div class="src-line" id="457"><a class="line-no" href="#457">457</a><span class="line-code">                } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="458"><a class="line-no" href="#458">458</a><span class="line-code">                    ((item.x + g.x) * sf).<span class="fn">floor</span>() * inv_sf</span></div>
+<div class="src-line" id="459"><a class="line-no" href="#459">459</a><span class="line-code">                };</span></div>
+<div class="src-line" id="460"><a class="line-no" href="#460">460</a><span class="line-code">                <span class="kw">let</span> base_y = <span class="kw-2">if</span> is_sdf {</span></div>
+<div class="src-line" id="461"><a class="line-no" href="#461">461</a><span class="line-code">                    item.y + g.baseline_y</span></div>
+<div class="src-line" id="462"><a class="line-no" href="#462">462</a><span class="line-code">                } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="463"><a class="line-no" href="#463">463</a><span class="line-code">                    ((item.y + g.baseline_y) * sf).<span class="fn">round</span>() * inv_sf</span></div>
+<div class="src-line" id="464"><a class="line-no" href="#464">464</a><span class="line-code">                };</span></div>
+<div class="src-line" id="465"><a class="line-no" href="#465">465</a><span class="line-code">                <span class="kw">let</span> qx = pen_x + (cached.xmin <span class="kw">as</span> <span class="type">f32</span>) * draw_scale;</span></div>
+<div class="src-line" id="466"><a class="line-no" href="#466">466</a><span class="line-code">                <span class="kw">let</span> qy = base_y - ((cached.ymin + cached.height <span class="kw">as</span> <span class="type">i32</span>) <span class="kw">as</span> <span class="type">f32</span>) * draw_scale;</span></div>
+<div class="src-line" id="467"><a class="line-no" href="#467">467</a><span class="line-code"></span></div>
+<div class="src-line" id="468"><a class="line-no" href="#468">468</a><span class="line-code">                <span class="comment">// pos_size</span></span></div>
+<div class="src-line" id="469"><a class="line-no" href="#469">469</a><span class="line-code">                instance_floats.<span class="fn">push</span>(qx);</span></div>
+<div class="src-line" id="470"><a class="line-no" href="#470">470</a><span class="line-code">                instance_floats.<span class="fn">push</span>(qy);</span></div>
+<div class="src-line" id="471"><a class="line-no" href="#471">471</a><span class="line-code">                instance_floats.<span class="fn">push</span>(quad_w);</span></div>
+<div class="src-line" id="472"><a class="line-no" href="#472">472</a><span class="line-code">                instance_floats.<span class="fn">push</span>(quad_h);</span></div>
+<div class="src-line" id="473"><a class="line-no" href="#473">473</a><span class="line-code">                <span class="comment">// uv_rect</span></span></div>
+<div class="src-line" id="474"><a class="line-no" href="#474">474</a><span class="line-code">                instance_floats.<span class="fn">push</span>(cached.uv_min[<span class="number">0</span>]);</span></div>
+<div class="src-line" id="475"><a class="line-no" href="#475">475</a><span class="line-code">                instance_floats.<span class="fn">push</span>(cached.uv_min[<span class="number">1</span>]);</span></div>
+<div class="src-line" id="476"><a class="line-no" href="#476">476</a><span class="line-code">                instance_floats.<span class="fn">push</span>(cached.uv_max[<span class="number">0</span>]);</span></div>
+<div class="src-line" id="477"><a class="line-no" href="#477">477</a><span class="line-code">                instance_floats.<span class="fn">push</span>(cached.uv_max[<span class="number">1</span>]);</span></div>
+<div class="src-line" id="478"><a class="line-no" href="#478">478</a><span class="line-code">                <span class="comment">// color</span></span></div>
+<div class="src-line" id="479"><a class="line-no" href="#479">479</a><span class="line-code">                instance_floats.<span class="fn">push</span>(item.color.x);</span></div>
+<div class="src-line" id="480"><a class="line-no" href="#480">480</a><span class="line-code">                instance_floats.<span class="fn">push</span>(item.color.y);</span></div>
+<div class="src-line" id="481"><a class="line-no" href="#481">481</a><span class="line-code">                instance_floats.<span class="fn">push</span>(item.color.z);</span></div>
+<div class="src-line" id="482"><a class="line-no" href="#482">482</a><span class="line-code">                instance_floats.<span class="fn">push</span>(item.color.w);</span></div>
+<div class="src-line" id="483"><a class="line-no" href="#483">483</a><span class="line-code">                <span class="comment">// clip_rect</span></span></div>
+<div class="src-line" id="484"><a class="line-no" href="#484">484</a><span class="line-code">                instance_floats.<span class="fn">push</span>(clip[<span class="number">0</span>]);</span></div>
+<div class="src-line" id="485"><a class="line-no" href="#485">485</a><span class="line-code">                instance_floats.<span class="fn">push</span>(clip[<span class="number">1</span>]);</span></div>
+<div class="src-line" id="486"><a class="line-no" href="#486">486</a><span class="line-code">                instance_floats.<span class="fn">push</span>(clip[<span class="number">2</span>]);</span></div>
+<div class="src-line" id="487"><a class="line-no" href="#487">487</a><span class="line-code">                instance_floats.<span class="fn">push</span>(clip[<span class="number">3</span>]);</span></div>
+<div class="src-line" id="488"><a class="line-no" href="#488">488</a><span class="line-code">                count += <span class="number">1</span>;</span></div>
+<div class="src-line" id="489"><a class="line-no" href="#489">489</a><span class="line-code">            }</span></div>
+<div class="src-line" id="490"><a class="line-no" href="#490">490</a><span class="line-code">        }</span></div>
+<div class="src-line" id="491"><a class="line-no" href="#491">491</a><span class="line-code"></span></div>
+<div class="src-line" id="492"><a class="line-no" href="#492">492</a><span class="line-code">        <span class="comment">// Rebuild BindGroup if the atlas grew and replaced its GPU texture</span></span></div>
+<div class="src-line" id="493"><a class="line-no" href="#493">493</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">self</span>.atlas.<span class="fn">generation</span>() != <span class="kw">self</span>.atlas_generation {</span></div>
+<div class="src-line" id="494"><a class="line-no" href="#494">494</a><span class="line-code">            <span class="kw">self</span>.bind_group = <span class="fn">build_bind_group</span>(device, &amp;<span class="kw">self</span>.bgl, &amp;<span class="kw">self</span>.uniform_buf, &amp;<span class="kw">self</span>.atlas)?;</span></div>
+<div class="src-line" id="495"><a class="line-no" href="#495">495</a><span class="line-code">            <span class="kw">self</span>.atlas_generation = <span class="kw">self</span>.atlas.<span class="fn">generation</span>();</span></div>
+<div class="src-line" id="496"><a class="line-no" href="#496">496</a><span class="line-code">        }</span></div>
+<div class="src-line" id="497"><a class="line-no" href="#497">497</a><span class="line-code"></span></div>
+<div class="src-line" id="498"><a class="line-no" href="#498">498</a><span class="line-code">        <span class="comment">// Upload orthographic MVP (top-left origin (0,0) -&gt; (-1,1), bottom-right (vw,vh) -&gt; (1,-1))</span></span></div>
+<div class="src-line" id="499"><a class="line-no" href="#499">499</a><span class="line-code">        <span class="kw">let</span> ortho = <span class="fn">screen_ortho_mat4</span>(vw, vh);</span></div>
+<div class="src-line" id="500"><a class="line-no" href="#500">500</a><span class="line-code">        <span class="kw">let</span> mvp = ortho * <span class="kw">self</span>.transform;</span></div>
+<div class="src-line" id="501"><a class="line-no" href="#501">501</a><span class="line-code">        <span class="kw">let</span> mvp_cols = [</span></div>
+<div class="src-line" id="502"><a class="line-no" href="#502">502</a><span class="line-code">            mvp.x_axis.x,</span></div>
+<div class="src-line" id="503"><a class="line-no" href="#503">503</a><span class="line-code">            mvp.x_axis.y,</span></div>
+<div class="src-line" id="504"><a class="line-no" href="#504">504</a><span class="line-code">            mvp.x_axis.z,</span></div>
+<div class="src-line" id="505"><a class="line-no" href="#505">505</a><span class="line-code">            mvp.x_axis.w,</span></div>
+<div class="src-line" id="506"><a class="line-no" href="#506">506</a><span class="line-code">            mvp.y_axis.x,</span></div>
+<div class="src-line" id="507"><a class="line-no" href="#507">507</a><span class="line-code">            mvp.y_axis.y,</span></div>
+<div class="src-line" id="508"><a class="line-no" href="#508">508</a><span class="line-code">            mvp.y_axis.z,</span></div>
+<div class="src-line" id="509"><a class="line-no" href="#509">509</a><span class="line-code">            mvp.y_axis.w,</span></div>
+<div class="src-line" id="510"><a class="line-no" href="#510">510</a><span class="line-code">            mvp.z_axis.x,</span></div>
+<div class="src-line" id="511"><a class="line-no" href="#511">511</a><span class="line-code">            mvp.z_axis.y,</span></div>
+<div class="src-line" id="512"><a class="line-no" href="#512">512</a><span class="line-code">            mvp.z_axis.z,</span></div>
+<div class="src-line" id="513"><a class="line-no" href="#513">513</a><span class="line-code">            mvp.z_axis.w,</span></div>
+<div class="src-line" id="514"><a class="line-no" href="#514">514</a><span class="line-code">            mvp.w_axis.x,</span></div>
+<div class="src-line" id="515"><a class="line-no" href="#515">515</a><span class="line-code">            mvp.w_axis.y,</span></div>
+<div class="src-line" id="516"><a class="line-no" href="#516">516</a><span class="line-code">            mvp.w_axis.z,</span></div>
+<div class="src-line" id="517"><a class="line-no" href="#517">517</a><span class="line-code">            mvp.w_axis.w,</span></div>
+<div class="src-line" id="518"><a class="line-no" href="#518">518</a><span class="line-code">        ];</span></div>
+<div class="src-line" id="519"><a class="line-no" href="#519">519</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> uniform_bytes = <span class="type">Vec</span>::<span class="fn">with_capacity</span>(<span class="number">80</span>);</span></div>
+<div class="src-line" id="520"><a class="line-no" href="#520">520</a><span class="line-code">        <span class="kw-2">for</span> &amp;v <span class="kw-2">in</span> mvp_cols.<span class="fn">iter</span>() {</span></div>
+<div class="src-line" id="521"><a class="line-no" href="#521">521</a><span class="line-code">            uniform_bytes.<span class="fn">extend_from_slice</span>(&amp;v.<span class="fn">to_le_bytes</span>());</span></div>
+<div class="src-line" id="522"><a class="line-no" href="#522">522</a><span class="line-code">        }</span></div>
+<div class="src-line" id="523"><a class="line-no" href="#523">523</a><span class="line-code">        <span class="kw">let</span> sdf_vec = [<span class="kw-2">if</span> is_sdf { <span class="number">1.0f32</span> } <span class="kw-2">else</span> { <span class="number">0.0f32</span> }, <span class="number">0.5</span>, sdf_soft, <span class="number">0.0</span>];</span></div>
+<div class="src-line" id="524"><a class="line-no" href="#524">524</a><span class="line-code">        <span class="kw-2">for</span> &amp;v <span class="kw-2">in</span> sdf_vec.<span class="fn">iter</span>() {</span></div>
+<div class="src-line" id="525"><a class="line-no" href="#525">525</a><span class="line-code">            uniform_bytes.<span class="fn">extend_from_slice</span>(&amp;v.<span class="fn">to_le_bytes</span>());</span></div>
+<div class="src-line" id="526"><a class="line-no" href="#526">526</a><span class="line-code">        }</span></div>
+<div class="src-line" id="527"><a class="line-no" href="#527">527</a><span class="line-code">        queue.<span class="fn">write_buffer</span>(&amp;<span class="kw">self</span>.uniform_buf, <span class="number">0</span>, &amp;uniform_bytes)?;</span></div>
+<div class="src-line" id="528"><a class="line-no" href="#528">528</a><span class="line-code"></span></div>
+<div class="src-line" id="529"><a class="line-no" href="#529">529</a><span class="line-code">        <span class="comment">// Grow instance buffer if needed and upload glyph instances</span></span></div>
+<div class="src-line" id="530"><a class="line-no" href="#530">530</a><span class="line-code">        <span class="kw-2">if</span> (count <span class="kw">as</span> <span class="type">usize</span>) &gt; <span class="kw">self</span>.instance_capacity {</span></div>
+<div class="src-line" id="531"><a class="line-no" href="#531">531</a><span class="line-code">            <span class="kw">let</span> new_cap = (count <span class="kw">as</span> <span class="type">usize</span>).<span class="fn">next_power_of_two</span>().<span class="fn">max</span>(<span class="number">256</span>);</span></div>
+<div class="src-line" id="532"><a class="line-no" href="#532">532</a><span class="line-code">            <span class="kw">self</span>.instance_buf = device.<span class="fn">create_buffer</span>(&amp;<span class="type">BufferDescriptor</span> {</span></div>
+<div class="src-line" id="533"><a class="line-no" href="#533">533</a><span class="line-code">                label: <span class="type">Some</span>(<span class="string">&quot;text_instances&quot;</span>),</span></div>
+<div class="src-line" id="534"><a class="line-no" href="#534">534</a><span class="line-code">                size: (new_cap <span class="kw">as</span> <span class="type">u64</span>) * <span class="constant">INSTANCE_STRIDE</span>,</span></div>
+<div class="src-line" id="535"><a class="line-no" href="#535">535</a><span class="line-code">                usage: <span class="type">BufferUsages</span>::<span class="constant">VERTEX</span> | <span class="type">BufferUsages</span>::<span class="constant">COPY_DST</span>,</span></div>
+<div class="src-line" id="536"><a class="line-no" href="#536">536</a><span class="line-code">                mapped_at_creation: <span class="constant">false</span>,</span></div>
+<div class="src-line" id="537"><a class="line-no" href="#537">537</a><span class="line-code">            })?;</span></div>
+<div class="src-line" id="538"><a class="line-no" href="#538">538</a><span class="line-code">            <span class="kw">self</span>.instance_capacity = new_cap;</span></div>
+<div class="src-line" id="539"><a class="line-no" href="#539">539</a><span class="line-code">        }</span></div>
+<div class="src-line" id="540"><a class="line-no" href="#540">540</a><span class="line-code">        <span class="kw-2">if</span> count &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="541"><a class="line-no" href="#541">541</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> raw = <span class="type">Vec</span>::<span class="fn">with_capacity</span>(instance_floats.<span class="fn">len</span>() * <span class="number">4</span>);</span></div>
+<div class="src-line" id="542"><a class="line-no" href="#542">542</a><span class="line-code">            <span class="kw-2">for</span> &amp;f <span class="kw-2">in</span> instance_floats.<span class="fn">iter</span>() {</span></div>
+<div class="src-line" id="543"><a class="line-no" href="#543">543</a><span class="line-code">                raw.<span class="fn">extend_from_slice</span>(&amp;f.<span class="fn">to_le_bytes</span>());</span></div>
+<div class="src-line" id="544"><a class="line-no" href="#544">544</a><span class="line-code">            }</span></div>
+<div class="src-line" id="545"><a class="line-no" href="#545">545</a><span class="line-code">            queue.<span class="fn">write_buffer</span>(&amp;<span class="kw">self</span>.instance_buf, <span class="number">0</span>, &amp;raw)?;</span></div>
+<div class="src-line" id="546"><a class="line-no" href="#546">546</a><span class="line-code">        }</span></div>
+<div class="src-line" id="547"><a class="line-no" href="#547">547</a><span class="line-code"></span></div>
+<div class="src-line" id="548"><a class="line-no" href="#548">548</a><span class="line-code">        <span class="kw">self</span>.glyph_count = count;</span></div>
+<div class="src-line" id="549"><a class="line-no" href="#549">549</a><span class="line-code">        <span class="type">Ok</span>(())</span></div>
+<div class="src-line" id="550"><a class="line-no" href="#550">550</a><span class="line-code">    }</span></div>
+<div class="src-line" id="551"><a class="line-no" href="#551">551</a><span class="line-code"></span></div>
+<div class="src-line" id="552"><a class="line-no" href="#552">552</a><span class="line-code">    <span class="doccomment">/// Records the single batched instanced draw call into an active [`gpu::RenderPass`].</span></span></div>
+<div class="src-line" id="553"><a class="line-no" href="#553">553</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">render</span>(&amp;<span class="kw">self</span>, pass: &amp;<span class="kw">mut</span> <span class="type">RenderPass</span>) {</span></div>
+<div class="src-line" id="554"><a class="line-no" href="#554">554</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">self</span>.glyph_count == <span class="number">0</span> {</span></div>
+<div class="src-line" id="555"><a class="line-no" href="#555">555</a><span class="line-code">            <span class="kw-2">return</span>;</span></div>
+<div class="src-line" id="556"><a class="line-no" href="#556">556</a><span class="line-code">        }</span></div>
+<div class="src-line" id="557"><a class="line-no" href="#557">557</a><span class="line-code">        pass.<span class="fn">set_pipeline</span>(&amp;<span class="kw">self</span>.pipeline);</span></div>
+<div class="src-line" id="558"><a class="line-no" href="#558">558</a><span class="line-code">        pass.<span class="fn">set_bind_group</span>(<span class="number">0</span>, &amp;<span class="kw">self</span>.bind_group);</span></div>
+<div class="src-line" id="559"><a class="line-no" href="#559">559</a><span class="line-code">        pass.<span class="fn">set_vertex_buffer</span>(<span class="number">0</span>, &amp;<span class="kw">self</span>.instance_buf, <span class="number">0</span>);</span></div>
+<div class="src-line" id="560"><a class="line-no" href="#560">560</a><span class="line-code">        pass.<span class="fn">draw</span>(<span class="number">6</span>, <span class="kw">self</span>.glyph_count, <span class="number">0</span>, <span class="number">0</span>);</span></div>
+<div class="src-line" id="561"><a class="line-no" href="#561">561</a><span class="line-code">    }</span></div>
+<div class="src-line" id="562"><a class="line-no" href="#562">562</a><span class="line-code">}</span></div>
+<div class="src-line" id="563"><a class="line-no" href="#563">563</a><span class="line-code"></span></div>
+<div class="src-line" id="564"><a class="line-no" href="#564">564</a><span class="line-code"><span class="kw">fn</span> <span class="fn">build_bind_group</span>(</span></div>
+<div class="src-line" id="565"><a class="line-no" href="#565">565</a><span class="line-code">    device: &amp;<span class="type">Device</span>,</span></div>
+<div class="src-line" id="566"><a class="line-no" href="#566">566</a><span class="line-code">    bgl: &amp;<span class="type">BindGroupLayout</span>,</span></div>
+<div class="src-line" id="567"><a class="line-no" href="#567">567</a><span class="line-code">    uniform_buf: &amp;<span class="type">Buffer</span>,</span></div>
+<div class="src-line" id="568"><a class="line-no" href="#568">568</a><span class="line-code">    atlas: &amp;<span class="type">GlyphAtlas</span>,</span></div>
+<div class="src-line" id="569"><a class="line-no" href="#569">569</a><span class="line-code">) -&gt; <span class="type">GpuResult</span>&lt;<span class="type">BindGroup</span>&gt; {</span></div>
+<div class="src-line" id="570"><a class="line-no" href="#570">570</a><span class="line-code">    device.<span class="fn">create_bind_group</span>(&amp;<span class="type">BindGroupDescriptor</span> {</span></div>
+<div class="src-line" id="571"><a class="line-no" href="#571">571</a><span class="line-code">        label: <span class="type">Some</span>(<span class="string">&quot;text_bind_group&quot;</span>),</span></div>
+<div class="src-line" id="572"><a class="line-no" href="#572">572</a><span class="line-code">        layout: bgl,</span></div>
+<div class="src-line" id="573"><a class="line-no" href="#573">573</a><span class="line-code">        entries: &amp;[</span></div>
+<div class="src-line" id="574"><a class="line-no" href="#574">574</a><span class="line-code">            <span class="type">BindGroupEntry</span> {</span></div>
+<div class="src-line" id="575"><a class="line-no" href="#575">575</a><span class="line-code">                binding: <span class="number">0</span>,</span></div>
+<div class="src-line" id="576"><a class="line-no" href="#576">576</a><span class="line-code">                resource: <span class="type">BindingResource</span>::<span class="type">Buffer</span> {</span></div>
+<div class="src-line" id="577"><a class="line-no" href="#577">577</a><span class="line-code">                    buffer: uniform_buf,</span></div>
+<div class="src-line" id="578"><a class="line-no" href="#578">578</a><span class="line-code">                    offset: <span class="number">0</span>,</span></div>
+<div class="src-line" id="579"><a class="line-no" href="#579">579</a><span class="line-code">                    size: <span class="type">None</span>,</span></div>
+<div class="src-line" id="580"><a class="line-no" href="#580">580</a><span class="line-code">                },</span></div>
+<div class="src-line" id="581"><a class="line-no" href="#581">581</a><span class="line-code">            },</span></div>
+<div class="src-line" id="582"><a class="line-no" href="#582">582</a><span class="line-code">            <span class="type">BindGroupEntry</span> {</span></div>
+<div class="src-line" id="583"><a class="line-no" href="#583">583</a><span class="line-code">                binding: <span class="number">1</span>,</span></div>
+<div class="src-line" id="584"><a class="line-no" href="#584">584</a><span class="line-code">                resource: <span class="type">BindingResource</span>::<span class="type">TextureView</span>(atlas.<span class="fn">texture_view</span>()),</span></div>
+<div class="src-line" id="585"><a class="line-no" href="#585">585</a><span class="line-code">            },</span></div>
+<div class="src-line" id="586"><a class="line-no" href="#586">586</a><span class="line-code">            <span class="type">BindGroupEntry</span> {</span></div>
+<div class="src-line" id="587"><a class="line-no" href="#587">587</a><span class="line-code">                binding: <span class="number">2</span>,</span></div>
+<div class="src-line" id="588"><a class="line-no" href="#588">588</a><span class="line-code">                resource: <span class="type">BindingResource</span>::<span class="type">Sampler</span>(atlas.<span class="fn">sampler</span>()),</span></div>
+<div class="src-line" id="589"><a class="line-no" href="#589">589</a><span class="line-code">            },</span></div>
+<div class="src-line" id="590"><a class="line-no" href="#590">590</a><span class="line-code">        ],</span></div>
+<div class="src-line" id="591"><a class="line-no" href="#591">591</a><span class="line-code">    })</span></div>
+<div class="src-line" id="592"><a class="line-no" href="#592">592</a><span class="line-code">}</span></div>
+<div class="src-line" id="593"><a class="line-no" href="#593">593</a><span class="line-code"></span></div>
+<div class="src-line" id="594"><a class="line-no" href="#594">594</a><span class="line-code"><span class="doccomment">/// Orthographic projection mapping logical screen pixels `(0..w, 0..h)` (Y-down) into NDC `(-1..1,</span></span></div>
+<div class="src-line" id="595"><a class="line-no" href="#595">595</a><span class="line-code"><span class="doccomment">/// 1..-1)`.</span></span></div>
+<div class="src-line" id="596"><a class="line-no" href="#596">596</a><span class="line-code"><span class="kw">fn</span> <span class="fn">screen_ortho_mat4</span>(width: <span class="type">f32</span>, height: <span class="type">f32</span>) -&gt; <span class="type">Mat4</span> {</span></div>
+<div class="src-line" id="597"><a class="line-no" href="#597">597</a><span class="line-code">    <span class="type">Mat4</span>::<span class="fn">from_cols</span>(</span></div>
+<div class="src-line" id="598"><a class="line-no" href="#598">598</a><span class="line-code">        <span class="type">Vec4</span>::<span class="fn">new</span>(<span class="number">2.0</span> / width, <span class="number">0.0</span>, <span class="number">0.0</span>, <span class="number">0.0</span>),</span></div>
+<div class="src-line" id="599"><a class="line-no" href="#599">599</a><span class="line-code">        <span class="type">Vec4</span>::<span class="fn">new</span>(<span class="number">0.0</span>, -<span class="number">2.0</span> / height, <span class="number">0.0</span>, <span class="number">0.0</span>),</span></div>
+<div class="src-line" id="600"><a class="line-no" href="#600">600</a><span class="line-code">        <span class="type">Vec4</span>::<span class="fn">new</span>(<span class="number">0.0</span>, <span class="number">0.0</span>, <span class="number">1.0</span>, <span class="number">0.0</span>),</span></div>
+<div class="src-line" id="601"><a class="line-no" href="#601">601</a><span class="line-code">        <span class="type">Vec4</span>::<span class="fn">new</span>(-<span class="number">1.0</span>, <span class="number">1.0</span>, <span class="number">0.0</span>, <span class="number">1.0</span>),</span></div>
+<div class="src-line" id="602"><a class="line-no" href="#602">602</a><span class="line-code">    )</span></div>
+<div class="src-line" id="603"><a class="line-no" href="#603">603</a><span class="line-code">}</span></div>
+</div>
+</section>
+</main>
+<script data-fero-registry-crate="text" data-fero-registry-vers="0.2.3" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>

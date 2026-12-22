@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crypto::der - Fero</title>
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head><body>
+<nav class="sidebar"><h2 class="crate"><a href="../../crypto/index.html">crypto</a></h2>
+<div class="theme-row"><label>Theme: <select id="theme-select"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<h3 class="location">Module der</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#functions">Functions</a></li>
+<li><a href="#constants">Constants</a></li>
+</ul>
+<h3><a href="../../crypto/index.html">In crypto</a></h3>
+</nav>
+<main>
+<form class="search" onsubmit="return false"><input id="search" type="search" placeholder="Search (press S or /)" autocomplete="off" spellcheck="false"></form>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title">Module <a href="../../crypto/index.html">crypto</a>::<span class="mod">der</span> <span class="cfg-badge">der</span></h1><a class="src" href="../../src/crypto/der.fr.html#1">source</a></div>
+<div class="docblock"><p>Reading DER (X.690), for <a href="../../crypto/x509/index.html"><code>crate::x509</code></a> and TLS.</p>
+<p>A <a href="../../crypto/der/struct.Reader.html"><code>Reader</code></a> is a cursor over the bytes
+whose reads take one element off the front. Every read returns <code>None</code>
+on anything that is not strict DER (long forms where short ones fit,
+leading zeros in lengths and integers, indefinite lengths, tags of more
+than one byte) or not of the tag asked for.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> crypto::der::{<span class="kw">self</span>, <span class="type">Reader</span>};
+
+<span class="comment">// SEQUENCE { INTEGER 5, BOOLEAN true, OCTET STRING &quot;hi&quot; }</span>
+<span class="kw">let</span> bytes = <span class="string">b&quot;</span><span class="escape">\x30\x0a\x02\x01\x05\x01\x01\xff\x04\x02</span><span class="string">hi&quot;</span>;
+<span class="kw">let</span> <span class="kw">mut</span> r = <span class="type">Reader</span>::<span class="fn">new</span>(bytes);
+<span class="kw">let</span> <span class="kw">mut</span> seq = r.<span class="fn">read_nested</span>(der::<span class="constant">SEQUENCE</span>).<span class="fn">unwrap</span>();
+<span class="macro">assert!</span>(r.<span class="fn">is_empty</span>());
+<span class="macro">assert_eq!</span>(seq.<span class="fn">read_i64</span>(), <span class="type">Some</span>(<span class="number">5</span>));
+<span class="macro">assert_eq!</span>(seq.<span class="fn">read_bool</span>(), <span class="type">Some</span>(<span class="constant">true</span>));
+<span class="macro">assert_eq!</span>(seq.<span class="fn">read</span>(der::<span class="constant">OCTET_STRING</span>), <span class="type">Some</span>(<span class="string">b&quot;hi&quot;</span>));
+<span class="macro">assert!</span>(seq.<span class="fn">is_empty</span>());</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<dl class="items">
+<dt><a class="struct" href="struct.Reader.html">Reader</a></dt><dd>A cursor over DER bytes: each read takes one element off the front.</dd>
+</dl>
+<h2 id="functions" class="section">Functions</h2>
+<dl class="items">
+<dt><a class="fn" href="fn.context.html">context</a></dt><dd>The tag of context-specific element n, constructed (<code>[n] EXPLICIT</code>,
+or <code>IMPLICIT</code> of a constructed type).</dd>
+<dt><a class="fn" href="fn.context_primitive.html">context_primitive</a></dt><dd>The tag of primitive context-specific element n (<code>[n] IMPLICIT</code> of a
+primitive type).</dd>
+<dt><a class="fn" href="fn.oid.html">oid</a></dt><dd>An OID's DER contents from its dotted form (&quot;1.2.840.113549.1.1.11&quot;),
+to compare with <code>read_oid</code>'s.</dd>
+<dt><a class="fn" href="fn.oid_string.html">oid_string</a></dt><dd>An OID's dotted form, for messages.</dd>
+</dl>
+<h2 id="constants" class="section">Constants</h2>
+<dl class="items">
+<dt><a class="constant" href="constant.BIT_STRING.html">BIT_STRING</a></dt><dd>The tag of a BIT STRING.</dd>
+<dt><a class="constant" href="constant.BMP_STRING.html">BMP_STRING</a></dt><dd>The tag of a BMPString.</dd>
+<dt><a class="constant" href="constant.BOOLEAN.html">BOOLEAN</a></dt><dd>The tag of a BOOLEAN.</dd>
+<dt><a class="constant" href="constant.GENERALIZED_TIME.html">GENERALIZED_TIME</a></dt><dd>The tag of a GeneralizedTime.</dd>
+<dt><a class="constant" href="constant.IA5_STRING.html">IA5_STRING</a></dt><dd>The tag of a IA5String.</dd>
+<dt><a class="constant" href="constant.INTEGER.html">INTEGER</a></dt><dd>The tag of a INTEGER.</dd>
+<dt><a class="constant" href="constant.NULL.html">NULL</a></dt><dd>The tag of a NULL.</dd>
+<dt><a class="constant" href="constant.OCTET_STRING.html">OCTET_STRING</a></dt><dd>The tag of a OCTET STRING.</dd>
+<dt><a class="constant" href="constant.OID.html">OID</a></dt><dd>The tag of a OBJECT IDENTIFIER.</dd>
+<dt><a class="constant" href="constant.PRINTABLE_STRING.html">PRINTABLE_STRING</a></dt><dd>The tag of a PrintableString.</dd>
+<dt><a class="constant" href="constant.SEQUENCE.html">SEQUENCE</a></dt><dd>The tag of a SEQUENCE (and SEQUENCE OF), constructed.</dd>
+<dt><a class="constant" href="constant.SET.html">SET</a></dt><dd>The tag of a SET (and SET OF), constructed.</dd>
+<dt><a class="constant" href="constant.T61_STRING.html">T61_STRING</a></dt><dd>The tag of a T61String (TeletexString).</dd>
+<dt><a class="constant" href="constant.UNIVERSAL_STRING.html">UNIVERSAL_STRING</a></dt><dd>The tag of a UniversalString.</dd>
+<dt><a class="constant" href="constant.UTC_TIME.html">UTC_TIME</a></dt><dd>The tag of a UTCTime.</dd>
+<dt><a class="constant" href="constant.UTF8_STRING.html">UTF8_STRING</a></dt><dd>The tag of a UTF8String.</dd>
+</dl>
+</section>
+</main>
+<script data-fero-registry-crate="crypto" data-fero-registry-vers="0.1.7" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body></html>
