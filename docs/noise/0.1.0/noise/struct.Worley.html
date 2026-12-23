@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worley in noise - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../noise/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">noise</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../noise/index.html">noise</a></h2>
+<h3><a href="#implementations">Methods</a></h3>
+<ul class="block"><li><a href="#method.distance_metric" title="distance_metric">distance_metric</a></li><li><a href="#method.evaluate2" title="evaluate2">evaluate2</a></li><li><a href="#method.evaluate2_tileable" title="evaluate2_tileable">evaluate2_tileable</a></li><li><a href="#method.evaluate3" title="evaluate3">evaluate3</a></li><li><a href="#method.evaluate3_tileable" title="evaluate3_tileable">evaluate3_tileable</a></li><li><a href="#method.jitter" title="jitter">jitter</a></li><li><a href="#method.new" title="new">new</a></li><li><a href="#method.return_type" title="return_type">return_type</a></li><li><a href="#method.with_distance_metric" title="with_distance_metric">with_distance_metric</a></li><li><a href="#method.with_jitter" title="with_jitter">with_jitter</a></li><li><a href="#method.with_return_type" title="with_return_type">with_return_type</a></li></ul>
+<h3><a href="#trait-implementations">Trait Implementations</a></h3>
+<ul class="block"><li><a href="#impl-Clone-for-Worley" title="Clone">Clone</a></li><li><a href="#impl-Copy-for-Worley" title="Copy">Copy</a></li><li><a href="#impl-Debug-for-Worley" title="Debug">Debug</a></li><li><a href="#impl-Default-for-Worley" title="Default">Default</a></li><li><a href="#impl-Noise2-for-Worley" title="Noise2">Noise2</a></li><li><a href="#impl-Noise3-for-Worley" title="Noise3">Noise3</a></li><li><a href="#impl-PartialEq-for-Worley" title="PartialEq">PartialEq</a></li><li><a href="#impl-Seedable-for-Worley" title="Seedable">Seedable</a></li><li><a href="#impl-TileableNoise2-for-Worley" title="TileableNoise2">TileableNoise2</a></li><li><a href="#impl-TileableNoise3-for-Worley" title="TileableNoise3">TileableNoise3</a></li></ul>
+<h3><a href="../noise/index.html">In noise</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Struct </span><a href="../noise/index.html">noise</a>::<span class="struct">Worley</span></h1><a class="src" href="../src/noise/worley.fr.html#91">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">struct</span> <span class="struct">Worley</span> {
+    <span class="comment">/* private fields */</span>
+}</code></pre>
+<div class="docblock"><p>2D and 3D Worley (cellular / Voronoi) noise generator.</p>
+<p>Places one jittered feature point inside each unit grid cell and evaluates the
+distances to the nearest (<code>F1</code>) and second-nearest (<code>F2</code>) feature points in the
+surrounding 3x3 (2D) or 3x3x3 (3D) neighborhood.</p>
+<p>The <a href="../noise/trait.Noise2.html"><code>Noise2</code></a>, <a href="../noise/trait.Noise3.html"><code>Noise3</code></a>, <a href="../noise/trait.TileableNoise2.html"><code>TileableNoise2</code></a>, and <a href="../noise/trait.TileableNoise3.html"><code>TileableNoise3</code></a> trait methods
+return normalized values in <code>[-1.0, 1.0]</code> so <code>Worley</code> composes directly with <a href="../noise/struct.Fbm.html"><code>crate::Fbm</code></a>.
+For unnormalized distances, call <a href="../noise/struct.Worley.html#method.evaluate2"><code>Worley::evaluate2</code></a>, <a href="../noise/struct.Worley.html#method.evaluate3"><code>Worley::evaluate3</code></a>,
+<a href="../noise/struct.Worley.html#method.evaluate2_tileable"><code>Worley::evaluate2_tileable</code></a>, or <a href="../noise/struct.Worley.html#method.evaluate3_tileable"><code>Worley::evaluate3_tileable</code></a>.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> noise::{<span class="type">DistanceMetric</span>, <span class="type">Noise2</span>, <span class="type">ReturnType</span>, <span class="type">TileableNoise2</span>, <span class="type">Worley</span>};
+
+<span class="kw">let</span> cracks = <span class="type">Worley</span>::<span class="fn">new</span>(<span class="number">7</span>)
+    .<span class="fn">with_distance_metric</span>(<span class="type">DistanceMetric</span>::<span class="type">Euclidean</span>)
+    .<span class="fn">with_return_type</span>(<span class="type">ReturnType</span>::<span class="type">Distance2Sub</span>);
+
+<span class="kw">let</span> a = cracks.<span class="fn">sample2_tileable</span>(<span class="number">0.25</span>, <span class="number">1.75</span>, <span class="number">4.0</span>, <span class="number">4.0</span>);
+<span class="kw">let</span> b = cracks.<span class="fn">sample2_tileable</span>(<span class="number">4.25</span>, <span class="number">5.75</span>, <span class="number">4.0</span>, <span class="number">4.0</span>);
+<span class="macro">assert!</span>((a - b).<span class="fn">abs</span>() &lt; <span class="number">1e-12</span>);
+<span class="macro">assert!</span>(a &gt;= -<span class="number">1.0</span> &amp;&amp; a &lt;= <span class="number">1.0</span>);</code></pre>
+</div>
+<h2 id="implementations" class="section">Implementations</h2>
+<details class="impl" open><summary><a class="src" href="../src/noise/worley.fr.html#98">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../noise/struct.Worley.html" title="struct noise::noise::worley::Worley">Worley</a></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section id="method.new" class="method"><a href="#method.new" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">const</span> <span class="kw">fn</span> <a class="fn" href="#method.new">new</a>(seed: <span class="primitive">u32</span>) -&gt; <a class="struct" href="../noise/struct.Worley.html" title="struct noise::noise::worley::Worley">Worley</a></h4><a class="src" href="../src/noise/worley.fr.html#102">source</a></section>
+<div class="docblock"><p>Creates a new Worley noise generator with default settings
+(<code>jitter = 1.0</code>, <a href="../noise/enum.DistanceMetric.html#variant.Euclidean"><code>DistanceMetric::Euclidean</code></a>, <a href="../noise/enum.ReturnType.html#variant.Distance"><code>ReturnType::Distance</code></a>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.with_jitter" class="method"><a href="#method.with_jitter" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.with_jitter">with_jitter</a>(<span class="kw">mut</span> <span class="kw">self</span>, jitter: <span class="primitive">f64</span>) -&gt; <a class="struct" href="../noise/struct.Worley.html" title="struct noise::noise::worley::Worley">Worley</a></h4><a class="src" href="../src/noise/worley.fr.html#116">source</a></section>
+<div class="docblock"><p>Sets the feature-point jitter amount, clamped to <code>[0.0, 1.0]</code>.</p>
+<p>A jitter of <code>0.0</code> places every feature point at the exact center of its cell;
+<code>1.0</code> allows feature points anywhere inside their cell.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.with_distance_metric" class="method"><a href="#method.with_distance_metric" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">const</span> <span class="kw">fn</span> <a class="fn" href="#method.with_distance_metric">with_distance_metric</a>(<span class="kw">mut</span> <span class="kw">self</span>, metric: <a class="enum" href="../noise/enum.DistanceMetric.html" title="enum noise::noise::worley::DistanceMetric">DistanceMetric</a>) -&gt; <a class="struct" href="../noise/struct.Worley.html" title="struct noise::noise::worley::Worley">Worley</a></h4><a class="src" href="../src/noise/worley.fr.html#123">source</a></section>
+<div class="docblock"><p>Sets the distance metric used to measure feature-point distances.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.with_return_type" class="method"><a href="#method.with_return_type" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">const</span> <span class="kw">fn</span> <a class="fn" href="#method.with_return_type">with_return_type</a>(<span class="kw">mut</span> <span class="kw">self</span>, return_type: <a class="enum" href="../noise/enum.ReturnType.html" title="enum noise::noise::worley::ReturnType">ReturnType</a>) -&gt; <a class="struct" href="../noise/struct.Worley.html" title="struct noise::noise::worley::Worley">Worley</a></h4><a class="src" href="../src/noise/worley.fr.html#130">source</a></section>
+<div class="docblock"><p>Sets the output value mode returned by <a href="../noise/trait.Noise2.html"><code>Noise2</code></a> / <a href="../noise/trait.Noise3.html"><code>Noise3</code></a> trait methods.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.jitter" class="method"><a href="#method.jitter" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">const</span> <span class="kw">fn</span> <a class="fn" href="#method.jitter">jitter</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">f64</span></h4><a class="src" href="../src/noise/worley.fr.html#137">source</a></section>
+<div class="docblock"><p>Returns the configured jitter amount in <code>[0.0, 1.0]</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.distance_metric" class="method"><a href="#method.distance_metric" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">const</span> <span class="kw">fn</span> <a class="fn" href="#method.distance_metric">distance_metric</a>(&amp;<span class="kw">self</span>) -&gt; <a class="enum" href="../noise/enum.DistanceMetric.html" title="enum noise::noise::worley::DistanceMetric">DistanceMetric</a></h4><a class="src" href="../src/noise/worley.fr.html#143">source</a></section>
+<div class="docblock"><p>Returns the configured <a href="../noise/enum.DistanceMetric.html"><code>DistanceMetric</code></a>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.return_type" class="method"><a href="#method.return_type" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">const</span> <span class="kw">fn</span> <a class="fn" href="#method.return_type">return_type</a>(&amp;<span class="kw">self</span>) -&gt; <a class="enum" href="../noise/enum.ReturnType.html" title="enum noise::noise::worley::ReturnType">ReturnType</a></h4><a class="src" href="../src/noise/worley.fr.html#149">source</a></section>
+<div class="docblock"><p>Returns the configured <a href="../noise/enum.ReturnType.html"><code>ReturnType</code></a>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.evaluate2" class="method"><a href="#method.evaluate2" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.evaluate2">evaluate2</a>(&amp;<span class="kw">self</span>, x: <span class="primitive">f64</span>, y: <span class="primitive">f64</span>) -&gt; <a class="struct" href="../noise/struct.WorleySample.html" title="struct noise::noise::worley::WorleySample">WorleySample</a></h4><a class="src" href="../src/noise/worley.fr.html#154">source</a></section>
+<div class="docblock"><p>Evaluates raw 2D Worley features (<code>f1</code>, <code>f2</code>, and <code>cell_value</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.evaluate3" class="method"><a href="#method.evaluate3" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.evaluate3">evaluate3</a>(&amp;<span class="kw">self</span>, x: <span class="primitive">f64</span>, y: <span class="primitive">f64</span>, z: <span class="primitive">f64</span>) -&gt; <a class="struct" href="../noise/struct.WorleySample.html" title="struct noise::noise::worley::WorleySample">WorleySample</a></h4><a class="src" href="../src/noise/worley.fr.html#187">source</a></section>
+<div class="docblock"><p>Evaluates raw 3D Worley features (<code>f1</code>, <code>f2</code>, and <code>cell_value</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.evaluate2_tileable" class="method"><a href="#method.evaluate2_tileable" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.evaluate2_tileable">evaluate2_tileable</a>(&amp;<span class="kw">self</span>, x: <span class="primitive">f64</span>, y: <span class="primitive">f64</span>, period_x: <span class="primitive">f64</span>, period_y: <span class="primitive">f64</span>) -&gt; <a class="struct" href="../noise/struct.WorleySample.html" title="struct noise::noise::worley::WorleySample">WorleySample</a></h4><a class="src" href="../src/noise/worley.fr.html#226">source</a></section>
+<div class="docblock"><p>Evaluates raw 2D Worley features with seamless periodic cell wrapping.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.evaluate3_tileable" class="method"><a href="#method.evaluate3_tileable" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.evaluate3_tileable">evaluate3_tileable</a>(
+    &amp;<span class="kw">self</span>,
+    x: <span class="primitive">f64</span>,
+    y: <span class="primitive">f64</span>,
+    z: <span class="primitive">f64</span>,
+    period_x: <span class="primitive">f64</span>,
+    period_y: <span class="primitive">f64</span>,
+    period_z: <span class="primitive">f64</span>,
+) -&gt; <a class="struct" href="../noise/struct.WorleySample.html" title="struct noise::noise::worley::WorleySample">WorleySample</a></h4><a class="src" href="../src/noise/worley.fr.html#266">source</a></section>
+<div class="docblock"><p>Evaluates raw 3D Worley features with seamless periodic cell wrapping.</p>
+</div>
+</div>
+</div></details>
+<h2 id="trait-implementations" class="section">Trait Implementations</h2>
+<details id="impl-Clone-for-Worley" class="impl"><summary><a class="src" href="../src/noise/worley.fr.html#91">source</a><a href="#impl-Clone-for-Worley" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../../std/std/clone/trait.Clone.html" title="trait std::std::clone::Clone">Clone</a> <span class="kw">for</span> <a class="struct" href="../noise/struct.Worley.html" title="struct noise::noise::worley::Worley">Worley</a></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../std/std/clone/trait.Clone.html#tymethod.clone">clone</a>(&amp;<span class="kw">self</span>) -&gt; <span class="kw">Self</span></h4><a class="src" href="../src/noise/worley.fr.html#91">source</a></section>
+<div class="docblock">Returns a copy of the value.</div>
+</div>
+</div></details>
+<details id="impl-Copy-for-Worley" class="impl"><summary><a class="src" href="../src/noise/worley.fr.html#91">source</a><a href="#impl-Copy-for-Worley" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../../std/std/marker/trait.Copy.html" title="trait std::std::marker::Copy">Copy</a> <span class="kw">for</span> <a class="struct" href="../noise/struct.Worley.html" title="struct noise::noise::worley::Worley">Worley</a></h3></summary>
+<div class="impl-items">
+</div></details>
+<details id="impl-Debug-for-Worley" class="impl"><summary><a class="src" href="../src/noise/worley.fr.html#91">source</a><a href="#impl-Debug-for-Worley" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../../std/std/fmt/trait.Debug.html" title="trait std::std::fmt::Debug">Debug</a> <span class="kw">for</span> <a class="struct" href="../noise/struct.Worley.html" title="struct noise::noise::worley::Worley">Worley</a></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../std/std/fmt/trait.Debug.html#tymethod.fmt">fmt</a>(&amp;<span class="kw">self</span>, f: &amp;mut <a class="struct" href="../../../std/std/fmt/struct.Formatter.html" title="struct std::std::fmt::Formatter">Formatter</a>) -&gt; <a class="type" href="../../../std/std/fmt/type.Result.html" title="type std::std::fmt::Result">Result</a></h4><a class="src" href="../src/noise/worley.fr.html#91">source</a></section>
+</div>
+</div></details>
+<details id="impl-Default-for-Worley" class="impl"><summary><a class="src" href="../src/noise/worley.fr.html#386">source</a><a href="#impl-Default-for-Worley" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../../std/std/default/trait.Default.html" title="trait std::std::default::Default">Default</a> <span class="kw">for</span> <a class="struct" href="../noise/struct.Worley.html" title="struct noise::noise::worley::Worley">Worley</a></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../std/std/default/trait.Default.html#tymethod.default">default</a>() -&gt; <a class="struct" href="../noise/struct.Worley.html" title="struct noise::noise::worley::Worley">Worley</a></h4><a class="src" href="../src/noise/worley.fr.html#388">source</a></section>
+</div>
+</div></details>
+<details id="impl-Noise2-for-Worley" class="impl"><summary><a class="src" href="../src/noise/worley.fr.html#406">source</a><a href="#impl-Noise2-for-Worley" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../noise/trait.Noise2.html" title="trait noise::noise::Noise2">Noise2</a> <span class="kw">for</span> <a class="struct" href="../noise/struct.Worley.html" title="struct noise::noise::worley::Worley">Worley</a></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../noise/trait.Noise2.html#tymethod.sample2">sample2</a>(&amp;<span class="kw">self</span>, x: <span class="primitive">f64</span>, y: <span class="primitive">f64</span>) -&gt; <span class="primitive">f64</span></h4><a class="src" href="../src/noise/worley.fr.html#408">source</a></section>
+<div class="docblock">Evaluates 2D noise at <code>(x, y)</code> in <code>[-1.0, 1.0]</code>.</div>
+</div>
+</div></details>
+<details id="impl-Noise3-for-Worley" class="impl"><summary><a class="src" href="../src/noise/worley.fr.html#413">source</a><a href="#impl-Noise3-for-Worley" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../noise/trait.Noise3.html" title="trait noise::noise::Noise3">Noise3</a> <span class="kw">for</span> <a class="struct" href="../noise/struct.Worley.html" title="struct noise::noise::worley::Worley">Worley</a></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../noise/trait.Noise3.html#tymethod.sample3">sample3</a>(&amp;<span class="kw">self</span>, x: <span class="primitive">f64</span>, y: <span class="primitive">f64</span>, z: <span class="primitive">f64</span>) -&gt; <span class="primitive">f64</span></h4><a class="src" href="../src/noise/worley.fr.html#415">source</a></section>
+<div class="docblock">Evaluates 3D noise at <code>(x, y, z)</code> in <code>[-1.0, 1.0]</code>.</div>
+</div>
+</div></details>
+<details id="impl-PartialEq-for-Worley" class="impl"><summary><a class="src" href="../src/noise/worley.fr.html#91">source</a><a href="#impl-PartialEq-for-Worley" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../../std/std/cmp/trait.PartialEq.html" title="trait std::std::cmp::PartialEq">PartialEq</a> <span class="kw">for</span> <a class="struct" href="../noise/struct.Worley.html" title="struct noise::noise::worley::Worley">Worley</a></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../std/std/cmp/trait.PartialEq.html#tymethod.eq">eq</a>(&amp;<span class="kw">self</span>, other: &amp;<span class="kw">Self</span>) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../src/noise/worley.fr.html#91">source</a></section>
+</div>
+</div></details>
+<details id="impl-Seedable-for-Worley" class="impl"><summary><a class="src" href="../src/noise/worley.fr.html#393">source</a><a href="#impl-Seedable-for-Worley" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../noise/trait.Seedable.html" title="trait noise::noise::Seedable">Seedable</a> <span class="kw">for</span> <a class="struct" href="../noise/struct.Worley.html" title="struct noise::noise::worley::Worley">Worley</a></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../noise/trait.Seedable.html#tymethod.seed">seed</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u32</span></h4><a class="src" href="../src/noise/worley.fr.html#395">source</a></section>
+<div class="docblock">Returns the current seed.</div>
+</div>
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../noise/trait.Seedable.html#tymethod.with_seed">with_seed</a>(<span class="kw">mut</span> <span class="kw">self</span>, seed: <span class="primitive">u32</span>) -&gt; <a class="struct" href="../noise/struct.Worley.html" title="struct noise::noise::worley::Worley">Worley</a></h4><a class="src" href="../src/noise/worley.fr.html#400">source</a></section>
+<div class="docblock">Returns a copy of this generator configured with <code>seed</code>.</div>
+</div>
+</div></details>
+<details id="impl-TileableNoise2-for-Worley" class="impl"><summary><a class="src" href="../src/noise/worley.fr.html#420">source</a><a href="#impl-TileableNoise2-for-Worley" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../noise/trait.TileableNoise2.html" title="trait noise::noise::TileableNoise2">TileableNoise2</a> <span class="kw">for</span> <a class="struct" href="../noise/struct.Worley.html" title="struct noise::noise::worley::Worley">Worley</a></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../noise/trait.TileableNoise2.html#tymethod.sample2_tileable">sample2_tileable</a>(&amp;<span class="kw">self</span>, x: <span class="primitive">f64</span>, y: <span class="primitive">f64</span>, period_x: <span class="primitive">f64</span>, period_y: <span class="primitive">f64</span>) -&gt; <span class="primitive">f64</span></h4><a class="src" href="../src/noise/worley.fr.html#422">source</a></section>
+<div class="docblock">Evaluates seamlessly tileable 2D noise at <code>(x, y)</code> repeating every <code>(period_x, period_y)</code>.</div>
+</div>
+</div></details>
+<details id="impl-TileableNoise3-for-Worley" class="impl"><summary><a class="src" href="../src/noise/worley.fr.html#427">source</a><a href="#impl-TileableNoise3-for-Worley" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../noise/trait.TileableNoise3.html" title="trait noise::noise::TileableNoise3">TileableNoise3</a> <span class="kw">for</span> <a class="struct" href="../noise/struct.Worley.html" title="struct noise::noise::worley::Worley">Worley</a></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../noise/trait.TileableNoise3.html#tymethod.sample3_tileable">sample3_tileable</a>(
+    &amp;<span class="kw">self</span>,
+    x: <span class="primitive">f64</span>,
+    y: <span class="primitive">f64</span>,
+    z: <span class="primitive">f64</span>,
+    period_x: <span class="primitive">f64</span>,
+    period_y: <span class="primitive">f64</span>,
+    period_z: <span class="primitive">f64</span>,
+) -&gt; <span class="primitive">f64</span></h4><a class="src" href="../src/noise/worley.fr.html#429">source</a></section>
+<div class="docblock">Evaluates seamlessly tileable 3D noise at <code>(x, y, z)</code> repeating every
+<code>(period_x, period_y, period_z)</code>.</div>
+</div>
+</div></details>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="noise" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

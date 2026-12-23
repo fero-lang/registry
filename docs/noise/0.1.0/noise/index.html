@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>noise - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../noise/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">noise</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../noise/index.html">noise</a></h2>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#traits">Traits</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">noise</span></h1><a class="src" href="../src/noise/lib.fr.html#1">source</a></div>
+<div class="docblock"><p>Pure-Fero procedural noise library: 2D/3D Simplex, Perlin, Worley (cellular),
+FBM fractal layering, and seamless tileable modes.</p>
+<p>All noise generators are zero-dependency, deterministic from a <code>u32</code> seed,
+100% safe Fero (<code>0</code> <code>unsafe</code>), and produce normalized outputs in <code>[-1.0, 1.0]</code>.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> noise::{<span class="type">Fbm</span>, <span class="type">Noise2</span>, <span class="type">Perlin</span>, <span class="type">Simplex</span>, <span class="type">Tileable2</span>, <span class="type">TileableNoise2</span>, <span class="type">Worley</span>};
+
+<span class="kw">let</span> perlin = <span class="type">Perlin</span>::<span class="fn">new</span>(<span class="number">42</span>);
+<span class="kw">let</span> simplex = <span class="type">Simplex</span>::<span class="fn">new</span>(<span class="number">42</span>);
+<span class="kw">let</span> worley = <span class="type">Worley</span>::<span class="fn">new</span>(<span class="number">42</span>);
+
+<span class="kw">let</span> fbm = <span class="type">Fbm</span>::<span class="fn">new</span>(simplex).<span class="fn">with_octaves</span>(<span class="number">5</span>).<span class="fn">with_persistence</span>(<span class="number">0.5</span>);
+<span class="kw">let</span> v = fbm.<span class="fn">sample2</span>(<span class="number">1.5</span>, -<span class="number">2.25</span>);
+<span class="macro">assert!</span>(v &gt;= -<span class="number">1.0</span> &amp;&amp; v &lt;= <span class="number">1.0</span>);
+
+<span class="comment">// Seamless tileable sampling</span>
+<span class="kw">let</span> a = fbm.<span class="fn">sample2_tileable</span>(<span class="number">0.3</span>, <span class="number">1.1</span>, <span class="number">4.0</span>, <span class="number">4.0</span>);
+<span class="kw">let</span> b = fbm.<span class="fn">sample2_tileable</span>(<span class="number">4.3</span>, <span class="number">5.1</span>, <span class="number">4.0</span>, <span class="number">4.0</span>);
+<span class="macro">assert!</span>((a - b).<span class="fn">abs</span>() &lt; <span class="number">1e-12</span>);
+
+<span class="comment">// Or wrap any tileable generator as a standard Noise2</span>
+<span class="kw">let</span> tiled_perlin = <span class="type">Tileable2</span>::<span class="fn">new</span>(perlin, <span class="number">8.0</span>, <span class="number">8.0</span>);
+<span class="macro">assert!</span>((tiled_perlin.<span class="fn">sample2</span>(<span class="number">1.0</span>, <span class="number">2.0</span>) - tiled_perlin.<span class="fn">sample2</span>(<span class="number">9.0</span>, <span class="number">10.0</span>)).<span class="fn">abs</span>() &lt; <span class="number">1e-12</span>);
+<span class="macro">assert!</span>(worley.<span class="fn">sample2</span>(<span class="number">0.5</span>, <span class="number">0.5</span>) &gt;= -<span class="number">1.0</span>);</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Fbm.html">Fbm</a></dt><dd>Multi-octave Fractal Brownian Motion (FBM) combinator over any base noise source <code>N</code>.</dd>
+<dt><a class="struct" href="struct.Perlin.html">Perlin</a></dt><dd>Improved 2D and 3D Perlin gradient noise generator.</dd>
+<dt><a class="struct" href="struct.Simplex.html">Simplex</a></dt><dd>2D, 3D, and 4D Simplex gradient noise generator.</dd>
+<dt><a class="struct" href="struct.Tileable2.html">Tileable2</a></dt><dd>Wraps any <a href="../noise/trait.TileableNoise2.html"><code>TileableNoise2</code></a> generator with fixed tile periods <code>(period_x, period_y)</code>
+so it can be used anywhere a standard <a href="../noise/trait.Noise2.html"><code>Noise2</code></a> is expected.</dd>
+<dt><a class="struct" href="struct.Tileable3.html">Tileable3</a></dt><dd>Wraps any <a href="../noise/trait.TileableNoise3.html"><code>TileableNoise3</code></a> generator with fixed tile periods <code>(period_x, period_y, period_z)</code>
+so it can be used anywhere a standard <a href="../noise/trait.Noise3.html"><code>Noise3</code></a> is expected.</dd>
+<dt><a class="struct" href="struct.Worley.html">Worley</a></dt><dd>2D and 3D Worley (cellular / Voronoi) noise generator.</dd>
+<dt><a class="struct" href="struct.WorleySample.html">WorleySample</a></dt><dd>Raw result of evaluating a <a href="../noise/struct.Worley.html"><code>Worley</code></a> noise sample.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.DistanceMetric.html">DistanceMetric</a></dt><dd>Distance metric used by <a href="../noise/struct.Worley.html"><code>Worley</code></a> cellular noise.</dd>
+<dt><a class="enum" href="enum.FractalMode.html">FractalMode</a></dt><dd>Octave combination mode for <a href="../noise/struct.Fbm.html"><code>Fbm</code></a>.</dd>
+<dt><a class="enum" href="enum.ReturnType.html">ReturnType</a></dt><dd>Output value mode for <a href="../noise/struct.Worley.html"><code>Worley</code></a> cellular noise.</dd>
+</dl>
+</div>
+<h2 id="traits" class="section">Traits</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="trait" href="trait.Noise2.html">Noise2</a></dt><dd>2-dimensional procedural noise generator returning values in <code>[-1.0, 1.0]</code>.</dd>
+<dt><a class="trait" href="trait.Noise3.html">Noise3</a></dt><dd>3-dimensional procedural noise generator returning values in <code>[-1.0, 1.0]</code>.</dd>
+<dt><a class="trait" href="trait.Seedable.html">Seedable</a></dt><dd>Trait implemented by deterministic noise generators seeded by a <code>u32</code>.</dd>
+<dt><a class="trait" href="trait.TileableNoise2.html">TileableNoise2</a></dt><dd>2-dimensional procedural noise generator supporting seamless periodic tiling.</dd>
+<dt><a class="trait" href="trait.TileableNoise3.html">TileableNoise3</a></dt><dd>3-dimensional procedural noise generator supporting seamless periodic tiling.</dd>
+</dl>
+</div>
+<h2 id="functions" class="section">Functions</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="fn" href="fn.blend_tileable2.html">blend_tileable2</a></dt><dd>Evaluates any 2D noise source seamlessly with period <code>(period_x, period_y)</code> using a
+<code>C2</code>-continuous variance-preserving cosine-quintic cross-fade (<code>w0^2 + w1^2 = 1</code>).</dd>
+<dt><a class="fn" href="fn.blend_tileable3.html">blend_tileable3</a></dt><dd>Evaluates any 3D noise source seamlessly with period <code>(period_x, period_y, period_z)</code> using a
+<code>C2</code>-continuous variance-preserving cosine-quintic cross-fade (<code>w0^2 + w1^2 = 1</code>).</dd>
+<dt><a class="fn" href="fn.grid2.html">grid2</a></dt><dd>Samples a <code>width * height</code> row-major 2D grid using <code>noise</code>.</dd>
+<dt><a class="fn" href="fn.grid2_tileable.html">grid2_tileable</a></dt><dd>Samples a seamlessly tileable <code>width * height</code> row-major 2D grid using <code>noise</code>.</dd>
+<dt><a class="fn" href="fn.grid3.html">grid3</a></dt><dd>Samples a <code>width * height * depth</code> 3D volume (<code>z * height * width + y * width + x</code>).</dd>
+<dt><a class="fn" href="fn.grid3_tileable.html">grid3_tileable</a></dt><dd>Samples a seamlessly tileable <code>width * height * depth</code> 3D volume.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="noise" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>
