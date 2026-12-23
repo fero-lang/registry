@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>atlas - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../atlas/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">atlas</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../atlas/index.html">atlas</a></h2>
+<ul class="block">
+<li><a href="#binaries">Binaries</a></li>
+<li><a href="#features">Features</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">atlas</span></h1><a class="src" href="../src/atlas/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="atlas"><a class="anchor" href="#atlas">§</a>atlas</h2>
+<p>Zero-dependency 2D texture atlas packing for Fero games, UI frameworks, and font renderers, with optional <code>gpu</code> and <code>serde</code> features.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Zero-dependency CPU core</strong>: works in offline asset pipelines, software renderers, games, and WebAssembly without pulling in GPU or image codec dependencies.</li>
+<li><strong>Dynamic online allocators</strong>:
+<ul>
+<li><code>ShelfAllocator</code>: fast row-based allocator with individual <code>deallocate</code>, adjacent free-span coalescing, trailing shelf reclamation, and non-destructive <code>grow</code>.</li>
+<li><code>GuillotineAllocator</code>: 2D guillotine bin packer with <code>BestShortSideFit</code> / <code>BestLongSideFit</code> / <code>BestAreaFit</code>, optional 90-degree rotation, fixpoint free-rectangle merging, and non-destructive <code>grow</code>.</li>
+</ul></li>
+<li><strong>Offline multi-page batch packer (<code>pack_rects</code>)</strong>: sorts heterogeneous sprite sizes, picks compact power-of-two or tight dimensions, supports multi-page spilling, and pairs with <code>AtlasManifest</code>.</li>
+<li><strong>Format-agnostic pixel blitting &amp; edge extrusion (<code>blit_subimage</code>, <code>extrude_packed_patch</code>)</strong>: copies upright or 90-degree rotated images and duplicates border texels to eliminate bilinear filtering and mipmap bleed.</li>
+<li><strong>Optional <code>serde</code> feature</strong>: <code>Serialize</code> / <code>Deserialize</code> for rectangles, UVs, options, and <code>AtlasManifest</code>.</li>
+<li><strong>Optional <code>gpu</code> feature</strong>: format-agnostic <code>GpuAtlas</code> (<code>Rgba8UnormSrgb</code>, <code>R8Unorm</code>, <code>Rgba16Float</code>, etc.) with incremental <code>write_texture</code> uploads, automatic border extrusion, and zero-reupload GPU-to-GPU <code>grow</code>.</li>
+</ul>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">atlas</span> = <span class="string">&quot;0.1.0&quot;</span>
+<span class="comment"># Or with optional features:</span>
+<span class="comment"># atlas = { version = &quot;0.1.0&quot;, features = [&quot;gpu&quot;, &quot;serde&quot;] }</span></code></pre>
+<pre class="fero"><code><span class="kw">use</span> atlas::{<span class="type">AllocatorOptions</span>, <span class="type">GuillotineAllocator</span>, <span class="type">PackItem</span>, <span class="type">PackOptions</span>, pack_rects};
+
+<span class="kw">let</span> <span class="kw">mut</span> alloc = <span class="type">GuillotineAllocator</span>::<span class="fn">with_options</span>(
+    <span class="number">512</span>,
+    <span class="number">512</span>,
+    <span class="type">AllocatorOptions</span> {
+        padding: <span class="number">1</span>,
+        extrude: <span class="number">1</span>,
+        alignment: <span class="number">1</span>,
+        allow_rotation: <span class="constant">true</span>,
+    },
+);
+<span class="kw">let</span> sprite = alloc.<span class="fn">allocate</span>(<span class="number">64</span>, <span class="number">96</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> uv = sprite.<span class="fn">uv</span>(alloc.<span class="fn">width</span>(), alloc.<span class="fn">height</span>());
+<span class="macro">assert!</span>(alloc.<span class="fn">deallocate</span>(sprite.id));
+
+<span class="kw">let</span> items = [
+    <span class="type">PackItem</span>::<span class="fn">new</span>(<span class="string">&quot;hero&quot;</span>, <span class="number">64</span>, <span class="number">96</span>),
+    <span class="type">PackItem</span>::<span class="fn">new</span>(<span class="string">&quot;coin&quot;</span>, <span class="number">32</span>, <span class="number">32</span>),
+    <span class="type">PackItem</span>::<span class="fn">new</span>(<span class="string">&quot;banner&quot;</span>, <span class="number">256</span>, <span class="number">48</span>),
+];
+<span class="kw">let</span> packed = <span class="fn">pack_rects</span>(&amp;items, &amp;<span class="type">PackOptions</span>::<span class="fn">default</span>());
+<span class="macro">assert_eq!</span>(packed.pages.<span class="fn">len</span>(), <span class="number">1</span>);</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="binaries" class="section">Binaries</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="bin" href="bin.atlas-pack.html">atlas-pack</a></dt><dd>Command-line offline sprite-sheet and 2D texture atlas packer bundled with <a href="index.html"><code>atlas</code></a>.</dd>
+</dl>
+</div>
+<h2 id="features" class="section">Features</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><code>default</code></dt><dd></dd>
+<dt><code>gpu</code></dt><dd>Enables <code>dep:gpu</code></dd>
+<dt><code>serde</code></dt><dd>Enables <code>dep:serde</code></dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.AllocId.html">AllocId</a></dt><dd>Generational handle uniquely identifying a live allocation inside a dynamic allocator.</dd>
+<dt><a class="struct" href="struct.Allocation.html">Allocation</a></dt><dd>Result of a dynamic allocation inside a <a href="../atlas/struct.ShelfAllocator.html"><code>crate::ShelfAllocator</code></a> or
+<a href="../atlas/struct.GuillotineAllocator.html"><code>crate::GuillotineAllocator</code></a>.</dd>
+<dt><a class="struct" href="struct.AllocatorOptions.html">AllocatorOptions</a></dt><dd>Layout options controlling spacing, border extrusion, alignment, and rotation for atlas
+allocators.</dd>
+<dt><a class="struct" href="struct.AtlasManifest.html">AtlasManifest</a></dt><dd>Portable, serializable sprite-sheet manifest describing one or more atlas pages and all
+sprites packed into them.</dd>
+<dt><a class="struct" href="struct.AtlasPageInfo.html">AtlasPageInfo</a></dt><dd>Metadata for a single atlas page image inside an <a href="../atlas/struct.AtlasManifest.html"><code>AtlasManifest</code></a>.</dd>
+<dt><a class="struct" href="struct.AtlasRect.html">AtlasRect</a></dt><dd>Axis-aligned integer rectangle inside a 2D texture atlas (in texels).</dd>
+<dt><a class="struct" href="struct.BlitPlacement.html">BlitPlacement</a></dt><dd>Placement parameters for <a href="../atlas/fn.blit_subimage.html"><code>blit_subimage</code></a>.</dd>
+<dt><a class="struct" href="struct.BlitSource.html">BlitSource</a></dt><dd>Read-only source image buffer for <a href="../atlas/fn.blit_subimage.html"><code>blit_subimage</code></a>.</dd>
+<dt><a class="struct" href="struct.BlitTarget.html">BlitTarget</a></dt><dd>Mutable destination image buffer for <a href="../atlas/fn.blit_subimage.html"><code>blit_subimage</code></a>.</dd>
+<dt><a class="struct" href="struct.GpuAtlas.html">GpuAtlas</a></dt><dd>Format-agnostic dynamic GPU 2D texture atlas.</dd>
+<dt><a class="struct" href="struct.GpuAtlasDescriptor.html">GpuAtlasDescriptor</a></dt><dd>Configuration descriptor for creating a <a href="../atlas/struct.GpuAtlas.html"><code>GpuAtlas</code></a>.</dd>
+<dt><a class="struct" href="struct.GuillotineAllocator.html">GuillotineAllocator</a></dt><dd>Dynamic 2D guillotine rectangle bin packer supporting arbitrary aspect ratios, optional
+90-degree clockwise rotation, individual <a href="../atlas/struct.GuillotineAllocator.html#method.deallocate"><code>Self::deallocate</code></a> with fixpoint free-rectangle
+coalescing, and non-destructive <a href="../atlas/struct.GuillotineAllocator.html#method.grow"><code>Self::grow</code></a>.</dd>
+<dt><a class="struct" href="struct.PackItem.html">PackItem</a></dt><dd>Input rectangle item for <a href="../atlas/fn.pack_rects.html"><code>pack_rects</code></a>.</dd>
+<dt><a class="struct" href="struct.PackOptions.html">PackOptions</a></dt><dd>Configuration for <a href="../atlas/fn.pack_rects.html"><code>pack_rects</code></a> multi-page offline sprite-sheet packing.</dd>
+<dt><a class="struct" href="struct.PackResult.html">PackResult</a></dt><dd>Multi-page packing output returned by <a href="../atlas/fn.pack_rects.html"><code>pack_rects</code></a>.</dd>
+<dt><a class="struct" href="struct.PackedItem.html">PackedItem</a></dt><dd>Single placed item inside a <a href="../atlas/struct.PackResult.html"><code>PackResult</code></a>.</dd>
+<dt><a class="struct" href="struct.PackedPage.html">PackedPage</a></dt><dd>Summary of a single output page produced by <a href="../atlas/fn.pack_rects.html"><code>pack_rects</code></a>.</dd>
+<dt><a class="struct" href="struct.ShelfAllocator.html">ShelfAllocator</a></dt><dd>Fast row-based (&quot;shelf&quot;) 2D rectangle allocator with individual <a href="../atlas/struct.ShelfAllocator.html#method.deallocate"><code>Self::deallocate</code></a> support,
+adjacent free-span coalescing, and non-destructive <a href="../atlas/struct.ShelfAllocator.html#method.grow"><code>Self::grow</code></a>.</dd>
+<dt><a class="struct" href="struct.SpriteEntry.html">SpriteEntry</a></dt><dd>Metadata for a single packed sprite inside an <a href="../atlas/struct.AtlasManifest.html"><code>AtlasManifest</code></a>.</dd>
+<dt><a class="struct" href="struct.UvRect.html">UvRect</a></dt><dd>Normalized <code>[0.0, 1.0]</code> UV coordinates of a sub-region in a 2D texture atlas.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.AllocatorKind.html">AllocatorKind</a></dt><dd>Underlying 2D rectangle allocator algorithm used by <a href="../atlas/struct.GpuAtlas.html"><code>GpuAtlas</code></a>.</dd>
+<dt><a class="enum" href="enum.GuillotineHeuristic.html">GuillotineHeuristic</a></dt><dd>Heuristic used by <a href="../atlas/struct.GuillotineAllocator.html"><code>GuillotineAllocator</code></a> to choose which free rectangle receives an
+incoming allocation.</dd>
+<dt><a class="enum" href="enum.SplitRule.html">SplitRule</a></dt><dd>Strategy used to split the L-shaped remainder after placing a rectangle in a free region.</dd>
+</dl>
+</div>
+<h2 id="functions" class="section">Functions</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="fn" href="fn.blit_subimage.html">blit_subimage</a></dt><dd>Copies a tightly packed source image into a destination atlas buffer at
+<code>(placement.dst_x, placement.dst_y)</code>, optionally rotating 90 degrees clockwise and extruding
+the outer border pixels by <code>placement.extrude</code> texels on all four sides.</dd>
+<dt><a class="fn" href="fn.extrude_packed_patch.html">extrude_packed_patch</a></dt><dd>Builds a tightly packed <code>(width + 2*extrude) x (height + 2*extrude)</code> buffer containing <code>src</code>
+centered inside its duplicated edge pixels (optionally rotated 90 degrees clockwise).</dd>
+<dt><a class="fn" href="fn.pack_rects.html">pack_rects</a></dt><dd>Packs a batch of rectangles into one or more compact atlas pages.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="atlas" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

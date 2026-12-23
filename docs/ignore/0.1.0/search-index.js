@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["ignore","mod","","Fast, .gitignore-aware single-threaded and multi-threaded directory walking.","ignore/index.html"],
+["ignore","mod","","Fast, .gitignore-aware single-threaded and parallel directory walker for Fero.","ignore/index.html"],
 ["gitignore","mod","ignore",".gitignore rule parser and matcher.","ignore/gitignore/index.html"],
 ["Match","enum","ignore::gitignore","The result of matching a path against a set of ignore rules.","ignore/gitignore/enum.Match.html"],
 ["is_none","method","ignore::gitignore::Match","Returns true if no rule matched.","ignore/gitignore/enum.Match.html#method.is_none"],

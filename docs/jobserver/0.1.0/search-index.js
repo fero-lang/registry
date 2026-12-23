@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["jobserver","mod","","Global cross-process jobserver (standard GNU Make / Cargo protocol).","jobserver/index.html"],
+["jobserver","mod","","GNU Make and Cargo compatible cross-process jobserver client and server.","jobserver/index.html"],
 ["init","fn","jobserver","Initializes (or replaces) the process's jobserver.","jobserver/fn.init.html"],
 ["limit","fn","jobserver","Global concurrency budget -j (always >= 1).","jobserver/fn.limit.html"],
 ["configure_command","fn","jobserver","Passes the active standard jobserver handle to a child command via CARGO_MAKEFLAGS and MAKEFLAGS.","jobserver/fn.configure_command.html"],

@@ -60,41 +60,56 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">lua</span></h1><a class="src" href="../src/lua/lib.fr.html#1">source</a></div>
-<div class="docblock"><p>A pure-Fero, zero-dependency, sandboxed Lua 5.4 bytecode virtual machine
-built for game modding, embedded scripting, and cross-platform runtimes
-(Linux, macOS, Windows, and <code>js-wasm32</code>).</p>
-<h2 id="highlights"><a class="anchor" href="#highlights">§</a>Highlights</h2>
+<div class="docblock"><h2 id="lua"><a class="anchor" href="#lua">§</a>lua</h2>
+<p>A pure-Fero, zero-dependency, sandboxed <strong>Lua 5.4</strong> bytecode virtual machine designed for game modding, embedded scripting, and cross-platform runtimes (Linux, macOS, Windows, and <code>js-wasm32</code>).</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
 <ul>
-<li><strong>Full Lua 5.4 language</strong>: 64-bit integers &amp; IEEE-754 floats, byte-safe strings, hybrid
-tables, closures &amp; upvalues, all metamethods, <code>&lt;const&gt;</code> &amp; <code>&lt;close&gt;</code> variables,
-<code>goto</code>/<code>::label::</code>, varargs, multi-returns, proper tail calls, and stackful coroutines.</li>
-<li><strong>Mark-Sweep Garbage Collector</strong>: collects cyclic tables, closures, coroutines, and
-unreferenced host callbacks with configurable memory ceilings.</li>
-<li><strong>Sandbox-first design</strong>: <a href="../lua/struct.Lua.html#method.new"><code>Lua::new</code></a> installs <a href="../lua/struct.StdLib.html#associatedconstant.SAFE"><code>StdLib::SAFE</code></a> (omitting filesystem, OS
-process, and shell access), supports instruction budgets (<a href="../lua/struct.Lua.html#method.set_instruction_limit"><code>Lua::set_instruction_limit</code></a>),
-memory budgets (<a href="../lua/struct.Lua.html#method.set_memory_limit"><code>Lua::set_memory_limit</code></a>), custom <code>print</code> sinks, and in-memory virtual
-modules for <code>require</code>.</li>
-<li><strong>Ergonomic host interop</strong>: bind host closures with <a href="../lua/struct.Lua.html#method.set_function"><code>Lua::set_function</code></a>, expose typed host
-objects via <a href="../lua/struct.Lua.html#method.create_userdata"><code>Lua::create_userdata</code></a> + metatables, and suspend Lua coroutines directly from
-host callbacks with <a href="../lua/struct.CallContext.html#method.yield_values"><code>CallContext::yield_values</code></a>.</li>
+<li><strong>Full Lua 5.4 language</strong>: 64-bit integers &amp; IEEE-754 floats, byte-safe strings, hybrid array/hash tables, lexical closures &amp; upvalues, all metamethods, <code>&lt;const&gt;</code> &amp; <code>&lt;close&gt;</code> variables, <code>goto</code>/<code>::label::</code>, varargs, multi-returns, proper tail calls, and stackful coroutines.</li>
+<li><strong>Mark-Sweep Garbage Collector</strong>: automatically collects cyclic tables, closures, coroutines, and unreferenced host callbacks.</li>
+<li><strong>Sandbox-first for game mods</strong>:
+<ul>
+<li><code>Lua::new()</code> enables <code>StdLib::SAFE</code> only (no filesystem, shell, or OS process access).</li>
+<li>Uncatchable instruction budget (<code>set_instruction_limit</code>) prevents infinite loops.</li>
+<li>Uncatchable heap memory budget (<code>set_memory_limit</code>) prevents OOM attacks.</li>
+<li>Custom <code>print</code> handler &amp; sandboxed virtual module loader for <code>require</code>.</li>
+<li>Per-mod isolated environments via <code>load_with_env</code>.</li>
+</ul></li>
+<li><strong>Ergonomic host interop</strong>:
+<ul>
+<li>Register host functions with <code>set_function</code> / <code>create_function</code>.</li>
+<li>Expose typed host objects via <code>create_userdata</code> with metatables (<code>__index</code>, <code>__tostring</code>, <code>__add</code>, etc.).</li>
+<li>Yield Lua coroutines directly from host functions (<code>ctx.yield_values(...)</code>) for frame-paced AI/dialogue scripts (<code>wait(1.5)</code>).</li>
+</ul></li>
+<li><strong>Complete standard libraries</strong>:
+<ul>
+<li>Default (<code>StdLib::SAFE</code>): <code>base</code>, <code>math</code> (deterministic <code>xoshiro256**</code>), <code>table</code>, <code>string</code> (including full Lua 5.4 pattern matching, <code>format</code>, and <code>pack</code>/<code>unpack</code>/<code>packsize</code>), <code>utf8</code>, <code>coroutine</code>, and sandboxed <code>package</code>/<code>require</code>.</li>
+<li>Opt-in (<code>StdLib::OS_TIME</code>, <code>StdLib::IO</code>, <code>StdLib::OS</code>, <code>StdLib::DEBUG</code>, <code>StdLib::ALL</code>).</li>
+</ul></li>
 </ul>
-<h2 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h2>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
 <pre class="fero"><code><span class="kw">use</span> lua::prelude::*;
 
-<span class="kw">let</span> <span class="kw">mut</span> vm = <span class="type">Lua</span>::<span class="fn">new</span>().<span class="fn">unwrap</span>();
-vm.<span class="fn">set_instruction_limit</span>(<span class="type">Some</span>(<span class="number">100_000</span>));
-vm.<span class="fn">set_memory_limit</span>(<span class="type">Some</span>(<span class="number">4</span> * <span class="number">1024</span> * <span class="number">1024</span>));
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; <span class="type">LuaResult</span>&lt;()&gt; {
+    <span class="kw">let</span> <span class="kw">mut</span> vm = <span class="type">Lua</span>::<span class="fn">new</span>()?;
+    vm.<span class="fn">set_instruction_limit</span>(<span class="type">Some</span>(<span class="number">100_000</span>));
+    vm.<span class="fn">set_memory_limit</span>(<span class="type">Some</span>(<span class="number">4</span> * <span class="number">1024</span> * <span class="number">1024</span>));
 
-<span class="comment">// Expose a host API function to game mods</span>
-vm.<span class="fn">set_function</span>(<span class="string">&quot;deal_damage&quot;</span>, |ctx| {
-    <span class="kw">let</span> target = ctx.<span class="fn">arg_str</span>(<span class="number">0</span>)?;
-    <span class="kw">let</span> amount = ctx.<span class="fn">arg_int</span>(<span class="number">1</span>)?;
-    <span class="type">Ok</span>(<span class="macro">vec!</span>[<span class="type">Value</span>::<span class="fn">from</span>(<span class="macro">format!</span>(<span class="string">&quot;{} took {} damage&quot;</span>, target, amount))])
-})
-.<span class="fn">unwrap</span>();
+    vm.<span class="fn">set_function</span>(<span class="string">&quot;deal_damage&quot;</span>, |ctx| {
+        <span class="kw">let</span> target = ctx.<span class="fn">arg_str</span>(<span class="number">0</span>)?;
+        <span class="kw">let</span> amount = ctx.<span class="fn">arg_int</span>(<span class="number">1</span>)?;
+        <span class="type">Ok</span>(<span class="macro">vec!</span>[<span class="type">Value</span>::<span class="fn">from</span>(<span class="macro">format!</span>(<span class="string">&quot;{} took {} damage&quot;</span>, target, amount))])
+    })?;
 
-<span class="kw">let</span> result = vm.<span class="fn">eval</span>(<span class="string">&quot;deal_damage('Slime', 42)&quot;</span>).<span class="fn">unwrap</span>();
-<span class="macro">assert_eq!</span>(result.<span class="fn">as_str</span>(), <span class="type">Some</span>(<span class="string">&quot;Slime took 42 damage&quot;</span>));</code></pre>
+    <span class="kw">let</span> res = vm.<span class="fn">eval</span>(<span class="string">&quot;deal_damage('Goblin', 25)&quot;</span>)?;
+    <span class="macro">println!</span>(<span class="string">&quot;{}&quot;</span>, res);
+    <span class="type">Ok</span>(())
+}</code></pre>
+<h3 id="running-examples-tests-benchmarks"><a class="anchor" href="#running-examples-tests-benchmarks">§</a>Running Examples, Tests &amp; Benchmarks</h3>
+<pre class="lang-bash"><code>fero test
+fero run --example basic
+fero bench</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 <h2 id="modules" class="section">Modules</h2>
 <div class="surface-card list-card">

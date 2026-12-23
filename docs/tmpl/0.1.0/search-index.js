@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["tmpl","mod","","Type-safe compile-time template engine for Fero.","tmpl/index.html"],
+["tmpl","mod","","Type-safe compile-time template engine for Fero(https://github.com/fero-lang/fero) with automatic HTML escaping and incremental file dependency tracking.","tmpl/index.html"],
 ["derive","mod","tmpl","Compile-time derive macro #derive(Template).","tmpl/derive/index.html"],
 ["Template","derive","tmpl::derive","Derives Template(crate::Template) for a struct annotated with #template(source = \"...\") or #template(path = \"...\").","tmpl/derive/derive.Template.html"],
 ["parse","mod","tmpl","Template lexer and AST parser.","tmpl/parse/index.html"],

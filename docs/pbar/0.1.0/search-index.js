@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["pbar","mod","","Cross-platform terminal progress bars and spinners with above-bar logging.","pbar/index.html"],
+["pbar","mod","","Cross-platform terminal progress bars and spinners with above-bar logging for Fero.","pbar/index.html"],
 ["DEFAULT_TICK_CHARS","constant","pbar","Default Braille spinner frames.","pbar/constant.DEFAULT_TICK_CHARS.html"],
 ["ASCII_TICK_CHARS","constant","pbar","ASCII-only spinner frames for terminals without Unicode support.","pbar/constant.ASCII_TICK_CHARS.html"],
 ["DrawTarget","enum","pbar","Where a ProgressBar draws its output.","pbar/enum.DrawTarget.html"],

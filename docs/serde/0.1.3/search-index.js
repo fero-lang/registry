@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["serde","mod","","A framework for serializing and deserializing values, with 'de lifetimes and zero-copy deserialization.","serde/index.html"],
+["serde","mod","","Generic serialization and deserialization framework with derive macros.","serde/index.html"],
 ["de","mod","serde","Generic deserialization: the Deserialize, DeserializeOwned, DeserializeSeed and Deserializer traits, and the Visitor a type gives a deserializer.","serde/de/index.html"],
 ["Error","trait","serde::de","The error type a Deserializer returns.","serde/de/trait.Error.html"],
 ["custom","method","serde::de::Error","Makes an error from a message, for a Deserialize implementation or Visitor that fails for a reason of its own.","serde/de/trait.Error.html#tymethod.custom"],

@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["glob","mod","","Fast, zero-dependency glob pattern compiler and multi-pattern GlobSet matcher.","glob/index.html"],
+["glob","mod","","Fast, zero-dependency glob pattern compiler and multi-pattern GlobSet matcher for Fero.","glob/index.html"],
 ["Glob","struct","glob","A compiled glob pattern.","glob/struct.Glob.html"],
 ["new","method","glob::Glob","Compiles a glob pattern with GlobOptions::default.","glob/struct.Glob.html#method.new"],
 ["with_options","method","glob::Glob","Compiles a glob pattern with explicit GlobOptions.","glob/struct.Glob.html#method.with_options"],

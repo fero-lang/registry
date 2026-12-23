@@ -64,77 +64,70 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">syntax</span></h1><a class="src" href="../src/syntax/lib.fr.html#1">source</a></div>
-<div class="docblock"><p>Pure-Fero, zero-C/zero-WASM, linear-time declarative state-machine syntax
-highlighting, language injection, lexical bracket matching, and symbol
-outline extraction.</p>
-<p>Designed for editors (such as Obelus), <code>fero doc</code>, and CLI tools, <code>syntax</code>
-supports <strong>both</strong> runtime TOML grammar loading (<a href="../syntax/struct.Grammar.html#method.from_toml"><code>Grammar::from_toml</code></a>,
-<a href="../syntax/struct.Grammar.html#method.from_file"><code>Grammar::from_file</code></a>, <a href="../syntax/struct.SyntaxSet.html#method.load_dir"><code>SyntaxSet::load_dir</code></a>) and compile-time
-<code>#[derive(Syntax)]</code> pre-parsed static embedding with zero runtime TOML
-overhead and lazy per-language regex compilation.</p>
-<h2 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h2>
-<pre class="fero"><code><span class="kw">use</span> syntax::{<span class="type">HighlightKind</span>, <span class="type">LineState</span>, <span class="type">SyntaxSet</span>};
-
-<span class="kw">let</span> set = <span class="type">SyntaxSet</span>::<span class="fn">builtin</span>();
-<span class="kw">let</span> fero = set.<span class="fn">find_by_extension</span>(<span class="string">&quot;fr&quot;</span>).<span class="fn">unwrap</span>();
-<span class="kw">let</span> hl = set.<span class="fn">highlighter</span>(fero);
-
-<span class="kw">let</span> (tokens, state) = hl.<span class="fn">highlight_line</span>(&amp;<span class="type">LineState</span>::<span class="fn">root</span>(), <span class="string">&quot;pub fn add(a: i32) -&gt; i32 {&quot;</span>);
-<span class="macro">assert!</span>(state.<span class="fn">is_root</span>());
-<span class="macro">assert_eq!</span>(tokens[<span class="number">0</span>].kind, <span class="type">HighlightKind</span>::<span class="type">Keyword</span>);
-<span class="macro">assert!</span>(tokens.<span class="fn">iter</span>().<span class="fn">any</span>(|t| t.kind == <span class="type">HighlightKind</span>::<span class="type">Function</span>));</code></pre>
-<h2 id="incremental-document-highlighting-bracket-matching"><a class="anchor" href="#incremental-document-highlighting-bracket-matching">§</a>Incremental Document Highlighting &amp; Bracket Matching</h2>
-<pre class="fero"><code><span class="kw">use</span> syntax::{<span class="type">DocumentHighlight</span>, <span class="type">SyntaxSet</span>, brackets_around, match_bracket};
-
-<span class="kw">let</span> set = <span class="type">SyntaxSet</span>::<span class="fn">builtin</span>();
-<span class="kw">let</span> fero = set.<span class="fn">find_by_name</span>(<span class="string">&quot;fero&quot;</span>).<span class="fn">unwrap</span>();
-<span class="kw">let</span> hl = set.<span class="fn">highlighter</span>(fero);
-
-<span class="kw">let</span> lines = <span class="macro">vec!</span>[
-    <span class="string">&quot;fn demo() {&quot;</span>,
-    <span class="string">&quot;    let s = </span><span class="escape">\&quot;</span><span class="string">}</span><span class="escape">\&quot;</span><span class="string">; // ignored inside string&quot;</span>,
-    <span class="string">&quot;    call(1, 2);&quot;</span>,
-    <span class="string">&quot;}&quot;</span>,
-];
-<span class="kw">let</span> doc = <span class="type">DocumentHighlight</span>::<span class="fn">new</span>(&amp;hl, lines.<span class="fn">as_slice</span>());
-<span class="comment">// Opening `{` on line 0 col 10 matches closing `}` on line 3 col 0.</span>
-<span class="macro">assert_eq!</span>(<span class="fn">match_bracket</span>(lines.<span class="fn">as_slice</span>(), &amp;doc, <span class="number">0</span>, <span class="number">10</span>), <span class="type">Some</span>((<span class="number">3</span>, <span class="number">0</span>)));
-<span class="comment">// Cursor inside `call(1, 2)` finds the enclosing `(...)`.</span>
-<span class="macro">assert_eq!</span>(<span class="fn">brackets_around</span>(lines.<span class="fn">as_slice</span>(), &amp;doc, <span class="number">2</span>, <span class="number">10</span>), <span class="type">Some</span>(((<span class="number">2</span>, <span class="number">8</span>), (<span class="number">2</span>, <span class="number">13</span>))));</code></pre>
-<h2 id="language-injection"><a class="anchor" href="#language-injection">§</a>Language Injection</h2>
+<div class="docblock"><h2 id="syntax"><a class="anchor" href="#syntax">§</a>syntax</h2>
+<p>Pure-Fero, zero-C, zero-WASM, linear-time declarative state-machine syntax highlighting, language injection, lexical bracket matching, and symbol outline extraction.</p>
+<p>Designed for editors (such as Obelus), <code>fero doc</code>, and CLI tools. Supports <strong>both</strong> runtime dynamic TOML grammar loading and compile-time <code>#[derive(Syntax)]</code> pre-parsed static embedding with zero startup cost (lazy per-language regex compilation on first highlight).</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Unified Semantic <code>HighlightKind</code></strong>: 30 semantic scopes matching Obelus's <code>SyntaxKind</code> (<code>Plain</code>, <code>Comment</code>, <code>DocComment</code>, <code>String</code>, <code>Escape</code>, <code>Number</code>, <code>Keyword</code>, <code>KeywordControl</code>, <code>Type</code>, <code>Function</code>, <code>Method</code>, <code>Variable</code>, <code>Parameter</code>, <code>Property</code>, <code>Constant</code>, <code>Macro</code>, <code>Attribute</code>, <code>Operator</code>, <code>Punctuation</code>, <code>Bracket</code>, <code>Tag</code>, <code>Label</code>, <code>Namespace</code>, <code>Heading</code>, <code>Emphasis</code>, <code>Strong</code>, <code>Link</code>, <code>Code</code>, <code>DiffAdd</code>, <code>DiffDelete</code>), with <code>from_scope</code>, <code>as_str</code>, <code>is_comment_or_string</code>, and <code>is_name</code>.</li>
+<li><strong>Declarative TOML Grammars</strong>: Sublime-Syntax-inspired state machines backed strictly by linear-time <code>regex::Regex</code> patterns, supporting per-capture-group scopes, <code>push</code>/<code>set</code>/<code>pop</code> state transitions, dynamic delimiter matching (<code>capture_end</code> for raw strings <code>r##&quot;...&quot;##</code> and heredocs <code>&lt;&lt;EOF</code>), static &amp; dynamic language injection (<code>embed</code> / <code>embed_capture</code> + <code>embed_end</code>), and lexical symbol extraction (<code>symbol</code>).</li>
+<li><strong>Dual-Mode Loading</strong>:
+<ul>
+<li><strong>Compile-time <code>#[derive(Syntax)]</code></strong>: validates TOML, contexts, scopes, symbol kinds, and regexes at compile time and embeds <code>&amp;'static GrammarSpec</code> with zero runtime TOML parsing.</li>
+<li><strong>Runtime dynamic loading</strong>: <code>Grammar::from_toml</code>, <code>Grammar::from_file</code>, <code>SyntaxSet::add_grammar</code>, and <code>SyntaxSet::load_dir</code> (adds new languages or overrides built-ins by <code>id</code> / <code>extensions</code>).</li>
+</ul></li>
+<li><strong>22 Built-in Languages</strong>: <code>fero</code>, <code>rust</code>, <code>toml</code>, <code>json</code>, <code>python</code>, <code>javascript</code>, <code>typescript</code>, <code>go</code>, <code>c</code>, <code>cpp</code>, <code>bash</code>, <code>css</code>, <code>html</code> (with CSS/JS injection), <code>yaml</code>, <code>java</code>, <code>csharp</code>, <code>ruby</code>, <code>php</code>, <code>swift</code>, <code>sql</code>, <code>markdown</code> (with fenced code block injection), and <code>diff</code>.</li>
+<li><strong>Incremental Highlighting &amp; Editor Helpers</strong>: <code>DocumentHighlight</code> stops re-highlighting as soon as <code>new_state == cached_state</code>, plus <code>is_name_at</code>, <code>match_bracket</code>, <code>brackets_around</code>, <code>outline</code>, and a per-line length cap guard for minified files.</li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<p>Add <code>syntax</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">syntax</span> = <span class="string">&quot;0.2&quot;</span></code></pre>
+<h4 id="highlighting-language-injection"><a class="anchor" href="#highlighting-language-injection">§</a>Highlighting &amp; Language Injection</h4>
 <pre class="fero"><code><span class="kw">use</span> syntax::{<span class="type">HighlightKind</span>, <span class="type">LineState</span>, <span class="type">SyntaxSet</span>};
 
 <span class="kw">let</span> set = <span class="type">SyntaxSet</span>::<span class="fn">builtin</span>();
 <span class="kw">let</span> md = set.<span class="fn">find_by_extension</span>(<span class="string">&quot;md&quot;</span>).<span class="fn">unwrap</span>();
 <span class="kw">let</span> hl = set.<span class="fn">highlighter</span>(md);
 
-<span class="kw">let</span> (_, st) = hl.<span class="fn">highlight_line</span>(&amp;<span class="type">LineState</span>::<span class="fn">root</span>(), <span class="string">&quot;```rust&quot;</span>);
-<span class="kw">let</span> (toks, st) = hl.<span class="fn">highlight_line</span>(&amp;st, <span class="string">&quot;fn main() {}&quot;</span>);
-<span class="macro">assert!</span>(toks.<span class="fn">iter</span>().<span class="fn">any</span>(|t| t.kind == <span class="type">HighlightKind</span>::<span class="type">Keyword</span>));
-<span class="macro">assert!</span>(toks.<span class="fn">iter</span>().<span class="fn">any</span>(|t| t.kind == <span class="type">HighlightKind</span>::<span class="type">Function</span>));
+<span class="kw">let</span> (_, st) = hl.<span class="fn">highlight_line</span>(&amp;<span class="type">LineState</span>::<span class="fn">root</span>(), <span class="string">&quot;```fero&quot;</span>);
+<span class="kw">let</span> (tokens, st) = hl.<span class="fn">highlight_line</span>(&amp;st, <span class="string">&quot;pub fn main() { let x = 42; }&quot;</span>);
+<span class="macro">assert_eq!</span>(tokens[<span class="number">0</span>].kind, <span class="type">HighlightKind</span>::<span class="type">Keyword</span>);
 <span class="kw">let</span> (_, st) = hl.<span class="fn">highlight_line</span>(&amp;st, <span class="string">&quot;```&quot;</span>);
 <span class="macro">assert!</span>(st.<span class="fn">is_root</span>());</code></pre>
-<h2 id="runtime-custom-grammars"><a class="anchor" href="#runtime-custom-grammars">§</a>Runtime Custom Grammars</h2>
-<pre class="fero"><code><span class="kw">use</span> syntax::{<span class="type">Grammar</span>, <span class="type">HighlightKind</span>, <span class="type">Highlighter</span>, <span class="type">LineState</span>};
+<h4 id="compile-time-embedded-grammar-derive-syntax"><a class="anchor" href="#compile-time-embedded-grammar-derive-syntax">§</a>Compile-Time Embedded Grammar (<code>#[derive(Syntax)]</code>)</h4>
+<pre class="fero"><code><span class="kw">use</span> syntax::{<span class="type">Highlighter</span>, <span class="type">LineState</span>, <span class="type">Syntax</span>};
 
-<span class="kw">let</span> toml_src = <span class="string">r##&quot;</span>
-<span class="string">name = &quot;Mini&quot;</span>
-<span class="string">id = &quot;mini&quot;</span>
-<span class="string">extensions = [&quot;mini&quot;]</span>
+<span class="attr">#[derive(Syntax)]</span>
+<span class="attr">#[syntax(path = &quot;grammars/mylang.toml&quot;)]</span>
+<span class="kw">struct</span> <span class="type">MyLang</span>;
 
-<span class="string">[contexts.main]</span>
-<span class="string">rules = [</span>
-<span class="string">  { match = &quot;#.*&quot;, scope = &quot;comment&quot; },</span>
-<span class="string">  { match = &quot;\\b(def)\\s+([a-z_]+)&quot;, captures = { 1 = &quot;keyword&quot;, 2 = &quot;function&quot; }, symbol = { capture = 2, kind = &quot;function&quot; } },</span>
-<span class="string">]</span>
-<span class="string">&quot;##</span>;
+<span class="kw">let</span> grammar = <span class="type">MyLang</span>::<span class="fn">grammar</span>(); <span class="comment">// Zero runtime TOML parsing; regexes compile lazily</span>
+<span class="kw">let</span> hl = <span class="type">Highlighter</span>::<span class="fn">new</span>(&amp;grammar);
+<span class="kw">let</span> (tokens, _) = hl.<span class="fn">highlight_line</span>(&amp;<span class="type">LineState</span>::<span class="fn">root</span>(), <span class="string">&quot;fn hello() {}&quot;</span>);</code></pre>
+<h4 id="incremental-document-cache-bracket-matching"><a class="anchor" href="#incremental-document-cache-bracket-matching">§</a>Incremental Document Cache &amp; Bracket Matching</h4>
+<pre class="fero"><code><span class="kw">use</span> syntax::{<span class="type">DocumentHighlight</span>, <span class="type">SyntaxSet</span>, brackets_around, match_bracket};
 
-<span class="kw">let</span> g = <span class="type">Grammar</span>::<span class="fn">from_toml</span>(toml_src).<span class="fn">unwrap</span>();
-<span class="kw">let</span> hl = <span class="type">Highlighter</span>::<span class="fn">new</span>(&amp;g);
-<span class="kw">let</span> (toks, _) = hl.<span class="fn">highlight_line</span>(&amp;<span class="type">LineState</span>::<span class="fn">root</span>(), <span class="string">&quot;def hello # greet&quot;</span>);
-<span class="macro">assert_eq!</span>(toks[<span class="number">0</span>].kind, <span class="type">HighlightKind</span>::<span class="type">Keyword</span>);
-<span class="macro">assert!</span>(toks.<span class="fn">iter</span>().<span class="fn">any</span>(|t| t.kind == <span class="type">HighlightKind</span>::<span class="type">Function</span>));
-<span class="macro">assert!</span>(toks.<span class="fn">iter</span>().<span class="fn">any</span>(|t| t.kind == <span class="type">HighlightKind</span>::<span class="type">Comment</span>));</code></pre>
+<span class="kw">let</span> set = <span class="type">SyntaxSet</span>::<span class="fn">builtin</span>();
+<span class="kw">let</span> fero = set.<span class="fn">find_by_name</span>(<span class="string">&quot;fero&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> hl = set.<span class="fn">highlighter</span>(fero);
+
+<span class="kw">let</span> <span class="kw">mut</span> lines = <span class="macro">vec!</span>[
+    <span class="string">&quot;fn demo() {&quot;</span>,
+    <span class="string">&quot;    let s = </span><span class="escape">\&quot;</span><span class="string">}</span><span class="escape">\&quot;</span><span class="string">; // skipped inside string&quot;</span>,
+    <span class="string">&quot;    call(1, 2);&quot;</span>,
+    <span class="string">&quot;}&quot;</span>,
+];
+<span class="kw">let</span> <span class="kw">mut</span> doc = <span class="type">DocumentHighlight</span>::<span class="fn">new</span>(&amp;hl, lines.<span class="fn">as_slice</span>());
+
+<span class="macro">assert_eq!</span>(<span class="fn">match_bracket</span>(lines.<span class="fn">as_slice</span>(), &amp;doc, <span class="number">0</span>, <span class="number">10</span>), <span class="type">Some</span>((<span class="number">3</span>, <span class="number">0</span>)));
+<span class="macro">assert_eq!</span>(<span class="fn">brackets_around</span>(lines.<span class="fn">as_slice</span>(), &amp;doc, <span class="number">2</span>, <span class="number">10</span>), <span class="type">Some</span>(((<span class="number">2</span>, <span class="number">8</span>), (<span class="number">2</span>, <span class="number">13</span>))));
+
+lines[<span class="number">2</span>] = <span class="string">&quot;    call(1, 2, 3);&quot;</span>;
+<span class="kw">let</span> rehighlighted = doc.<span class="fn">update_line</span>(&amp;hl, lines.<span class="fn">as_slice</span>(), <span class="number">2</span>);
+<span class="macro">assert_eq!</span>(rehighlighted, <span class="number">1</span>);</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT — see LICENSE.</p>
 </div>
 <h2 id="modules" class="section">Modules</h2>
 <div class="surface-card list-card">

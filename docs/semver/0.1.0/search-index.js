@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["semver","mod","","Semantic Versioning 2.0.0 parsing, ordering, and Cargo-compatible version requirement matching (^, ~, =, \u003c, \u003c=, >, >=, *, comma-separated ranges).","semver/index.html"],
+["semver","mod","","Semantic Versioning 2.0 parsing, comparison, and version requirement matching.","semver/index.html"],
 ["Error","struct","semver","Error returned when parsing a Version or VersionReq.","semver/struct.Error.html"],
 ["Version","struct","semver","A Semantic Version 2.0.0 (MAJOR.MINOR.PATCH-PRE+BUILD).","semver/struct.Version.html"],
 ["new","method","semver::Version","Creates a stable MAJOR.MINOR.PATCH version.","semver/struct.Version.html#method.new"],

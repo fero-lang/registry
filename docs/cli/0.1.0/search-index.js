@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["cli","mod","","Command-line argument parsing, with the API of Rust's clap 4.","cli/index.html"],
+["cli","mod","","Declarative and builder-style command-line argument parser.","cli/index.html"],
 ["ArgAction","enum","cli","The behavior of an argument when it is found on the command line.","cli/enum.ArgAction.html"],
 ["ValueRange","struct","cli","The number of values an argument takes, for Arg::num_args.","cli/struct.ValueRange.html"],
 ["ValueParser","struct","cli","How an argument's values are checked and converted while the command line is parsed (clap's ValueParser, made by its value_parser! macro).","cli/struct.ValueParser.html"],

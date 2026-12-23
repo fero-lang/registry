@@ -60,66 +60,17 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">regex</span></h1><a class="src" href="../src/regex/lib.fr.html#1">source</a></div>
-<div class="docblock"><p>Regular expressions, as the regex crate.</p>
-<p>The syntax and semantics are RE2's, as in the regex crate and Go's
-regexp: there are no backreferences or look-around, so a search takes
-time linear in the length of the haystack. Matches are leftmost-first,
-as Perl's; positions are byte offsets into the haystack.</p>
-<p>The main type is <a href="../regex/struct.Regex.html"><code>Regex</code></a>: <a href="../regex/struct.Regex.html#method.new"><code>Regex::new</code></a> compiles a pattern, and its
-methods search a haystack (<a href="../regex/struct.Regex.html#method.is_match"><code>is_match</code></a>,
-<a href="../regex/struct.Regex.html#method.find"><code>find</code></a>, <a href="../regex/struct.Regex.html#method.captures"><code>captures</code></a>, their <code>_iter</code>
-forms), split it or replace matches. <a href="../regex/struct.RegexBuilder.html"><code>RegexBuilder</code></a> sets flags and
-limits; <a href="../regex/struct.RegexSet.html"><code>RegexSet</code></a> matches several patterns in one pass.</p>
-<p>Where fero differs from the regex crate: a replacement computed by a
-closure is passed to <a href="../regex/struct.Regex.html#method.replace_all_with"><code>Regex::replace_all_with</code></a> (and <code>replace_with</code>,
-<code>replacen_with</code>); a group's text is <a href="../regex/struct.Captures.html#method.at"><code>Captures::at</code></a> (<code>&amp;caps[i]</code> in
-Rust) or <a href="../regex/struct.Captures.html#method.name"><code>Captures::name</code></a>; there is no <code>regex::bytes</code>.</p>
-<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> regex::<span class="type">Regex</span>;
-
-<span class="kw">let</span> re = <span class="type">Regex</span>::<span class="fn">new</span>(<span class="string">r&quot;(?P&lt;y&gt;\d{4})-(?P&lt;m&gt;\d{2})&quot;</span>).<span class="fn">unwrap</span>();
-<span class="macro">assert!</span>(re.<span class="fn">is_match</span>(<span class="string">&quot;released on 2024-05&quot;</span>));
-
-<span class="kw">let</span> caps = re.<span class="fn">captures</span>(<span class="string">&quot;released on 2024-05&quot;</span>).<span class="fn">unwrap</span>();
-<span class="macro">assert_eq!</span>(caps.<span class="fn">name</span>(<span class="string">&quot;y&quot;</span>).<span class="fn">unwrap</span>().<span class="fn">as_str</span>(), <span class="string">&quot;2024&quot;</span>);
-<span class="macro">assert_eq!</span>(caps.<span class="fn">at</span>(<span class="number">2</span>), <span class="string">&quot;05&quot;</span>);
-
-<span class="macro">assert_eq!</span>(re.<span class="fn">replace_all</span>(<span class="string">&quot;2024-05 and 2025-01&quot;</span>, <span class="string">&quot;$m/$y&quot;</span>), <span class="string">&quot;05/2024 and 01/2025&quot;</span>);
-
-<span class="kw">let</span> words: <span class="type">Vec</span>&lt;&amp;<span class="type">str</span>&gt; = <span class="type">Regex</span>::<span class="fn">new</span>(<span class="string">r&quot;\w+&quot;</span>)
-    .<span class="fn">unwrap</span>()
-    .<span class="fn">find_iter</span>(<span class="string">&quot;a bc, def&quot;</span>)
-    .<span class="fn">map</span>(|m| m.<span class="fn">as_str</span>())
-    .<span class="fn">collect</span>();
-<span class="macro">assert_eq!</span>(words, <span class="macro">vec!</span>[<span class="string">&quot;a&quot;</span>, <span class="string">&quot;bc&quot;</span>, <span class="string">&quot;def&quot;</span>]);</code></pre>
-<h2 id="syntax"><a class="anchor" href="#syntax">§</a>Syntax</h2>
-<pre><code>.             any character but \n (with the s flag, \n too)
-[xyz]  [^xyz] a character class, and its negation
-[a-z]         a range; [[:alpha:]] an ASCII class; [a-y&amp;&amp;xyz] [a-z--b]
-              [a-c~~b-d] intersection, difference, symmetric difference
-\d \w \s      digit, word character, whitespace (Unicode); \D \W \S
-\pL \p{Greek} a Unicode general category or script; \PL \P{..}
-\n \t \x7F \x{10FFFF} \u{..}   escapes
-
-xy  x|y       concatenation, alternation
-x* x+ x?      zero or more, one or more, zero or one (greedy)
-x{n} x{n,} x{n,m}              repetitions
-x*? x+? x?? x{n,m}?            lazy forms
-
-(x)  (?P&lt;name&gt;x)  (?&lt;name&gt;x)   capture groups, numbered from 1
-(?:x)  (?flags)  (?flags:x)    a group without capture; set flags
-
-^ $           start and end of the text (of a line with the m flag)
-\A \z         start and end of the text
-\b \B         word boundary, not a word boundary
-\b{start} \b{end} \&lt; \&gt;        start and end of a word
-
-Flags: i  case-insensitive          m  ^ and $ match at lines
-       s  . matches \n              x  ignore whitespace, # comments
-       U  swap greedy and lazy      u  Unicode (on by default)</code></pre>
-<p>Unicode classes cover the general categories, the scripts and a few
-properties (<code>Alphabetic</code>, <code>White_Space</code>, <code>Lowercase</code>, <code>Uppercase</code>...),
-from Unicode 15.0; case-insensitive matching uses simple case folding.</p>
+<div class="docblock"><h2 id="regex"><a class="anchor" href="#regex">§</a>regex</h2>
+<p>Regular expression engine with capture groups and replacement.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>regex</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">regex</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/regex.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 <h2 id="structs" class="section">Structs</h2>
 <div class="surface-card list-card">

@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["tls","mod","","Async TLS clients and servers (TLS 1.3, RFC 8446, and TLS 1.2, RFC 5246) over AsyncRead and AsyncWrite.","tls/index.html"],
+["tls","mod","","Pure-Fero async TLS 1.3 client and server.","tls/index.html"],
 ["Error","struct","tls","A TLS error: why the handshake or a record failed.","tls/struct.Error.html"],
 ["certificate_error","method","tls::Error","The certificate error, when the peer's certificate was rejected.","tls/struct.Error.html#method.certificate_error"],
 ["Protocol","enum","tls","TLS versions (native-tls's Protocol), for the builders' min_protocol_version and max_protocol_version.","tls/enum.Protocol.html"],

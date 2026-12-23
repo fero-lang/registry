@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["adler32","mod","","The Adler-32 checksum (RFC 1950, the checksum of zlib streams), with the API of Rust's adler crate (Go's hash/adler32).","adler32/index.html"],
+["adler32","mod","","Adler-32 rolling checksum (RFC 1950).","adler32/index.html"],
 ["Adler32","struct","adler32","A running Adler-32 checksum, fed bytes in any number of parts.","adler32/struct.Adler32.html"],
 ["new","method","adler32::Adler32","Creates a checksum of no bytes, whose value is 1.","adler32/struct.Adler32.html#method.new"],
 ["from_checksum","method","adler32::Adler32","Creates a running checksum that continues from sum, the checksum of some earlier bytes.","adler32/struct.Adler32.html#method.from_checksum"],

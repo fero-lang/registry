@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["window","mod","","Cross-platform native window creation, input events, and raw graphics handles.","window/index.html"],
+["window","mod","","Cross-platform native window creation, event polling, and raw graphics surface handles for Fero — written in pure Fero with zero third-party dependencies.","window/index.html"],
 ["clipboard_get_text","fn","window","Reads plain UTF-8 text from the OS system clipboard.","window/fn.clipboard_get_text.html"],
 ["clipboard_set_text","fn","window","Writes plain UTF-8 text to the OS system clipboard.","window/fn.clipboard_set_text.html"],
 ["connected_gamepads","fn","window","Returns a snapshot of all currently connected gamepads.","window/fn.connected_gamepads.html"],

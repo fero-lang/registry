@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["compress","mod","","DEFLATE, zlib and gzip compression and decompression.","compress/index.html"],
+["compress","mod","","DEFLATE, zlib, and gzip compression and decompression streams.","compress/index.html"],
 ["Compression","struct","compress","When compressing data, the compression level can be specified by a value in this struct.","compress/struct.Compression.html"],
 ["new","method","compress::Compression","Creates a new compression level from an integer, 0 to 9 (higher values compress as 9).","compress/struct.Compression.html#method.new"],
 ["none","method","compress::Compression","No compression: the data is stored in DEFLATE's stored blocks (level 0).","compress/struct.Compression.html#method.none"],

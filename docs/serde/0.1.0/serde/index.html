@@ -58,67 +58,17 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">serde</span></h1><a class="src" href="../src/serde/lib.fr.html#1">source</a></div>
-<div class="docblock"><p>A framework for serializing and deserializing values, as Rust's <code>serde</code>
-crate (with <code>'de</code> lifetimes and zero-copy deserialization).</p>
-<p>Types implement <a href="../serde/ser/trait.Serialize.html"><code>Serialize</code></a> and [<code>Deserialize&lt;'de&gt;</code>], usually with
-<code>#[derive(Serialize, Deserialize)]</code>; data formats ([<code>std::json</code>],
-[<code>std::csv</code>]) implement <a href="../serde/ser/trait.Serializer.html"><code>Serializer</code></a> and [<code>Deserializer&lt;'de&gt;</code>]. The
-two meet in serde's data model (booleans, integers, floats, strings,
-bytes, options, sequences, maps, structs and enum variants), so any type
-with the derives can be written in any format.</p>
-<p>Types that can be deserialized without borrowing from the input (anything
-implementing <code>for&lt;'de&gt; Deserialize&lt;'de&gt;</code>) automatically implement
-<a href="../serde/de/trait.DeserializeOwned.html"><code>DeserializeOwned</code></a>. Types containing borrowed data such as <code>&amp;'a str</code> or
-<code>&amp;'a [u8]</code> implement <code>Deserialize&lt;'de&gt;</code> where <code>'de: 'a</code> and can borrow
-directly from the deserializer's input buffer.</p>
-<p><code>use serde::{Deserialize, Serialize};</code> brings in both the traits
-and the derive macros of the same names. Hand-written implementations
-use the traits of <a href="../serde/ser/index.html"><code>ser</code></a> and <a href="../serde/de/index.html"><code>de</code></a> (see <a href="../serde/ser/trait.Serialize.html"><code>Serialize</code></a> and
-<a href="../serde/de/trait.Visitor.html"><code>de::Visitor</code></a> for examples).</p>
-<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero ignore"><code><span class="kw">use</span> json;
-<span class="kw">use</span> serde::{<span class="type">Deserialize</span>, <span class="type">Serialize</span>};
-
-<span class="attr">#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]</span>
-<span class="kw">enum</span> <span class="type">Shape</span> {
-    <span class="type">Circle</span> { r: <span class="type">f64</span> },
-    <span class="type">Square</span>(<span class="type">f64</span>),
-    <span class="type">Empty</span>,
-}
-
-<span class="attr">#[derive(Serialize, Deserialize, Debug, PartialEq)]</span>
-<span class="kw">struct</span> <span class="type">Drawing</span> {
-    name: <span class="type">String</span>,
-    shapes: <span class="type">Vec</span>&lt;<span class="type">Shape</span>&gt;,
-    scale: <span class="type">Option</span>&lt;<span class="type">f64</span>&gt;,
-}
-
-<span class="kw">let</span> d = <span class="type">Drawing</span> {
-    name: <span class="string">&quot;logo&quot;</span>.<span class="fn">to_string</span>(),
-    shapes: <span class="macro">vec!</span>[<span class="type">Shape</span>::<span class="type">Circle</span> { r: <span class="number">1.5</span> }, <span class="type">Shape</span>::<span class="type">Square</span>(<span class="number">2.0</span>), <span class="type">Shape</span>::<span class="type">Empty</span>],
-    scale: <span class="type">None</span>,
-};
-<span class="kw">let</span> s = json::<span class="fn">to_string</span>(&amp;d).<span class="fn">unwrap</span>();
-<span class="macro">assert_eq!</span>(s.<span class="fn">as_str</span>(), <span class="string">r#&quot;{&quot;name&quot;:&quot;logo&quot;,&quot;shapes&quot;:[{&quot;Circle&quot;:{&quot;r&quot;:1.5}},{&quot;Square&quot;:2},&quot;Empty&quot;],&quot;scale&quot;:null}&quot;#</span>);
-<span class="macro">assert_eq!</span>(json::from_str::&lt;<span class="type">Drawing</span>&gt;(s.<span class="fn">as_str</span>()).<span class="fn">unwrap</span>(), d);</code></pre>
-<h2 id="attributes"><a class="anchor" href="#attributes">§</a>Attributes</h2>
-<p>The derives take serde_derive's <code>#[serde(...)]</code> attributes:</p>
-<ul>
-<li>on a struct or enum: <code>rename_all = &quot;...&quot;</code> (<code>lowercase</code>, <code>UPPERCASE</code>,
-<code>PascalCase</code>, <code>camelCase</code>, <code>snake_case</code>, <code>SCREAMING_SNAKE_CASE</code>,
-<code>kebab-case</code>, <code>SCREAMING-KEBAB-CASE</code>), <code>deny_unknown_fields</code>, <code>default</code>
-(missing fields from the type's <code>Default</code>), and the enum representations
-below;</li>
-<li>on a field: <code>rename = &quot;name&quot;</code>, <code>skip</code>, <code>skip_serializing</code>,
-<code>skip_deserializing</code>, <code>default</code> or <code>default = &quot;path&quot;</code>,
-<code>skip_serializing_if = &quot;path&quot;</code>, <code>borrow</code>;</li>
-<li>on a variant: <code>rename = &quot;name&quot;</code>.</li>
-</ul>
-<p>Enums are externally tagged by default (<code>&quot;Variant&quot;</code> or
-<code>{&quot;Variant&quot;: content}</code>); <code>#[serde(tag = &quot;t&quot;)]</code> makes them internally
-tagged (<code>{&quot;t&quot;: &quot;Variant&quot;, ...fields}</code>), <code>#[serde(tag = &quot;t&quot;, content = &quot;c&quot;)]</code> adjacently tagged (<code>{&quot;t&quot;: &quot;Variant&quot;, &quot;c&quot;: content}</code>), and
-<code>#[serde(untagged)]</code> untagged (the content alone; reading tries the
-variants in order).</p>
+<div class="docblock"><h2 id="serde"><a class="anchor" href="#serde">§</a>serde</h2>
+<p>Generic serialization and deserialization framework with derive macros.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>serde</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">serde</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/serde.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 <h2 id="reexports" class="section">Re-exports</h2>
 <div class="surface-card list-card">

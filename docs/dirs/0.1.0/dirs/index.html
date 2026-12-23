@@ -57,27 +57,55 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">dirs</span></h1><a class="src" href="../src/dirs/lib.fr.html#1">source</a></div>
-<div class="docblock"><p>A zero-dependency, cross-platform library providing platform-standard
-locations for user directories (configuration, cache, data, home, and
-desktop/media folders).</p>
-<h2 id="platform-conventions"><a class="anchor" href="#platform-conventions">§</a>Platform Conventions</h2>
+<div class="docblock"><h2 id="dirs"><a class="anchor" href="#dirs">§</a>dirs</h2>
+<p>A zero-dependency, cross-platform library that provides platform-standard locations of directories for user-facing applications (configuration, cache, data, home, and user folders).</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<h3 id="platform-support"><a class="anchor" href="#platform-support">§</a>Platform Support</h3>
 <ul>
-<li><strong>Linux / Unix</strong>: follows the <a href="https://specifications.freedesktop.org/basedir-spec/latest/">XDG Base Directory Specification</a> and
-parses <code>$XDG_CONFIG_HOME/user-dirs.dirs</code> (<code>xdg-user-dirs</code>). Per the XDG
-specification, relative paths in XDG environment variables are ignored.</li>
-<li><strong>macOS</strong>: follows Apple's Standard Directories (<code>~/Library/Application Support</code>, <code>~/Library/Caches</code>, <code>~/Library/Preferences</code>, <code>~/Library/Fonts</code>,
-etc.).</li>
-<li><strong>Windows</strong>: queries Win32 Known Folders via <code>SHGetKnownFolderPath</code>
-(<code>shell32.dll</code> / <code>ole32.dll</code>) with fallbacks to <code>USERPROFILE</code>, <code>APPDATA</code>,
-and <code>LOCALAPPDATA</code>.</li>
+<li><strong>Linux / Unix</strong>: follows the <a href="https://specifications.freedesktop.org/basedir-spec/latest/">XDG Base Directory Specification</a> and parses <code>$XDG_CONFIG_HOME/user-dirs.dirs</code> (<code>xdg-user-dirs</code>). Relative XDG environment variables are ignored per the specification.</li>
+<li><strong>macOS</strong>: follows Apple's Standard Directories (<code>~/Library/Application Support</code>, <code>~/Library/Caches</code>, <code>~/Library/Preferences</code>, <code>~/Library/Fonts</code>, <code>~/Desktop</code>, etc.).</li>
+<li><strong>Windows</strong>: queries the Windows Known Folder API (<code>SHGetKnownFolderPath</code> via <code>shell32.dll</code> / <code>CoTaskMemFree</code> via <code>ole32.dll</code>) with fallbacks to <code>USERPROFILE</code>, <code>APPDATA</code>, and <code>LOCALAPPDATA</code>.</li>
 </ul>
-<h2 id="example"><a class="anchor" href="#example">§</a>Example</h2>
-<pre class="fero"><code><span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(config) = dirs::<span class="fn">config_dir</span>() {
-    <span class="macro">assert!</span>(config.<span class="fn">is_absolute</span>());
-}
-<span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(cache) = dirs::<span class="fn">cache_dir</span>() {
-    <span class="macro">assert!</span>(cache.<span class="fn">is_absolute</span>());
+<h3 id="directory-locations"><a class="anchor" href="#directory-locations">§</a>Directory Locations</h3>
+<table>
+<thead><tr><th>Function</th><th>Linux / Unix</th><th>macOS</th><th>Windows</th></tr></thead>
+<tbody>
+<tr><td><code>home_dir</code></td><td><code>$HOME</code></td><td><code>$HOME</code></td><td><code>{FOLDERID_Profile}</code></td></tr>
+<tr><td><code>cache_dir</code></td><td><code>$XDG_CACHE_HOME</code> or <code>$HOME/.cache</code></td><td><code>$HOME/Library/Caches</code></td><td><code>{FOLDERID_LocalAppData}</code></td></tr>
+<tr><td><code>config_dir</code></td><td><code>$XDG_CONFIG_HOME</code> or <code>$HOME/.config</code></td><td><code>$HOME/Library/Application Support</code></td><td><code>{FOLDERID_RoamingAppData}</code></td></tr>
+<tr><td><code>config_local_dir</code></td><td><code>$XDG_CONFIG_HOME</code> or <code>$HOME/.config</code></td><td><code>$HOME/Library/Application Support</code></td><td><code>{FOLDERID_LocalAppData}</code></td></tr>
+<tr><td><code>data_dir</code></td><td><code>$XDG_DATA_HOME</code> or <code>$HOME/.local/share</code></td><td><code>$HOME/Library/Application Support</code></td><td><code>{FOLDERID_RoamingAppData}</code></td></tr>
+<tr><td><code>data_local_dir</code></td><td><code>$XDG_DATA_HOME</code> or <code>$HOME/.local/share</code></td><td><code>$HOME/Library/Application Support</code></td><td><code>{FOLDERID_LocalAppData}</code></td></tr>
+<tr><td><code>executable_dir</code></td><td><code>$XDG_BIN_HOME</code> or <code>$HOME/.local/bin</code></td><td><code>None</code></td><td><code>None</code></td></tr>
+<tr><td><code>preference_dir</code></td><td><code>$XDG_CONFIG_HOME</code> or <code>$HOME/.config</code></td><td><code>$HOME/Library/Preferences</code></td><td><code>{FOLDERID_RoamingAppData}</code></td></tr>
+<tr><td><code>runtime_dir</code></td><td><code>$XDG_RUNTIME_DIR</code></td><td><code>None</code></td><td><code>None</code></td></tr>
+<tr><td><code>state_dir</code></td><td><code>$XDG_STATE_HOME</code> or <code>$HOME/.local/state</code></td><td><code>None</code></td><td><code>None</code></td></tr>
+<tr><td><code>audio_dir</code></td><td><code>XDG_MUSIC_DIR</code></td><td><code>$HOME/Music</code></td><td><code>{FOLDERID_Music}</code></td></tr>
+<tr><td><code>desktop_dir</code></td><td><code>XDG_DESKTOP_DIR</code></td><td><code>$HOME/Desktop</code></td><td><code>{FOLDERID_Desktop}</code></td></tr>
+<tr><td><code>document_dir</code></td><td><code>XDG_DOCUMENTS_DIR</code></td><td><code>$HOME/Documents</code></td><td><code>{FOLDERID_Documents}</code></td></tr>
+<tr><td><code>download_dir</code></td><td><code>XDG_DOWNLOAD_DIR</code></td><td><code>$HOME/Downloads</code></td><td><code>{FOLDERID_Downloads}</code></td></tr>
+<tr><td><code>font_dir</code></td><td><code>$XDG_DATA_HOME/fonts</code> or <code>$HOME/.local/share/fonts</code></td><td><code>$HOME/Library/Fonts</code></td><td><code>None</code></td></tr>
+<tr><td><code>picture_dir</code></td><td><code>XDG_PICTURES_DIR</code></td><td><code>$HOME/Pictures</code></td><td><code>{FOLDERID_Pictures}</code></td></tr>
+<tr><td><code>public_dir</code></td><td><code>XDG_PUBLICSHARE_DIR</code></td><td><code>$HOME/Public</code></td><td><code>{FOLDERID_Public}</code></td></tr>
+<tr><td><code>template_dir</code></td><td><code>XDG_TEMPLATES_DIR</code></td><td><code>None</code></td><td><code>{FOLDERID_Templates}</code></td></tr>
+<tr><td><code>video_dir</code></td><td><code>XDG_VIDEOS_DIR</code></td><td><code>$HOME/Movies</code></td><td><code>{FOLDERID_Videos}</code></td></tr>
+</tbody></table>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>dirs</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">dirs</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
+<pre class="fero"><code><span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(config) = dirs::<span class="fn">config_dir</span>() {
+        <span class="macro">println!</span>(<span class="string">&quot;Config dir: {}&quot;</span>, config.<span class="fn">display</span>());
+    }
+    <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(cache) = dirs::<span class="fn">cache_dir</span>() {
+        <span class="macro">println!</span>(<span class="string">&quot;Cache dir: {}&quot;</span>, cache.<span class="fn">display</span>());
+    }
 }</code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/dirs.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 <h2 id="functions" class="section">Functions</h2>
 <div class="surface-card list-card">

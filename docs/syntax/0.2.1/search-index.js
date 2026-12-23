@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["syntax","mod","","","syntax/index.html"],
+["syntax","mod","","Pure-Fero, zero-C, zero-WASM, linear-time declarative state-machine syntax highlighting, language injection, lexical bracket matching, and symbol outline ext...","syntax/index.html"],
 ["builtins","mod","syntax","Built-in language grammar specifications (22 core languages).","syntax/builtins/index.html"],
 ["all_builtin_specs","fn","syntax::builtins","Returns all 22 built-in static grammar specifications.","syntax/builtins/fn.all_builtin_specs.html"],
 ["ActionSpec","enum","syntax","State-stack transition performed when a grammar rule matches.","syntax/enum.ActionSpec.html"],

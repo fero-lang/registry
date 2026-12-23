@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["log","mod","","A lightweight logging facade, with the API of Rust's log crate, and a built-in logger configured as env_logger.","log/index.html"],
+["log","mod","","Lightweight logging facade and configurable env logger.","log/index.html"],
 ["Level","enum","log","The level of a log record: how important it is.","log/enum.Level.html"],
 ["max","method","log::Level","Returns the most verbose level, Level::Trace.","log/enum.Level.html#method.max"],
 ["to_level_filter","method","log::Level","Returns the LevelFilter of the same name.","log/enum.Level.html#method.to_level_filter"],

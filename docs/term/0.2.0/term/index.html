@@ -59,32 +59,51 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">term</span></h1><a class="src" href="../src/term/lib.fr.html#1">source</a></div>
-<div class="docblock"><p>Cross-platform terminal colors, styling, TTY detection, ANSI control, raw
-mode, and keyboard/mouse/paste/focus/resize input events.</p>
-<h2 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h2>
-<pre class="fero ignore"><code><span class="kw">use</span> term::{<span class="type">Color</span>, <span class="type">Stream</span>, <span class="type">Style</span>, <span class="type">Stylize</span>};
+<div class="docblock"><h2 id="term"><a class="anchor" href="#term">§</a>term</h2>
+<p>Cross-platform terminal colors, styling, TTY detection, ANSI control, raw mode, and input events.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://fero-lang.github.io/fero">Fero</a> programming language.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Styling &amp; colors (<code>term::style</code>)</strong>: 16-color, 256-color, and 24-bit RGB truecolor styles, <code>Stylize</code> trait, <code>Styled&lt;T&gt;</code>, and ANSI stripping (<code>strip_ansi</code>, <code>visible_len</code>).</li>
+<li><strong>TTY &amp; capability detection (<code>term::detect</code>)</strong>: <code>is_terminal</code>, <code>color_level</code>, <code>supports_color</code>, <code>should_color</code>, Windows VT enabling, and terminal <code>size()</code>.</li>
+<li><strong>ANSI control sequences (<code>term::control</code>)</strong>: cursor movement, cursor shapes (<code>CURSOR_BLOCK</code>, <code>CURSOR_BAR</code>, <code>CURSOR_UNDERLINE</code>, <code>CURSOR_DEFAULT</code>), screen/line clearing, alternate screen, mouse tracking (<code>MOUSE_ENABLE</code> / <code>MOUSE_DISABLE</code>), bracketed paste, focus events, synchronized output (<code>DECSET 2026</code>), Kitty keyboard protocol (<code>CSI &gt;1u</code> / <code>CSI &lt;u</code>), window title, and OSC 8 hyperlinks.</li>
+<li><strong>Raw mode (<code>term::raw</code>)</strong>: cross-platform <code>enable_raw_mode</code>, <code>disable_raw_mode</code>, <code>is_raw_mode_enabled</code>, and RAII <code>RawModeGuard</code> via <code>enter_raw_mode()</code> (Windows Win32 console modes, Linux/macOS <code>termios</code>, JS/Wasm stub).</li>
+<li><strong>Input events (<code>term::event</code>)</strong>: cross-platform <code>poll(timeout)</code> and <code>read()</code> for keyboard, mouse, paste, resize, and focus events, plus a pure-Fero stateful <code>EventParser</code> supporting UTF-8, <code>Ctrl</code>/<code>Alt</code> combos, CSI/SS3, Kitty <code>CSI u</code>, SGR mouse, focus, and bracketed paste.</li>
+</ul>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>term</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">term</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<h4 id="styling"><a class="anchor" href="#styling">§</a>Styling</h4>
+<pre class="fero"><code><span class="kw">use</span> term::{<span class="type">Stream</span>, <span class="type">Style</span>, <span class="type">Stylize</span>};
 
 <span class="kw">let</span> use_color = term::<span class="fn">supports_color</span>(<span class="type">Stream</span>::<span class="type">Stderr</span>);
 <span class="kw">let</span> err = <span class="type">Style</span>::<span class="fn">new</span>().<span class="fn">red</span>().<span class="fn">bold</span>();
 <span class="macro">eprintln!</span>(<span class="string">&quot;{} something went wrong&quot;</span>, err.<span class="fn">paint_if</span>(use_color, <span class="string">&quot;error:&quot;</span>));
-
-<span class="comment">// Or with the Stylize trait:</span>
 <span class="macro">println!</span>(<span class="string">&quot;{}&quot;</span>, <span class="string">&quot;ok&quot;</span>.<span class="fn">green</span>().<span class="fn">bold</span>().<span class="fn">for_stream</span>(<span class="type">Stream</span>::<span class="type">Stdout</span>));</code></pre>
-<h2 id="raw-mode-and-input-events"><a class="anchor" href="#raw-mode-and-input-events">§</a>Raw Mode and Input Events</h2>
-<pre class="fero ignore"><code><span class="kw">use</span> std::time::<span class="type">Duration</span>;
+<h4 id="raw-mode-events"><a class="anchor" href="#raw-mode-events">§</a>Raw Mode &amp; Events</h4>
+<pre class="fero"><code><span class="kw">use</span> std::time::<span class="type">Duration</span>;
 <span class="kw">use</span> term::{event, raw, <span class="type">Event</span>, <span class="type">KeyCode</span>};
 
 <span class="kw">fn</span> <span class="fn">run</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
-    <span class="kw">let</span> _raw = raw::<span class="fn">enter_raw_mode</span>()?;
-    <span class="kw-2">if</span> event::<span class="fn">poll</span>(<span class="type">Duration</span>::<span class="fn">from_millis</span>(<span class="number">250</span>))? {
-        <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Event</span>::<span class="type">Key</span>(key) = event::<span class="fn">read</span>()? {
-            <span class="kw-2">if</span> key.code == <span class="type">KeyCode</span>::<span class="type">Esc</span> {
-                <span class="kw-2">return</span> <span class="type">Ok</span>(());
+    <span class="kw">let</span> _guard = raw::<span class="fn">enter_raw_mode</span>()?;
+    <span class="kw-2">loop</span> {
+        <span class="kw-2">if</span> event::<span class="fn">poll</span>(<span class="type">Duration</span>::<span class="fn">from_millis</span>(<span class="number">100</span>))? {
+            <span class="kw-2">match</span> event::<span class="fn">read</span>()? {
+                <span class="type">Event</span>::<span class="type">Key</span>(k) <span class="kw-2">if</span> k.code == <span class="type">KeyCode</span>::<span class="type">Esc</span> =&gt; <span class="kw-2">break</span>,
+                <span class="type">Event</span>::<span class="type">Resize</span>(cols, rows) =&gt; {
+                    <span class="kw">let</span> _ = (cols, rows);
+                }
+                _ =&gt; {}
             }
         }
     }
     <span class="type">Ok</span>(())
 }</code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/term.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 <h2 id="reexports" class="section">Re-exports</h2>
 <div class="surface-card list-card">

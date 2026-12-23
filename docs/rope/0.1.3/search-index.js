@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["rope","mod","","","rope/index.html"],
+["rope","mod","","A zero-dependency, copy-on-write B-tree rope text buffer for Fero.","rope/index.html"],
 ["SplitPolicy","enum","rope","Leaf chunk split policy used during bulk construction of a Rope.","rope/enum.SplitPolicy.html"],
 ["Rope","struct","rope","A UTF-8 text buffer backed by a copy-on-write B-tree.","rope/struct.Rope.html"],
 ["new","method","rope::Rope","Creates an empty Rope.","rope/struct.Rope.html#method.new"],

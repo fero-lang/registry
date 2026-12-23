@@ -60,24 +60,29 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">window</span></h1><a class="src" href="../src/window/lib.fr.html#1">source</a></div>
-<div class="docblock"><p>Cross-platform native window creation, input events, and raw graphics handles.</p>
-<p>Supported platforms:</p>
+<div class="docblock"><h2 id="window"><a class="anchor" href="#window">§</a>window</h2>
+<p>Cross-platform native window creation, event polling, and raw graphics surface handles for Fero — written in pure Fero with zero third-party dependencies.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
 <ul>
-<li><strong>macOS</strong>: Native <code>AppKit</code> (<code>NSWindow</code> + <code>NSView</code>) with an attached <code>CAMetalLayer</code>.</li>
-<li><strong>Linux</strong>: Dynamic X11 (<code>libX11.so.6</code>) and pure Wayland (<code>libwayland-client.so.0</code> +
-<code>xdg-shell</code>).</li>
+<li><strong>Native OS backends</strong>:
+<ul>
+<li><strong>macOS</strong>: Native <code>AppKit</code> (<code>NSWindow</code> + <code>NSView</code> + dynamic <code>NSWindowDelegate</code>) with an attached <code>CAMetalLayer</code> ready for <code>gpu::Surface</code>.</li>
+<li><strong>Linux</strong>: Dynamic X11 (<code>libX11.so.6</code>) and pure Wayland (<code>libwayland-client.so.0</code> + <code>xdg-shell</code> <code>xdg_wm_base</code> / <code>xdg_surface</code> / <code>xdg_toplevel</code>).</li>
 <li><strong>Windows</strong>: Native Win32 (<code>user32</code> / <code>kernel32</code>).</li>
-<li><strong>Web (<code>js-wasm32</code>)</strong>: Browser HTML <code>&lt;canvas&gt;</code> via <code>std::js</code>.</li>
+<li><strong>Web (<code>js-wasm32</code>)</strong>: Browser HTML <code>&lt;canvas&gt;</code> via <code>std::js</code> with Pointer Lock support.</li>
+</ul></li>
+<li><strong>Game &amp; app input</strong>: Non-blocking <code>poll_events()</code>, blocking <code>wait_event()</code>, keyboard/mouse/scroll/focus/resize events, cursor visibility, cursor grab (<code>set_cursor_grab</code>), raw relative <code>MouseMotion</code>, system clipboard (<code>clipboard_get_text</code>/<code>clipboard_set_text</code>), file drag-and-drop (<code>HoveredFile</code>/<code>DroppedFile</code>), IME composition (<code>ImeEvent</code>, <code>set_ime_allowed</code>, <code>set_ime_cursor_area</code>), and native gamepads (<code>connected_gamepads</code> via GameController / XInput / Linux <code>/dev/input/js*</code> / Web Gamepad API).</li>
+<li><strong>Decoupled graphics integration</strong>: Exposes <code>RawWindowHandle</code> (<code>AppKit</code>, <code>Xlib</code>, <code>Wayland</code>, <code>Win32</code>, <code>WebCanvas</code>) for zero-coupling integration with <code>gpu</code>.</li>
 </ul>
-<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> window::<span class="type">WindowAttributes</span>;
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> window::{<span class="type">WindowAttributes</span>};
 
 <span class="kw">let</span> attrs = <span class="type">WindowAttributes</span>::<span class="fn">default</span>()
-    .<span class="fn">with_title</span>(<span class="string">&quot;Fero App&quot;</span>)
-    .<span class="fn">with_inner_size</span>(<span class="number">1280</span>, <span class="number">720</span>)
-    .<span class="fn">with_resizable</span>(<span class="constant">true</span>);
-<span class="macro">assert_eq!</span>(attrs.width, <span class="number">1280</span>);
-<span class="macro">assert_eq!</span>(attrs.height, <span class="number">720</span>);</code></pre>
+    .<span class="fn">with_title</span>(<span class="string">&quot;Hello Fero&quot;</span>)
+    .<span class="fn">with_inner_size</span>(<span class="number">800</span>, <span class="number">600</span>);
+<span class="macro">assert_eq!</span>(attrs.width, <span class="number">800</span>);</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 <h2 id="structs" class="section">Structs</h2>
 <div class="surface-card list-card">

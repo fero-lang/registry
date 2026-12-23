@@ -60,22 +60,34 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">gpu</span></h1><a class="src" href="../src/gpu/lib.fr.html#1">source</a></div>
-<div class="docblock"><p>Cross-platform, safe, WebGPU-inspired GPU compute and rendering library for Fero.</p>
-<p>Written in pure Fero with zero third-party C dependencies:</p>
+<div class="docblock"><h2 id="gpu"><a class="anchor" href="#gpu">§</a>gpu</h2>
+<p>Cross-platform, safe, WebGPU-inspired GPU compute and rendering library for Fero — written in pure Fero with zero third-party C dependencies.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
 <ul>
-<li><strong>macOS</strong>: Native <code>Metal.framework</code> and <code>QuartzCore.framework</code> (<code>CAMetalLayer</code>) via the
-Objective-C runtime.</li>
-<li><strong>Windows</strong>: Native Direct3D 12 (<code>d3d12.dll</code> / <code>dxgi.dll</code> / <code>d3dcompiler_47.dll</code>) and dynamic
-Vulkan 1.1 (<code>vulkan-1.dll</code>).</li>
+<li><strong>Safe, modern WebGPU-style API</strong>: <code>Instance</code>, <code>Adapter</code>, <code>Device</code>, <code>Queue</code>, <code>Buffer</code>, <code>Texture</code>, <code>TextureView</code>, <code>Sampler</code>, <code>BindGroupLayout</code>, <code>BindGroup</code>, <code>PipelineLayout</code>, <code>ShaderModule</code>, <code>RenderPipeline</code>, <code>ComputePipeline</code>, <code>CommandEncoder</code>, <code>RenderPass</code>, <code>ComputePass</code>, <code>RenderBundle</code>, <code>QuerySet</code>, and <code>Surface</code>.</li>
+<li><strong>Pure-Fero WGSL shader compiler</strong>: Compiles <code>ShaderSource::Wgsl</code> directly to Apple MSL, Khronos SPIR-V 1.3, and Microsoft HLSL SM 5.1 (<code>wgsl_to_msl</code>, <code>wgsl_to_spirv</code>, <code>wgsl_to_hlsl</code>), plus native <code>ShaderSource::Msl</code>, <code>ShaderSource::SpirV</code>, and <code>ShaderSource::Hlsl</code> passthrough.</li>
+<li><strong>Native OS backends</strong>:
+<ul>
+<li><strong>macOS</strong>: Native <code>Metal.framework</code> + <code>QuartzCore.framework</code> (<code>CAMetalLayer</code>) via Objective-C runtime.</li>
+<li><strong>Windows</strong>: Native Direct3D 12 (<code>d3d12.dll</code> / <code>dxgi.dll</code> / <code>d3dcompiler_47.dll</code>) and dynamic Vulkan 1.1 (<code>vulkan-1.dll</code>) with runtime backend selection (<code>Backends::DX12</code>, <code>Backends::VULKAN</code>).</li>
 <li><strong>Linux / Android</strong>: Dynamic Vulkan 1.1 (<code>libvulkan.so.1</code>) loader.</li>
-<li><strong>Web (<code>js-wasm32</code>)</strong>: Browser WebGPU (<code>navigator.gpu</code>).</li>
+<li><strong>Web (<code>js-wasm32</code>)</strong>: Browser WebGPU (<code>navigator.gpu</code>) backend.</li>
+</ul></li>
+<li><strong>Modern GPU capabilities</strong>: MSAA resolve, depth &amp; stencil testing, blend constants, dynamic uniform offsets, indirect draw/dispatch, BC1–BC7 / ETC2 / ASTC 4×4 block-compressed textures, occlusion &amp; timestamp <code>QuerySet</code>s, reusable <code>RenderBundle</code>s, async <code>Future</code> buffer readback (<code>Buffer::read_async</code>), compute shader subgroups (<code>enable subgroups;</code>), bindless resource arrays (<code>binding_array&lt;...&gt;</code>), and hardware ray tracing (<code>Blas</code>, <code>Tlas</code>, <code>build_acceleration_structures</code>).</li>
+<li><strong>Window-agnostic surfaces</strong>: Decoupled from any windowing crate via <code>SurfaceTarget</code> raw handles (pairs seamlessly with <code>window</code>, <code>math</code>, and <code>image</code>).</li>
 </ul>
-<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> gpu::{<span class="type">Backends</span>, <span class="type">Instance</span>, <span class="type">RequestAdapterOptions</span>};
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> gpu::{<span class="type">Backends</span>, <span class="type">DeviceDescriptor</span>, <span class="type">Instance</span>, <span class="type">PowerPreference</span>, <span class="type">RequestAdapterOptions</span>};
 
 <span class="kw">let</span> instance = <span class="type">Instance</span>::<span class="fn">new</span>(<span class="type">Backends</span>::<span class="constant">PRIMARY</span>);
-<span class="kw">let</span> _adapters = instance.<span class="fn">enumerate_adapters</span>();
-<span class="kw">let</span> _opts = <span class="type">RequestAdapterOptions</span>::<span class="fn">default</span>();</code></pre>
+<span class="kw">let</span> adapter = instance
+    .<span class="fn">request_adapter</span>(&amp;<span class="type">RequestAdapterOptions</span> {
+        power_preference: <span class="type">PowerPreference</span>::<span class="type">HighPerformance</span>,
+    })
+    .<span class="fn">unwrap</span>();
+<span class="kw">let</span> (device, queue) = adapter.<span class="fn">request_device</span>(&amp;<span class="type">DeviceDescriptor</span>::<span class="fn">default</span>()).<span class="fn">unwrap</span>();</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 <h2 id="structs" class="section">Structs</h2>
 <div class="surface-card list-card">

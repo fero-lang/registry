@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["notify","mod","","Zero-dependency, cross-platform filesystem change watcher with a built-in event debouncer.","notify/index.html"],
+["notify","mod","","Zero-dependency, cross-platform filesystem change watcher with a built-in event debouncer for Fero.","notify/index.html"],
 ["RecursiveMode","enum","notify","Controls whether watching a directory also watches nested subdirectories.","notify/enum.RecursiveMode.html"],
 ["EventKind","enum","notify","The kind of filesystem change reported by an Event.","notify/enum.EventKind.html"],
 ["Event","struct","notify","A filesystem change notification produced by a Watcher or Debouncer.","notify/struct.Event.html"],

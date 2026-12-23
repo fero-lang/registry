@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["base64","mod","","Encoding and decoding base64 (RFC 4648), with the API of Rust's base64 crate (0.22).","base64/index.html"],
+["base64","mod","","Standard and URL-safe Base64 encoding and decoding.","base64/index.html"],
 ["DecodeError","enum","base64","The error returned when base64 input cannot be decoded.","base64/enum.DecodeError.html"],
 ["DecodeSliceError","enum","base64","The error returned by Engine::decode_slice(engine::Engine::decode_slice).","base64/enum.DecodeSliceError.html"],
 ["EncodeSliceError","enum","base64","The error returned by Engine::encode_slice(engine::Engine::encode_slice).","base64/enum.EncodeSliceError.html"],

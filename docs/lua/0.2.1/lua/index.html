@@ -62,50 +62,50 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">lua</span></h1><a class="src" href="../src/lua/lib.fr.html#1">source</a></div>
-<div class="docblock"><p>A pure-Fero, zero-dependency, sandboxed Lua 5.4 bytecode virtual machine
-with generic Rust/Fero ↔ Lua type conversions, declarative <a href="../lua/trait.UserData.html"><code>UserData</code></a> bindings,
-stackful coroutines, and optional <code>serde</code> integration.</p>
-<h2 id="highlights"><a class="anchor" href="#highlights">§</a>Highlights</h2>
+<div class="docblock"><h2 id="lua"><a class="anchor" href="#lua">§</a>lua</h2>
+<p>A pure-Fero, zero-dependency, sandboxed <strong>Lua 5.4</strong> bytecode virtual machine with generic host bindings, declarative <code>UserData</code> traits, stackful coroutines, and optional <code>serde</code> support (Linux, macOS, Windows, and <code>js-wasm32</code>).</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
 <ul>
-<li><strong>Full Lua 5.4 language</strong>: 64-bit integers &amp; IEEE-754 floats, byte-safe strings, hybrid
-tables, closures &amp; upvalues, all metamethods, <code>&lt;const&gt;</code> &amp; <code>&lt;close&gt;</code> variables,
-<code>goto</code>/<code>::label::</code>, varargs, multi-returns, proper tail calls, and stackful coroutines.</li>
-<li><strong>Ergonomic generic host API (zero <code>RefCell</code>)</strong>: <a href="../lua/trait.IntoLua.html"><code>IntoLua</code></a>, <a href="../lua/trait.FromLua.html"><code>FromLua</code></a>, <a href="../lua/trait.IntoLuaMulti.html"><code>IntoLuaMulti</code></a>,
-and <a href="../lua/trait.FromLuaMulti.html"><code>FromLuaMulti</code></a> automatically map primitives, strings, <code>Option</code>, <code>Vec</code>, <code>HashMap</code>,
-tuples, and Lua handles across <a href="../lua/struct.Lua.html#method.eval"><code>Lua::eval</code></a>, <a href="../lua/struct.Lua.html#method.set_function"><code>Lua::set_function</code></a>, <a href="../lua/struct.Table.html#method.get"><code>Table::get</code></a>,
-<a href="../lua/struct.Table.html#method.set"><code>Table::set</code></a>, <a href="../lua/struct.Function.html#method.call"><code>Function::call</code></a>, and <a href="../lua/struct.Thread.html#method.resume"><code>Thread::resume</code></a>.</li>
-<li><strong>Declarative <a href="../lua/trait.UserData.html"><code>UserData</code></a></strong>: implement <a href="../lua/trait.UserData.html"><code>UserData</code></a> once for a Fero struct to get automatic
-type-checked methods, metamethods, and cached metatables.</li>
-<li><strong>Sandbox-first design</strong>: <a href="../lua/struct.Lua.html#method.new"><code>Lua::new</code></a> installs <a href="../lua/struct.StdLib.html#associatedconstant.SAFE"><code>StdLib::SAFE</code></a> (omitting filesystem, OS
-process, and shell access), supports instruction budgets (<a href="../lua/struct.Lua.html#method.set_instruction_limit"><code>Lua::set_instruction_limit</code></a>),
-memory budgets (<a href="../lua/struct.Lua.html#method.set_memory_limit"><code>Lua::set_memory_limit</code></a>), custom <code>print</code> sinks, and virtual modules for
-<code>require</code>.</li>
-<li><strong>Optional <code>serde</code> feature</strong>: enable <code>features = [&quot;serde&quot;]</code> for <a href="../lua/struct.Lua.html#method.to_value"><code>Lua::to_value</code></a> and
-<a href="../lua/struct.Lua.html#method.from_value"><code>Lua::from_value</code></a> to convert any <code>Serialize</code> / <code>DeserializeOwned</code> type directly to and from
-Lua tables.</li>
+<li><strong>Full Lua 5.4 language</strong>: 64-bit integers &amp; IEEE-754 floats, byte-safe strings, hybrid array/hash tables, lexical closures &amp; upvalues, all metamethods, <code>&lt;const&gt;</code> &amp; <code>&lt;close&gt;</code> variables, <code>goto</code>/<code>::label::</code>, varargs, multi-returns, proper tail calls, and stackful coroutines.</li>
+<li><strong>Zero-<code>RefCell</code> generic host API</strong>: <code>IntoLua</code>, <code>FromLua</code>, <code>IntoLuaMulti</code>, and <code>FromLuaMulti</code> (backed by a stack-first zero-allocation <code>MultiValue</code> buffer) automatically convert primitives, strings, <code>Option</code>, <code>Vec</code>, <code>HashMap</code>, <code>BTreeMap</code>, tuples, and Lua handles across <code>Lua::eval</code>, <code>Lua::set_function</code>, <code>Table::get</code>/<code>set</code>, <code>Function::call</code>, and <code>Thread::resume</code>.</li>
+<li><strong>Declarative <code>UserData</code></strong>: implement <code>UserData</code> once for any Fero struct to register typed methods, mutating methods, and metamethods with automatically cached metatables.</li>
+<li><strong>Optional <code>serde</code> feature</strong>: enable <code>features = [&quot;serde&quot;]</code> for <code>Lua::to_value</code> / <code>Lua::from_value</code> direct conversion between any <code>Serialize</code> / <code>DeserializeOwned</code> Fero type and Lua tables.</li>
+<li><strong>Sandbox-first</strong>: <code>Lua::new()</code> enables <code>StdLib::SAFE</code> only (no filesystem, shell, or OS access), with uncatchable instruction (<code>set_instruction_limit</code>) and memory (<code>set_memory_limit</code>) budgets, custom <code>print</code> sinks, virtual <code>require</code> modules, and per-mod isolated environments (<code>load_with_env</code>).</li>
+<li><strong>Complete standard libraries</strong>:
+<ul>
+<li>Default (<code>StdLib::SAFE</code>): <code>base</code>, <code>math</code> (deterministic <code>xoshiro256**</code>), <code>table</code>, <code>string</code> (full Lua 5.4 patterns, <code>format</code>, <code>pack</code>/<code>unpack</code>/<code>packsize</code>), <code>utf8</code>, <code>coroutine</code>, and virtual <code>package</code>/<code>require</code>.</li>
+<li>Opt-in (<code>StdLib::OS_TIME</code>, <code>StdLib::IO</code>, <code>StdLib::OS</code>, <code>StdLib::DEBUG</code>, <code>StdLib::ALL</code>).</li>
+</ul></li>
 </ul>
-<h2 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h2>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
 <pre class="fero"><code><span class="kw">use</span> lua::prelude::*;
 
-<span class="kw">let</span> <span class="kw">mut</span> lua = <span class="type">Lua</span>::<span class="fn">new</span>().<span class="fn">unwrap</span>();
-lua.<span class="fn">set_instruction_limit</span>(<span class="type">Some</span>(<span class="number">100_000</span>));
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; <span class="type">LuaResult</span>&lt;()&gt; {
+    <span class="kw">let</span> <span class="kw">mut</span> lua = <span class="type">Lua</span>::<span class="fn">new</span>()?;
+    lua.<span class="fn">set_instruction_limit</span>(<span class="type">Some</span>(<span class="number">100_000</span>));
 
-<span class="comment">// Typed host callbacks with automatic argument unpacking &amp; return conversion</span>
-lua.<span class="fn">set_function</span>(<span class="string">&quot;add&quot;</span>, |_, (a, b): (<span class="type">i64</span>, <span class="type">i64</span>)| <span class="type">Ok</span>(a + b))
-    .<span class="fn">unwrap</span>();
-lua.<span class="fn">set_function</span>(<span class="string">&quot;greet&quot;</span>, |_, name: <span class="type">String</span>| <span class="type">Ok</span>(<span class="macro">format!</span>(<span class="string">&quot;Hello, {}!&quot;</span>, name)))
-    .<span class="fn">unwrap</span>();
+    <span class="comment">// Typed host callbacks with automatic argument unpacking &amp; return conversion</span>
+    lua.<span class="fn">set_function</span>(<span class="string">&quot;add&quot;</span>, |_, (a, b): (<span class="type">i64</span>, <span class="type">i64</span>)| <span class="type">Ok</span>(a + b))?;
+    lua.<span class="fn">set_function</span>(<span class="string">&quot;greet&quot;</span>, |_, name: <span class="type">String</span>| <span class="type">Ok</span>(<span class="macro">format!</span>(<span class="string">&quot;Hello, {}!&quot;</span>, name)))?;
 
-<span class="kw">let</span> sum: <span class="type">i64</span> = lua.<span class="fn">eval</span>(<span class="string">&quot;add(20, 22)&quot;</span>).<span class="fn">unwrap</span>();
-<span class="macro">assert_eq!</span>(sum, <span class="number">42</span>);
-<span class="kw">let</span> msg: <span class="type">String</span> = lua.<span class="fn">eval</span>(<span class="string">&quot;greet('Fero')&quot;</span>).<span class="fn">unwrap</span>();
-<span class="macro">assert_eq!</span>(msg, <span class="string">&quot;Hello, Fero!&quot;</span>);
+    <span class="kw">let</span> sum: <span class="type">i64</span> = lua.<span class="fn">eval</span>(<span class="string">&quot;add(20, 22)&quot;</span>)?;
+    <span class="kw">let</span> msg: <span class="type">String</span> = lua.<span class="fn">eval</span>(<span class="string">&quot;greet('Fero')&quot;</span>)?;
+    <span class="macro">println!</span>(<span class="string">&quot;{} ({})&quot;</span>, msg, sum);
 
-<span class="comment">// Generic table &amp; function handles</span>
-<span class="kw">let</span> cfg = lua.<span class="fn">create_table</span>().<span class="fn">unwrap</span>();
-cfg.<span class="fn">set</span>(&amp;<span class="kw">mut</span> lua, <span class="string">&quot;width&quot;</span>, <span class="number">1280</span>).<span class="fn">unwrap</span>();
-<span class="kw">let</span> width: <span class="type">i64</span> = cfg.<span class="fn">get</span>(&amp;<span class="kw">mut</span> lua, <span class="string">&quot;width&quot;</span>).<span class="fn">unwrap</span>();
-<span class="macro">assert_eq!</span>(width, <span class="number">1280</span>);</code></pre>
+    <span class="comment">// Generic table &amp; function handles</span>
+    <span class="kw">let</span> cfg = lua.<span class="fn">create_table</span>()?;
+    cfg.<span class="fn">set</span>(&amp;<span class="kw">mut</span> lua, <span class="string">&quot;width&quot;</span>, <span class="number">1280</span>)?;
+    <span class="kw">let</span> width: <span class="type">i64</span> = cfg.<span class="fn">get</span>(&amp;<span class="kw">mut</span> lua, <span class="string">&quot;width&quot;</span>)?;
+    <span class="macro">println!</span>(<span class="string">&quot;width = {}&quot;</span>, width);
+    <span class="type">Ok</span>(())
+}</code></pre>
+<h3 id="running-examples-tests-benchmarks"><a class="anchor" href="#running-examples-tests-benchmarks">§</a>Running Examples, Tests &amp; Benchmarks</h3>
+<pre class="lang-bash"><code>fero test
+fero test --all-features
+fero run --example basic
+fero bench</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 <h2 id="features" class="section">Features</h2>
 <div class="surface-card list-card">

@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["imui","mod","","Modern, deeply customizable immediate-mode UI library for Fero games and tools — built on canvas with cross-frame memory, smooth animations, flexible layouts...","imui/index.html"],
+["imui","mod","","Modern, deeply customizable immediate-mode UI library for Fero games and tools — built on canvas(https://github.com/fero-crates/canvas) with cross-frame pers...","imui/index.html"],
 ["prelude","mod","imui","Curated imports for immediate-mode UI construction, theming, and input handling.","imui/prelude/index.html"],
 ["ButtonKind","enum","imui","Semantic button style variant.","imui/enum.ButtonKind.html"],
 ["Color","struct","imui","Normalized RGBA color (0.0..=1.0 per channel) for 2D vector fills, strokes, and text.","imui/struct.Color.html"],

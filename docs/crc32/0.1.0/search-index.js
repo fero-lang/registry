@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["crc32","mod","","The CRC-32 checksum (IEEE 802.3, the one in zlib, gzip, PNG and zip), with the API of Rust's crc32fast crate (Go's hash/crc32 with the IEEE table).","crc32/index.html"],
+["crc32","mod","","Fast IEEE 802.3 CRC-32 checksum.","crc32/index.html"],
 ["hash","fn","crc32","Computes the CRC-32 of data.","crc32/fn.hash.html"],
 ["Hasher","struct","crc32","A running CRC-32, fed bytes in any number of parts.","crc32/struct.Hasher.html"],
 ["new","method","crc32::Hasher","Creates a CRC of no bytes (whose value is 0).","crc32/struct.Hasher.html#method.new"],

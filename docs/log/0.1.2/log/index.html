@@ -62,96 +62,17 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">log</span></h1><a class="src" href="../src/log/lib.fr.html#1">source</a></div>
-<div class="docblock"><p>A lightweight logging facade and built-in configurable logger.</p>
-<p>Libraries log with the functions <a href="../log/fn.error.html"><code>error</code></a>, <a href="../log/fn.warn.html"><code>warn</code></a>, <a href="../log/fn.info.html"><code>info</code></a>,
-<a href="../log/fn.debug.html"><code>debug</code></a> and <a href="../log/fn.trace.html"><code>trace</code></a> (or the corresponding lazy macros), and programs
-choose where the records go by installing a logger. <a href="../log/fn.init.html"><code>init</code></a> installs
-the built-in logger, reading its filters from the <code>FERO_LOG</code> environment
-variable, and <a href="../log/struct.Builder.html"><code>Builder</code></a> configures it in code.</p>
-<h2 id="usage"><a class="anchor" href="#usage">§</a>Usage</h2>
-<pre class="fero"><code><span class="kw">use</span> log;
-
-<span class="kw">fn</span> <span class="fn">main</span>() {
-    log::<span class="fn">init</span>(); <span class="comment">// FERO_LOG=info, FERO_LOG=net=debug,warn, ...</span>
-
-    <span class="kw">let</span> workers = <span class="number">4</span>;
-    log::<span class="fn">info</span>(<span class="macro">format_args!</span>(<span class="string">&quot;starting with {} workers&quot;</span>, workers));
-    <span class="kw-2">if</span> log::<span class="fn">log_enabled</span>(log::<span class="type">Level</span>::<span class="type">Debug</span>) {
-        log::<span class="fn">debug</span>(<span class="macro">format_args!</span>(<span class="string">&quot;state: {}&quot;</span>, <span class="fn">expensive_dump</span>()));
-    }
-    log::<span class="fn">log</span>(log::<span class="type">Level</span>::<span class="type">Warn</span>, <span class="string">&quot;low disk space&quot;</span>);
-    log::<span class="fn">log_target</span>(<span class="string">&quot;net&quot;</span>, log::<span class="type">Level</span>::<span class="type">Error</span>, <span class="string">&quot;connection reset&quot;</span>);
-}</code></pre>
-<p>With <code>FERO_LOG=info</code>, the built-in logger writes to standard error:</p>
-<pre><code>[2024-01-02T03:04:05Z INFO  myapp] starting with 4 workers
-[2024-01-02T03:04:05Z WARN  myapp] low disk space
-[2024-01-02T03:04:05Z ERROR net] connection reset</code></pre>
-<h2 id="levels-and-laziness"><a class="anchor" href="#levels-and-laziness">§</a>Levels and laziness</h2>
-<p>The logging functions take any <code>impl Display</code>. A template string passed
-to them is a <code>fmt::Arguments</code>, formatted only if the record is logged;
-however, the expressions in its <code>${...}</code> are evaluated regardless, unlike
-the logging macros which skip evaluation when disabled. Guard expensive
-arguments with <a href="../log/fn.log_enabled.html"><code>log_enabled</code></a>.</p>
-<h2 id="installing-a-logger"><a class="anchor" href="#installing-a-logger">§</a>Installing a logger</h2>
-<p>Nothing is logged until a logger is installed: the maximum level starts
-at <a href="../log/enum.LevelFilter.html#variant.Off"><code>LevelFilter::Off</code></a> and the logger is a no-op. <a href="../log/fn.init.html"><code>init</code></a> (or
-<a href="../log/struct.Builder.html#method.init"><code>Builder::init</code></a>) installs the built-in logger; <a href="../log/fn.set_logger.html"><code>set_logger</code></a> or
-<a href="../log/fn.set_boxed_logger.html"><code>set_boxed_logger</code></a> installs any implementation of <a href="../log/trait.Log.html"><code>Log</code></a>, and
-<a href="../log/fn.set_max_level.html"><code>set_max_level</code></a> sets the level the logging functions check before
-making a record. A logger can be installed once per process.</p>
-<pre class="fero"><code><span class="kw">use</span> std::sync::<span class="type">Mutex</span>;
-
-<span class="kw">use</span> log::{<span class="type">Level</span>, <span class="type">Log</span>, <span class="type">Metadata</span>, <span class="type">Record</span>};
-
-<span class="comment">// A logger that keeps the messages of Info and above.</span>
-<span class="kw">struct</span> <span class="type">Memory</span> {
-    lines: <span class="type">Mutex</span>&lt;<span class="type">Vec</span>&lt;<span class="type">String</span>&gt;&gt;,
-}
-
-<span class="kw">impl</span> <span class="type">Log</span> <span class="kw-2">for</span> <span class="type">Memory</span> {
-    <span class="kw">fn</span> <span class="fn">enabled</span>(&amp;<span class="kw">self</span>, metadata: &amp;<span class="type">Metadata</span>&lt;<span class="lifetime">'_</span>&gt;) -&gt; <span class="type">bool</span> {
-        metadata.<span class="fn">level</span>() &lt;= <span class="type">Level</span>::<span class="type">Info</span>
-    }
-    <span class="kw">fn</span> <span class="fn">log</span>(&amp;<span class="kw">self</span>, record: &amp;<span class="type">Record</span>&lt;<span class="lifetime">'_</span>&gt;) {
-        <span class="kw-2">if</span> <span class="kw">self</span>.<span class="fn">enabled</span>(record.<span class="fn">metadata</span>()) {
-            <span class="kw">self</span>.lines
-                .<span class="fn">lock</span>()
-                .<span class="fn">unwrap</span>()
-                .<span class="fn">push</span>(<span class="macro">format!</span>(<span class="string">&quot;{}: {}&quot;</span>, record.<span class="fn">level</span>(), record.<span class="fn">args</span>()));
-        }
-    }
-    <span class="kw">fn</span> <span class="fn">flush</span>(&amp;<span class="kw">self</span>) {}
-}
-
-<span class="kw">let</span> logger = <span class="type">Memory</span> {
-    lines: <span class="type">Mutex</span>::<span class="fn">new</span>(<span class="type">Vec</span>::<span class="fn">new</span>()),
-};
-<span class="comment">// A program installs it with</span>
-<span class="comment">//     log::set_boxed_logger(Box::new(logger)).unwrap();</span>
-<span class="comment">//     log::set_max_level(log::LevelFilter::Info);</span>
-<span class="comment">// here it is called directly.</span>
-logger.<span class="fn">log</span>(
-    &amp;<span class="type">Record</span>::<span class="fn">builder</span>()
-        .<span class="fn">level</span>(<span class="type">Level</span>::<span class="type">Warn</span>)
-        .<span class="fn">args</span>(<span class="macro">format_args!</span>(<span class="string">&quot;disk almost full&quot;</span>))
-        .<span class="fn">build</span>(),
-);
-logger.<span class="fn">log</span>(
-    &amp;<span class="type">Record</span>::<span class="fn">builder</span>()
-        .<span class="fn">level</span>(<span class="type">Level</span>::<span class="type">Debug</span>)
-        .<span class="fn">args</span>(<span class="macro">format_args!</span>(<span class="string">&quot;not kept&quot;</span>))
-        .<span class="fn">build</span>(),
-);
-<span class="macro">assert_eq!</span>(&amp;*logger.lines.<span class="fn">lock</span>().<span class="fn">unwrap</span>(), &amp;<span class="macro">vec!</span>[<span class="string">&quot;WARN: disk almost full&quot;</span>.<span class="fn">to_string</span>()]);</code></pre>
-<h2 id="targets"><a class="anchor" href="#targets">§</a>Targets</h2>
-<p>A record's target defaults to the module path of the code that logged
-(the logging functions are <code>#[track_caller]</code>, and the target is derived
-from the caller's source location): <code>src/net/http.fr</code> in crate <code>app</code>
-is <code>app::net::http</code>. <a href="../log/fn.log_target.html"><code>log_target</code></a> gives a target explicitly (the log
-crate's <code>log!(target: &quot;net&quot;, ...)</code>).</p>
-<h2 id="threads"><a class="anchor" href="#threads">§</a>Threads</h2>
-<p>A logger is shared by every thread (<code>Log: Sync + Send</code>); the built-in
-one writes each record with one write under a lock.</p>
+<div class="docblock"><h2 id="log"><a class="anchor" href="#log">§</a>log</h2>
+<p>Lightweight logging facade and configurable env logger.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>log</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">log</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/log.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 <h2 id="structs" class="section">Structs</h2>
 <div class="surface-card list-card">

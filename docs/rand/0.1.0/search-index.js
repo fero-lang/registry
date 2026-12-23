@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["rand","mod","","Random numbers, as Rust's rand crate (0.9 names, with the common 0.8 names kept as aliases).","rand/index.html"],
+["rand","mod","","Cryptographic and fast random number generators, distributions, and shuffling.","rand/index.html"],
 ["distr","mod","rand","Probability distributions, as rand::distr.","rand/distr/index.html"],
 ["uniform","mod","rand::distr","Uniform sampling from a range, as rand::distr::uniform: Uniform(crate::distr::uniform::Uniform), the SampleUniform(crate::distr::uniform::SampleUniform) type...","rand/distr/uniform/index.html"],
 ["Error","enum","rand::distr::uniform","The error returned when a range cannot be sampled.","rand/distr/uniform/enum.Error.html"],

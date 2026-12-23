@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["lua","mod","","A pure-Fero, zero-dependency, sandboxed Lua 5.4 bytecode virtual machine built for game modding, embedded scripting, and cross-platform runtimes (Linux, macO...","lua/index.html"],
+["lua","mod","","A pure-Fero, zero-dependency, sandboxed Lua 5.4 bytecode virtual machine designed for game modding, embedded scripting, and cross-platform runtimes (Linux, m...","lua/index.html"],
 ["prelude","mod","lua","Curated imports for working with the Lua 5.4 VM.","lua/prelude/index.html"],
 ["StdLib","struct","lua","Bitflag mask selecting which Lua 5.4 standard libraries are installed into a Lua VM.","lua/struct.StdLib.html"],
 ["union","method","lua::StdLib","Returns the union of two StdLib flag sets.","lua/struct.StdLib.html#method.union"],

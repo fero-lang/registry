@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["hex","mod","","Encoding and decoding hexadecimal strings.","hex/index.html"],
+["hex","mod","","Hexadecimal encoding and decoding.","hex/index.html"],
 ["FromHexError","enum","hex","The error returned when a string is not valid hex.","hex/enum.FromHexError.html"],
 ["encode","fn","hex","Encodes data as a string of lowercase hex digits, two per byte.","hex/fn.encode.html"],
 ["encode_upper","fn","hex","Encodes data as a string of uppercase hex digits, two per byte.","hex/fn.encode_upper.html"],

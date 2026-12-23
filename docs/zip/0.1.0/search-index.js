@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["zip","mod","","Pure-Fero deterministic ZIP archive reader and writer (Store + Deflate) with CRC-32 verification and zip-slip path traversal protection.","zip/index.html"],
+["zip","mod","","Pure-Fero deterministic ZIP archive reader and writer (Store + Deflate).","zip/index.html"],
 ["ZipWriter","struct","zip","Deterministic in-memory ZIP archive builder.","zip/struct.ZipWriter.html"],
 ["new","method","zip::ZipWriter","","zip/struct.ZipWriter.html#method.new"],
 ["add_file","method","zip::ZipWriter","Adds a file entry using Deflate when it shrinks the payload, else Store.","zip/struct.ZipWriter.html#method.add_file"],

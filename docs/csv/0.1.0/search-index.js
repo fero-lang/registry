@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["csv","mod","","Reading and writing CSV, as the csv crate.","csv/index.html"],
+["csv","mod","","RFC 4180 CSV reader and writer with serde support.","csv/index.html"],
 ["Position","struct","csv","The position of a record in the CSV data.","csv/struct.Position.html"],
 ["new","method","csv::Position","Returns a position at the start of the data: byte 0, line 1, record 0.","csv/struct.Position.html#method.new"],
 ["byte","method","csv::Position","Returns the byte offset of the record's first byte, from 0.","csv/struct.Position.html#method.byte"],

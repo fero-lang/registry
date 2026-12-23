@@ -58,6 +58,37 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">rope</span></h1><a class="src" href="../src/rope/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="rope"><a class="anchor" href="#rope">§</a>rope</h2>
+<p>A zero-dependency, copy-on-write B-tree rope text buffer for Fero.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Balanced B-tree with UTF-8 leaf chunks</strong> (500–1024 bytes per leaf, branching factor 4–8), never splitting UTF-8 characters or <code>\r\n</code> line breaks across chunk boundaries.</li>
+<li><strong><code>O(1)</code> copy-on-write cloning</strong>: backed by <code>std::sync::Arc</code> structural sharing so undo/redo snapshots and background threads clone the entire buffer in constant time and copy only the <code>O(log n)</code> edited path on mutation.</li>
+<li><strong><code>O(log n)</code> editing</strong>: <code>insert</code>, <code>insert_char</code>, <code>remove</code>, <code>append</code>, and <code>split_off</code>.</li>
+<li><strong><code>O(log n)</code> index conversions</strong>: <code>byte_to_char</code>, <code>char_to_byte</code>, <code>byte_to_line</code>, <code>line_to_byte</code>, <code>char_to_line</code>, and <code>line_to_char</code> (plus fallible <code>try_*</code> variants), recognizing <code>\n</code>, <code>\r\n</code> (as 1 break), and standalone <code>\r</code> (as 1 break).</li>
+<li><strong><code>O(n)</code> bottom-up bulk construction</strong> via <code>Rope::from_str</code>.</li>
+<li><strong>Zero-copy slicing and iteration</strong>: <code>RopeSlice</code> (with <code>O(1)</code> <code>as_str()</code> fast path for single-chunk slices), <code>Chunks</code>, <code>Lines</code>, <code>Chars</code>, <code>Bytes</code>, and streaming <code>write_to</code>.</li>
+</ul>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<pre class="fero"><code><span class="kw">use</span> rope::<span class="type">Rope</span>;
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> <span class="kw">mut</span> text = <span class="type">Rope</span>::<span class="fn">from_str</span>(<span class="string">&quot;Hello, world!</span><span class="escape">\n</span><span class="string">Second line.</span><span class="escape">\r\n</span><span class="string">Third line.&quot;</span>);
+    <span class="macro">assert_eq!</span>(text.<span class="fn">len_lines</span>(), <span class="number">3</span>);
+    <span class="macro">assert_eq!</span>(text.<span class="fn">line</span>(<span class="number">0</span>), <span class="string">&quot;Hello, world!</span><span class="escape">\n</span><span class="string">&quot;</span>);
+    <span class="macro">assert_eq!</span>(text.<span class="fn">line</span>(<span class="number">1</span>), <span class="string">&quot;Second line.</span><span class="escape">\r\n</span><span class="string">&quot;</span>);
+
+    <span class="comment">// O(1) snapshot via structural sharing</span>
+    <span class="kw">let</span> snapshot = text.<span class="fn">clone</span>();
+    text.<span class="fn">insert</span>(<span class="number">7</span>, <span class="string">&quot;Fero &quot;</span>);
+    <span class="macro">assert_eq!</span>(text.<span class="fn">line</span>(<span class="number">0</span>), <span class="string">&quot;Hello, Fero world!</span><span class="escape">\n</span><span class="string">&quot;</span>);
+    <span class="macro">assert_eq!</span>(snapshot.<span class="fn">line</span>(<span class="number">0</span>), <span class="string">&quot;Hello, world!</span><span class="escape">\n</span><span class="string">&quot;</span>);
+
+    <span class="comment">// O(log n) index conversions</span>
+    <span class="kw">let</span> line_start = text.<span class="fn">line_to_char</span>(<span class="number">1</span>);
+    <span class="macro">assert_eq!</span>(text.<span class="fn">char_to_line</span>(line_start), <span class="number">1</span>);
+}</code></pre>
+</div>
 <h2 id="structs" class="section">Structs</h2>
 <div class="surface-card list-card">
 <dl class="items">

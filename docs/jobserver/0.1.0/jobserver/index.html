@@ -58,30 +58,17 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">jobserver</span></h1><a class="src" href="../src/jobserver/lib.fr.html#1">source</a></div>
-<div class="docblock"><p>Global cross-process jobserver (standard GNU Make / Cargo protocol).</p>
-<p>A single <code>-j N</code> budget governs BOTH concurrent child <code>fero</code> processes
-(<code>compile-crate</code>, parallel <code>fero test</code>, multi-target <code>fero build</code>, build
-scripts, proc-macro builds) AND intra-process worker threads (<code>par_for</code>,
-<code>lower_all</code>, body typechecking, parsing, Mach-O signing).</p>
-<p>Interoperates with standard <code>make</code>, <code>cargo</code>, <code>rustc</code>, and <code>jobserver-rs</code>
-via <code>CARGO_MAKEFLAGS</code> / <code>MAKEFLAGS</code> / <code>MFLAGS</code> using <code>--jobserver-auth=...</code>
-(and legacy <code>--jobserver-fds=...</code>):</p>
-<ul>
-<li>Windows: named kernel semaphore (<code>--jobserver-auth=&lt;name&gt;</code>).</li>
-<li>Unix (Linux / macOS): inherited pipe (<code>--jobserver-auth=&lt;rfd&gt;,&lt;wfd&gt;</code>) or
-GNU Make 4.4+ named FIFO (<code>--jobserver-auth=fifo:&lt;path&gt;</code>).</li>
-</ul>
-<p>Token accounting follows the GNU Make / Cargo implicit-token rule:</p>
-<ul>
-<li>Every running process/thread owns 1 implicit token and can always make
-progress with 0 tokens from the pool.</li>
-<li>A pool with limit <code>N</code> starts with <code>N - 1</code> tokens.</li>
-<li>Acquiring extra tokens is strictly non-blocking (<code>try_acquire</code>), so
-arbitrary nesting (<code>fero test</code> -&gt; <code>compile-crate</code> -&gt; <code>buildscript</code> -&gt;
-<code>par_for</code>) can never deadlock.</li>
-<li>Held tokens are wrapped in RAII <code>Tokens</code> guards so early returns and
-panics always return tokens to the pool.</li>
-</ul>
+<div class="docblock"><h2 id="jobserver"><a class="anchor" href="#jobserver">§</a>jobserver</h2>
+<p>GNU Make and Cargo compatible cross-process jobserver client and server.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>jobserver</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">jobserver</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/jobserver.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 <h2 id="structs" class="section">Structs</h2>
 <div class="surface-card list-card">

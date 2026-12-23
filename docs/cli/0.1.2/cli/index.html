@@ -62,91 +62,17 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">cli</span></h1><a class="src" href="../src/cli/lib.fr.html#1">source</a></div>
-<div class="docblock"><p>Command-line argument parsing.</p>
-<p>This crate provides two interfaces: the <em>builder</em> API (<a href="../cli/struct.Command.html"><code>Command</code></a>,
-<a href="../cli/struct.Arg.html"><code>Arg</code></a>, <a href="../cli/struct.ArgMatches.html"><code>ArgMatches</code></a>) and the <em>derive</em> API
-(<code>#[derive(Parser, Args, Subcommand, ValueEnum)]</code> and the traits
-<a href="../cli/trait.Parser.html"><code>Parser</code></a>, <a href="../cli/trait.Args.html"><code>Args</code></a>, <a href="../cli/trait.Subcommand.html"><code>Subcommand</code></a> and <a href="../cli/trait.ValueEnum.html"><code>ValueEnum</code></a>). It handles
-options, flags, counters, positionals, subcommands, defaults, and
-environment variables, and generates help, version, and error messages
-(without colors or terminal-width wrapping).</p>
-<h2 id="builder-api"><a class="anchor" href="#builder-api">§</a>Builder API</h2>
-<p>A <a href="../cli/struct.Command.html"><code>Command</code></a> lists its <a href="../cli/struct.Arg.html"><code>Arg</code></a>s; parsing returns the <a href="../cli/struct.ArgMatches.html"><code>ArgMatches</code></a>,
-which are queried for each argument's value by its id. Builder methods
-consume <code>self</code> and return <code>Self</code>, so they chain directly without extra
-clones:</p>
-<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">ArgAction</span>, <span class="type">Command</span>, <span class="type">ValueParser</span>};
-
-<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>)
-    .<span class="fn">version</span>(<span class="string">&quot;1.0&quot;</span>)
-    .<span class="fn">about</span>(<span class="string">&quot;Does things&quot;</span>)
-    .<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;file&quot;</span>).<span class="fn">required</span>(<span class="constant">true</span>).<span class="fn">help</span>(<span class="string">&quot;The input&quot;</span>))
-    .<span class="fn">arg</span>(
-        <span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;verbose&quot;</span>)
-            .<span class="fn">short</span>(<span class="string">'v'</span>)
-            .<span class="fn">long</span>(<span class="string">&quot;verbose&quot;</span>)
-            .<span class="fn">action</span>(<span class="type">ArgAction</span>::<span class="type">Count</span>),
-    )
-    .<span class="fn">arg</span>(
-        <span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;port&quot;</span>)
-            .<span class="fn">short</span>(<span class="string">'p'</span>)
-            .<span class="fn">long</span>(<span class="string">&quot;port&quot;</span>)
-            .<span class="fn">default_value</span>(<span class="string">&quot;80&quot;</span>)
-            .<span class="fn">value_parser</span>(<span class="type">ValueParser</span>::of::&lt;<span class="type">u16</span>&gt;()),
-    );
-
-<span class="comment">// A real program calls `cmd.get_matches()`, which reads the process's</span>
-<span class="comment">// arguments and exits with the help, the version or an error.</span>
-<span class="kw">let</span> m = cmd.<span class="fn">get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;-vv&quot;</span>, <span class="string">&quot;--port&quot;</span>, <span class="string">&quot;8080&quot;</span>, <span class="string">&quot;in.txt&quot;</span>]);
-
-<span class="kw">let</span> file: <span class="type">String</span> = m.<span class="fn">get_one</span>(<span class="string">&quot;file&quot;</span>).<span class="fn">unwrap</span>();
-<span class="kw">let</span> port: <span class="type">u16</span> = m.<span class="fn">get_one</span>(<span class="string">&quot;port&quot;</span>).<span class="fn">unwrap</span>(); <span class="comment">// parsed with u16's FromStr</span>
-<span class="macro">assert_eq!</span>(file, <span class="string">&quot;in.txt&quot;</span>);
-<span class="macro">assert_eq!</span>(port, <span class="number">8080</span>);
-<span class="macro">assert_eq!</span>(m.<span class="fn">get_count</span>(<span class="string">&quot;verbose&quot;</span>), <span class="number">2</span>);</code></pre>
-<h2 id="derive-api"><a class="anchor" href="#derive-api">§</a>Derive API</h2>
-<p><code>#[derive(Parser)]</code> on a struct builds the <a href="../cli/struct.Command.html"><code>Command</code></a> from its fields
-(their types say what kind of argument each is, their <code>///</code> comments are
-the help) and fills the struct from the matches:</p>
-<pre class="fero"><code><span class="kw">use</span> cli::<span class="type">Parser</span>;
-
-<span class="attr">#[derive(Parser, Debug)]</span>
-<span class="attr">#[command(name = &quot;copy&quot;, version = &quot;1.0&quot;)]</span>
-<span class="doccomment">/// Copies files.</span>
-<span class="kw">struct</span> <span class="type">Cli</span> {
-    <span class="doccomment">/// Say more</span>
-    <span class="attr">#[arg(short, long)]</span>
-    verbose: <span class="type">bool</span>,
-    <span class="doccomment">/// The port to use</span>
-    <span class="attr">#[arg(short, long, default_value = &quot;8080&quot;)]</span>
-    port: <span class="type">u16</span>,
-    <span class="doccomment">/// The files to copy</span>
-    files: <span class="type">Vec</span>&lt;<span class="type">String</span>&gt;,
-}
-
-<span class="comment">// A real program calls `Cli::parse()`.</span>
-<span class="kw">let</span> cli = <span class="type">Cli</span>::<span class="fn">parse_from</span>([<span class="string">&quot;copy&quot;</span>, <span class="string">&quot;-v&quot;</span>, <span class="string">&quot;a.txt&quot;</span>, <span class="string">&quot;b.txt&quot;</span>]);
-<span class="macro">assert!</span>(cli.verbose);
-<span class="macro">assert_eq!</span>(cli.port, <span class="number">8080</span>);
-<span class="macro">assert_eq!</span>(cli.files, <span class="macro">vec!</span>[<span class="string">&quot;a.txt&quot;</span>.<span class="fn">to_string</span>(), <span class="string">&quot;b.txt&quot;</span>.<span class="fn">to_string</span>()]);</code></pre>
-<p>See the <a href="../cli/derive/index.html"><code>derive</code></a> module for the attributes the derives take.</p>
-<h2 id="help-version-and-errors"><a class="anchor" href="#help-version-and-errors">§</a>Help, version and errors</h2>
-<p><a href="../cli/struct.Command.html#method.try_get_matches_from"><code>Command::try_get_matches_from</code></a> and <a href="../cli/trait.Parser.html#method.try_parse_from"><code>Parser::try_parse_from</code></a> return
-an <a href="../cli/struct.Error.html"><code>Error</code></a> for bad arguments, and also for <code>--help</code> and <code>--version</code>
-(of kinds <a href="../cli/enum.ErrorKind.html#variant.DisplayHelp"><code>ErrorKind::DisplayHelp</code></a> and <a href="../cli/enum.ErrorKind.html#variant.DisplayVersion"><code>ErrorKind::DisplayVersion</code></a>);
-<a href="../cli/struct.Error.html#method.exit"><code>Error::exit</code></a> prints help or version text to stdout (exit code 0) and
-errors to stderr (exit code 2). The non-<code>try_</code> functions do that
-themselves.</p>
-<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">Command</span>, <span class="type">ErrorKind</span>};
-
-<span class="kw">let</span> cmd = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;prog&quot;</span>).<span class="fn">arg</span>(<span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;name&quot;</span>).<span class="fn">long</span>(<span class="string">&quot;name&quot;</span>));
-<span class="kw">let</span> err = cmd
-    .<span class="fn">try_get_matches_from</span>([<span class="string">&quot;prog&quot;</span>, <span class="string">&quot;--nme&quot;</span>, <span class="string">&quot;x&quot;</span>])
-    .<span class="fn">unwrap_err</span>();
-<span class="macro">assert_eq!</span>(err.<span class="fn">kind</span>(), <span class="type">ErrorKind</span>::<span class="type">UnknownArgument</span>);
-<span class="macro">assert!</span>(err.<span class="fn">render</span>()
-        .<span class="fn">contains</span>(<span class="string">&quot;tip: a similar argument exists: '--name'&quot;</span>));
-<span class="macro">assert_eq!</span>(err.<span class="fn">exit_code</span>(), <span class="number">2</span>);</code></pre>
+<div class="docblock"><h2 id="cli"><a class="anchor" href="#cli">§</a>cli</h2>
+<p>Declarative and builder-style command-line argument parser.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>cli</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">cli</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/cli.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 <h2 id="reexports" class="section">Re-exports</h2>
 <div class="surface-card list-card">

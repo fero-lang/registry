@@ -61,13 +61,20 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">canvas</span></h1><a class="src" href="../src/canvas/lib.fr.html#1">source</a></div>
-<div class="docblock"><p>Cross-platform, GPU-accelerated 2D vector graphics, charts, and HUD drawing library
-inspired by HTML5 Canvas 2D — built natively on [<code>gpu</code>], [<code>math</code>], [<code>image</code>], [<code>font</code>], and
-[<code>text</code>].</p>
-<h2 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h2>
+<div class="docblock"><h2 id="canvas"><a class="anchor" href="#canvas">§</a>canvas</h2>
+<p>Cross-platform, GPU-accelerated 2D vector graphics, charts, and HUD drawing library for Fero — inspired by HTML5 Canvas 2D and built natively on <a href="https://github.com/fero-crates/gpu"><code>gpu</code></a>, <a href="https://github.com/fero-crates/math"><code>math</code></a>, <a href="https://github.com/fero-crates/image"><code>image</code></a>, <a href="https://github.com/fero-crates/font"><code>font</code></a>, and <a href="https://github.com/fero-crates/text"><code>text</code></a>.</p>
+<h3 id="highlights"><a class="anchor" href="#highlights">§</a>Highlights</h3>
+<ul>
+<li><strong>Analytic GPU SDF Primitives</strong>: Resolution-independent anti-aliased rounded rectangles, crisp borders, circles, and soft drop shadows in a single instanced GPU pass.</li>
+<li><strong>2D Vector Path Tessellation</strong>: <code>move_to</code>, <code>line_to</code>, <code>quad_to</code>, <code>cubic_to</code>, <code>arc</code>, <code>arc_to</code>, <code>circle</code>, <code>ellipse</code>, <code>ellipse_arc</code>, <code>round_rect</code>, <code>polygon</code>, hole-bridging concave polygon triangulation (<code>FillRule::NonZero</code> / <code>FillRule::EvenOdd</code>), <code>is_point_in_path</code> / <code>is_point_in_stroke</code> hit-testing, and anti-aliased stroke expansion with line caps (<code>Butt</code>, <code>Round</code>, <code>Square</code>), joins (<code>Miter</code>, <code>Bevel</code>, <code>Round</code>), and dash patterns.</li>
+<li><strong>Canvas 2D State Machine</strong>: <code>save</code> / <code>restore</code>, 2D affine transforms (<code>translate</code>, <code>rotate</code>, <code>scale</code>), rectangular &amp; arbitrary nested path clipping (<code>clip_rect</code>, <code>clip</code>, <code>clip_path</code>), <code>global_alpha</code>, <code>BlendMode</code> (<code>SourceOver</code>, <code>Additive</code>, <code>Multiply</code>, <code>Screen</code>), automatic generalized drop shadows (<code>set_shadow</code> on shapes, paths, images, and text), linear / radial / conic gradients, tiled texture patterns (<code>Paint::Pattern</code> with <code>Repeat</code> / <code>RepeatX</code> / <code>RepeatY</code> / <code>NoRepeat</code>), and exact painter's-order batch merging.</li>
+<li><strong>Built-in Charts (<code>canvas::chart</code>)</strong>: Ready-to-use <code>line_chart</code> (multi-series with translucent area fill), <code>bar_chart</code>, <code>donut_chart</code>, and <code>radar_chart</code> for game HUDs and telemetry dashboards.</li>
+<li><strong>HiDPI Typography &amp; GPU Sprites</strong>: Integrated <code>font</code> + <code>text::GlyphAtlas</code> text rendering (<code>draw_text</code>, <code>measure_text</code>, and zero-relayout <code>draw_text_layout</code> for pre-wrapped <code>font::TextLayout</code> blocks), plus rounded GPU texture sprites via <code>image::Image</code>.</li>
+<li><strong>Cross-Platform</strong>: Runs on Metal (macOS), Direct3D 12 (Windows), Vulkan (Linux/Windows), and WebGPU (<code>js-wasm32</code>).</li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
 <pre class="fero"><code><span class="kw">use</span> canvas::prelude::*;
 
-<span class="comment">// Record 2D vector art, rounded cards, gradients, and charts in immediate mode:</span>
 <span class="kw">let</span> <span class="kw">mut</span> ctx = <span class="type">Canvas</span>::<span class="fn">new</span>(<span class="number">1280.0</span>, <span class="number">800.0</span>);
 ctx.<span class="fn">draw_shadow</span>(
     <span class="type">Rect</span>::<span class="fn">new</span>(<span class="number">40.0</span>, <span class="number">40.0</span>, <span class="number">320.0</span>, <span class="number">180.0</span>),
@@ -95,20 +102,31 @@ ctx.<span class="fn">stroke_round_rect</span>(
 );
 ctx.<span class="fn">draw_text</span>(<span class="string">&quot;GAME TELEMETRY&quot;</span>, <span class="number">60.0</span>, <span class="number">62.0</span>, <span class="number">18.0</span>, <span class="type">Color</span>::<span class="constant">WHITE</span>);
 
-<span class="comment">// Then upload &amp; render in exact painter's order on top of any `gpu::RenderPass`:</span>
-<span class="comment">// renderer.prepare(&amp;device, &amp;queue, &amp;ctx, scale_factor).unwrap();</span>
+<span class="comment">// Upload &amp; render onto any `gpu::RenderPass`:</span>
+<span class="comment">// renderer.prepare(&amp;device, &amp;queue, &amp;ctx, scale_factor)?;</span>
 <span class="comment">// renderer.render(&amp;mut rpass);</span></code></pre>
-<h2 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h2>
-<ul>
-<li><code>gpu</code> (default): Enables <a href="../canvas/struct.CanvasRenderer.html"><code>CanvasRenderer</code></a> backed by <code>gpu</code> (Metal, Direct3D 12, Vulkan,
-WebGPU).</li>
-<li><code>text</code> (default): Enables HiDPI TrueType/OpenType GPU text rendering via <code>font</code> +
-<code>text::GlyphAtlas</code> (implies <code>font</code> and <code>gpu</code>).</li>
-<li><code>software</code>: Enables the pure-CPU <a href="../canvas/struct.SoftwareRenderer.html"><code>SoftwareRenderer</code></a> rasterizing any <a href="../canvas/struct.Canvas.html"><code>Canvas</code></a> directly into
-an [<code>image::Image</code>] with zero GPU requirement.</li>
-<li><code>font</code>: Enables CPU TrueType font loading, <a href="../canvas/struct.Canvas.html#method.draw_text_layout"><code>Canvas::draw_text_layout</code></a>, and text rendering
-for <a href="../canvas/struct.SoftwareRenderer.html"><code>SoftwareRenderer</code></a> without requiring <code>gpu</code>.</li>
-</ul>
+<h3 id="interactive-example"><a class="anchor" href="#interactive-example">§</a>Interactive Example</h3>
+<p>Run the live animated Game HUD &amp; Telemetry Dashboard:</p>
+<pre class="lang-sh"><code>fero run --example dashboard</code></pre>
+<p>Or capture a headless 1280×800 GPU snapshot:</p>
+<pre class="lang-sh"><code>fero run --example dashboard -- --snapshot preview.ppm</code></pre>
+<h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
+<table>
+<thead><tr><th style="text-align:left">Feature</th><th style="text-align:center">Default</th><th style="text-align:left">Description</th></tr></thead>
+<tbody>
+<tr><td style="text-align:left"><code>gpu</code></td><td style="text-align:center">Yes</td><td style="text-align:left">Enables <code>CanvasRenderer</code> backed by <code>gpu</code> (Metal / DX12 / Vulkan / WebGPU).</td></tr>
+<tr><td style="text-align:left"><code>text</code></td><td style="text-align:center">Yes</td><td style="text-align:left">Enables HiDPI TrueType/OpenType GPU text rendering via <code>font</code> + <code>text::GlyphAtlas</code> (implies <code>font</code> and <code>gpu</code>).</td></tr>
+<tr><td style="text-align:left"><code>software</code></td><td style="text-align:center">No</td><td style="text-align:left">Enables pure-CPU <code>SoftwareRenderer</code> rasterizing any <code>Canvas</code> into an <code>image::Image</code> with zero GPU dependency.</td></tr>
+<tr><td style="text-align:left"><code>font</code></td><td style="text-align:center">No</td><td style="text-align:left">Enables CPU TrueType font loading, <code>Canvas::draw_text_layout</code>, and text rendering for <code>SoftwareRenderer</code> without requiring <code>gpu</code>.</td></tr>
+</tbody></table>
+<p>Pure-CPU headless chart/image export (zero GPU dependency):</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">canvas</span> = { <span class="prop">version</span> = <span class="string">&quot;0.1.1&quot;</span>, <span class="prop">default-features</span> = <span class="constant">false</span>, <span class="prop">features</span> = [<span class="string">&quot;software&quot;</span>, <span class="string">&quot;font&quot;</span>] }</code></pre>
+<p>Lightweight CPU-only <code>Canvas</code> command recorder and tessellator:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">canvas</span> = { <span class="prop">version</span> = <span class="string">&quot;0.1.1&quot;</span>, <span class="prop">default-features</span> = <span class="constant">false</span> }</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 <h2 id="features" class="section">Features</h2>
 <div class="surface-card list-card">

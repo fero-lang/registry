@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["gpu","mod","","Cross-platform, safe, WebGPU-inspired GPU compute and rendering library for Fero.","gpu/index.html"],
+["gpu","mod","","Cross-platform, safe, WebGPU-inspired GPU compute and rendering library for Fero — written in pure Fero with zero third-party C dependencies.","gpu/index.html"],
 ["Instance","struct","gpu","Entry point to the GPU API used to enumerate adapters and create presentation surfaces.","gpu/struct.Instance.html"],
 ["new","method","gpu::Instance","Creates a new GPU Instance enabling the requested Backends.","gpu/struct.Instance.html#method.new"],
 ["enumerate_adapters","method","gpu::Instance","Returns all available physical GPU adapters for the enabled backends.","gpu/struct.Instance.html#method.enumerate_adapters"],

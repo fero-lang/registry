@@ -77,8 +77,8 @@
     });
   }
 
-  // Copy buttons on docblock code examples
-  var pres = document.querySelectorAll(".docblock pre");
+  // Copy buttons on docblock code examples and install snippets
+  var pres = document.querySelectorAll(".docblock pre, .install-card pre");
   for (var pi = 0; pi < pres.length; pi++) {
     var pre = pres[pi];
     var code = pre.querySelector("code");
@@ -105,7 +105,7 @@
   openTarget(location.hash);
 
   if (!input || !results || !content) return;
-  var KINDS = { mod: "mod", struct: "struct", enum: "enum", trait: "trait", fn: "fn", type: "type", constant: "constant", static: "static", macro: "macro", attr: "attr", derive: "derive", primitive: "primitive", method: "method" };
+  var KINDS = { mod: "mod", bin: "bin", struct: "struct", enum: "enum", trait: "trait", fn: "fn", type: "type", constant: "constant", static: "static", macro: "macro", attr: "attr", derive: "derive", primitive: "primitive", method: "method" };
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function run(q) {
     q = (q || "").trim().toLowerCase();

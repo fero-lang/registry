@@ -58,30 +58,35 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">which</span></h1><a class="src" href="../src/which/lib.fr.html#1">source</a></div>
-<div class="docblock"><p>Cross-platform utility to locate executable programs in <code>PATH</code> or by direct
-path.</p>
-<h2 id="platform-behavior"><a class="anchor" href="#platform-behavior">§</a>Platform Behavior</h2>
+<div class="docblock"><h2 id="which"><a class="anchor" href="#which">§</a>which</h2>
+<p>Cross-platform utility to locate executable programs in <code>PATH</code> or by direct path.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<h3 id="platform-behavior"><a class="anchor" href="#platform-behavior">§</a>Platform Behavior</h3>
 <ul>
-<li><strong>Windows</strong>: splits <code>PATH</code> using <code>;</code> (respecting quoted entries) and
-checks candidates against <code>PATHEXT</code> (defaulting to <code>.COM;.EXE;.BAT;.CMD</code>
-when unset). If a candidate already ends with a <code>PATHEXT</code> entry (ASCII
-case-insensitive) or has an extension, it is tested as-is first before
-appending each <code>PATHEXT</code> entry. Targets must be regular files. Names
-containing <code>/</code>, <code>\</code>, or a drive prefix (such as <code>C:</code>) are resolved
-directly rather than searching <code>PATH</code>.</li>
-<li><strong>Unix (Linux / macOS)</strong>: splits <code>PATH</code> using <code>:</code> and requires targets to
-be regular files with at least one execute permission bit set (<code>mode &amp; 0o111 != 0</code>). Names containing <code>/</code> are resolved directly rather than
-searching <code>PATH</code>.</li>
+<li><strong>Windows</strong>: respects <code>PATHEXT</code> (defaulting to <code>.COM;.EXE;.BAT;.CMD</code> when unset). Candidates that already end with a <code>PATHEXT</code> entry (ASCII case-insensitive) or have a file extension are checked as-is first, followed by appending each <code>PATHEXT</code> entry. Requires the target to be a regular file, and treats <code>/</code>, <code>\</code>, and drive prefixes (such as <code>C:</code>) as direct paths.</li>
+<li><strong>Unix (Linux / macOS)</strong>: splits <code>PATH</code> on <code>:</code> and requires the target to be a regular file with at least one execute permission bit set (<code>mode &amp; 0o111 != 0</code>). Treats <code>/</code> as a direct path separator.</li>
 </ul>
-<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">let</span> path = which::<span class="fn">which</span>(<span class="string">&quot;fero&quot;</span>).<span class="fn">unwrap</span>();
-<span class="macro">println!</span>(<span class="string">&quot;{}&quot;</span>, path.<span class="fn">display</span>());</code></pre>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>which</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">which</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
 <pre class="fero"><code><span class="kw">use</span> std::ffi::<span class="type">OsStr</span>;
 
-<span class="macro">assert_eq!</span>(
-    which::<span class="fn">which_in</span>(<span class="string">&quot;&quot;</span>, <span class="type">Some</span>(<span class="type">OsStr</span>::<span class="fn">new</span>(<span class="string">&quot;&quot;</span>)), <span class="string">&quot;.&quot;</span>),
-    <span class="type">Err</span>(which::<span class="type">Error</span>::<span class="type">CannotFindBinaryPath</span>)
-);</code></pre>
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; <span class="type">Result</span>&lt;(), which::<span class="type">Error</span>&gt; {
+    <span class="kw">let</span> path = which::<span class="fn">which</span>(<span class="string">&quot;fero&quot;</span>)?;
+    <span class="macro">println!</span>(<span class="string">&quot;{}&quot;</span>, path.<span class="fn">display</span>());
+
+    <span class="kw">let</span> all = which::<span class="fn">which_all</span>(<span class="string">&quot;fero&quot;</span>)?;
+    <span class="macro">println!</span>(<span class="string">&quot;found {} match(es)&quot;</span>, all.<span class="fn">len</span>());
+
+    <span class="kw">let</span> custom = which::<span class="fn">which_in</span>(<span class="string">&quot;my-tool&quot;</span>, <span class="type">Some</span>(<span class="type">OsStr</span>::<span class="fn">new</span>(<span class="string">&quot;/usr/local/bin&quot;</span>)), <span class="string">&quot;.&quot;</span>)?;
+    <span class="macro">println!</span>(<span class="string">&quot;{}&quot;</span>, custom.<span class="fn">display</span>());
+    <span class="type">Ok</span>(())
+}</code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/which.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 <h2 id="enums" class="section">Enums</h2>
 <div class="surface-card list-card">

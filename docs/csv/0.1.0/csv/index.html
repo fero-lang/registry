@@ -59,78 +59,17 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">csv</span></h1><a class="src" href="../src/csv/lib.fr.html#1">source</a></div>
-<div class="docblock"><p>Reading and writing CSV, as the csv crate.</p>
-<p><a href="../csv/struct.Reader.html"><code>Reader</code></a> reads records from anything that implements
-<a href="../../../std/std/io/trait.Read.html"><code>Read</code></a>, and <a href="../csv/struct.Writer.html"><code>Writer</code></a> writes them to anything that
-implements <a href="../../../std/std/io/trait.Write.html"><code>Write</code></a>. Both follow RFC 4180 by default
-(fields separated by <code>,</code>, quoted with <code>&quot;</code>, a quote inside a quoted field
-doubled) and both are configured with a builder: <a href="../csv/struct.ReaderBuilder.html"><code>ReaderBuilder</code></a> and
-<a href="../csv/struct.WriterBuilder.html"><code>WriterBuilder</code></a> set the delimiter, the quote and escape characters,
-comments, trimming, the record terminator and whether records may have
-different numbers of fields.</p>
-<p>A record is read as a <a href="../csv/struct.StringRecord.html"><code>StringRecord</code></a> (fields that must be UTF-8) or a
-<a href="../csv/struct.ByteRecord.html"><code>ByteRecord</code></a> (fields of any bytes), or deserialized into a type that
-implements <code>Deserialize</code> with
-<a href="../csv/struct.Reader.html#method.deserialize"><code>Reader::deserialize</code></a>, <a href="../csv/struct.StringRecord.html#method.deserialize"><code>StringRecord::deserialize</code></a> or
-<a href="../csv/struct.ByteRecord.html#method.deserialize"><code>ByteRecord::deserialize</code></a>: a struct's fields are matched with the header
-row by name (by position without headers), and tuples, arrays and <code>Vec</code>s
-take the fields in order. <a href="../csv/struct.StringRecord.html#method.deserialize"><code>StringRecord::deserialize</code></a> and
-<a href="../csv/struct.ByteRecord.html#method.deserialize"><code>ByteRecord::deserialize</code></a> support zero-copy borrowing (<code>&amp;'de str</code> and
-<code>&amp;'de [u8]</code>) directly from the record. <a href="../csv/struct.Writer.html#method.serialize"><code>Writer::serialize</code></a> does the
-reverse for types that implement <code>Serialize</code>,
-writing a header row of a struct's field names first. The results and error
-messages are those of the csv crate 1.4.</p>
-<p>Where fero differs from the crate:</p>
-<ul>
-<li>A record's <a href="../csv/struct.Position.html"><code>Position</code></a> is the byte offset and the line of its first byte.</li>
-</ul>
-<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<p>Reading records, the first row being the header row:</p>
-<pre class="fero"><code><span class="kw">use</span> csv::<span class="type">Reader</span>;
-
-<span class="kw">fn</span> <span class="fn">main</span>() -&gt; <span class="type">Result</span>&lt;(), csv::<span class="type">Error</span>&gt; {
-    <span class="kw">let</span> data = <span class="string">&quot;city,country,pop</span><span class="escape">\n</span><span class="string">Boston,United States,4628910</span><span class="escape">\n</span><span class="string">Concord,United States,42695</span><span class="escape">\n</span><span class="string">&quot;</span>;
-    <span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">Reader</span>::<span class="fn">from_reader</span>(data.<span class="fn">as_bytes</span>());
-    <span class="macro">assert_eq!</span>(rdr.<span class="fn">headers</span>()?.<span class="fn">get</span>(<span class="number">2</span>), <span class="type">Some</span>(<span class="string">&quot;pop&quot;</span>));
-
-    <span class="kw">let</span> <span class="kw">mut</span> cities = <span class="type">Vec</span>::<span class="fn">new</span>();
-    <span class="kw-2">for</span> result <span class="kw-2">in</span> rdr.<span class="fn">records</span>() {
-        <span class="kw">let</span> record = result?;
-        cities.<span class="fn">push</span>(record.<span class="fn">get</span>(<span class="number">0</span>).<span class="fn">unwrap</span>().<span class="fn">to_string</span>());
-    }
-    <span class="macro">assert_eq!</span>(cities, <span class="macro">vec!</span>[<span class="type">String</span>::<span class="fn">from</span>(<span class="string">&quot;Boston&quot;</span>), <span class="type">String</span>::<span class="fn">from</span>(<span class="string">&quot;Concord&quot;</span>)]);
-    <span class="type">Ok</span>(())
-}</code></pre>
-<p>Reading records into structs, and writing them back:</p>
-<pre class="fero"><code><span class="kw">use</span> csv::{<span class="type">Reader</span>, <span class="type">Writer</span>};
-<span class="kw">use</span> serde::{<span class="type">Deserialize</span>, <span class="type">Serialize</span>};
-
-<span class="attr">#[derive(Debug, Serialize, Deserialize, PartialEq)]</span>
-<span class="kw">struct</span> <span class="type">City</span> {
-    name: <span class="type">String</span>,
-    population: <span class="type">Option</span>&lt;<span class="type">u64</span>&gt;,
-}
-
-<span class="kw">fn</span> <span class="fn">main</span>() -&gt; <span class="type">Result</span>&lt;(), csv::<span class="type">Error</span>&gt; {
-    <span class="kw">let</span> data = <span class="string">&quot;name,population</span><span class="escape">\n</span><span class="string">Boston,4628910</span><span class="escape">\n</span><span class="string">Atlantis,</span><span class="escape">\n</span><span class="string">&quot;</span>;
-    <span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">Reader</span>::<span class="fn">from_reader</span>(data.<span class="fn">as_bytes</span>());
-    <span class="kw">let</span> <span class="kw">mut</span> cities = <span class="type">Vec</span>::<span class="fn">new</span>();
-    <span class="kw-2">for</span> result <span class="kw-2">in</span> rdr.deserialize::&lt;<span class="type">City</span>&gt;() {
-        cities.<span class="fn">push</span>(result?);
-    }
-    <span class="macro">assert_eq!</span>(&amp;cities[<span class="number">1</span>], &amp;<span class="type">City</span> {
-            name: <span class="string">&quot;Atlantis&quot;</span>.<span class="fn">to_string</span>(),
-            population: <span class="type">None</span>,
-        });
-
-    <span class="kw">let</span> <span class="kw">mut</span> wtr = <span class="type">Writer</span>::<span class="fn">from_writer</span>(<span class="type">Vec</span>::<span class="fn">new</span>());
-    <span class="kw-2">for</span> city <span class="kw-2">in</span> cities.<span class="fn">iter</span>() {
-        wtr.<span class="fn">serialize</span>(city)?;
-    }
-    <span class="kw">let</span> out = <span class="type">String</span>::<span class="fn">from_utf8</span>(wtr.<span class="fn">into_inner</span>()?).<span class="fn">unwrap</span>();
-    <span class="macro">assert_eq!</span>(out, data);
-    <span class="type">Ok</span>(())
-}</code></pre>
+<div class="docblock"><h2 id="csv"><a class="anchor" href="#csv">§</a>csv</h2>
+<p>RFC 4180 CSV reader and writer with serde support.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>csv</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">csv</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/csv.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 <h2 id="structs" class="section">Structs</h2>
 <div class="surface-card list-card">

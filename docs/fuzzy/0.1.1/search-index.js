@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["fuzzy","mod","","High-performance, zero-dependency, multi-threaded fuzzy matcher and scorer for file pickers, command palettes, and symbol search.","fuzzy/index.html"],
+["fuzzy","mod","","High-performance, zero-dependency, multi-threaded fuzzy matcher and scorer for file pickers, command palettes, and symbol search in Fero.","fuzzy/index.html"],
 ["Matcher","struct","fuzzy","Single-threaded fuzzy matcher holding reusable DP scratch buffers.","fuzzy/struct.Matcher.html"],
 ["new","method","fuzzy::Matcher","Creates a new Matcher with the given Config.","fuzzy/struct.Matcher.html#method.new"],
 ["config","method","fuzzy::Matcher","Returns the active Config.","fuzzy/struct.Matcher.html#method.config"],

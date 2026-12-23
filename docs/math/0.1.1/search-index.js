@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["math","mod","","Zero-dependency 2D/3D linear algebra and geometry math for Fero.","math/index.html"],
+["math","mod","","Fast, zero-dependency 2D/3D linear algebra and geometry math library for Fero, designed for GPU rendering, simulation, and games.","math/index.html"],
 ["lerp","fn","math","Linearly interpolates between a and b by t.","math/fn.lerp.html"],
 ["lerp_f64","fn","math","Linearly interpolates between a and b by t (f64).","math/fn.lerp_f64.html"],
 ["clamp","fn","math","Clamps x to min, max.","math/fn.clamp.html"],

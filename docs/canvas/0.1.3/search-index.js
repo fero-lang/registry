@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["canvas","mod","","Cross-platform, GPU-accelerated 2D vector graphics, charts, and HUD drawing library inspired by HTML5 Canvas 2D — built natively on gpu, math, image, font, a...","canvas/index.html"],
+["canvas","mod","","Cross-platform, GPU-accelerated 2D vector graphics, charts, and HUD drawing library for Fero — inspired by HTML5 Canvas 2D and built natively on gpu(https://...","canvas/index.html"],
 ["chart","mod","canvas","Ready-to-use game and telemetry charts (line/area, bar, donut/pie, and RPG radar charts).","canvas/chart/index.html"],
 ["ChartTheme","struct","canvas::chart","Visual styling theme shared across chart helpers.","canvas/chart/struct.ChartTheme.html"],
 ["LineSeries","struct","canvas::chart","One data series in a line_chart.","canvas/chart/struct.LineSeries.html"],

@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["noise","mod","","Pure-Fero procedural noise library: 2D/3D Simplex, Perlin, Worley (cellular), FBM fractal layering, and seamless tileable modes.","noise/index.html"],
+["noise","mod","","Fast, zero-dependency, 100% safe pure-Fero procedural noise library for graphics, terrain generation, shaders, and games.","noise/index.html"],
 ["Seedable","trait","noise","Trait implemented by deterministic noise generators seeded by a u32.","noise/trait.Seedable.html"],
 ["seed","method","noise::Seedable","Returns the current seed.","noise/trait.Seedable.html#tymethod.seed"],
 ["with_seed","method","noise::Seedable","Returns a copy of this generator configured with seed.","noise/trait.Seedable.html#tymethod.with_seed"],

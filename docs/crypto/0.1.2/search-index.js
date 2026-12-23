@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["crypto","mod","","Cryptography: hashes, MACs, ciphers, signatures, key exchange and X.509 certificates.","crypto/index.html"],
+["crypto","mod","","Pure-Fero cryptography: SHA-2, HMAC, HKDF, AES-GCM, ChaCha20-Poly1305, X25519, Ed25519, P-256, RSA, and X.509.","crypto/index.html"],
 ["aead","mod","crypto","Authenticated encryption with associated data (AEAD).","crypto/aead/index.html"],
 ["Error","struct","crypto::aead","The error of encryption or decryption: a nonce of the wrong length, or a ciphertext that does not authenticate.","crypto/aead/struct.Error.html"],
 ["InvalidLength","struct","crypto::aead","The error returned for a key of the wrong length.","crypto/aead/struct.InvalidLength.html"],

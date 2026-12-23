@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["markdown","mod","","","markdown/index.html"],
+["markdown","mod","","CommonMark-inspired Markdown to HTML renderer with tables and code highlighting.","markdown/index.html"],
 ["Hooks","trait","markdown","Optional customization hooks for Markdown rendering.","markdown/trait.Hooks.html"],
 ["link","method","markdown::Hooks","Resolves a bracketed intra-doc path (such as Vec or Vec::new) into a target URL. Returning None leaves the original text untouched.","markdown/trait.Hooks.html#method.link"],
 ["highlight","method","markdown::Hooks","Highlights a fenced code block for lang into HTML markup. Returning None falls back to the built-in syntax highlighter (or HTML-escaped plain text for unknow...","markdown/trait.Hooks.html#method.highlight"],

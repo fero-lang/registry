@@ -58,6 +58,45 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">tempfile</span></h1><a class="src" href="../src/tempfile/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="tempfile"><a class="anchor" href="#tempfile">§</a>tempfile</h2>
+<p>Cross-platform temporary files and directories with automatic cleanup on drop.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong><code>TempDir</code></strong>: creates a uniquely named temporary directory and recursively removes it on drop, with <code>keep()</code> and <code>close()</code> controls.</li>
+<li><strong><code>NamedTempFile</code></strong>: creates an exclusively opened temporary file, supports reading/writing/seeking, and closes the handle before removing the path on drop. Supports <code>keep()</code>, <code>persist()</code>, and <code>close()</code>.</li>
+<li><strong><code>Builder</code></strong>: customize filename prefix, suffix, and random suffix length for both files and directories.</li>
+<li><strong>Zero dependencies</strong>: built entirely on <code>std</code>.</li>
+</ul>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>tempfile</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">tempfile</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
+<pre class="fero"><code><span class="kw">use</span> std::io::{<span class="type">Read</span>, <span class="type">Seek</span>, <span class="type">SeekFrom</span>, <span class="type">Write</span>};
+
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="comment">// Temporary directory cleaned up automatically on drop.</span>
+    <span class="kw">let</span> dir = tempfile::<span class="fn">tempdir</span>()?;
+    std::fs::<span class="fn">write</span>(dir.<span class="fn">path</span>().<span class="fn">join</span>(<span class="string">&quot;hello.txt&quot;</span>), <span class="string">&quot;world&quot;</span>)?;
+
+    <span class="comment">// Temporary file with custom prefix/suffix.</span>
+    <span class="kw">let</span> <span class="kw">mut</span> file = tempfile::<span class="type">Builder</span>::<span class="fn">new</span>()
+        .<span class="fn">prefix</span>(<span class="string">&quot;report-&quot;</span>)
+        .<span class="fn">suffix</span>(<span class="string">&quot;.txt&quot;</span>)
+        .<span class="fn">tempfile_in</span>(dir.<span class="fn">path</span>())?;
+    file.<span class="fn">write_all</span>(<span class="string">b&quot;hello tempfile&quot;</span>)?;
+    file.<span class="fn">seek</span>(<span class="type">SeekFrom</span>::<span class="type">Start</span>(<span class="number">0</span>))?;
+
+    <span class="kw">let</span> <span class="kw">mut</span> content = <span class="type">String</span>::<span class="fn">new</span>();
+    file.<span class="fn">read_to_string</span>(&amp;<span class="kw">mut</span> content)?;
+    <span class="macro">assert_eq!</span>(content, <span class="string">&quot;hello tempfile&quot;</span>);
+    <span class="type">Ok</span>(())
+}</code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/tempfile.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
 <h2 id="structs" class="section">Structs</h2>
 <div class="surface-card list-card">
 <dl class="items">

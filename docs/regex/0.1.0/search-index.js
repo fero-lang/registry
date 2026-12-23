@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["regex","mod","","Regular expressions, as the regex crate.","regex/index.html"],
+["regex","mod","","Regular expression engine with capture groups and replacement.","regex/index.html"],
 ["Error","enum","regex","An error compiling a regular expression.","regex/enum.Error.html"],
 ["Regex","struct","regex","A compiled regular expression.","regex/struct.Regex.html"],
 ["new","method","regex::Regex","Compiles a regular expression.","regex/struct.Regex.html#method.new"],

@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["tempfile","mod","","","tempfile/index.html"],
+["tempfile","mod","","Cross-platform temporary files and directories with automatic cleanup on drop.","tempfile/index.html"],
 ["TempDir","struct","tempfile","A temporary directory that is automatically deleted along with all of its contents when dropped.","tempfile/struct.TempDir.html"],
 ["new","method","tempfile::TempDir","Creates a new temporary directory inside std::env::temp_dir.","tempfile/struct.TempDir.html#method.new"],
 ["new_in","method","tempfile::TempDir","Creates a new temporary directory inside dir.","tempfile/struct.TempDir.html#method.new_in"],

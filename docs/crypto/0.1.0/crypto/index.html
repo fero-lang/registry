@@ -58,60 +58,17 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">crypto</span></h1><a class="src" href="../src/crypto/lib.fr.html#1">source</a></div>
-<div class="docblock"><p>Cryptography: hashes, MACs, ciphers, signatures, key exchange and
-X.509 certificates, with the APIs of the RustCrypto crates (and
-ed25519-dalek, x25519-dalek, p256, p384, rsa).</p>
-<ul>
-<li><a href="../crypto/md5/struct.Md5.html"><code>md5::Md5</code></a>,
-<a href="../crypto/sha1/struct.Sha1.html"><code>sha1::Sha1</code></a>, <a href="../crypto/sha2/index.html"><code>sha2</code></a>'s
-<code>Sha224</code>, <code>Sha256</code>, <code>Sha384</code> and <code>Sha512</code>: hashes, used through the
-<a href="../crypto/trait.Digest.html"><code>Digest</code></a> trait.</li>
-<li><a href="../crypto/hmac/struct.Hmac.html"><code>hmac::Hmac&lt;D&gt;</code></a>: HMAC (RFC 2104) over any of
-them, used through the <a href="../crypto/hmac/trait.Mac.html"><code>Mac</code></a> trait.</li>
-<li><a href="../crypto/hkdf/struct.Hkdf.html"><code>hkdf::Hkdf&lt;D&gt;</code></a>: HKDF (RFC 5869).</li>
-<li><a href="../crypto/subtle/index.html"><code>subtle</code></a>: constant-time comparison.</li>
-<li><a href="../crypto/aes/index.html"><code>aes</code></a>: the AES block cipher;
-<a href="../crypto/aes_gcm/index.html"><code>aes_gcm</code></a> and
-<a href="../crypto/chacha20poly1305/index.html"><code>chacha20poly1305</code></a>: authenticated
-encryption, used through <a href="../crypto/aead/index.html"><code>aead</code></a>'s traits.</li>
-<li><a href="../crypto/ed25519/index.html"><code>ed25519</code></a>: Ed25519 signatures;
-<a href="../crypto/x25519/index.html"><code>x25519</code></a>: X25519 key exchange;
-<a href="../crypto/p256/index.html"><code>p256</code></a>, <a href="../crypto/p384/index.html"><code>p384</code></a>: ECDSA and
-ECDH on the NIST curves; <a href="../crypto/rsa/index.html"><code>rsa</code></a>: RSA signatures
-(PKCS#1 v1.5, PSS).</li>
-<li><a href="../crypto/x509/index.html"><code>x509</code></a>: X.509 certificates and chain verification;
-<a href="../crypto/der/index.html"><code>der</code></a> reads DER; <a href="../crypto/nat/index.html"><code>nat</code></a> is
-constant-time modular arithmetic.</li>
-</ul>
-<p>Outputs are <code>Vec&lt;u8&gt;</code> (the crates return fixed-size <code>GenericArray</code>s),
-and keys and nonces are <code>&amp;[u8]</code> whose length is checked. Hashers
-implement <code>io::Write</code>, so <code>io::copy(&amp;mut file, &amp;mut hasher)</code> hashes a
-whole stream.</p>
-<h2 id="security"><a class="anchor" href="#security">§</a>Security</h2>
-<p>MD5 and SHA-1 are broken for collision resistance: use them only for
-compatibility with existing formats. Compare MACs and other secrets in
-constant time
-(<a href="../crypto/hmac/trait.Mac.html#method.verify_slice"><code>Mac::verify_slice</code></a>,
-<a href="../crypto/subtle/fn.constant_time_eq.html"><code>subtle::constant_time_eq</code></a>),
-never with <code>==</code>.</p>
-<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> crypto::{
-        hmac::{<span class="type">Hmac</span>, <span class="type">Mac</span>},
-        sha2::{<span class="type">Digest</span>, <span class="type">Sha256</span>},
-    };
-<span class="kw">use</span> hex;
-
-<span class="kw">let</span> <span class="kw">mut</span> h = <span class="type">Sha256</span>::<span class="fn">new</span>();
-h.<span class="fn">update</span>(<span class="string">b&quot;hello &quot;</span>);
-h.<span class="fn">update</span>(<span class="string">&quot;world&quot;</span>);
-<span class="kw">let</span> sum: <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt; = h.<span class="fn">finalize</span>();
-<span class="macro">assert_eq!</span>(hex::<span class="fn">encode</span>(&amp;sum), <span class="string">&quot;b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9&quot;</span>);
-<span class="macro">assert_eq!</span>(<span class="type">Sha256</span>::<span class="fn">digest</span>(<span class="string">b&quot;hello world&quot;</span>), sum);
-
-<span class="kw">let</span> <span class="kw">mut</span> mac = <span class="type">Hmac</span>::&lt;<span class="type">Sha256</span>&gt;::<span class="fn">new_from_slice</span>(<span class="string">b&quot;key&quot;</span>).<span class="fn">unwrap</span>();
-mac.<span class="fn">update</span>(<span class="string">b&quot;The quick brown fox jumps over the lazy dog&quot;</span>);
-<span class="kw">let</span> tag = mac.<span class="fn">finalize</span>();
-<span class="macro">assert_eq!</span>(hex::<span class="fn">encode</span>(&amp;tag), <span class="string">&quot;f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8&quot;</span>);</code></pre>
+<div class="docblock"><h2 id="crypto"><a class="anchor" href="#crypto">§</a>crypto</h2>
+<p>Pure-Fero cryptography: SHA-2, HMAC, HKDF, AES-GCM, ChaCha20-Poly1305, X25519, Ed25519, P-256, RSA, and X.509.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>crypto</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">crypto</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/crypto.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 <h2 id="modules" class="section">Modules</h2>
 <div class="surface-card list-card">

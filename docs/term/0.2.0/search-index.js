@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["term","mod","","Cross-platform terminal colors, styling, TTY detection, ANSI control, raw mode, and keyboard/mouse/paste/focus/resize input events.","term/index.html"],
+["term","mod","","Cross-platform terminal colors, styling, TTY detection, ANSI control, raw mode, and input events.","term/index.html"],
 ["control","mod","term","ANSI cursor movement, screen clearing, alternate screen, cursor shapes, mouse tracking, bracketed paste, focus events, synchronized output, Kitty keyboard pr...","term/control/index.html"],
 ["RESET","constant","term::control","Resets all SGR attributes and colors.","term/control/constant.RESET.html"],
 ["CLEAR_SCREEN","constant","term::control","Clears the entire screen and moves the cursor to the home position (1, 1).","term/control/constant.CLEAR_SCREEN.html"],

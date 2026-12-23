@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["text","mod","","Cross-platform GPU text rendering for Fero built on font, gpu, and math.","text/index.html"],
+["text","mod","","Cross-platform GPU text rendering for Fero built on font(https://github.com/fero-crates/font), gpu(https://github.com/fero-crates/gpu), lru(https://github.co...","text/index.html"],
 ["AtlasAllocator","struct","text","Pure-CPU shelf bin packer with 1-texel padding to prevent linear-filtering atlas bleed.","text/struct.AtlasAllocator.html"],
 ["new","method","text::AtlasAllocator","Creates a new square allocator of size x size texels with 1px gutter padding.","text/struct.AtlasAllocator.html#method.new"],
 ["size","method","text::AtlasAllocator","Current width and height of the square atlas in texels.","text/struct.AtlasAllocator.html#method.size"],

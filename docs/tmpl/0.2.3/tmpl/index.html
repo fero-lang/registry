@@ -58,40 +58,39 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">tmpl</span></h1><a class="src" href="../src/tmpl/lib.fr.html#1">source</a></div>
-<div class="docblock"><p>Type-safe compile-time template engine for Fero.</p>
-<p>Derive <a href="../tmpl/trait.Template.html"><code>Template</code></a> on a struct with a <code>#[template(source = &quot;...&quot;)]</code> or
-<code>#[template(path = &quot;...&quot;)]</code> attribute to compile the template directly into
-Fero code.</p>
-<h2 id="template-attributes"><a class="anchor" href="#template-attributes">§</a>Template Attributes</h2>
+<div class="docblock"><h2 id="tmpl"><a class="anchor" href="#tmpl">§</a>tmpl</h2>
+<p>Type-safe compile-time template engine for <a href="https://github.com/fero-lang/fero">Fero</a> with automatic HTML escaping and incremental file dependency tracking.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
 <ul>
-<li><code>source = &quot;...&quot;</code> or <code>path = &quot;...&quot;</code> — inline source string or file path relative to the crate
-root (file changes automatically invalidate the build cache).</li>
-<li><code>escape = &quot;html&quot;</code> or <code>&quot;none&quot;</code> — override automatic escaping (by default enabled for <code>.html</code>,
-<code>.htm</code>, <code>.xml</code>, <code>.svg</code>, and inline <code>source</code>).</li>
-<li><code>whitespace = &quot;preserve&quot;</code>, <code>&quot;minimize&quot;</code>, or <code>&quot;suppress&quot;</code> — global literal whitespace control
-(<code>{% raw %}</code> blocks are never altered).</li>
+<li><strong>Compile-time code generation</strong>: <code>#[derive(Template)]</code> parses templates at compile time and generates direct <code>String</code> writes with zero runtime template parsing overhead.</li>
+<li><strong>Inline or external files</strong>: <code>#[template(source = r#&quot;...&quot;#)]</code> or <code>#[template(path = &quot;templates/page.html&quot;)]</code> (automatically tracked via <code>std::macros::read_file</code> so editing a template file triggers incremental rebuilds).</li>
+<li><strong>Automatic HTML escaping</strong>: <code>{{ expr }}</code> escapes <code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&quot;</code>, <code>'</code> by default in HTML mode; opt out per expression with <code>{{ expr | safe }}</code> or per template with <code>escape = &quot;none&quot;</code>.</li>
+<li><strong>Control flow</strong>: <code>{% if ... %}</code>, <code>{% else if ... %}</code> / <code>{% elif ... %}</code>, <code>{% else %}</code>, <code>{% endif %}</code>, <code>{% for ... in ... %}...{% endfor %}</code>, <code>{% match ... %}{% when ... %}{% endmatch %}</code>, <code>{% let ... %}</code>, <code>{% raw %}...{% endraw %}</code>, <code>{# comments #}</code>, and whitespace trimming (<code>{{-</code>, <code>-}}</code>, <code>{%-</code>, <code>-%}</code>).</li>
+<li><strong>Built-in filters</strong>: <code>safe</code>, <code>escape</code> (<code>e</code>), <code>upper</code>, <code>lower</code>, <code>trim</code>, <code>json</code>.</li>
 </ul>
-<h2 id="template-syntax"><a class="anchor" href="#template-syntax">§</a>Template Syntax</h2>
-<ul>
-<li><code>{{ expr }}</code> — formats <code>expr</code> with <code>Display</code> and HTML-escapes the output with zero
-intermediate <code>String</code> allocation (numeric and boolean values bypass escape scanning
-automatically).</li>
-<li><code>{{ expr | safe }}</code> - writes <code>expr</code> verbatim without HTML escaping.</li>
-<li>Built-in chainable filters: <code>upper</code>, <code>lower</code>, <code>trim</code>, <code>escape</code> (<code>e</code>), <code>safe</code>, <code>json</code>,
-<code>urlencode</code>, and <code>filesizeformat</code>.</li>
-<li><code>{% extends &quot;base.html&quot; %}</code> / <code>{% block name %}...{% endblock %}</code> / <code>{{ super() }}</code> —
-multi-level template inheritance.</li>
-<li><code>{% include &quot;part.html&quot; %}</code> — compile-time partial file inclusion.</li>
-<li><code>{% macro name(a, b) %}...{% endmacro %}</code> / <code>{% call name(x, y) %}</code> — reusable parameterized
-template macros.</li>
-<li><code>{% if cond %}...{% else if cond2 %}...{% else %}...{% endif %}</code> — conditionals (supports <code>if let</code> and <code>elif</code>).</li>
-<li><code>{% for pat in iter %}...{% endfor %}</code> — loops.</li>
-<li><code>{% match expr %}{% when pat %}...{% endmatch %}</code> — pattern matching.</li>
-<li><code>{% let pat = expr %}</code> — local bindings.</li>
-<li><code>{% raw %}...{% endraw %}</code> — literal block without tag interpolation.</li>
-<li><code>{# comment #}</code> — compile-time comment.</li>
-<li><code>{{-</code>, <code>-}}</code>, <code>{%-</code>, <code>-%}</code>, <code>{#-</code>, <code>-#}</code> — trim adjacent whitespace.</li>
-</ul>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>tmpl</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">tmpl</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
+<pre class="fero"><code><span class="kw">use</span> tmpl::<span class="type">Template</span>;
+
+<span class="attr">#[derive(Template)]</span>
+#[<span class="fn">template</span>(source = <span class="string">r#&quot;&lt;h1&gt;Hello, {{ name }}!&lt;/h1&gt;</span>
+<span class="string">{% if items.len() &gt; 0 %}&lt;ul&gt;{% for it in items.iter() %}&lt;li&gt;{{ it }}&lt;/li&gt;{% endfor %}&lt;/ul&gt;{% endif %}&quot;#</span>)]
+<span class="kw">struct</span> <span class="type">Page</span>&lt;<span class="lifetime">'a</span>&gt; {
+    name: &amp;<span class="lifetime">'a</span> <span class="type">str</span>,
+    items: &amp;<span class="lifetime">'a</span> [&amp;<span class="lifetime">'a</span> <span class="type">str</span>],
+}
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> p = <span class="type">Page</span> { name: <span class="string">&quot;Fero&quot;</span>, items: &amp;[<span class="string">&quot;fast&quot;</span>, <span class="string">&quot;safe&quot;</span>] };
+    <span class="macro">println!</span>(<span class="string">&quot;{}&quot;</span>, p.<span class="fn">render</span>());
+}</code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/tmpl.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 <h2 id="traits" class="section">Traits</h2>
 <div class="surface-card list-card">

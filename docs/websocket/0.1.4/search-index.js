@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["websocket","mod","","","websocket/index.html"],
+["websocket","mod","","Async RFC 6455 WebSocket client and server over TCP and TLS.","websocket/index.html"],
 ["Config","struct","websocket","Configuration for a WebSocket connection.","websocket/struct.Config.html"],
 ["Stream","enum","websocket","Transport stream returned by connect and connect_with_config: either a plain TCP socket (ws://) or a TLS-encrypted TCP socket (wss://).","websocket/enum.Stream.html"],
 ["local_addr","method","websocket::Stream","Returns the local socket address of the underlying TCP stream.","websocket/enum.Stream.html#method.local_addr"],

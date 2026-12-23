@@ -60,6 +60,34 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">pbar</span></h1><a class="src" href="../src/pbar/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="pbar"><a class="anchor" href="#pbar">§</a>pbar</h2>
+<p>Cross-platform terminal progress bars and spinners with above-bar logging for Fero.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Leading spinner animation</strong> (<code>⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏</code> or ASCII <code>|/-\</code>) with optional background steady-tick thread.</li>
+<li><strong>Bottom-pinned bar + above-bar logging</strong>: <code>ProgressBar::println</code> and <code>ProgressBar::suspend</code> atomically clear the bar, print permanent output above it, and redraw the bar underneath.</li>
+<li><strong>TTY-aware</strong>: inline ANSI updates only render on interactive terminals; redirected pipes and CI logs stay clean while permanent log lines still print.</li>
+<li><strong>Width-aware truncation</strong>: adapts bar width and truncates trailing status messages cleanly to fit the terminal columns without line wrapping.</li>
+<li><strong>Thread-safe</strong>: <code>ProgressBar</code> is a <code>Clone</code> handle safe to share across worker threads.</li>
+</ul>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<pre class="fero"><code><span class="kw">use</span> std::time::<span class="type">Duration</span>;
+<span class="kw">use</span> pbar::{<span class="type">ProgressBar</span>, <span class="type">ProgressStyle</span>};
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> pb = <span class="type">ProgressBar</span>::<span class="fn">new</span>(<span class="number">20</span>)
+        .<span class="fn">with_style</span>(<span class="type">ProgressStyle</span>::<span class="fn">default_bar</span>())
+        .<span class="fn">with_prefix</span>(<span class="string">&quot;Building&quot;</span>)
+        .<span class="fn">with_message</span>(<span class="string">&quot;core, net&quot;</span>);
+    pb.<span class="fn">enable_steady_tick</span>(<span class="type">Duration</span>::<span class="fn">from_millis</span>(<span class="number">80</span>));
+
+    <span class="kw-2">for</span> i <span class="kw-2">in</span> <span class="number">0</span>..<span class="number">20</span> {
+        pb.<span class="fn">println</span>(<span class="macro">format!</span>(<span class="string">&quot;   Compiling crate-{}&quot;</span>, i).<span class="fn">as_str</span>());
+        pb.<span class="fn">inc</span>(<span class="number">1</span>);
+    }
+    pb.<span class="fn">finish_and_clear</span>();
+}</code></pre>
+</div>
 <h2 id="structs" class="section">Structs</h2>
 <div class="surface-card list-card">
 <dl class="items">

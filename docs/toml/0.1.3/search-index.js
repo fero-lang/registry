@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["toml","mod","","TOML 1.0 parser, serializer, ordered DOM (Table / Value), and serde integration.","toml/index.html"],
+["toml","mod","","TOML 1.0 parser, serializer, and DOM with serde support.","toml/index.html"],
 ["de","mod","toml","TOML deserialization via serde::Deserializer.","toml/de/index.html"],
 ["from_str","fn","toml::de","Parses a TOML document string and deserializes it into T.","toml/de/fn.from_str.html"],
 ["from_value","fn","toml::de","Deserializes a TOML Value into T.","toml/de/fn.from_value.html"],

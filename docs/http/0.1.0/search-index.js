@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["http","mod","","Async HTTP/1.1 and HTTP/2 clients and servers.","http/index.html"],
+["http","mod","","Async HTTP/1.1 and HTTP/2 client and server.","http/index.html"],
 ["hpack","mod","http","HPACK, the header compression of HTTP/2 (RFC 7541), as Go's golang.org/x/net/http2/hpack.","http/hpack/index.html"],
 ["HeaderField","struct","http::hpack","A header field: a name and a value.","http/hpack/struct.HeaderField.html"],
 ["new","method","http::hpack::HeaderField","Returns a field that is not sensitive.","http/hpack/struct.HeaderField.html#method.new"],

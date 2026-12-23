@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["dirs","mod","","A zero-dependency, cross-platform library providing platform-standard locations for user directories (configuration, cache, data, home, and desktop/media fol...","dirs/index.html"],
+["dirs","mod","","A zero-dependency, cross-platform library that provides platform-standard locations of directories for user-facing applications (configuration, cache, data, ...","dirs/index.html"],
 ["home_dir","fn","dirs","Returns the path to the user's home directory.","dirs/fn.home_dir.html"],
 ["cache_dir","fn","dirs","Returns the path to the user's cache directory.","dirs/fn.cache_dir.html"],
 ["config_dir","fn","dirs","Returns the path to the user's roaming configuration directory.","dirs/fn.config_dir.html"],

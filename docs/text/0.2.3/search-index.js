@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["text","mod","","Cross-platform GPU text rendering for Fero built on font, gpu, lru, and math.","text/index.html"],
+["text","mod","","Cross-platform GPU text rendering for Fero built on font(https://github.com/fero-crates/font), gpu(https://github.com/fero-crates/gpu), lru(https://github.co...","text/index.html"],
 ["atlas","mod","text","Low-level shelf packer, cache key, and R8Unorm glyph texture atlas types.","text/atlas/index.html"],
 ["AtlasRect","struct","text::atlas","Allocated rectangle inside a 2D texture atlas (in texels).","text/atlas/struct.AtlasRect.html"],
 ["AtlasAllocator","struct","text::atlas","Pure-CPU shelf bin packer with 1-texel padding to prevent linear-filtering atlas bleed.","text/atlas/struct.AtlasAllocator.html"],

@@ -60,47 +60,17 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">url</span></h1><a class="src" href="../src/url/lib.fr.html#1">source</a></div>
-<div class="docblock"><p>URL parsing and manipulation, as the url crate.</p>
-<p><a href="../url/struct.Url.html"><code>Url</code></a> parses and serializes URLs following the
-<a href="https://url.spec.whatwg.org/">WHATWG URL Standard</a>, the way web
-browsers do (the implementation follows Go's net/url where the two
-agree). Its accessors return the parts of a URL (scheme, user name,
-host, port, path, query, fragment), its setters change them, and
-<a href="../url/struct.Url.html#method.join"><code>Url::join</code></a> resolves a relative URL against it.</p>
-<p>The submodules <a href="../url/form_urlencoded/index.html"><code>form_urlencoded</code></a> (<code>application/x-www-form-urlencoded</code>
-query strings) and <a href="../url/percent_encoding/index.html"><code>percent_encoding</code></a> are the crates of the same names.</p>
-<p>Unlike the url crate, non-ASCII host names are rejected with
-<a href="../url/enum.ParseError.html#variant.IdnaError"><code>ParseError::IdnaError</code></a> (there are no IDNA tables), and a URL is sliced
-with <a href="../url/struct.Url.html#method.slice"><code>Url::slice</code></a> instead of indexing with a range of <a href="../url/enum.Position.html"><code>Position</code></a>s.</p>
-<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> url::{<span class="type">Host</span>, <span class="type">Url</span>};
-
-<span class="kw">let</span> u = <span class="type">Url</span>::<span class="fn">parse</span>(<span class="string">&quot;https://user@example.com:8443/a/b?x=1#top&quot;</span>).<span class="fn">unwrap</span>();
-<span class="macro">assert_eq!</span>(u.<span class="fn">scheme</span>(), <span class="string">&quot;https&quot;</span>);
-<span class="macro">assert_eq!</span>(u.<span class="fn">username</span>(), <span class="string">&quot;user&quot;</span>);
-<span class="macro">assert_eq!</span>(u.<span class="fn">host_str</span>(), <span class="type">Some</span>(<span class="string">&quot;example.com&quot;</span>));
-<span class="macro">assert_eq!</span>(u.<span class="fn">host</span>(), <span class="type">Some</span>(<span class="type">Host</span>::<span class="type">Domain</span>(<span class="string">&quot;example.com&quot;</span>)));
-<span class="macro">assert_eq!</span>(u.<span class="fn">port</span>(), <span class="type">Some</span>(<span class="number">8443</span>));
-<span class="macro">assert_eq!</span>(u.<span class="fn">path</span>(), <span class="string">&quot;/a/b&quot;</span>);
-<span class="macro">assert_eq!</span>(u.<span class="fn">query</span>(), <span class="type">Some</span>(<span class="string">&quot;x=1&quot;</span>));
-<span class="macro">assert_eq!</span>(u.<span class="fn">fragment</span>(), <span class="type">Some</span>(<span class="string">&quot;top&quot;</span>));
-
-<span class="comment">// Resolving a relative URL.</span>
-<span class="kw">let</span> v = u.<span class="fn">join</span>(<span class="string">&quot;../c?y=2&quot;</span>).<span class="fn">unwrap</span>();
-<span class="macro">assert_eq!</span>(v.<span class="fn">as_str</span>(), <span class="string">&quot;https://user@example.com:8443/c?y=2&quot;</span>);</code></pre>
-<p>Reading and building a query string:</p>
-<pre class="fero"><code><span class="kw">use</span> std::borrow::<span class="type">Cow</span>;
-<span class="kw">use</span> url::<span class="type">Url</span>;
-
-<span class="kw">let</span> <span class="kw">mut</span> u = <span class="type">Url</span>::<span class="fn">parse</span>(<span class="string">&quot;https://example.com/search?q=fero+lang&amp;page=2&quot;</span>).<span class="fn">unwrap</span>();
-<span class="kw">let</span> pairs: <span class="type">Vec</span>&lt;(<span class="type">Cow</span>&lt;<span class="type">str</span>&gt;, <span class="type">Cow</span>&lt;<span class="type">str</span>&gt;)&gt; = u.<span class="fn">query_pairs</span>().<span class="fn">collect</span>();
-<span class="macro">assert_eq!</span>(pairs[<span class="number">0</span>].<span class="number">0</span>.<span class="fn">as_ref</span>(), <span class="string">&quot;q&quot;</span>);
-<span class="macro">assert_eq!</span>(pairs[<span class="number">0</span>].<span class="number">1</span>.<span class="fn">as_ref</span>(), <span class="string">&quot;fero lang&quot;</span>);
-<span class="macro">assert_eq!</span>(pairs[<span class="number">1</span>].<span class="number">0</span>.<span class="fn">as_ref</span>(), <span class="string">&quot;page&quot;</span>);
-<span class="macro">assert_eq!</span>(pairs[<span class="number">1</span>].<span class="number">1</span>.<span class="fn">as_ref</span>(), <span class="string">&quot;2&quot;</span>);
-
-u.<span class="fn">query_pairs_mut</span>().<span class="fn">append_pair</span>(<span class="string">&quot;lang&quot;</span>, <span class="string">&quot;en &amp; fr&quot;</span>);
-<span class="macro">assert_eq!</span>(u.<span class="fn">as_str</span>(), <span class="string">&quot;https://example.com/search?q=fero+lang&amp;page=2&amp;lang=en+%26+fr&quot;</span>);</code></pre>
+<div class="docblock"><h2 id="url"><a class="anchor" href="#url">§</a>url</h2>
+<p>WHATWG URL parser, percent-encoding, and query serializer.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>url</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">url</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/url.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 <h2 id="modules" class="section">Modules</h2>
 <div class="surface-card list-card">

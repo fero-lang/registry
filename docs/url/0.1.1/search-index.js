@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["url","mod","","URL parsing and manipulation.","url/index.html"],
+["url","mod","","WHATWG URL parser, percent-encoding, and query serializer.","url/index.html"],
 ["form_urlencoded","mod","url","Parser and serializer for the application/x-www-form-urlencoded format.","url/form_urlencoded/index.html"],
 ["Parse","struct","url::form_urlencoded","An iterator over the decoded name/value pairs of an application/x-www-form-urlencoded string, made by parse.","url/form_urlencoded/struct.Parse.html"],
 ["into_owned","method","url::form_urlencoded::Parse","Returns an iterator that yields (String, String) pairs instead of (Cow\u003c'a, str>, Cow\u003c'a, str>).","url/form_urlencoded/struct.Parse.html#method.into_owned"],

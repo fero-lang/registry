@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["json","mod","","JSON serialization and deserialization.","json/index.html"],
+["json","mod","","JSON parser, serializer, streaming reader/writer, and Value DOM.","json/index.html"],
 ["Result","type","json","Alias for a Result with the error type Error.","json/type.Result.html"],
 ["Error","struct","json","An error writing or reading JSON.","json/struct.Error.html"],
 ["is_io","method","json::Error","Whether it is an I/O error of a writer or reader.","json/struct.Error.html#method.is_io"],

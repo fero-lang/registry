@@ -61,38 +61,61 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">audio</span></h1><a class="src" href="../src/audio/lib.fr.html#1">source</a></div>
-<div class="docblock"><p>Cross-platform, pure-Fero real-time audio playback, multi-bus mixing, spatial sound,
-procedural synthesis, and audio codecs (WAV, QOA, FLAC) for games and apps.</p>
-<h2 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h2>
+<div class="docblock"><h2 id="audio"><a class="anchor" href="#audio">§</a>audio</h2>
+<p>Cross-platform, pure-Fero real-time audio playback, multi-bus mixing, spatial sound, procedural synthesis, and audio codecs (<strong>WAV</strong>, <strong>QOA</strong>, <strong>FLAC</strong>) designed for games and interactive apps — with zero third-party C dependencies.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Buffered SFX (<code>SoundData</code>) + Streaming BGM (<code>SoundStream</code>)</strong>:
+<ul>
+<li><code>SoundData</code> keeps short SFX decoded in <code>Arc&lt;Vec&lt;f32&gt;&gt;</code> for zero-latency polyphonic triggering.</li>
+<li><code>SoundStream</code> decodes long WAV / QOA / FLAC tracks incrementally frame-by-frame from disk or compressed bytes (~a few KB of RAM), with seamless looping, resampling, panning, and fading.</li>
+<li>Fire-and-forget SFX (<code>engine.play(&amp;sfx)</code>) and handle-controlled music (<code>PlayOptions</code>: volume, pitch/speed, equal-power stereo pan, seamless looping &amp; <code>loop_region</code>, click-free fade-in/fade-out, pause/resume).</li>
+<li><strong>Multi-bus mixing</strong> (<code>BusId::Master</code>, <code>BusId::Music</code>, <code>BusId::Sfx</code>, <code>BusId::Voice</code>, <code>BusId::Custom(u8)</code>) with per-bus volume, mute, pause, and stop.</li>
+<li><strong>Automatic linear resampling</strong> (play 22.05 / 44.1 / 48 kHz assets seamlessly at any pitch) and a transparent master soft-clipping limiter.</li>
+<li><strong>2D / 3D spatial sound</strong> (<code>SpatialParams</code>) for distance rolloff and stereo positioning.</li>
+</ul></li>
+<li><strong>Native OS audio backends</strong>:
+<ul>
+<li><strong>macOS</strong>: CoreAudio <code>AudioQueue</code> (<code>AudioToolbox.framework</code>), low-latency triple-buffered <code>f32</code> stereo.</li>
+<li><strong>Windows</strong>: Dynamic <code>winmm.dll</code> (<code>waveOut</code>), triple-buffered background audio thread.</li>
+<li><strong>Linux</strong>: Dynamic PulseAudio / PipeWire (<code>libpulse-simple.so.0</code>) with automatic ALSA (<code>libasound.so.2</code>) fallback.</li>
+<li><strong>Web (<code>js-wasm32</code>)</strong>: Web Audio API bridge.</li>
+<li><strong>Headless</strong>: Deterministic offline mixing (<code>AudioEngine::new_headless</code>) for CI and automated tests.</li>
+</ul></li>
+<li><strong>Pure-Fero audio codecs</strong> (auto-detected via <code>SoundData::from_bytes</code> / <code>from_file</code>):
+<ul>
+<li><strong>WAV</strong> (<code>wav</code>): PCM 8/16/24/32-bit &amp; IEEE Float32 decoder + encoder.</li>
+<li><strong>QOA</strong> (<code>qoa</code>): Quite OK Audio (~5× compression) decoder + encoder.</li>
+<li><strong>FLAC</strong> (<code>flac</code>): Lossless RFC 9639 decoder (<code>CONSTANT</code>, <code>VERBATIM</code>, <code>FIXED</code>, <code>LPC</code>, Rice/Rice2, stereo decorrelation) + encoder.</li>
+</ul></li>
+<li><strong>Procedural synthesizer (<code>audio::synth</code>)</strong>: Sine, square, sawtooth, triangle, white noise, ADSR envelopes, chords, and ready-to-use retro game SFX presets (<code>sfx_coin</code>, <code>sfx_jump</code>, <code>sfx_laser</code>, <code>sfx_explosion</code>, <code>sfx_click</code>).</li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
 <pre class="fero"><code><span class="kw">use</span> audio::{<span class="type">AudioEngine</span>, <span class="type">BusId</span>, <span class="type">PlayOptions</span>, <span class="type">SoundData</span>, <span class="type">SoundStream</span>};
 
 <span class="kw">let</span> engine = <span class="type">AudioEngine</span>::<span class="fn">new</span>().<span class="fn">unwrap</span>();
-<span class="comment">// Stream long BGM incrementally from disk (~a few KB of RAM)</span>
+<span class="comment">// Stream long BGM incrementally from disk (~a few KB RAM)</span>
 <span class="kw">let</span> bgm = <span class="type">SoundStream</span>::<span class="fn">from_file</span>(<span class="string">&quot;assets/theme.flac&quot;</span>).<span class="fn">unwrap</span>();
-<span class="comment">// Keep short SFX decoded in memory for zero-latency polyphonic playback</span>
+<span class="comment">// Keep short SFX in memory for instant polyphonic triggering</span>
 <span class="kw">let</span> jump = <span class="type">SoundData</span>::<span class="fn">from_file</span>(<span class="string">&quot;assets/jump.wav&quot;</span>).<span class="fn">unwrap</span>();
 
-<span class="kw">let</span> bgm_id =
-    engine.<span class="fn">play_stream_with</span>(bgm, <span class="type">PlayOptions</span>::<span class="fn">music</span>().<span class="fn">with_volume</span>(<span class="number">0.6</span>).<span class="fn">with_fade_in</span>(<span class="number">1.5</span>));
-
-<span class="comment">// Fire-and-forget game SFX with slight pitch and pan variation</span>
-engine.<span class="fn">play_with</span>(
-    &amp;jump,
-    <span class="type">PlayOptions</span>::<span class="fn">default</span>().<span class="fn">with_pitch</span>(<span class="number">1.05</span>).<span class="fn">with_pan</span>(-<span class="number">0.2</span>),
+<span class="kw">let</span> bgm_id = engine.<span class="fn">play_stream_with</span>(
+    bgm,
+    <span class="type">PlayOptions</span>::<span class="fn">music</span>().<span class="fn">with_volume</span>(<span class="number">0.6</span>).<span class="fn">with_fade_in</span>(<span class="number">1.5</span>),
 );
 
-<span class="comment">// Independently adjust music vs. SFX volume in a game settings menu</span>
-engine.<span class="fn">set_bus_volume</span>(<span class="type">BusId</span>::<span class="type">Music</span>, <span class="number">0.4</span>);
+engine.<span class="fn">play_with</span>(&amp;jump, <span class="type">PlayOptions</span>::<span class="fn">sfx</span>().<span class="fn">with_pitch</span>(<span class="number">1.05</span>).<span class="fn">with_pan</span>(-<span class="number">0.2</span>));
+engine.<span class="fn">set_listener_2d</span>([<span class="number">0.0</span>, <span class="number">0.0</span>]);
 engine.<span class="fn">fade_out</span>(bgm_id, <span class="number">1.0</span>);</code></pre>
-<h2 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h2>
-<ul>
-<li><code>wav</code> (default): RIFF/WAVE PCM (8/16/24/32-bit) and IEEE Float32 decoder &amp; encoder.</li>
-<li><code>qoa</code> (default): Quite OK Audio (~5× compressed) decoder &amp; encoder.</li>
-<li><code>flac</code> (default): Free Lossless Audio Codec (RFC 9639) decoder &amp; encoder.</li>
-<li><code>synth</code> (default): Procedural waveform synthesizer and retro game SFX presets.</li>
-<li><code>playback</code> (default): Native real-time OS audio output (macOS AudioQueue, Windows <code>winmm</code>,
-Linux PulseAudio/ALSA, Web Audio). Disable for pure offline mixing.</li>
-</ul>
+<h3 id="example"><a class="anchor" href="#example">§</a>Example</h3>
+<p>Run the procedural arcade audio &amp; spatial panning showcase:</p>
+<pre class="lang-sh"><code>fero run --example arcade_sfx</code></pre>
+<h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
+<p>All codecs, the synthesizer, and native OS playback are enabled by default:</p>
+<pre class="lang-toml"><code><span class="prop">default</span> = [<span class="string">&quot;wav&quot;</span>, <span class="string">&quot;qoa&quot;</span>, <span class="string">&quot;flac&quot;</span>, <span class="string">&quot;synth&quot;</span>, <span class="string">&quot;playback&quot;</span>]</code></pre>
+<p>Disable unused features with <code>default-features = false</code> (for example <code>features = [&quot;wav&quot;, &quot;playback&quot;]</code>), or disable all features for pure offline <code>Mixer</code> usage.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 <h2 id="features" class="section">Features</h2>
 <div class="surface-card list-card">

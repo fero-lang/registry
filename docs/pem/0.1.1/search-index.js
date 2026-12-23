@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["pem","mod","","Reading and writing PEM (RFC 7468).","pem/index.html"],
+["pem","mod","","PEM armored block encoding and decoding.","pem/index.html"],
 ["PemError","enum","pem","The error returned when PEM input cannot be read.","pem/enum.PemError.html"],
 ["Pem","struct","pem","A PEM block: its tag (such as \"CERTIFICATE\") and its decoded contents.","pem/struct.Pem.html"],
 ["new","method","pem::Pem","Creates a block with the given tag and contents.","pem/struct.Pem.html#method.new"],

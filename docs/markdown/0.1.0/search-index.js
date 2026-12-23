@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["markdown","mod","","Markdown to HTML for documentation (as rustdoc's pulldown-cmark with tables and strikethrough): CommonMark's blocks and inlines that documentation uses, intr...","markdown/index.html"],
+["markdown","mod","","CommonMark-inspired Markdown to HTML renderer with tables and code highlighting.","markdown/index.html"],
 ["Opts","struct","markdown","How a page's documentation is rendered: intra-doc links resolved by link (a path as written, Err when it names nothing: the text stays), headings moved down ...","markdown/struct.Opts.html"],
 ["CodeBlock","struct","markdown","A code block of the documentation: its info string (language and attributes), its lines as written (hidden ones too) and the line it starts on (0-based, in t...","markdown/struct.CodeBlock.html"],
 ["escape","fn","markdown","","markdown/fn.escape.html"],

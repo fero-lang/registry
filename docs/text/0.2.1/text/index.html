@@ -60,19 +60,41 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">text</span></h1><a class="src" href="../src/text/lib.fr.html#1">source</a></div>
-<div class="docblock"><p>Cross-platform GPU text rendering for Fero built on [<code>font</code>], [<code>gpu</code>], [<code>lru</code>], and [<code>math</code>].</p>
-<p>Renders arbitrarily many text blocks (including HiDPI UI text, CJK fallback strings, clipped
-scroll areas, and smooth Signed Distance Field text) in a <strong>single batched instanced draw call</strong>
-via a dynamically growing <code>R8Unorm</code> glyph atlas and an internal pure WGSL shader targeting
-Metal, Direct3D 12, Vulkan, and WebGPU.</p>
-<h2 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h2>
-<pre class="fero"><code><span class="kw">use</span> text::{<span class="type">TextRenderMode</span>, <span class="type">TextRendererConfig</span>};
+<div class="docblock"><h2 id="text"><a class="anchor" href="#text">§</a>text</h2>
+<p>Cross-platform GPU text rendering for Fero built on <a href="https://github.com/fero-crates/font"><code>font</code></a>, <a href="https://github.com/fero-crates/gpu"><code>gpu</code></a>, <a href="https://github.com/fero-crates/lru"><code>lru</code></a>, and <a href="https://github.com/fero-crates/math"><code>math</code></a>.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Dynamic <code>R8Unorm</code> Glyph Atlas (<code>GlyphAtlas</code> + <code>AtlasAllocator</code>)</strong>: Shelf bin packer with 1-texel bleed padding + O(1) <code>lru::LruCache</code> recency tracking, on-demand glyph rasterization, incremental <code>Queue::write_texture</code> uploads, automatic atlas growth (<code>1024 -&gt; 2048 -&gt; 4096</code>), and safe reset on overflow.</li>
+<li><strong>Single-Draw-Call Instanced Batching (<code>TextRenderer</code>)</strong>: Draws all queued <code>TextArea</code> or pre-computed <code>PreparedLayout</code> blocks in a single <code>pass.draw(6, glyph_count, 0, 0)</code> call with per-glyph RGBA color and per-area screen-space <code>ClipRect</code>.</li>
+<li><strong>HiDPI Retina Support</strong>: Pass <code>window.scale_factor()</code> to <code>prepare(...)</code> to rasterize crisp physical-pixel glyphs with 1/4-pixel horizontal subpixel positioning.</li>
+<li><strong>Unified Alpha &amp; Signed Distance Field (SDF) WGSL Shader</strong>: Built-in pure WGSL shader compiling automatically across Metal, Direct3D 12, Vulkan, and WebGPU — switch between <code>TextRenderMode::Alpha</code> (sharp UI/editor text) and <code>TextRenderMode::Sdf</code> (smooth zoomed / 3D transformed text via <code>set_transform(Mat4)</code>).</li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> font::{<span class="type">FontCollection</span>, <span class="type">LayoutOptions</span>, <span class="type">TextStyle</span>};
+<span class="kw">use</span> math::<span class="type">Vec4</span>;
+<span class="kw">use</span> text::{<span class="type">TextArea</span>, <span class="type">TextRenderer</span>, <span class="type">TextRendererConfig</span>};
 
-<span class="kw">let</span> cfg = <span class="type">TextRendererConfig</span> {
-    mode: <span class="type">TextRenderMode</span>::<span class="type">Alpha</span>,
-    ..<span class="type">TextRendererConfig</span>::<span class="fn">default</span>()
-};
-<span class="macro">assert_eq!</span>(cfg.initial_atlas_size, <span class="number">1024</span>);</code></pre>
+<span class="kw">let</span> <span class="kw">mut</span> renderer = <span class="type">TextRenderer</span>::<span class="fn">new</span>(&amp;device, surface_format, <span class="type">TextRendererConfig</span>::<span class="fn">default</span>())?;
+renderer.<span class="fn">prepare</span>(
+    &amp;device,
+    &amp;queue,
+    &amp;fonts,
+    (width, height),
+    scale_factor,
+    &amp;[<span class="type">TextArea</span> {
+        text: <span class="string">&quot;Hello Fero GPU!&quot;</span>,
+        x: <span class="number">24.0</span>,
+        y: <span class="number">24.0</span>,
+        color: <span class="type">Vec4</span>::<span class="constant">ONE</span>,
+        style: <span class="type">TextStyle</span>::<span class="fn">default</span>(),
+        options: <span class="type">LayoutOptions</span>::<span class="fn">default</span>(),
+        clip_rect: <span class="type">None</span>,
+    }],
+)?;
+<span class="comment">// Inside your gpu::RenderPass:</span>
+renderer.<span class="fn">render</span>(&amp;<span class="kw">mut</span> pass);</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 <h2 id="reexports" class="section">Re-exports</h2>
 <div class="surface-card list-card">

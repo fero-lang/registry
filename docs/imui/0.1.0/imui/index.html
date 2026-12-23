@@ -61,21 +61,21 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">imui</span></h1><a class="src" href="../src/imui/lib.fr.html#1">source</a></div>
-<div class="docblock"><p>Modern, deeply customizable immediate-mode UI library for Fero games and tools — built on
-[<code>canvas</code>] with cross-frame memory, smooth animations, flexible layouts, and a pluggable
-<a href="../imui/trait.StylePainter.html"><code>StylePainter</code></a> trait.</p>
-<h2 id="three-tier-customization"><a class="anchor" href="#three-tier-customization">§</a>Three-Tier Customization</h2>
+<div class="docblock"><h2 id="imui"><a class="anchor" href="#imui">§</a>imui</h2>
+<p>Modern, deeply customizable immediate-mode UI library for Fero games and tools — built on <a href="https://github.com/fero-crates/canvas"><code>canvas</code></a> with cross-frame persistent memory, smooth animations, flexible layouts, and a pluggable <code>StylePainter</code> trait.</p>
+<h3 id="three-tier-customization"><a class="anchor" href="#three-tier-customization">§</a>Three-Tier Customization</h3>
 <ol>
-<li><strong>Declarative <a href="../imui/struct.Theme.html"><code>Theme</code></a> Tokens</strong>: Customize <a href="../imui/struct.Palette.html"><code>Palette</code></a> and <a href="../imui/struct.Metrics.html"><code>Metrics</code></a>, switch built-in
-minimalist presets (<a href="../imui/struct.Theme.html#method.dark"><code>Theme::dark</code></a>, <a href="../imui/struct.Theme.html#method.light"><code>Theme::light</code></a>), or override themes locally with
-<a href="../imui/struct.Ui.html#method.with_theme"><code>Ui::with_theme</code></a> / <a href="../imui/struct.Ui.html#method.with_accent"><code>Ui::with_accent</code></a>.</li>
-<li><strong>Pluggable <a href="../imui/trait.StylePainter.html"><code>StylePainter</code></a> Trait</strong>: Override any subset of widget paint methods (e.g.
-refined frosted-glass craft, gilded Art Deco luxury skins, or 9-slice RPG textures) via
-<a href="../imui/struct.Context.html#method.set_painter"><code>Context::set_painter</code></a> while reusing all layout, focus, scroll, and input logic.</li>
-<li><strong>Custom Escape Hatch</strong>: Use <a href="../imui/struct.Ui.html#method.custom"><code>Ui::custom</code></a> to embed arbitrary <code>canvas</code> vector art, charts
-(<code>canvas::chart::*</code>), or minimaps directly inside any layout.</li>
+<li><strong>Declarative <code>Theme</code> Tokens</strong>: Customize <code>Palette</code> and <code>Metrics</code> (including <code>anim_speed</code> &amp; <code>popup_anim_speed</code>), switch minimalist built-in presets (<code>Theme::dark()</code>, <code>Theme::light()</code>), or override styles locally with <code>ui.with_theme(...)</code> / <code>ui.with_accent(...)</code>.</li>
+<li><strong>Pluggable <code>StylePainter</code> Trait</strong>: Implement <code>StylePainter</code> (including <code>paint_combo_popup</code> and the built-in <code>self.draw_nine_slice(...)</code> helper for seamless 9-slice RPG textures) and install it via <code>ctx.set_painter(MySkin)</code> to transform visual craft (e.g. Minimalist → Refined Glass → Gilded Luxury) without touching layout or interaction logic.</li>
+<li><strong>Custom <code>canvas</code> Escape Hatch</strong>: Use <code>ui.custom(id, w, h, |canvas, rect, resp| ...)</code> to embed live <code>canvas::chart::*</code> charts, minimaps, or vector art inside any <code>imui</code> layout — and display offscreen 3D <code>gpu::Texture</code> renders via <code>ui.image(...)</code>.</li>
 </ol>
-<h2 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h2>
+<h3 id="built-in-widgets"><a class="anchor" href="#built-in-widgets">§</a>Built-in Widgets</h3>
+<ul>
+<li><strong>Containers &amp; Data</strong>: <code>panel</code>, draggable/collapsible/resizable <code>window</code> &amp; <code>window_closable</code>, animated <code>modal</code>, <code>group</code>, <code>column</code>, <code>row</code>, <code>grid</code>, <code>indent</code>, <code>scroll_area</code>, <code>virtual_list</code> (100k+ rows in <code>O(visible)</code>), virtualized <code>table</code> (<code>TableColumn</code>), <code>split_horizontal</code> / <code>split_vertical</code>, <code>collapsing</code>, <code>tabs</code>, <code>separator</code></li>
+<li><strong>Controls &amp; Text</strong>: <code>button</code>, <code>primary_button</code>, <code>ghost_button</code>, <code>danger_button</code>, <code>checkbox</code>, <code>toggle</code>, <code>radio</code>, <code>selectable</code>, <code>slider</code>, <code>slider_int</code>, <code>drag_value</code>, <code>color_edit</code>, <code>combo_box</code> (animated overlay popup), <code>context_menu</code> (right-click overlay), <code>text_input</code> &amp; <code>text_area</code> (drag selection, <code>Shift+Arrow</code>, <code>Tab</code> focus cycling, clipboard, live IME preedit), <code>tooltip</code></li>
+<li><strong>Display &amp; Animation</strong>: <code>heading</code>, <code>label</code>, <code>label_wrapped</code> (word &amp; CJK line wrap), <code>muted</code>, <code>badge</code>, <code>progress_bar</code>, <code>image</code>, <code>custom</code>, <code>animate</code> / <code>animate_bool</code> / <code>animate_eased</code> (<code>Easing</code>)</li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
 <pre class="fero"><code><span class="kw">use</span> imui::prelude::*;
 
 <span class="kw">let</span> <span class="kw">mut</span> ui_ctx = <span class="type">Context</span>::<span class="fn">new</span>();
@@ -84,28 +84,30 @@ refined frosted-glass craft, gilded Art Deco luxury skins, or 9-slice RPG textur
 <span class="kw">let</span> <span class="kw">mut</span> name = <span class="string">&quot;Hero&quot;</span>.<span class="fn">to_string</span>();
 
 <span class="kw">let</span> canvas = ui_ctx.<span class="fn">run</span>(<span class="number">800.0</span>, <span class="number">600.0</span>, <span class="number">1.0</span> / <span class="number">60.0</span>, |ui| {
-    ui.<span class="fn">panel</span>(
-        <span class="string">&quot;settings&quot;</span>,
-        <span class="type">Rect</span>::<span class="fn">new</span>(<span class="number">24.0</span>, <span class="number">24.0</span>, <span class="number">300.0</span>, <span class="number">260.0</span>),
-        <span class="type">Some</span>(<span class="string">&quot;SETTINGS&quot;</span>),
-        |ui| {
-            ui.<span class="fn">slider</span>(<span class="string">&quot;Master Volume&quot;</span>, &amp;<span class="kw">mut</span> volume, <span class="number">0.0</span>, <span class="number">1.0</span>);
-            ui.<span class="fn">toggle</span>(<span class="string">&quot;VSync&quot;</span>, &amp;<span class="kw">mut</span> vsync);
-            ui.<span class="fn">text_input</span>(<span class="string">&quot;player_name&quot;</span>, <span class="string">&quot;Enter name...&quot;</span>, &amp;<span class="kw">mut</span> name);
-            <span class="kw-2">if</span> ui.<span class="fn">primary_button</span>(<span class="string">&quot;Apply&quot;</span>).clicked {
-                <span class="comment">// apply settings</span>
-            }
-        },
-    );
+    ui.<span class="fn">panel</span>(<span class="string">&quot;settings&quot;</span>, <span class="type">Rect</span>::<span class="fn">new</span>(<span class="number">24.0</span>, <span class="number">24.0</span>, <span class="number">300.0</span>, <span class="number">260.0</span>), <span class="type">Some</span>(<span class="string">&quot;SETTINGS&quot;</span>), |ui| {
+        ui.<span class="fn">slider</span>(<span class="string">&quot;Master Volume&quot;</span>, &amp;<span class="kw">mut</span> volume, <span class="number">0.0</span>, <span class="number">1.0</span>);
+        ui.<span class="fn">toggle</span>(<span class="string">&quot;VSync&quot;</span>, &amp;<span class="kw">mut</span> vsync);
+        ui.<span class="fn">text_input</span>(<span class="string">&quot;player_name&quot;</span>, <span class="string">&quot;Enter name...&quot;</span>, &amp;<span class="kw">mut</span> name);
+        <span class="kw-2">if</span> ui.<span class="fn">primary_button</span>(<span class="string">&quot;Apply&quot;</span>).clicked {
+            <span class="comment">// apply settings</span>
+        }
+    });
 });
-<span class="macro">assert!</span>(canvas.<span class="fn">draw_batch_count</span>() &gt; <span class="number">0</span>);</code></pre>
-<h2 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h2>
-<ul>
-<li><code>window</code> (default): Enables <code>InputState::handle_window_event</code> for <code>window::Event</code>.</li>
-<li><code>gpu</code> (default): Enables <code>canvas/gpu</code> + <code>canvas/text</code> + exact <code>font</code> measurement.</li>
-<li><code>software</code>: Enables pure-CPU <code>canvas/software</code> + <code>font</code> rendering with zero GPU dependency.</li>
-<li><code>font</code>: Enables <code>Context::run_with_fonts</code> for exact TrueType text measurement.</li>
-</ul>
+<span class="comment">// Render `canvas` via `canvas::CanvasRenderer` (GPU) or `canvas::SoftwareRenderer` (CPU)</span></code></pre>
+<h3 id="interactive-example"><a class="anchor" href="#interactive-example">§</a>Interactive Example</h3>
+<p>Run the live Fero IMUI Studio (switch live between <strong>Minimal Dark</strong>, <strong>Minimal Light</strong>, <strong>Refined</strong> frosted glass, and <strong>Luxury</strong> gilded Art Deco <code>StylePainter</code> skins):</p>
+<pre class="lang-sh"><code>fero run --example studio</code></pre>
+<h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
+<table>
+<thead><tr><th style="text-align:left">Feature</th><th style="text-align:center">Default</th><th style="text-align:left">Description</th></tr></thead>
+<tbody>
+<tr><td style="text-align:left"><code>window</code></td><td style="text-align:center">Yes</td><td style="text-align:left">Enables <code>InputState::handle_window_event</code> for <code>window::Event</code>.</td></tr>
+<tr><td style="text-align:left"><code>gpu</code></td><td style="text-align:center">Yes</td><td style="text-align:left">Enables <code>canvas/gpu</code>, <code>canvas/text</code>, and <code>font</code> measurement.</td></tr>
+<tr><td style="text-align:left"><code>software</code></td><td style="text-align:center">No</td><td style="text-align:left">Enables pure-CPU <code>canvas/software</code> + <code>font</code> rendering with zero GPU dependency.</td></tr>
+<tr><td style="text-align:left"><code>font</code></td><td style="text-align:center">No</td><td style="text-align:left">Enables <code>Context::run_with_fonts</code> for exact TrueType text measurement.</td></tr>
+</tbody></table>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 <h2 id="features" class="section">Features</h2>
 <div class="surface-card list-card">

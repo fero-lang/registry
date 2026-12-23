@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["sysinfo","mod","","","sysinfo/index.html"],
+["sysinfo","mod","","Cross-platform hardware and operating system information (CPU model, core counts, L2/L3 caches, memory, OS version, build, architecture, and hostname) with z...","sysinfo/index.html"],
 ["CpuInfo","struct","sysinfo","Processor identification, core counts, base clock speed, and cache sizes.","sysinfo/struct.CpuInfo.html"],
 ["MemoryInfo","struct","sysinfo","Physical system memory statistics in bytes.","sysinfo/struct.MemoryInfo.html"],
 ["OsInfo","struct","sysinfo","Operating system identification, architecture, and host name.","sysinfo/struct.OsInfo.html"],

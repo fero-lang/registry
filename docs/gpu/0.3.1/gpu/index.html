@@ -60,22 +60,85 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">gpu</span></h1><a class="src" href="../src/gpu/lib.fr.html#1">source</a></div>
-<div class="docblock"><p>Cross-platform, safe, WebGPU-inspired GPU compute and rendering library for Fero.</p>
-<p>Written in pure Fero with zero third-party C dependencies:</p>
+<div class="docblock"><h2 id="gpu"><a class="anchor" href="#gpu">§</a>gpu</h2>
+<p>Cross-platform, safe, WebGPU-inspired GPU compute and rendering library for Fero — written in pure Fero with zero third-party C dependencies.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
 <ul>
-<li><strong>macOS</strong>: Native <code>Metal.framework</code> and <code>QuartzCore.framework</code> (<code>CAMetalLayer</code>) via the
-Objective-C runtime.</li>
-<li><strong>Windows</strong>: Native Direct3D 12 (<code>d3d12.dll</code> / <code>dxgi.dll</code> / <code>d3dcompiler_47.dll</code>) and dynamic
-Vulkan 1.1 (<code>vulkan-1.dll</code>).</li>
+<li><strong>Safe, modern WebGPU-style API</strong>: <code>Instance</code>, <code>Adapter</code>, <code>Device</code>, <code>Queue</code>, <code>Buffer</code>, <code>Texture</code>, <code>TextureView</code>, <code>Sampler</code>, <code>BindGroupLayout</code>, <code>BindGroup</code>, <code>PipelineLayout</code>, <code>ShaderModule</code>, <code>RenderPipeline</code>, <code>ComputePipeline</code>, <code>CommandEncoder</code>, <code>RenderPass</code>, <code>ComputePass</code>, <code>RenderBundle</code>, <code>QuerySet</code>, and <code>Surface</code>.</li>
+<li><strong>Pure-Fero WGSL shader compiler</strong>: Automatically compiles <code>ShaderSource::Wgsl</code> to Apple MSL, Khronos SPIR-V 1.3, and Microsoft HLSL SM 5.1, covering the WGSL builtin-function surface on every backend (numeric, integer and bit manipulation, logical, matrix, data packing, derivative, texture sampling/load/store/query, atomic and synchronization builtins), plus native <code>ShaderSource::Msl</code>, <code>ShaderSource::SpirV</code>, and <code>ShaderSource::Hlsl</code> passthrough. Storage and uniform buffers use the WGSL memory layout on every backend (the generated HLSL decodes storage buffers as <code>ByteAddressBuffer</code> and uniforms as raw <code>uint4</code> registers, so HLSL cbuffer packing never leaks into the data layout); on Direct3D 12 storage buffers are bound as raw views, so hand-written HLSL must declare them as <code>ByteAddressBuffer</code> / <code>RWByteAddressBuffer</code>.</li>
+<li><strong>Native OS backends</strong>:
+<ul>
+<li><strong>macOS</strong>: Native <code>Metal.framework</code> + <code>QuartzCore.framework</code> (<code>CAMetalLayer</code>) via Objective-C runtime.</li>
+<li><strong>Windows</strong>: Native Direct3D 12 (<code>d3d12.dll</code> / <code>dxgi.dll</code> / <code>d3dcompiler_47.dll</code>) and dynamic Vulkan 1.1 (<code>vulkan-1.dll</code>) with runtime backend selection (<code>Backends::DX12</code>, <code>Backends::VULKAN</code>).</li>
 <li><strong>Linux / Android</strong>: Dynamic Vulkan 1.1 (<code>libvulkan.so.1</code>) loader.</li>
-<li><strong>Web (<code>js-wasm32</code>)</strong>: Browser WebGPU (<code>navigator.gpu</code>).</li>
+<li><strong>Web (<code>js-wasm32</code>)</strong>: Browser WebGPU (<code>navigator.gpu</code>) backend.</li>
+</ul></li>
+<li><strong>Modern GPU capabilities</strong>: MSAA resolve, depth &amp; stencil testing, blend constants, dynamic uniform offsets, indirect draw/dispatch, BC1–BC7 / ETC2 / ASTC 4×4 block-compressed textures, occlusion &amp; timestamp <code>QuerySet</code>s, reusable <code>RenderBundle</code>s, async <code>Future</code> buffer readback (<code>Buffer::read_async</code>), compute shader subgroups (<code>enable subgroups;</code>), bindless resource arrays (<code>binding_array&lt;...&gt;</code>), and hardware ray tracing (<code>Blas</code>, <code>Tlas</code>, <code>build_acceleration_structures</code>).</li>
+<li><strong>Window-agnostic surfaces</strong>: Decoupled from any windowing crate via <code>SurfaceTarget</code> raw handles (pairs seamlessly with <code>window</code>, <code>math</code>, and <code>image</code>).</li>
 </ul>
-<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> gpu::{<span class="type">Backends</span>, <span class="type">Instance</span>, <span class="type">RequestAdapterOptions</span>};
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> gpu::{<span class="type">Backends</span>, <span class="type">DeviceDescriptor</span>, <span class="type">Instance</span>, <span class="type">PowerPreference</span>, <span class="type">RequestAdapterOptions</span>};
 
 <span class="kw">let</span> instance = <span class="type">Instance</span>::<span class="fn">new</span>(<span class="type">Backends</span>::<span class="constant">PRIMARY</span>);
-<span class="kw">let</span> _adapters = instance.<span class="fn">enumerate_adapters</span>();
-<span class="kw">let</span> _opts = <span class="type">RequestAdapterOptions</span>::<span class="fn">default</span>();</code></pre>
+<span class="kw">let</span> adapter = instance
+    .<span class="fn">request_adapter</span>(&amp;<span class="type">RequestAdapterOptions</span> {
+        power_preference: <span class="type">PowerPreference</span>::<span class="type">HighPerformance</span>,
+    })
+    .<span class="fn">unwrap</span>();
+<span class="kw">let</span> (device, queue) = adapter.<span class="fn">request_device</span>(&amp;<span class="type">DeviceDescriptor</span>::<span class="fn">default</span>()).<span class="fn">unwrap</span>();</code></pre>
+<h3 id="examples"><a class="anchor" href="#examples">§</a>Examples</h3>
+<h4 id="event-horizon-singularity"><a class="anchor" href="#event-horizon-singularity">§</a>Event Horizon (<code>singularity</code>)</h4>
+<p>An interactive real-time GPU compute &amp; rendering showcase built with <code>gpu</code> + <code>window</code> in 100% pure WGSL (cross-compiled to Metal, DX12, and Vulkan):</p>
+<ul>
+<li><strong>Compute Pass</strong>: Simulates <strong>32,768</strong> relativistic plasma particles in a zero-copy <code>STORAGE | VERTEX</code> buffer.</li>
+<li><strong>Backdrop Render Pass</strong>: Procedural Kerr black hole with Schwarzschild event horizon shadow, gravitationally lensed Gargantua photon arches, Doppler-beamed accretion disk, Einstein-ring starfield, and cosmic nebula.</li>
+<li><strong>Instanced Particle Pass</strong>: Draws all 32,768 velocity-stretched additive HDR plasma filaments in a single instanced draw call.</li>
+</ul>
+<p>Run it live:</p>
+<pre class="lang-sh"><code>fero run --example singularity</code></pre>
+<p>Controls:</p>
+<ul>
+<li><strong>Left Click (Hold)</strong>: Spawn a gravity vortex around the cursor</li>
+<li><strong>Right Click (Hold)</strong>: Trigger a plasma shockwave repulsor</li>
+<li><strong>Space</strong>: Detonate a supernova relativistic shockwave pulse</li>
+<li><strong><code>1</code> / <code>2</code> / <code>3</code></strong> or <strong>Mouse Wheel</strong>: Switch cosmic regime (<em>Gargantua Accretion</em> / <em>Binary Tidal Dance</em> / <em>Harmonic Mandala</em>)</li>
+<li><strong><code>R</code></strong>: Reset particle galaxy</li>
+<li><strong><code>H</code></strong>: Show / hide the top-right telemetry HUD overlay (FPS, regime, GPU info, controls)</li>
+<li><strong><code>Esc</code></strong>: Quit</li>
+</ul>
+<p>Headless offscreen snapshot mode (renders to a 1280×800 PPM image without opening a window):</p>
+<pre class="lang-sh"><code>fero run --example singularity -- --snapshot frame.ppm <span class="number">180</span> <span class="number">0</span></code></pre>
+<h4 id="misty-dawn-forest-forest"><a class="anchor" href="#misty-dawn-forest-forest">§</a>Misty Dawn Forest (<code>forest</code>)</h4>
+<p>A 3D scene: a pine forest at daybreak with thick ground fog, a low sun and crepuscular light
+shafts (the Tyndall effect) breaking through the canopy, plus sunlit dust motes drifting in the
+beams. It exercises the 3D side of the API: instanced trunks and alpha-tested foliage cards
+from vertex/index buffers with instance data in storage buffers, a heightfield ground, a sun
+shadow map rendered to an <code>R32Float</code> target and read with <code>textureLoad</code>, a depth buffer, a
+compute pass for the dust, additive blending, and a per-pixel volumetric fog march that tests
+the shadow map at every step.</p>
+<pre class="lang-sh"><code>fero run --example forest</code></pre>
+<p>Drag the mouse to look around, <code>W</code>/<code>S</code>/<code>A</code>/<code>D</code> to walk, <code>F</code> cycles the fog density, <code>Space</code>
+pauses time. <code>fero run --example forest -- --snapshot forest.ppm 60</code> renders offscreen.</p>
+<h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
+<p>All backends and the WGSL compiler are enabled by default (<code>default = [&quot;wgsl&quot;, &quot;vulkan&quot;, &quot;dx12&quot;, &quot;metal&quot;, &quot;webgpu&quot;]</code>). Disable <code>wgsl</code> when shipping precompiled native shaders, or select a single backend on Windows (<code>dx12</code> vs <code>vulkan</code>).</p>
+<h3 id="debugging"><a class="anchor" href="#debugging">§</a>Debugging</h3>
+<p>Set <code>FERO_GPU_DEBUG=1</code> to turn on the native API validation of whichever backend is in use;
+messages are printed to stderr prefixed with <code>[fero-gpu &lt;backend&gt;]</code>:</p>
+<ul>
+<li><strong>Direct3D 12</strong>: the D3D12 debug layer (requires the &quot;Graphics Tools&quot; optional Windows
+feature). Messages are dumped after every queue submission, which is the quickest way to
+find out why a device was removed (<code>DXGI_ERROR_DEVICE_REMOVED</code>, HRESULT <code>0x887a0005</code>).</li>
+<li><strong>Vulkan</strong>: <code>VK_LAYER_KHRONOS_validation</code> plus a <code>VK_EXT_debug_utils</code> messenger (requires
+the Vulkan SDK or your distribution's validation-layers package; without them the backend
+says so and runs unvalidated).</li>
+<li><strong>Metal</strong>: <code>MTL_DEBUG_LAYER=1</code> is set before the first Metal call, with errors and warnings
+logged instead of aborting. Metal reads these variables when the framework initialises, so
+if nothing shows up, export <code>MTL_DEBUG_LAYER=1</code> in the shell before launching.</li>
+<li><strong>WebGPU</strong>: nothing to enable; the browser reports validation errors in its console.</li>
+</ul>
+<p>Validation adds CPU overhead to every call: use it while developing, not in release builds.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 <h2 id="features" class="section">Features</h2>
 <div class="surface-card list-card">

@@ -58,50 +58,17 @@
 <section id="results" hidden></section>
 <section id="content">
 <div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">tls</span></h1><a class="src" href="../src/tls/lib.fr.html#1">source</a></div>
-<div class="docblock"><p>Async TLS clients and servers (TLS 1.3, RFC 8446, and TLS 1.2, RFC 5246)
-over <a href="../../../std/std/io/trait.AsyncRead.html"><code>AsyncRead</code></a> and <a href="../../../std/std/io/trait.AsyncWrite.html"><code>AsyncWrite</code></a>.</p>
-<p>A <a href="../tls/struct.TlsConnector.html"><code>TlsConnector</code></a> wraps a connected async stream
-in a <a href="../tls/struct.TlsStream.html"><code>TlsStream</code></a>, which implements <code>AsyncRead</code> and
-<code>AsyncWrite</code> for plaintext; a <a href="../tls/struct.TlsAcceptor.html"><code>TlsAcceptor</code></a> does
-the same for a server. Use <a href="../../../std/std/time/fn.timeout.html"><code>std::time::timeout</code></a> / <code>timeout_at</code> for
-handshake or I/O deadlines.</p>
-<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
-<pre class="fero"><code><span class="kw">use</span> std::{
-    io::{<span class="type">AsyncReadExt</span>, <span class="type">AsyncWriteExt</span>},
-    net::<span class="type">TcpStream</span>,
-};
-
-<span class="kw">use</span> tls::<span class="type">TlsConnector</span>;
-
-<span class="kw">async</span> <span class="kw">fn</span> <span class="fn">fetch</span>() -&gt; std::io::<span class="type">Result</span>&lt;<span class="type">Vec</span>&lt;<span class="type">u8</span>&gt;&gt; {
-    <span class="kw">let</span> connector = <span class="type">TlsConnector</span>::<span class="fn">new</span>()?;
-    <span class="kw">let</span> stream = <span class="type">TcpStream</span>::<span class="fn">connect</span>(<span class="string">&quot;example.com:443&quot;</span>).<span class="kw-2">await</span>?;
-    <span class="kw">let</span> <span class="kw">mut</span> tls = connector.<span class="fn">connect</span>(<span class="string">&quot;example.com&quot;</span>, stream).<span class="kw-2">await</span>?;
-    tls.<span class="fn">write_all</span>(<span class="string">b&quot;GET / HTTP/1.0</span><span class="escape">\r\n</span><span class="string">Host: example.com</span><span class="escape">\r\n\r\n</span><span class="string">&quot;</span>)
-        .<span class="kw-2">await</span>?;
-    <span class="kw">let</span> <span class="kw">mut</span> page = <span class="type">Vec</span>::<span class="fn">new</span>();
-    tls.<span class="fn">read_to_end</span>(&amp;<span class="kw">mut</span> page).<span class="kw-2">await</span>?;
-    <span class="type">Ok</span>(page)
-}</code></pre>
-<p>The server's certificate is verified using <code>crypto::x509</code> (with the
-system's root certificates; on macOS and Windows using the platform's
-verifier) for the domain given to <code>connect</code>; the builder can add roots,
-disable the system roots, or (<code>danger_*</code>) skip verification checks.
-Cipher suites: <code>TLS_AES_128_GCM_SHA256</code>, <code>TLS_AES_256_GCM_SHA384</code>, and
-<code>TLS_CHACHA20_POLY1305_SHA256</code> (AES preferred when the CPU has AES
-instructions); key exchange: X25519, P-256, or P-384 (after a
-HelloRetryRequest); server signatures: ECDSA (P-256, P-384), Ed25519,
-and RSA-PSS. TLS 1.2 (when the server does not speak 1.3): ECDHE with
-AES-GCM, ChaCha20-Poly1305, or (last) AES-CBC with HMAC-SHA1, ECDSA,
-Ed25519, and RSA certificates (PKCS#1 v1.5 or PSS), and the extended
-master secret; no renegotiation. Client certificates:
-<code>TlsConnectorBuilder::identity</code> (sent when the server asks). Session
-resumption uses tickets (servers send them; clients cache them with
-<code>TlsConnectorBuilder::session_cache</code>); 0-RTT is not supported.</p>
-<p>Servers: a <code>TlsAcceptor</code> configured with an <code>Identity</code> (a certificate
-chain and its key: RSA, ECDSA P-256 or P-384, or Ed25519) accepts TLS
-1.3 and 1.2 clients (<code>client_auth</code> configures client certificate
-authentication).</p>
+<div class="docblock"><h2 id="tls"><a class="anchor" href="#tls">§</a>tls</h2>
+<p>Pure-Fero async TLS 1.3 client and server.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>tls</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">tls</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/tls.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 <h2 id="structs" class="section">Structs</h2>
 <div class="surface-card list-card">

@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["image","mod","","Pure-Fero image decoding, encoding, pixel manipulation, color conversion, and resizing library.","image/index.html"],
+["image","mod","","Pure-Fero image decoding, encoding, pixel manipulation, color conversion, and resizing library with zero C dependencies.","image/index.html"],
 ["bmp","mod","image","Uncompressed 24-bit and 32-bit Windows BMP decoder and encoder.","image/bmp/index.html"],
 ["decode","fn","image::bmp","Decodes an uncompressed 24-bit RGB or 32-bit BGRA BMP image.","image/bmp/fn.decode.html"],
 ["encode","fn","image::bmp","Encodes an Image as an uncompressed BMP (32-bit BGRA if alpha, else 24-bit BGR).","image/bmp/fn.encode.html"],

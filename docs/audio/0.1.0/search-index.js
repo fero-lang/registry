@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["audio","mod","","Cross-platform, pure-Fero real-time audio playback, multi-bus mixing, spatial sound, procedural synthesis, and audio codecs (WAV, QOA, FLAC) for games and apps.","audio/index.html"],
+["audio","mod","","Cross-platform, pure-Fero real-time audio playback, multi-bus mixing, spatial sound, procedural synthesis, and audio codecs (WAV, QOA, FLAC) designed for gam...","audio/index.html"],
 ["codec","mod","audio","Pure-Fero audio container decoders and encoders (WAV, QOA, FLAC).","audio/codec/index.html"],
 ["wav","mod","audio::codec","RIFF/WAVE PCM and IEEE Float decoder and encoder.","audio/codec/wav/index.html"],
 ["decode_wav","fn","audio::codec::wav","Decodes a RIFF/WAVE byte buffer into a SoundData clip.","audio/codec/wav/fn.decode_wav.html"],

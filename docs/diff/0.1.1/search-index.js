@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["diff","mod","","Fast, zero-dependency text and slice diffing in pure Fero.","diff/index.html"],
+["diff","mod","","Fast, zero-dependency text and slice diffing for Fero, implementing Histogram (Git's preferred readable diff, matching imara-diff) and linear-space Myers alg...","diff/index.html"],
 ["Algorithm","enum","diff","Core diff algorithm selection.","diff/enum.Algorithm.html"],
 ["Hunk","struct","diff","A contiguous changed region pairing a before index range with an after index range.","diff/struct.Hunk.html"],
 ["is_pure_insertion","method","diff::Hunk","Returns true if this hunk inserts tokens without removing any.","diff/struct.Hunk.html#method.is_pure_insertion"],

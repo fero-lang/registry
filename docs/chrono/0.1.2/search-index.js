@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["chrono","mod","","Dates and times, with time zones, and strftime-like formatting and parsing.","chrono/index.html"],
+["chrono","mod","","Date, time, timezone, duration, and RFC 3339 / strftime formatting.","chrono/index.html"],
 ["format","mod","chrono","Formatting and parsing with strftime-like specifiers, and RFC 3339 / RFC 2822 parsing.","chrono/format/index.html"],
 ["ParseErrorKind","enum","chrono::format","What went wrong parsing, as ParseError::kind tells.","chrono/format/enum.ParseErrorKind.html"],
 ["ParseError","struct","chrono::format","The error of parsing a date or time.","chrono/format/struct.ParseError.html"],

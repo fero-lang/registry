@@ -1,5 +1,5 @@
 var SEARCH_INDEX = [
-["unicode","mod","","Zero-dependency Unicode text utilities for editors, TUI cell grids, and terminal emulators.","unicode/index.html"],
+["unicode","mod","","Zero-dependency, table-driven Unicode text utilities for Fero editors, TUI cell grids, and terminal emulators.","unicode/index.html"],
 ["grapheme","mod","unicode","UAX #29 Extended Grapheme Cluster segmentation.","unicode/grapheme/index.html"],
 ["is_grapheme_boundary","fn","unicode::grapheme","Returns whether byte_idx is an extended grapheme cluster boundary in s.","unicode/grapheme/fn.is_grapheme_boundary.html"],
 ["next_grapheme_boundary","fn","unicode::grapheme","Returns the byte offset of the next extended grapheme cluster boundary strictly after byte_idx, or None if byte_idx >= s.len().","unicode/grapheme/fn.next_grapheme_boundary.html"],
