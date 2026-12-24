@@ -12,7 +12,7 @@ Part of the official [fero-crates](https://github.com/fero-crates) ecosystem for
 - Automatic Pong replies to Ping frames (configurable) and Close handshake support
 - Strict protocol validation (masking rules, reserved bits, control frame limits, UTF-8)
 - Configurable frame and message size limits
-- Server header inspection, subprotocol negotiation, and handshake rejection via `accept_hdr`
+- Server header inspection, subprotocol negotiation, and handshake rejection via `WebSocket::accept_hdr`
 
 ## Usage
 
@@ -20,7 +20,7 @@ Add `websocket` to your `fero.toml`:
 
 ```toml
 [dependencies]
-websocket = "0.1.0"
+websocket = "0.2.0"
 ```
 
 ### Client
@@ -68,6 +68,16 @@ async fn run_server() -> Result<(), websocket::Error> {
     }
 }
 ```
+
+### Custom Handshakes & Configuration
+
+For custom request headers, subprotocols, size limits, or inspecting incoming
+server upgrade requests, use the associated constructors on `WebSocket`:
+
+- `WebSocket::connect_with_config(req, config)` — client connection with `ClientRequest` and `Config`
+- `WebSocket::client_async(req, stream, config)` — client handshake over any `AsyncRead + AsyncWrite + Unpin` stream
+- `WebSocket::accept_with_config(stream, config)` — server handshake with custom `Config`
+- `WebSocket::accept_hdr(stream, config, on_request)` — server handshake with header inspection, subprotocol negotiation, or rejection
 
 ## Documentation
 

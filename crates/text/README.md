@@ -11,6 +11,11 @@ Cross-platform GPU text rendering for Fero built on [`font`](https://github.com/
 
 ## Quick Start
 
+```toml
+[dependencies]
+text = "0.3.0"
+```
+
 ```fero
 use font::{FontCollection, LayoutOptions, TextStyle};
 use math::Vec4;
