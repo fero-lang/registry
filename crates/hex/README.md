@@ -10,7 +10,7 @@ Add `hex` to your `fero.toml`:
 
 ```toml
 [dependencies]
-hex = "0.1.0"
+hex = "0.1.3"
 ```
 
 ## Documentation

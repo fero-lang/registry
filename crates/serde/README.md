@@ -10,7 +10,7 @@ Add `serde` to your `fero.toml`:
 
 ```toml
 [dependencies]
-serde = "0.1.0"
+serde = "0.1.6"
 ```
 
 ## Documentation

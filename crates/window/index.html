@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">window</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.1.6</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.2.0</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Cross-platform native window creation, input events, and raw graphics handles for Fero</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/window/0.1.6/window/index.html">
+<sl-button variant="primary" size="small" href="../../docs/window/0.2.0/window/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">window</span> = <span class="string">&quot;0.1.6&quot;</span></code></pre>
+<span class="prop">window</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-window = &quot;0.1.6&quot;"></sl-copy-button>
+window = &quot;0.2.0&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ window = &quot;0.1.6&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/window/0.1.6/window/index.html">docs/window/0.1.6</a></dd>
+<dd><a href="../../docs/window/0.2.0/window/index.html">docs/window/0.2.0</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/window" target="_blank" rel="noopener">https://github.com/fero-crates/window</a></dd>
 <dt>License</dt>
@@ -171,16 +171,25 @@ window = &quot;0.1.6&quot;"></sl-copy-button>
 <li><strong>Windows</strong>: Native Win32 (<code>user32</code> / <code>kernel32</code>).</li>
 <li><strong>Web (<code>js-wasm32</code>)</strong>: Browser HTML <code>&lt;canvas&gt;</code> via <code>std::js</code> with Pointer Lock support.</li>
 </ul></li>
-<li><strong>Game &amp; app input</strong>: Non-blocking <code>poll_events()</code>, blocking <code>wait_event()</code>, keyboard/mouse/scroll/focus/resize events, cursor visibility, cursor grab (<code>set_cursor_grab</code>), raw relative <code>MouseMotion</code>, system clipboard (<code>clipboard_get_text</code>/<code>clipboard_set_text</code>), file drag-and-drop (<code>HoveredFile</code>/<code>DroppedFile</code>), IME composition (<code>ImeEvent</code>, <code>set_ime_allowed</code>, <code>set_ime_cursor_area</code>), and native gamepads (<code>connected_gamepads</code> via GameController / XInput / Linux <code>/dev/input/js*</code> / Web Gamepad API).</li>
+<li><strong>Game &amp; app input</strong>: Non-blocking <code>poll_events()</code>, blocking <code>wait_event()</code>, keyboard/mouse/scroll/focus/resize events, cursor visibility, cursor grab (<code>set_cursor_grab</code>), raw relative <code>MouseMotion</code>, system clipboard (<code>Clipboard::get_text</code>/<code>Clipboard::set_text</code>), file drag-and-drop (<code>HoveredFile</code>/<code>DroppedFile</code>), IME composition (<code>ImeEvent</code>, <code>set_ime_allowed</code>, <code>set_ime_cursor_area</code>), and native gamepads (<code>GamepadState::connected</code> via GameController / XInput / Linux <code>/dev/input/js*</code> / Web Gamepad API).</li>
 <li><strong>Decoupled graphics integration</strong>: Exposes <code>RawWindowHandle</code> (<code>AppKit</code>, <code>Xlib</code>, <code>Wayland</code>, <code>Win32</code>, <code>WebCanvas</code>) for zero-coupling integration with <code>gpu</code>.</li>
 </ul>
 <h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
-<pre class="fero"><code><span class="kw">use</span> window::{<span class="type">WindowAttributes</span>};
+<pre class="fero"><code><span class="kw">use</span> window::{<span class="type">Event</span>, <span class="type">Window</span>, <span class="type">WindowAttributes</span>};
 
-<span class="kw">let</span> attrs = <span class="type">WindowAttributes</span>::<span class="fn">default</span>()
-    .<span class="fn">with_title</span>(<span class="string">&quot;Hello Fero&quot;</span>)
-    .<span class="fn">with_inner_size</span>(<span class="number">800</span>, <span class="number">600</span>);
-<span class="macro">assert_eq!</span>(attrs.width, <span class="number">800</span>);</code></pre>
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; window::<span class="type">WindowResult</span>&lt;()&gt; {
+    <span class="kw">let</span> attrs = <span class="type">WindowAttributes</span>::<span class="fn">default</span>()
+        .<span class="fn">with_title</span>(<span class="string">&quot;Hello Fero&quot;</span>)
+        .<span class="fn">with_inner_size</span>(<span class="number">800</span>, <span class="number">600</span>);
+    <span class="kw">let</span> <span class="kw">mut</span> win = <span class="type">Window</span>::<span class="fn">new</span>(attrs)?;
+
+    <span class="kw-2">while</span> <span class="kw">let</span> <span class="type">Some</span>(event) = win.<span class="fn">wait_event</span>() {
+        <span class="kw-2">if</span> <span class="macro">matches!</span>(event, <span class="type">Event</span>::<span class="type">CloseRequested</span>) {
+            <span class="kw-2">break</span>;
+        }
+    }
+    <span class="type">Ok</span>(())
+}</code></pre>
 <h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
 <p>MIT</p>
 <h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
@@ -194,12 +203,18 @@ window = &quot;0.1.6&quot;"></sl-copy-button>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">7 releases</span>
+<span class="panel-sub">8 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.2.0</code></td>
+<td><a class="table-link" href="../../docs/window/0.2.0/window/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/window-0.2.0/window-0.2.0.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-24T04:04:52Z" title="2026-12-24T04:04:52Z">2026-12-24 04:04 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.1.6</code></td>
 <td><a class="table-link" href="../../docs/window/0.1.6/window/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

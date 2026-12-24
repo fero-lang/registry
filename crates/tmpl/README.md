@@ -18,7 +18,7 @@ Add `tmpl` to your `fero.toml`:
 
 ```toml
 [dependencies]
-tmpl = "0.1.0"
+tmpl = "0.2.4"
 ```
 
 ```fero

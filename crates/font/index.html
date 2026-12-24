@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">font</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.2.2</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.3.0</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Pure-Fero TrueType/OpenType/TTC font parser, analytic anti-aliased &amp; SDF rasterizer, system font discovery, and text layout engine</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/font/0.2.2/font/index.html">
+<sl-button variant="primary" size="small" href="../../docs/font/0.3.0/font/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">font</span> = <span class="string">&quot;0.2.2&quot;</span></code></pre>
+<span class="prop">font</span> = <span class="string">&quot;0.3.0&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-font = &quot;0.2.2&quot;"></sl-copy-button>
+font = &quot;0.3.0&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ font = &quot;0.2.2&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/font/0.2.2/font/index.html">docs/font/0.2.2</a></dd>
+<dd><a href="../../docs/font/0.3.0/font/index.html">docs/font/0.3.0</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/font" target="_blank" rel="noopener">https://github.com/fero-crates/font</a></dd>
 <dt>License</dt>
@@ -165,17 +165,17 @@ font = &quot;0.2.2&quot;"></sl-copy-button>
 <h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
 <ul>
 <li><strong>SFNT / TrueType / OpenType / TTC Parsing</strong>: <code>head</code>, <code>hhea</code>, <code>maxp</code>, <code>hmtx</code>, <code>loca</code>, <code>glyf</code> (simple + quadratic Bezier + recursive compound glyphs), <code>CFF </code> (Type 2 CharString VM with cubic Beziers &amp; subroutines), <code>cmap</code> (formats 0, 4, 6, 12), <code>kern</code> (format 0), <code>name</code>, <code>OS/2</code>, and <code>post</code>.</li>
-<li><strong>Analytic Anti-Aliased Coverage Rasterizer</strong>: Exact scanline trapezoid area coverage (<code>rasterize_glyph</code>) with fractional horizontal subpixel offset support (<code>1/4 px</code> binning).</li>
-<li><strong>Signed Distance Field (SDF) Generator</strong>: Exact point-to-segment distance + non-zero winding SDF bitmaps (<code>rasterize_sdf</code>) for resolution-independent scaled or 3D GPU text.</li>
+<li><strong>Analytic Anti-Aliased Coverage Rasterizer</strong>: Exact scanline trapezoid area coverage (<code>Font::rasterize_glyph</code>) with fractional horizontal subpixel offset support (<code>1/4 px</code> binning).</li>
+<li><strong>Signed Distance Field (SDF) Generator</strong>: Exact point-to-segment distance + non-zero winding SDF bitmaps (<code>Font::rasterize_sdf</code>) for resolution-independent scaled or 3D GPU text.</li>
 <li><strong>Multi-Font Fallback &amp; Text Layout (<code>TextLayout</code>)</strong>: Fallback chains (<code>FontCollection</code>, e.g., Latin + CJK), kerning, ASCII word + CJK character wrapping, alignment (<code>Left</code>/<code>Center</code>/<code>Right</code>), and cursor hit-testing / caret rect / selection rect queries (ready to pair with <code>window</code> IME APIs).</li>
 <li><strong>System Font Discovery (<code>SystemFonts</code>)</strong>: Fast metadata-only scanning of standard macOS, Windows, and Linux font directories with <code>load_default_sans</code>, <code>load_default_mono</code>, and <code>load_default_cjk</code>.</li>
 </ul>
 <h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
-<pre class="fero"><code><span class="kw">use</span> font::{<span class="type">FontCollection</span>, <span class="type">LayoutOptions</span>, <span class="type">SystemFonts</span>, <span class="type">TextLayout</span>, <span class="type">TextStyle</span>, rasterize_glyph};
+<pre class="fero"><code><span class="kw">use</span> font::{<span class="type">FontCollection</span>, <span class="type">LayoutOptions</span>, <span class="type">SystemFonts</span>, <span class="type">TextLayout</span>, <span class="type">TextStyle</span>};
 
 <span class="kw">let</span> sys = <span class="type">SystemFonts</span>::<span class="fn">scan</span>();
 <span class="kw">let</span> sans = sys.<span class="fn">load_default_sans</span>().<span class="fn">unwrap</span>();
-<span class="kw">let</span> glyph = <span class="fn">rasterize_glyph</span>(&amp;sans, sans.<span class="fn">lookup_glyph</span>(<span class="string">'A'</span>), <span class="number">24.0</span>, <span class="number">0.0</span>);
+<span class="kw">let</span> glyph = sans.<span class="fn">rasterize_glyph</span>(sans.<span class="fn">lookup_glyph</span>(<span class="string">'A'</span>), <span class="number">24.0</span>, <span class="number">0.0</span>);
 
 <span class="kw">let</span> <span class="kw">mut</span> fonts = <span class="type">FontCollection</span>::<span class="fn">from_font</span>(sans);
 <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Ok</span>(cjk) = sys.<span class="fn">load_default_cjk</span>() {
@@ -187,7 +187,7 @@ font = &quot;0.2.2&quot;"></sl-copy-button>
 <h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
 <ul>
 <li><code>cff</code> <em>(default)</em>: OpenType <code>.otf</code> / CFF1 Type 2 CharString outlines.</li>
-<li><code>sdf</code> <em>(default)</em>: Signed Distance Field bitmap generator (<code>rasterize_sdf</code>).</li>
+<li><code>sdf</code> <em>(default)</em>: Signed Distance Field bitmap generator (<code>Font::rasterize_sdf</code>).</li>
 <li><code>layout</code> <em>(default)</em>: Multi-font fallback, wrapping, alignment, and cursor hit-testing (<code>TextLayout</code>).</li>
 <li><code>system</code> <em>(default)</em>: Cross-platform OS font directory scanning (<code>SystemFonts</code>).</li>
 </ul>
@@ -196,12 +196,18 @@ font = &quot;0.2.2&quot;"></sl-copy-button>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">4 releases</span>
+<span class="panel-sub">5 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.3.0</code></td>
+<td><a class="table-link" href="../../docs/font/0.3.0/font/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/font-0.3.0/font-0.3.0.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-24T04:03:52Z" title="2026-12-24T04:03:52Z">2026-12-24 04:03 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.2.2</code></td>
 <td><a class="table-link" href="../../docs/font/0.2.2/font/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

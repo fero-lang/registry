@@ -19,12 +19,14 @@ Add `sysinfo` to your `fero.toml`:
 
 ```toml
 [dependencies]
-sysinfo = "0.1.0"
+sysinfo = "0.2.0"
 ```
 
 ```fero
+use sysinfo::SystemInfo;
+
 fn main() {
-    let info = sysinfo::system_info();
+    let info = SystemInfo::detect();
     println!("CPU: {} ({} physical / {} logical cores)", info.cpu.model, info.cpu.physical_cores, info.cpu.logical_cores);
     println!("Memory: {} / {} bytes available", info.memory.available_bytes, info.memory.total_bytes);
     println!("OS: {} {} (build {}) on {}", info.os.name, info.os.version, info.os.build, info.os.hostname);

@@ -10,7 +10,7 @@ Add `cli` to your `fero.toml`:
 
 ```toml
 [dependencies]
-cli = "0.1.0"
+cli = "0.2.0"
 ```
 
 ## Documentation

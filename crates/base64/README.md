@@ -10,7 +10,7 @@ Add `base64` to your `fero.toml`:
 
 ```toml
 [dependencies]
-base64 = "0.1.0"
+base64 = "0.2.0"
 ```
 
 ## Documentation

@@ -12,7 +12,7 @@ Fast, zero-dependency CSS **Flexbox**, **Grid**, and **Block** layout engine for
 - **Two Modes on One Fast Arena (`LayoutTree`)**:
   - **Immediate-Mode**: `tree.clear()` retains arena & child-vector capacities for zero-allocation per-frame rebuilds using `scope(...)` / `begin(...)` / `end()` / `leaf(...)`.
   - **Retained-Mode**: `new_leaf`, `new_with_children`, `set_style`, `add_child`, `remove`, `mark_dirty`, backed by a 9-slot per-node `LayoutCache`.
-- **Minimal Low-Level Trait (`LayoutView`)**: Plug any existing DOM, ECS, or widget tree into `compute_root_layout` by implementing just 5 required methods (`child_count`, `child_at`, `style`, `layout`, `set_layout`).
+- **Minimal Low-Level Trait (`LayoutView`)**: Plug any existing DOM, ECS, or widget tree into `LayoutView::compute_root_layout` by implementing just 5 required methods (`child_count`, `child_at`, `style`, `layout`, `set_layout`).
 - **Lean Non-Grid Nodes**: Container-level `GridTemplate` vectors are stored behind `Option<Box<GridTemplate>>`, so Flexbox/Block/IMGUI nodes incur zero heap allocations.
 
 ## Quick Start

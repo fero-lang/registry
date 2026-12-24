@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>font - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../font/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">font</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../font/index.html">font</a></h2>
+<ul class="block">
+<li><a href="#features">Features</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#types">Type Aliases</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">font</span></h1><a class="src" href="../src/font/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="font"><a class="anchor" href="#font">§</a>font</h2>
+<p>Pure-Fero TrueType (<code>.ttf</code>), OpenType/CFF (<code>.otf</code>), and TrueType Collection (<code>.ttc</code>) font parser, analytic anti-aliased &amp; SDF rasterizer, system font discovery, and text layout engine — with <strong>zero C dependencies</strong> and zero GPU coupling.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>SFNT / TrueType / OpenType / TTC Parsing</strong>: <code>head</code>, <code>hhea</code>, <code>maxp</code>, <code>hmtx</code>, <code>loca</code>, <code>glyf</code> (simple + quadratic Bezier + recursive compound glyphs), <code>CFF </code> (Type 2 CharString VM with cubic Beziers &amp; subroutines), <code>cmap</code> (formats 0, 4, 6, 12), <code>kern</code> (format 0), <code>name</code>, <code>OS/2</code>, and <code>post</code>.</li>
+<li><strong>Analytic Anti-Aliased Coverage Rasterizer</strong>: Exact scanline trapezoid area coverage (<code>Font::rasterize_glyph</code>) with fractional horizontal subpixel offset support (<code>1/4 px</code> binning).</li>
+<li><strong>Signed Distance Field (SDF) Generator</strong>: Exact point-to-segment distance + non-zero winding SDF bitmaps (<code>Font::rasterize_sdf</code>) for resolution-independent scaled or 3D GPU text.</li>
+<li><strong>Multi-Font Fallback &amp; Text Layout (<code>TextLayout</code>)</strong>: Fallback chains (<code>FontCollection</code>, e.g., Latin + CJK), kerning, ASCII word + CJK character wrapping, alignment (<code>Left</code>/<code>Center</code>/<code>Right</code>), and cursor hit-testing / caret rect / selection rect queries (ready to pair with <code>window</code> IME APIs).</li>
+<li><strong>System Font Discovery (<code>SystemFonts</code>)</strong>: Fast metadata-only scanning of standard macOS, Windows, and Linux font directories with <code>load_default_sans</code>, <code>load_default_mono</code>, and <code>load_default_cjk</code>.</li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> font::{<span class="type">FontCollection</span>, <span class="type">LayoutOptions</span>, <span class="type">SystemFonts</span>, <span class="type">TextLayout</span>, <span class="type">TextStyle</span>};
+
+<span class="kw">let</span> sys = <span class="type">SystemFonts</span>::<span class="fn">scan</span>();
+<span class="kw">let</span> sans = sys.<span class="fn">load_default_sans</span>().<span class="fn">unwrap</span>();
+<span class="kw">let</span> glyph = sans.<span class="fn">rasterize_glyph</span>(sans.<span class="fn">lookup_glyph</span>(<span class="string">'A'</span>), <span class="number">24.0</span>, <span class="number">0.0</span>);
+
+<span class="kw">let</span> <span class="kw">mut</span> fonts = <span class="type">FontCollection</span>::<span class="fn">from_font</span>(sans);
+<span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Ok</span>(cjk) = sys.<span class="fn">load_default_cjk</span>() {
+    fonts.<span class="fn">push</span>(cjk);
+}
+<span class="kw">let</span> layout = <span class="type">TextLayout</span>::<span class="fn">compute</span>(&amp;fonts, <span class="string">&quot;Hello 世界!&quot;</span>, <span class="type">TextStyle</span>::<span class="fn">default</span>(), <span class="type">LayoutOptions</span>::<span class="fn">default</span>());</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+<h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
+<ul>
+<li><code>cff</code> <em>(default)</em>: OpenType <code>.otf</code> / CFF1 Type 2 CharString outlines.</li>
+<li><code>sdf</code> <em>(default)</em>: Signed Distance Field bitmap generator (<code>Font::rasterize_sdf</code>).</li>
+<li><code>layout</code> <em>(default)</em>: Multi-font fallback, wrapping, alignment, and cursor hit-testing (<code>TextLayout</code>).</li>
+<li><code>system</code> <em>(default)</em>: Cross-platform OS font directory scanning (<code>SystemFonts</code>).</li>
+</ul>
+</div>
+<h2 id="features" class="section">Features</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><code>default</code></dt><dd>Enables <code>cff</code>, <code>sdf</code>, <code>layout</code>, <code>system</code></dd>
+<dt><code>cff</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>layout</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>sdf</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>system</code> <span class="cfg-badge">default</span></dt><dd></dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Bounds.html">Bounds</a></dt><dd>Axis-aligned bounding box in font or pixel coordinates.</dd>
+<dt><a class="struct" href="struct.CursorPosition.html">CursorPosition</a></dt><dd>Result of hit-testing a 2D point against a <a href="../font/struct.TextLayout.html"><code>TextLayout</code></a>.</dd>
+<dt><a class="struct" href="struct.Font.html">Font</a></dt><dd>A parsed TrueType or OpenType font face.</dd>
+<dt><a class="struct" href="struct.FontCollection.html">FontCollection</a></dt><dd>An ordered fallback chain of parsed <a href="../font/struct.Font.html"><code>Font</code></a> faces (e.g. Latin sans + CJK fallback + symbols).</dd>
+<dt><a class="struct" href="struct.FontId.html">FontId</a></dt><dd>Index identifying a font inside a <a href="../font/struct.FontCollection.html"><code>FontCollection</code></a>.</dd>
+<dt><a class="struct" href="struct.FontMetadata.html">FontMetadata</a></dt><dd>Basic font identity metadata extracted from the <code>name</code> and <code>OS/2</code> tables.</dd>
+<dt><a class="struct" href="struct.GlyphId.html">GlyphId</a></dt><dd>Opaque glyph identifier inside a <a href="../font/struct.Font.html"><code>Font</code></a> (<code>0</code> is always the <code>.notdef</code> glyph).</dd>
+<dt><a class="struct" href="struct.GlyphMetrics.html">GlyphMetrics</a></dt><dd>Pixel metrics describing a rasterized glyph bitmap relative to the pen baseline origin <code>(0, 0)</code>.</dd>
+<dt><a class="struct" href="struct.LayoutLine.html">LayoutLine</a></dt><dd>Vertical and horizontal bounds of a laid-out line of text.</dd>
+<dt><a class="struct" href="struct.LayoutOptions.html">LayoutOptions</a></dt><dd>Box constraints and alignment options for <a href="../font/struct.TextLayout.html#method.compute"><code>TextLayout::compute</code></a>.</dd>
+<dt><a class="struct" href="struct.LineMetrics.html">LineMetrics</a></dt><dd>Scaled vertical metrics for a line of text at a specific pixel size.</dd>
+<dt><a class="struct" href="struct.Outline.html">Outline</a></dt><dd>Vector outline of a single glyph in font units (Y-up).</dd>
+<dt><a class="struct" href="struct.PositionedGlyph.html">PositionedGlyph</a></dt><dd>A single positioned glyph produced by <a href="../font/struct.TextLayout.html#method.compute"><code>TextLayout::compute</code></a>.</dd>
+<dt><a class="struct" href="struct.RasterizedGlyph.html">RasterizedGlyph</a></dt><dd>A rasterized 8-bit grayscale glyph (either anti-aliased alpha coverage or an 8-bit SDF).</dd>
+<dt><a class="struct" href="struct.SelectionRect.html">SelectionRect</a></dt><dd>A highlighted rectangle covering part of a text selection range.</dd>
+<dt><a class="struct" href="struct.SystemFontInfo.html">SystemFontInfo</a></dt><dd>Metadata describing an installed OS font face discovered by <a href="../font/struct.SystemFonts.html#method.scan"><code>SystemFonts::scan</code></a>.</dd>
+<dt><a class="struct" href="struct.SystemFonts.html">SystemFonts</a></dt><dd>Index of installed system fonts discovered from standard platform directories.</dd>
+<dt><a class="struct" href="struct.TextLayout.html">TextLayout</a></dt><dd>A fully laid-out block of text with positioned glyphs, line boxes, and cursor/selection queries.</dd>
+<dt><a class="struct" href="struct.TextStyle.html">TextStyle</a></dt><dd>Typography styling parameters for a text run.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.FontError.html">FontError</a></dt><dd>Errors produced when loading, parsing, or rasterizing fonts.</dd>
+<dt><a class="enum" href="enum.OutlineCommand.html">OutlineCommand</a></dt><dd>A single drawing command in a vector glyph outline (Y-up font coordinate space).</dd>
+<dt><a class="enum" href="enum.TextAlign.html">TextAlign</a></dt><dd>Horizontal text alignment within a layout box.</dd>
+<dt><a class="enum" href="enum.WrapMode.html">WrapMode</a></dt><dd>Line wrapping strategy when <code>max_width</code> is set.</dd>
+</dl>
+</div>
+<h2 id="types" class="section">Type Aliases</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="type" href="type.FontResult.html">FontResult</a></dt><dd>Result alias using <a href="../font/enum.FontError.html"><code>FontError</code></a>.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="font" data-fero-registry-vers="0.3.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

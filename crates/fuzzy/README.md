@@ -8,13 +8,13 @@ High-performance, zero-dependency, multi-threaded fuzzy matcher and scorer for f
 - **Fast ASCII path + full Unicode fallback**: byte-level subsequence prefilter rejects non-matches in nanoseconds, with full Unicode character classification and case folding when non-ASCII text is present.
 - **Rich scoring model**: affine-gap Smith-Waterman alignment rewarding consecutive runs, word/delimiter boundaries (`/` `\` `_` `-` `.` whitespace), `camelCase` transitions, prefix matches, and filename matches in `Config::path()` mode.
 - **Extended multi-atom `Pattern` queries**: space-separated AND atoms with `!negation`, `^prefix`, `suffix$`, `'substring`, and `^exact$` modifiers plus backslash escapes.
-- **Built-in multi-threaded parallel search with cancellation**: `match_list`, `match_strings`, and `ParallelMatcher` automatically parallelize across CPU cores above `PARALLEL_THRESHOLD` (4,096 items) with lock-free per-worker scratch buffers, exact Top-K pruning, and cooperative `AtomicBool` cancellation.
+- **Built-in multi-threaded parallel search with cancellation**: `Matcher::match_list`, `Matcher::match_strings`, `Pattern::match_list`, `Pattern::match_strings`, and `ParallelMatcher` automatically parallelize across CPU cores above `PARALLEL_THRESHOLD` (4,096 items) with lock-free per-worker scratch buffers, exact Top-K pruning, and cooperative `AtomicBool` cancellation.
 
 ## Usage
 
 ```fero
 use std::sync::atomic::AtomicBool;
-use fuzzy::{Config, Matcher, ParallelMatcher, Pattern, match_list};
+use fuzzy::{Config, Matcher, ParallelMatcher, Pattern};
 
 fn main() {
     // Single-threaded zero-allocation matcher with character indices.
@@ -31,7 +31,7 @@ fn main() {
 
     // Parallel search over a list of paths (auto-parallelized for 4096+ items).
     let items = ["src/main.fr", "src/lib.fr", "tests/main_test.fr"];
-    let hits = match_list(&items, "main !test", Config::path(), 20);
+    let hits = Matcher::match_list(&items, "main !test", Config::path(), 20);
     println!("top hit: {}", items[hits[0].index]);
 
     // Reusable Arc-backed snapshot with cooperative cancellation.

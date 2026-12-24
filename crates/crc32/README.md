@@ -10,7 +10,7 @@ Add `crc32` to your `fero.toml`:
 
 ```toml
 [dependencies]
-crc32 = "0.1.0"
+crc32 = "0.2.0"
 ```
 
 ## Documentation

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LayoutTree in layout - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../layout/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">layout</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../layout/index.html">layout</a></h2>
+<h3><a href="#implementations">Methods</a></h3>
+<ul class="block"><li><a href="#method.add_child" title="add_child">add_child</a></li><li><a href="#method.begin" title="begin">begin</a></li><li><a href="#method.begin_with" title="begin_with">begin_with</a></li><li><a href="#method.child_count" title="child_count">child_count</a></li><li><a href="#method.children" title="children">children</a></li><li><a href="#method.clear" title="clear">clear</a></li><li><a href="#method.compute_layout" title="compute_layout">compute_layout</a></li><li><a href="#method.compute_layout_with_measure" title="compute_layout_with_measure">compute_layout_with_measure</a></li><li><a href="#method.dirty" title="dirty">dirty</a></li><li><a href="#method.disable_rounding" title="disable_rounding">disable_rounding</a></li><li><a href="#method.enable_rounding" title="enable_rounding">enable_rounding</a></li><li><a href="#method.end" title="end">end</a></li><li><a href="#method.insert_child_at" title="insert_child_at">insert_child_at</a></li><li><a href="#method.is_empty" title="is_empty">is_empty</a></li><li><a href="#method.layout" title="layout">layout</a></li><li><a href="#method.leaf" title="leaf">leaf</a></li><li><a href="#method.leaf_with" title="leaf_with">leaf_with</a></li><li><a href="#method.mark_dirty" title="mark_dirty">mark_dirty</a></li><li><a href="#method.new" title="new">new</a></li><li><a href="#method.new_leaf" title="new_leaf">new_leaf</a></li><li><a href="#method.new_leaf_with" title="new_leaf_with">new_leaf_with</a></li><li><a href="#method.new_with_children" title="new_with_children">new_with_children</a></li><li><a href="#method.new_with_children_and_data" title="new_with_children_and_data">new_with_children_and_data</a></li><li><a href="#method.node_data" title="node_data">node_data</a></li><li><a href="#method.node_data_mut" title="node_data_mut">node_data_mut</a></li><li><a href="#method.parent" title="parent">parent</a></li><li><a href="#method.remove" title="remove">remove</a></li><li><a href="#method.remove_child" title="remove_child">remove_child</a></li><li><a href="#method.remove_child_at" title="remove_child_at">remove_child_at</a></li><li><a href="#method.replace_child_at" title="replace_child_at">replace_child_at</a></li><li><a href="#method.rounding_enabled" title="rounding_enabled">rounding_enabled</a></li><li><a href="#method.scope" title="scope">scope</a></li><li><a href="#method.scope_with" title="scope_with">scope_with</a></li><li><a href="#method.set_children" title="set_children">set_children</a></li><li><a href="#method.set_node_data" title="set_node_data">set_node_data</a></li><li><a href="#method.set_style" title="set_style">set_style</a></li><li><a href="#method.style" title="style">style</a></li><li><a href="#method.total_node_count" title="total_node_count">total_node_count</a></li><li><a href="#method.unrounded_layout" title="unrounded_layout">unrounded_layout</a></li><li><a href="#method.with_capacity" title="with_capacity">with_capacity</a></li></ul>
+<h3><a href="#trait-implementations">Trait Implementations</a></h3>
+<ul class="block"><li><a href="#impl-T-Default-for-LayoutTree-T" title="Default">Default</a></li><li><a href="#impl-T-LayoutView-for-LayoutTree-T" title="LayoutView">LayoutView</a></li></ul>
+<h3><a href="../layout/index.html">In layout</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Struct </span><a href="../layout/index.html">layout</a>::<span class="struct">LayoutTree</span></h1><a class="src" href="../src/layout/tree.fr.html#116">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">struct</span> <span class="struct">LayoutTree</span>&lt;T = ()&gt; {
+    <span class="comment">/* private fields */</span>
+}</code></pre>
+<div class="docblock"><p>High-level layout tree supporting both <strong>retained-mode</strong> incremental updates and
+<strong>immediate-mode</strong> zero-allocation per-frame rebuilding.</p>
+<p>The optional type parameter <code>T</code> stores arbitrary per-node user data (such as text strings,
+widget IDs, or measure contexts) accessible during <a href="../layout/struct.LayoutTree.html#method.compute_layout_with_measure"><code>LayoutTree::compute_layout_with_measure</code></a>.</p>
+</div>
+<h2 id="implementations" class="section">Implementations</h2>
+<details class="impl" open><summary><a class="src" href="../src/layout/tree.fr.html#131">source</a><h3 class="code-header"><span class="kw">impl</span>&lt;T&gt; <a class="struct" href="../layout/struct.LayoutTree.html" title="struct layout::layout::tree::LayoutTree">LayoutTree</a>&lt;T&gt;</h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section id="method.new" class="method"><a href="#method.new" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.new">new</a>() -&gt; <a class="struct" href="../layout/struct.LayoutTree.html" title="struct layout::layout::tree::LayoutTree">LayoutTree</a>&lt;T&gt;</h4><a class="src" href="../src/layout/tree.fr.html#133">source</a></section>
+<div class="docblock"><p>Creates an empty <a href="../layout/struct.LayoutTree.html"><code>LayoutTree</code></a> with pixel rounding enabled.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.with_capacity" class="method"><a href="#method.with_capacity" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.with_capacity">with_capacity</a>(capacity: <span class="primitive">usize</span>) -&gt; <a class="struct" href="../layout/struct.LayoutTree.html" title="struct layout::layout::tree::LayoutTree">LayoutTree</a>&lt;T&gt;</h4><a class="src" href="../src/layout/tree.fr.html#145">source</a></section>
+<div class="docblock"><p>Creates an empty <a href="../layout/struct.LayoutTree.html"><code>LayoutTree</code></a> pre-allocated for <code>capacity</code> nodes.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.total_node_count" class="method"><a href="#method.total_node_count" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.total_node_count">total_node_count</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">usize</span></h4><a class="src" href="../src/layout/tree.fr.html#158">source</a></section>
+<div class="docblock"><p>Returns the number of live nodes in the tree.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.is_empty" class="method"><a href="#method.is_empty" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.is_empty">is_empty</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../src/layout/tree.fr.html#164">source</a></section>
+<div class="docblock"><p>Returns <code>true</code> if the tree contains no live nodes.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.enable_rounding" class="method"><a href="#method.enable_rounding" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.enable_rounding">enable_rounding</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>)</h4><a class="src" href="../src/layout/tree.fr.html#170">source</a></section>
+<div class="docblock"><p>Enables integer pixel rounding after layout computation (default).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.disable_rounding" class="method"><a href="#method.disable_rounding" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.disable_rounding">disable_rounding</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>)</h4><a class="src" href="../src/layout/tree.fr.html#176">source</a></section>
+<div class="docblock"><p>Disables pixel rounding so <a href="../layout/struct.LayoutTree.html#method.layout"><code>LayoutTree::layout</code></a> returns exact subpixel <code>f32</code> values.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.rounding_enabled" class="method"><a href="#method.rounding_enabled" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.rounding_enabled">rounding_enabled</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../src/layout/tree.fr.html#182">source</a></section>
+<div class="docblock"><p>Returns <code>true</code> if pixel rounding is enabled.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.clear" class="method"><a href="#method.clear" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.clear">clear</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>)</h4><a class="src" href="../src/layout/tree.fr.html#205">source</a></section>
+<div class="docblock"><p>Clears all live nodes while retaining internal arena and child-vector capacities for
+zero-allocation per-frame rebuilding in immediate-mode UIs.</p>
+<p>All previously issued <a href="../layout/struct.NodeId.html"><code>NodeId</code></a>s are invalidated via generation bumping.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> layout::prelude::*;
+
+<span class="kw">let</span> <span class="kw">mut</span> tree: <span class="type">LayoutTree</span> = <span class="type">LayoutTree</span>::<span class="fn">with_capacity</span>(<span class="number">64</span>);
+<span class="kw-2">for</span> _ <span class="kw-2">in</span> <span class="number">0</span>..<span class="number">3</span> {
+    tree.<span class="fn">clear</span>();
+    <span class="kw">let</span> root = tree.<span class="fn">scope</span>(<span class="type">Style</span>::<span class="fn">row</span>().<span class="fn">size_px</span>(<span class="number">200.0</span>, <span class="number">40.0</span>), |t| {
+        t.<span class="fn">leaf</span>(<span class="type">Style</span>::<span class="fn">default</span>().<span class="fn">grow</span>(<span class="number">1.0</span>));
+    });
+    tree.<span class="fn">compute_layout</span>(root, <span class="type">Size</span>::<span class="fn">splat</span>(<span class="type">AvailableSpace</span>::<span class="type">Definite</span>(<span class="number">200.0</span>)))
+        .<span class="fn">unwrap</span>();
+}</code></pre>
+</div>
+</div>
+<div class="method-block">
+<section id="method.begin" class="method"><a href="#method.begin" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.begin">begin</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, style: <a class="struct" href="../layout/struct.Style.html" title="struct layout::layout::style::Style">Style</a>) -&gt; <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a></h4><a class="src" href="../src/layout/tree.fr.html#296">source</a></section>
+<div class="docblock"><p>Creates a new container node with <code>style</code>, attaches it to the currently open parent on the
+builder stack (if any), and pushes it as the active parent.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.begin_with" class="method"><a href="#method.begin_with" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.begin_with">begin_with</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, style: <a class="struct" href="../layout/struct.Style.html" title="struct layout::layout::style::Style">Style</a>, data: T) -&gt; <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a></h4><a class="src" href="../src/layout/tree.fr.html#304">source</a></section>
+<div class="docblock"><p>Creates a new container node with <code>style</code> and <code>data</code>, attaches it to the active builder
+parent (if any), and pushes it as the active parent.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.end" class="method"><a href="#method.end" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.end">end</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>, <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#311">source</a></section>
+<div class="docblock"><p>Closes the most recently opened builder container and returns its <a href="../layout/struct.NodeId.html"><code>NodeId</code></a>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.leaf" class="method"><a href="#method.leaf" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.leaf">leaf</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, style: <a class="struct" href="../layout/struct.Style.html" title="struct layout::layout::style::Style">Style</a>) -&gt; <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a></h4><a class="src" href="../src/layout/tree.fr.html#319">source</a></section>
+<div class="docblock"><p>Creates a leaf node with <code>style</code> and attaches it to the currently open builder parent (if
+any).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.leaf_with" class="method"><a href="#method.leaf_with" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.leaf_with">leaf_with</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, style: <a class="struct" href="../layout/struct.Style.html" title="struct layout::layout::style::Style">Style</a>, data: T) -&gt; <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a></h4><a class="src" href="../src/layout/tree.fr.html#329">source</a></section>
+<div class="docblock"><p>Creates a leaf node with <code>style</code> and <code>data</code> and attaches it to the currently open builder
+parent (if any).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.scope" class="method"><a href="#method.scope" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.scope">scope</a>&lt;F&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, style: <a class="struct" href="../layout/struct.Style.html" title="struct layout::layout::style::Style">Style</a>, f: F) -&gt; <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>
+<span class="where">where
+    F: <a class="trait" href="../../../std/std/ops/trait.FnOnce.html" title="trait std::std::ops::FnOnce">FnOnce</a>&lt;(&amp;mut <a class="struct" href="../layout/struct.LayoutTree.html" title="struct layout::layout::tree::LayoutTree">LayoutTree</a>&lt;T&gt;,), Output = ()&gt;</span></h4><a class="src" href="../src/layout/tree.fr.html#339">source</a></section>
+<div class="docblock"><p>Opens a container node with <code>style</code>, executes <code>f(self)</code> to build its children, and
+automatically closes the scope, returning the container's <a href="../layout/struct.NodeId.html"><code>NodeId</code></a>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.scope_with" class="method"><a href="#method.scope_with" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.scope_with">scope_with</a>&lt;F&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, style: <a class="struct" href="../layout/struct.Style.html" title="struct layout::layout::style::Style">Style</a>, data: T, f: F) -&gt; <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>
+<span class="where">where
+    F: <a class="trait" href="../../../std/std/ops/trait.FnOnce.html" title="trait std::std::ops::FnOnce">FnOnce</a>&lt;(&amp;mut <a class="struct" href="../layout/struct.LayoutTree.html" title="struct layout::layout::tree::LayoutTree">LayoutTree</a>&lt;T&gt;,), Output = ()&gt;</span></h4><a class="src" href="../src/layout/tree.fr.html#351">source</a></section>
+<div class="docblock"><p>Opens a container node with <code>style</code> and <code>data</code>, executes <code>f(self)</code> to build its children,
+and automatically closes the scope.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.new_leaf" class="method"><a href="#method.new_leaf" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.new_leaf">new_leaf</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, style: <a class="struct" href="../layout/struct.Style.html" title="struct layout::layout::style::Style">Style</a>) -&gt; <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a></h4><a class="src" href="../src/layout/tree.fr.html#366">source</a></section>
+<div class="docblock"><p>Creates a standalone leaf node with <code>style</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.new_leaf_with" class="method"><a href="#method.new_leaf_with" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.new_leaf_with">new_leaf_with</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, style: <a class="struct" href="../layout/struct.Style.html" title="struct layout::layout::style::Style">Style</a>, data: T) -&gt; <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a></h4><a class="src" href="../src/layout/tree.fr.html#371">source</a></section>
+<div class="docblock"><p>Creates a standalone leaf node with <code>style</code> and user <code>data</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.new_with_children" class="method"><a href="#method.new_with_children" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.new_with_children">new_with_children</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, style: <a class="struct" href="../layout/struct.Style.html" title="struct layout::layout::style::Style">Style</a>, children: &amp;[<a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>]) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>, <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#376">source</a></section>
+<div class="docblock"><p>Creates a container node with <code>style</code> and attaches <code>children</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.new_with_children_and_data" class="method"><a href="#method.new_with_children_and_data" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.new_with_children_and_data">new_with_children_and_data</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, style: <a class="struct" href="../layout/struct.Style.html" title="struct layout::layout::style::Style">Style</a>, children: &amp;[<a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>], data: T) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>, <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#394">source</a></section>
+<div class="docblock"><p>Creates a container node with <code>style</code>, <code>data</code>, and <code>children</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.style" class="method"><a href="#method.style" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.style">style</a>(&amp;<span class="kw">self</span>, node: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;&amp;<a class="struct" href="../layout/struct.Style.html" title="struct layout::layout::style::Style">Style</a>, <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#413">source</a></section>
+<div class="docblock"><p>Returns the <a href="../layout/struct.Style.html"><code>Style</code></a> of <code>node</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.set_style" class="method"><a href="#method.set_style" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.set_style">set_style</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, node: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>, style: <a class="struct" href="../layout/struct.Style.html" title="struct layout::layout::style::Style">Style</a>) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;(), <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#418">source</a></section>
+<div class="docblock"><p>Updates the <a href="../layout/struct.Style.html"><code>Style</code></a> of <code>node</code> and marks it and its ancestors dirty.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.node_data" class="method"><a href="#method.node_data" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.node_data">node_data</a>(&amp;<span class="kw">self</span>, node: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;&amp;T&gt;, <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#428">source</a></section>
+<div class="docblock"><p>Returns a reference to user data stored on <code>node</code>, if any.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.node_data_mut" class="method"><a href="#method.node_data_mut" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.node_data_mut">node_data_mut</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, node: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;&amp;mut T&gt;, <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#433">source</a></section>
+<div class="docblock"><p>Returns a mutable reference to user data stored on <code>node</code>, if any.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.set_node_data" class="method"><a href="#method.set_node_data" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.set_node_data">set_node_data</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, node: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>, data: <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;T&gt;) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;(), <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#438">source</a></section>
+<div class="docblock"><p>Replaces user data stored on <code>node</code> and marks it dirty.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.parent" class="method"><a href="#method.parent" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.parent">parent</a>(&amp;<span class="kw">self</span>, node: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>&gt;, <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#445">source</a></section>
+<div class="docblock"><p>Returns the parent of <code>node</code>, or <code>None</code> if it is a root node.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.children" class="method"><a href="#method.children" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.children">children</a>(&amp;<span class="kw">self</span>, node: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;&amp;[<a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>], <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#450">source</a></section>
+<div class="docblock"><p>Returns the direct children slice of <code>node</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.child_count" class="method"><a href="#method.child_count" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.child_count">child_count</a>(&amp;<span class="kw">self</span>, node: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<span class="primitive">usize</span>, <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#455">source</a></section>
+<div class="docblock"><p>Returns the number of direct children of <code>node</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.add_child" class="method"><a href="#method.add_child" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.add_child">add_child</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, parent: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>, child: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;(), <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#474">source</a></section>
+<div class="docblock"><p>Appends <code>child</code> to <code>parent</code> (detaching it from any previous parent) and marks <code>parent</code>
+dirty.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.insert_child_at" class="method"><a href="#method.insert_child_at" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.insert_child_at">insert_child_at</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, parent: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>, index: <span class="primitive">usize</span>, child: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;(), <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#484">source</a></section>
+<div class="docblock"><p>Inserts <code>child</code> into <code>parent</code> at <code>index</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.replace_child_at" class="method"><a href="#method.replace_child_at" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.replace_child_at">replace_child_at</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, parent: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>, index: <span class="primitive">usize</span>, child: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>, <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#508">source</a></section>
+<div class="docblock"><p>Replaces the child at <code>index</code> with <code>child</code>, returning the previous child.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.set_children" class="method"><a href="#method.set_children" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.set_children">set_children</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, parent: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>, children: &amp;[<a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>]) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;(), <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#535">source</a></section>
+<div class="docblock"><p>Replaces all children of <code>parent</code> with <code>children</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.remove_child" class="method"><a href="#method.remove_child" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.remove_child">remove_child</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, parent: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>, child: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>, <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#555">source</a></section>
+<div class="docblock"><p>Removes <code>child</code> from <code>parent</code>, returning <code>child</code> if present.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.remove_child_at" class="method"><a href="#method.remove_child_at" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.remove_child_at">remove_child_at</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, parent: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>, index: <span class="primitive">usize</span>) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>, <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#566">source</a></section>
+<div class="docblock"><p>Removes and returns the child at <code>index</code> from <code>parent</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.remove" class="method"><a href="#method.remove" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.remove">remove</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, node: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;T&gt;, <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#584">source</a></section>
+<div class="docblock"><p>Removes <code>node</code> from the tree (detaching it from its parent and detaching its children).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.mark_dirty" class="method"><a href="#method.mark_dirty" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.mark_dirty">mark_dirty</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, node: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;(), <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#607">source</a></section>
+<div class="docblock"><p>Invalidates cached layout for <code>node</code> and walks up its ancestor chain so the next
+<code>compute_layout</code> recomputes affected subtrees.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.dirty" class="method"><a href="#method.dirty" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.dirty">dirty</a>(&amp;<span class="kw">self</span>, node: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<span class="primitive">bool</span>, <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#626">source</a></section>
+<div class="docblock"><p>Returns <code>true</code> if <code>node</code> currently has no cached layout result.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.layout" class="method"><a href="#method.layout" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.layout">layout</a>(&amp;<span class="kw">self</span>, node: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;&amp;<a class="struct" href="../layout/struct.Layout.html" title="struct layout::layout::output::Layout">Layout</a>, <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#635">source</a></section>
+<div class="docblock"><p>Returns the final computed <a href="../layout/struct.Layout.html"><code>Layout</code></a> for <code>node</code> (pixel-rounded when rounding is enabled).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.unrounded_layout" class="method"><a href="#method.unrounded_layout" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.unrounded_layout">unrounded_layout</a>(&amp;<span class="kw">self</span>, node: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;&amp;<a class="struct" href="../layout/struct.Layout.html" title="struct layout::layout::output::Layout">Layout</a>, <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#640">source</a></section>
+<div class="docblock"><p>Returns the raw unrounded <a href="../layout/struct.Layout.html"><code>Layout</code></a> for <code>node</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.compute_layout" class="method"><a href="#method.compute_layout" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.compute_layout">compute_layout</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, root: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>, available_space: <a class="struct" href="../layout/struct.Size.html" title="struct layout::layout::geometry::Size">Size</a>&lt;<a class="enum" href="../layout/enum.AvailableSpace.html" title="enum layout::layout::style::AvailableSpace">AvailableSpace</a>&gt;) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;(), <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#645">source</a></section>
+<div class="docblock"><p>Computes layout for <code>root</code> and its descendants within <code>available_space</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.compute_layout_with_measure" class="method"><a href="#method.compute_layout_with_measure" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.compute_layout_with_measure">compute_layout_with_measure</a>&lt;F&gt;(
+    &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+    root: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>,
+    available_space: <a class="struct" href="../layout/struct.Size.html" title="struct layout::layout::geometry::Size">Size</a>&lt;<a class="enum" href="../layout/enum.AvailableSpace.html" title="enum layout::layout::style::AvailableSpace">AvailableSpace</a>&gt;,
+    <span class="kw">mut</span> measure_fn: F,
+) -&gt; <a class="enum" href="../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;(), <a class="enum" href="../layout/enum.LayoutError.html" title="enum layout::layout::tree::LayoutError">LayoutError</a>&gt;
+<span class="where">where
+    F: <a class="trait" href="../../../std/std/ops/trait.FnMut.html" title="trait std::std::ops::FnMut">FnMut</a>&lt;(<a class="struct" href="../layout/struct.Size.html" title="struct layout::layout::geometry::Size">Size</a>&lt;<a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<span class="primitive">f32</span>&gt;&gt;, <a class="struct" href="../layout/struct.Size.html" title="struct layout::layout::geometry::Size">Size</a>&lt;<a class="enum" href="../layout/enum.AvailableSpace.html" title="enum layout::layout::style::AvailableSpace">AvailableSpace</a>&gt;, <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>, <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;&amp;mut T&gt;, &amp;<a class="struct" href="../layout/struct.Style.html" title="struct layout::layout::style::Style">Style</a>), Output = <a class="struct" href="../layout/struct.Size.html" title="struct layout::layout::geometry::Size">Size</a>&lt;<span class="primitive">f32</span>&gt;&gt;</span></h4><a class="src" href="../src/layout/tree.fr.html#670">source</a></section>
+<div class="docblock"><p>Computes layout for <code>root</code> and its descendants within <code>available_space</code>, invoking
+<code>measure_fn</code> for leaf nodes (e.g. wrapped text measured via <code>font::TextLayout</code>).</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> layout::prelude::*;
+
+<span class="kw">let</span> <span class="kw">mut</span> tree: <span class="type">LayoutTree</span>&lt;<span class="type">f32</span>&gt; = <span class="type">LayoutTree</span>::<span class="fn">new</span>();
+<span class="kw">let</span> leaf = tree.<span class="fn">new_leaf_with</span>(<span class="type">Style</span>::<span class="fn">default</span>(), <span class="number">120.0</span>);
+tree.<span class="fn">compute_layout_with_measure</span>(
+    leaf,
+    <span class="type">Size</span>::<span class="fn">splat</span>(<span class="type">AvailableSpace</span>::<span class="type">MaxContent</span>),
+    |known, _, _, width, _| <span class="type">Size</span>::<span class="fn">new</span>(known.width.<span class="fn">unwrap_or</span>(*width.<span class="fn">unwrap</span>()), <span class="number">24.0</span>),
+)
+.<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(tree.<span class="fn">layout</span>(leaf).<span class="fn">unwrap</span>().size, <span class="type">Size</span>::<span class="fn">new</span>(<span class="number">120.0</span>, <span class="number">24.0</span>));</code></pre>
+</div>
+</div>
+</div></details>
+<h2 id="trait-implementations" class="section">Trait Implementations</h2>
+<details id="impl-T-Default-for-LayoutTree-T" class="impl"><summary><a class="src" href="../src/layout/tree.fr.html#125">source</a><a href="#impl-T-Default-for-LayoutTree-T" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span>&lt;T&gt; <a class="trait" href="../../../std/std/default/trait.Default.html" title="trait std::std::default::Default">Default</a> <span class="kw">for</span> <a class="struct" href="../layout/struct.LayoutTree.html" title="struct layout::layout::tree::LayoutTree">LayoutTree</a>&lt;T&gt;</h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../std/std/default/trait.Default.html#tymethod.default">default</a>() -&gt; <a class="struct" href="../layout/struct.LayoutTree.html" title="struct layout::layout::tree::LayoutTree">LayoutTree</a>&lt;T&gt;</h4><a class="src" href="../src/layout/tree.fr.html#126">source</a></section>
+</div>
+</div></details>
+<details id="impl-T-LayoutView-for-LayoutTree-T" class="impl"><summary><a class="src" href="../src/layout/tree.fr.html#770">source</a><a href="#impl-T-LayoutView-for-LayoutTree-T" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span>&lt;T&gt; <a class="trait" href="../layout/trait.LayoutView.html" title="trait layout::layout::view::LayoutView">LayoutView</a> <span class="kw">for</span> <a class="struct" href="../layout/struct.LayoutTree.html" title="struct layout::layout::tree::LayoutTree">LayoutTree</a>&lt;T&gt;</h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">type</span> <a class="associatedtype" href="../layout/trait.LayoutView.html#associatedtype.NodeId">NodeId</a> = <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a></h4><a class="src" href="../src/layout/tree.fr.html#771">source</a></section>
+<div class="docblock">Lightweight node handle (<code>Copy + Eq</code>).</div>
+</div>
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../layout/trait.LayoutView.html#tymethod.child_count">child_count</a>(&amp;<span class="kw">self</span>, node: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>) -&gt; <span class="primitive">usize</span></h4><a class="src" href="../src/layout/tree.fr.html#774">source</a></section>
+<div class="docblock">Returns the number of direct children of <code>node</code>.</div>
+</div>
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../layout/trait.LayoutView.html#tymethod.child_at">child_at</a>(&amp;<span class="kw">self</span>, node: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>, index: <span class="primitive">usize</span>) -&gt; <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a></h4><a class="src" href="../src/layout/tree.fr.html#779">source</a></section>
+<div class="docblock">Returns the <code>index</code>-th direct child of <code>node</code> (<code>0 &lt;= index &lt; child_count(node)</code>).</div>
+</div>
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../layout/trait.LayoutView.html#tymethod.style">style</a>(&amp;<span class="kw">self</span>, node: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>) -&gt; &amp;<a class="struct" href="../layout/struct.Style.html" title="struct layout::layout::style::Style">Style</a></h4><a class="src" href="../src/layout/tree.fr.html#784">source</a></section>
+<div class="docblock">Returns the CSS <a href="../layout/struct.Style.html"><code>Style</code></a> of <code>node</code>.</div>
+</div>
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../layout/trait.LayoutView.html#tymethod.layout">layout</a>(&amp;<span class="kw">self</span>, node: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>) -&gt; <a class="struct" href="../layout/struct.Layout.html" title="struct layout::layout::output::Layout">Layout</a></h4><a class="src" href="../src/layout/tree.fr.html#789">source</a></section>
+<div class="docblock">Returns the stored <a href="../layout/struct.Layout.html"><code>Layout</code></a> of <code>node</code>.</div>
+</div>
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../layout/trait.LayoutView.html#tymethod.set_layout">set_layout</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, node: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>, layout: <a class="struct" href="../layout/struct.Layout.html" title="struct layout::layout::output::Layout">Layout</a>)</h4><a class="src" href="../src/layout/tree.fr.html#794">source</a></section>
+<div class="docblock">Stores the final (rounded when rounding is enabled) <a href="../layout/struct.Layout.html"><code>Layout</code></a> for <code>node</code>.</div>
+</div>
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../layout/trait.LayoutView.html#method.unrounded_layout">unrounded_layout</a>(&amp;<span class="kw">self</span>, node: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>) -&gt; <a class="struct" href="../layout/struct.Layout.html" title="struct layout::layout::output::Layout">Layout</a></h4><a class="src" href="../src/layout/tree.fr.html#799">source</a></section>
+<div class="docblock">Returns the unrounded <a href="../layout/struct.Layout.html"><code>Layout</code></a> of <code>node</code> used as input to <a href="../layout/trait.LayoutView.html#method.round_layout"><code>LayoutView::round_layout</code></a>.</div>
+</div>
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../layout/trait.LayoutView.html#method.set_unrounded_layout">set_unrounded_layout</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, node: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>, layout: <a class="struct" href="../layout/struct.Layout.html" title="struct layout::layout::output::Layout">Layout</a>)</h4><a class="src" href="../src/layout/tree.fr.html#804">source</a></section>
+<div class="docblock">Stores the unrounded <a href="../layout/struct.Layout.html"><code>Layout</code></a> computed by the solver for <code>node</code>.</div>
+</div>
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../layout/trait.LayoutView.html#method.cache_mut">cache_mut</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, node: <a class="struct" href="../layout/struct.NodeId.html" title="struct layout::layout::tree::NodeId">NodeId</a>) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;&amp;mut <a class="struct" href="../layout/struct.LayoutCache.html" title="struct layout::layout::output::LayoutCache">LayoutCache</a>&gt;</h4><a class="src" href="../src/layout/tree.fr.html#811">source</a></section>
+<div class="docblock">Returns a mutable reference to <code>node</code>'s <a href="../layout/struct.LayoutCache.html"><code>LayoutCache</code></a> if caching is supported.</div>
+</div>
+</div></details>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="layout" data-fero-registry-vers="0.2.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

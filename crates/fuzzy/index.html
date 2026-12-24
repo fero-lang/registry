@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">fuzzy</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.1.1</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.2.0</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">High-performance, multi-threaded fuzzy matcher and scorer for file pickers, command palettes, and symbol search</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/fuzzy/0.1.1/fuzzy/index.html">
+<sl-button variant="primary" size="small" href="../../docs/fuzzy/0.2.0/fuzzy/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">fuzzy</span> = <span class="string">&quot;0.1.1&quot;</span></code></pre>
+<span class="prop">fuzzy</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-fuzzy = &quot;0.1.1&quot;"></sl-copy-button>
+fuzzy = &quot;0.2.0&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ fuzzy = &quot;0.1.1&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/fuzzy/0.1.1/fuzzy/index.html">docs/fuzzy/0.1.1</a></dd>
+<dd><a href="../../docs/fuzzy/0.2.0/fuzzy/index.html">docs/fuzzy/0.2.0</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/fuzzy" target="_blank" rel="noopener">https://github.com/fero-crates/fuzzy</a></dd>
 <dt>License</dt>
@@ -168,11 +168,11 @@ fuzzy = &quot;0.1.1&quot;"></sl-copy-button>
 <li><strong>Fast ASCII path + full Unicode fallback</strong>: byte-level subsequence prefilter rejects non-matches in nanoseconds, with full Unicode character classification and case folding when non-ASCII text is present.</li>
 <li><strong>Rich scoring model</strong>: affine-gap Smith-Waterman alignment rewarding consecutive runs, word/delimiter boundaries (<code>/</code> <code>\</code> <code>_</code> <code>-</code> <code>.</code> whitespace), <code>camelCase</code> transitions, prefix matches, and filename matches in <code>Config::path()</code> mode.</li>
 <li><strong>Extended multi-atom <code>Pattern</code> queries</strong>: space-separated AND atoms with <code>!negation</code>, <code>^prefix</code>, <code>suffix$</code>, <code>'substring</code>, and <code>^exact$</code> modifiers plus backslash escapes.</li>
-<li><strong>Built-in multi-threaded parallel search with cancellation</strong>: <code>match_list</code>, <code>match_strings</code>, and <code>ParallelMatcher</code> automatically parallelize across CPU cores above <code>PARALLEL_THRESHOLD</code> (4,096 items) with lock-free per-worker scratch buffers, exact Top-K pruning, and cooperative <code>AtomicBool</code> cancellation.</li>
+<li><strong>Built-in multi-threaded parallel search with cancellation</strong>: <code>Matcher::match_list</code>, <code>Matcher::match_strings</code>, <code>Pattern::match_list</code>, <code>Pattern::match_strings</code>, and <code>ParallelMatcher</code> automatically parallelize across CPU cores above <code>PARALLEL_THRESHOLD</code> (4,096 items) with lock-free per-worker scratch buffers, exact Top-K pruning, and cooperative <code>AtomicBool</code> cancellation.</li>
 </ul>
 <h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
 <pre class="fero"><code><span class="kw">use</span> std::sync::atomic::<span class="type">AtomicBool</span>;
-<span class="kw">use</span> fuzzy::{<span class="type">Config</span>, <span class="type">Matcher</span>, <span class="type">ParallelMatcher</span>, <span class="type">Pattern</span>, match_list};
+<span class="kw">use</span> fuzzy::{<span class="type">Config</span>, <span class="type">Matcher</span>, <span class="type">ParallelMatcher</span>, <span class="type">Pattern</span>};
 
 <span class="kw">fn</span> <span class="fn">main</span>() {
     <span class="comment">// Single-threaded zero-allocation matcher with character indices.</span>
@@ -189,7 +189,7 @@ fuzzy = &quot;0.1.1&quot;"></sl-copy-button>
 
     <span class="comment">// Parallel search over a list of paths (auto-parallelized for 4096+ items).</span>
     <span class="kw">let</span> items = [<span class="string">&quot;src/main.fr&quot;</span>, <span class="string">&quot;src/lib.fr&quot;</span>, <span class="string">&quot;tests/main_test.fr&quot;</span>];
-    <span class="kw">let</span> hits = <span class="fn">match_list</span>(&amp;items, <span class="string">&quot;main !test&quot;</span>, <span class="type">Config</span>::<span class="fn">path</span>(), <span class="number">20</span>);
+    <span class="kw">let</span> hits = <span class="type">Matcher</span>::<span class="fn">match_list</span>(&amp;items, <span class="string">&quot;main !test&quot;</span>, <span class="type">Config</span>::<span class="fn">path</span>(), <span class="number">20</span>);
     <span class="macro">println!</span>(<span class="string">&quot;top hit: {}&quot;</span>, items[hits[<span class="number">0</span>].index]);
 
     <span class="comment">// Reusable Arc-backed snapshot with cooperative cancellation.</span>
@@ -206,12 +206,18 @@ fuzzy = &quot;0.1.1&quot;"></sl-copy-button>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">2 releases</span>
+<span class="panel-sub">3 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.2.0</code></td>
+<td><a class="table-link" href="../../docs/fuzzy/0.2.0/fuzzy/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/fuzzy-0.2.0/fuzzy-0.2.0.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-24T04:03:55Z" title="2026-12-24T04:03:55Z">2026-12-24 04:03 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.1.1</code></td>
 <td><a class="table-link" href="../../docs/fuzzy/0.1.1/fuzzy/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

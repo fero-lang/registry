@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">term</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.2.3</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.3.0</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Cross-platform terminal colors, styling, TTY detection, ANSI control, raw mode, and input events</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/term/0.2.3/term/index.html">
+<sl-button variant="primary" size="small" href="../../docs/term/0.3.0/term/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">term</span> = <span class="string">&quot;0.2.3&quot;</span></code></pre>
+<span class="prop">term</span> = <span class="string">&quot;0.3.0&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-term = &quot;0.2.3&quot;"></sl-copy-button>
+term = &quot;0.3.0&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ term = &quot;0.2.3&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/term/0.2.3/term/index.html">docs/term/0.2.3</a></dd>
+<dd><a href="../../docs/term/0.3.0/term/index.html">docs/term/0.3.0</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/term" target="_blank" rel="noopener">https://github.com/fero-crates/term</a></dd>
 <dt>License</dt>
@@ -165,29 +165,29 @@ term = &quot;0.2.3&quot;"></sl-copy-button>
 <p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://fero-lang.github.io/fero">Fero</a> programming language.</p>
 <h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
 <ul>
-<li><strong>Styling &amp; colors (<code>term::style</code>)</strong>: 16-color, 256-color, and 24-bit RGB truecolor styles, <code>Stylize</code> trait, <code>Styled&lt;T&gt;</code>, and ANSI stripping (<code>strip_ansi</code>, <code>visible_len</code>).</li>
+<li><strong>Styling &amp; colors (<code>term::style</code>)</strong>: 16-color, 256-color, and 24-bit RGB truecolor styles, <code>Stylize</code> trait, <code>Styled&lt;T&gt;</code>, and ANSI stripping (<code>Style::strip_ansi</code>, <code>Style::visible_len</code>).</li>
 <li><strong>TTY &amp; capability detection (<code>term::detect</code>)</strong>: <code>is_terminal</code>, <code>color_level</code>, <code>supports_color</code>, <code>should_color</code>, Windows VT enabling, and terminal <code>size()</code>.</li>
 <li><strong>ANSI control sequences (<code>term::control</code>)</strong>: cursor movement, cursor shapes (<code>CURSOR_BLOCK</code>, <code>CURSOR_BAR</code>, <code>CURSOR_UNDERLINE</code>, <code>CURSOR_DEFAULT</code>), screen/line clearing, alternate screen, mouse tracking (<code>MOUSE_ENABLE</code> / <code>MOUSE_DISABLE</code>), bracketed paste, focus events, synchronized output (<code>DECSET 2026</code>), Kitty keyboard protocol (<code>CSI &gt;1u</code> / <code>CSI &lt;u</code>), window title, and OSC 8 hyperlinks.</li>
-<li><strong>Raw mode (<code>term::raw</code>)</strong>: cross-platform <code>enable_raw_mode</code>, <code>disable_raw_mode</code>, <code>is_raw_mode_enabled</code>, and RAII <code>RawModeGuard</code> via <code>enter_raw_mode()</code> (Windows Win32 console modes, Linux/macOS <code>termios</code>, JS/Wasm stub).</li>
+<li><strong>Raw mode (<code>term::raw</code>)</strong>: cross-platform <code>RawModeGuard</code> (<code>RawModeGuard::enter()</code>, <code>enable()</code>, <code>disable()</code>, <code>is_enabled()</code>) and <code>term::raw</code> helpers (Windows Win32 console modes, Linux/macOS <code>termios</code>, JS/Wasm stub).</li>
 <li><strong>Input events (<code>term::event</code>)</strong>: cross-platform <code>poll(timeout)</code> and <code>read()</code> for keyboard, mouse, paste, resize, and focus events, plus a pure-Fero stateful <code>EventParser</code> supporting UTF-8, <code>Ctrl</code>/<code>Alt</code> combos, CSI/SS3, Kitty <code>CSI u</code>, SGR mouse, focus, and bracketed paste.</li>
 </ul>
 <h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
 <p>Add <code>term</code> to your <code>fero.toml</code>:</p>
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">term</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<span class="prop">term</span> = <span class="string">&quot;0.3.0&quot;</span></code></pre>
 <h4 id="styling"><a class="anchor" href="#styling">§</a>Styling</h4>
-<pre class="fero"><code><span class="kw">use</span> term::{<span class="type">Stream</span>, <span class="type">Style</span>, <span class="type">Stylize</span>};
+<pre class="fero"><code><span class="kw">use</span> term::{<span class="type">Stream</span>, <span class="type">Style</span>, <span class="type">Stylize</span>, detect};
 
-<span class="kw">let</span> use_color = term::<span class="fn">supports_color</span>(<span class="type">Stream</span>::<span class="type">Stderr</span>);
+<span class="kw">let</span> use_color = detect::<span class="fn">supports_color</span>(<span class="type">Stream</span>::<span class="type">Stderr</span>);
 <span class="kw">let</span> err = <span class="type">Style</span>::<span class="fn">new</span>().<span class="fn">red</span>().<span class="fn">bold</span>();
 <span class="macro">eprintln!</span>(<span class="string">&quot;{} something went wrong&quot;</span>, err.<span class="fn">paint_if</span>(use_color, <span class="string">&quot;error:&quot;</span>));
 <span class="macro">println!</span>(<span class="string">&quot;{}&quot;</span>, <span class="string">&quot;ok&quot;</span>.<span class="fn">green</span>().<span class="fn">bold</span>().<span class="fn">for_stream</span>(<span class="type">Stream</span>::<span class="type">Stdout</span>));</code></pre>
 <h4 id="raw-mode-events"><a class="anchor" href="#raw-mode-events">§</a>Raw Mode &amp; Events</h4>
 <pre class="fero"><code><span class="kw">use</span> std::time::<span class="type">Duration</span>;
-<span class="kw">use</span> term::{event, raw, <span class="type">Event</span>, <span class="type">KeyCode</span>};
+<span class="kw">use</span> term::{<span class="type">Event</span>, <span class="type">KeyCode</span>, <span class="type">RawModeGuard</span>, event};
 
 <span class="kw">fn</span> <span class="fn">run</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
-    <span class="kw">let</span> _guard = raw::<span class="fn">enter_raw_mode</span>()?;
+    <span class="kw">let</span> _guard = <span class="type">RawModeGuard</span>::<span class="fn">enter</span>()?;
     <span class="kw-2">loop</span> {
         <span class="kw-2">if</span> event::<span class="fn">poll</span>(<span class="type">Duration</span>::<span class="fn">from_millis</span>(<span class="number">100</span>))? {
             <span class="kw-2">match</span> event::<span class="fn">read</span>()? {
@@ -210,12 +210,18 @@ term = &quot;0.2.3&quot;"></sl-copy-button>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">6 releases</span>
+<span class="panel-sub">7 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.3.0</code></td>
+<td><a class="table-link" href="../../docs/term/0.3.0/term/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/term-0.3.0/term-0.3.0.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-24T04:04:44Z" title="2026-12-24T04:04:44Z">2026-12-24 04:04 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.2.3</code></td>
 <td><a class="table-link" href="../../docs/term/0.2.3/term/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

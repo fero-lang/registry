@@ -10,7 +10,7 @@ Add `adler32` to your `fero.toml`:
 
 ```toml
 [dependencies]
-adler32 = "0.1.0"
+adler32 = "0.2.0"
 ```
 
 ## Documentation
