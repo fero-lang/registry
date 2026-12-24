@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>set.fr - source - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../tilemap/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">tilemap</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../tilemap/index.html">tilemap</a></h2>
+<h3>Source Files</h3>
+<ul class="block">
+<li><a href="../../src/tilemap/lib.fr.html">lib.fr</a></li>
+<li><a href="../../src/tilemap/map.fr.html">map.fr</a></li>
+<li><a href="../../src/tilemap/neighbors.fr.html">neighbors.fr</a></li>
+<li><a href="../../src/tilemap/renderer.fr.html">renderer.fr</a></li>
+<li><a class="current" href="../../src/tilemap/set.fr.html">set.fr</a></li>
+</ul>
+
+</nav>
+<main class="src-main">
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Source </span><a class="mod" href="../../tilemap/index.html">tilemap</a><span class="crumb-sep">/</span><span class="crumb-file">set.fr</span></h1><a class="src" href="../../tilemap/index.html">crate docs</a></div>
+<div class="src-view surface-card">
+<div class="src-line" id="1"><a class="line-no" href="#1">1</a><span class="line-code"><span class="kw">use</span> math::<span class="type">IVec2</span>;</span></div>
+<div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"></span></div>
+<div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"><span class="kw">use</span> <span class="kw">crate</span>::<span class="type">Neighbors</span>;</span></div>
+<div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code"></span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code"><span class="doccomment">/// How the picture of a tile is chosen. Pictures have numbers; what they stand for is up to you,</span></span></div>
+<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code"><span class="doccomment">/// for example the position in a tile sheet.</span></span></div>
+<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code"><span class="attr">#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]</span></span></div>
+<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code"><span class="kw">pub</span> <span class="kw">enum</span> <span class="type">Rule</span> {</span></div>
+<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code">    <span class="doccomment">/// Always the same picture.</span></span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code">    <span class="type">Single</span>(<span class="type">u32</span>),</span></div>
+<div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code">    <span class="doccomment">/// One of `count` pictures from `first` on, different from tile to tile but always the same</span></span></div>
+<div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code">    <span class="doccomment">/// for the same position.</span></span></div>
+<div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code">    <span class="type">Random</span> {</span></div>
+<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code">        <span class="doccomment">/// The first picture.</span></span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code">        first: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code">        <span class="doccomment">/// Number of pictures.</span></span></div>
+<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code">        count: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code">    },</span></div>
+<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code">    <span class="doccomment">/// 16 pictures from this one on, in the order of [`Neighbors::edges`]: walls, pipes, fences.</span></span></div>
+<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code">    <span class="type">Edges</span>(<span class="type">u32</span>),</span></div>
+<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code">    <span class="doccomment">/// 47 pictures from this one on, in the order of [`Neighbors::blob`]: ground, rock, water.</span></span></div>
+<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code">    <span class="type">Blob</span>(<span class="type">u32</span>),</span></div>
+<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code">}</span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code"></span></div>
+<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code"><span class="kw">impl</span> <span class="type">Rule</span> {</span></div>
+<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code">    <span class="doccomment">/// The picture for a position with these neighbours.</span></span></div>
+<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">picture</span>(<span class="kw">self</span>, p: <span class="type">IVec2</span>, neighbors: <span class="type">Neighbors</span>) -&gt; <span class="type">u32</span> {</span></div>
+<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code">        <span class="kw-2">match</span> <span class="kw">self</span> {</span></div>
+<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code">            <span class="type">Rule</span>::<span class="type">Single</span>(first) =&gt; first,</span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code">            <span class="type">Rule</span>::<span class="type">Random</span> { first, count } =&gt; {</span></div>
+<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code">                <span class="kw">let</span> <span class="kw">mut</span> h = (p.x <span class="kw">as</span> <span class="type">u32</span>).<span class="fn">wrapping_mul</span>(<span class="number">374_761_393</span>);</span></div>
+<div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code">                h = h.<span class="fn">wrapping_add</span>((p.y <span class="kw">as</span> <span class="type">u32</span>).<span class="fn">wrapping_mul</span>(<span class="number">668_265_263</span>));</span></div>
+<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code">                h = (h ^ h &gt;&gt; <span class="number">13</span>).<span class="fn">wrapping_mul</span>(<span class="number">1_274_126_177</span>);</span></div>
+<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code">                first + (h ^ h &gt;&gt; <span class="number">16</span>) % count.<span class="fn">max</span>(<span class="number">1</span>)</span></div>
+<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code">            }</span></div>
+<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code">            <span class="type">Rule</span>::<span class="type">Edges</span>(first) =&gt; first + neighbors.<span class="fn">edges</span>() <span class="kw">as</span> <span class="type">u32</span>,</span></div>
+<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code">            <span class="type">Rule</span>::<span class="type">Blob</span>(first) =&gt; first + neighbors.<span class="fn">blob</span>() <span class="kw">as</span> <span class="type">u32</span>,</span></div>
+<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code">        }</span></div>
+<div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code">    }</span></div>
+<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code">}</span></div>
+<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code"></span></div>
+<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code"><span class="doccomment">/// The materials a map can be made of.</span></span></div>
+<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code"><span class="attr">#[derive(Clone, Debug, Default)]</span></span></div>
+<div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">TileSet</span> {</span></div>
+<div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code">    <span class="doccomment">/// Rule and group of the materials from 1 on.</span></span></div>
+<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code">    materials: <span class="type">Vec</span>&lt;(<span class="type">Rule</span>, <span class="type">u16</span>)&gt;,</span></div>
+<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code">}</span></div>
+<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code"></span></div>
+<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code"><span class="kw">impl</span> <span class="type">TileSet</span> {</span></div>
+<div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code">    <span class="doccomment">/// Creates a set without materials.</span></span></div>
+<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">new</span>() -&gt; <span class="type">TileSet</span> {</span></div>
+<div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code">        <span class="type">TileSet</span>::<span class="fn">default</span>()</span></div>
+<div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code">    }</span></div>
+<div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code"></span></div>
+<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code">    <span class="doccomment">/// Adds a material and returns its number. The first one is 1, as 0 means no tile.</span></span></div>
+<div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code">    <span class="doccomment">///</span></span></div>
+<div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code">    <span class="doccomment">/// # Panics</span></span></div>
+<div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code">    <span class="doccomment">///</span></span></div>
+<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code">    <span class="doccomment">/// Panics if there are 65535 materials already.</span></span></div>
+<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">add</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, rule: <span class="type">Rule</span>) -&gt; <span class="type">u16</span> {</span></div>
+<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code">        <span class="kw">let</span> n = <span class="kw">self</span>.materials.<span class="fn">len</span>() + <span class="number">1</span>;</span></div>
+<div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code">        <span class="macro">assert!</span>(n &lt;= <span class="type">u16</span>::<span class="constant">MAX</span> <span class="kw">as</span> <span class="type">usize</span>, <span class="string">&quot;too many materials&quot;</span>);</span></div>
+<div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code">        <span class="kw">self</span>.materials.<span class="fn">push</span>((rule, n <span class="kw">as</span> <span class="type">u16</span>));</span></div>
+<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code">        n <span class="kw">as</span> <span class="type">u16</span></span></div>
+<div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code">    }</span></div>
+<div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code"></span></div>
+<div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code">    <span class="doccomment">/// Lets two materials connect to each other like to themselves, as a wall does to a gate.</span></span></div>
+<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code">    <span class="doccomment">///</span></span></div>
+<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code">    <span class="doccomment">/// Everything already joined to one of them is joined to both.</span></span></div>
+<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code">    <span class="doccomment">///</span></span></div>
+<div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code">    <span class="doccomment">/// # Panics</span></span></div>
+<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code">    <span class="doccomment">///</span></span></div>
+<div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code">    <span class="doccomment">/// Panics if one of the materials does not exist.</span></span></div>
+<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">join</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <span class="type">u16</span>, b: <span class="type">u16</span>) {</span></div>
+<div class="src-line" id="75"><a class="line-no" href="#75">75</a><span class="line-code">        <span class="kw">let</span> (keep, gone) = (<span class="kw">self</span>.<span class="fn">group</span>(a), <span class="kw">self</span>.<span class="fn">group</span>(b));</span></div>
+<div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code">        <span class="macro">assert!</span>(keep != <span class="number">0</span> &amp;&amp; gone != <span class="number">0</span>, <span class="string">&quot;unknown material&quot;</span>);</span></div>
+<div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code">        <span class="kw-2">for</span> m <span class="kw-2">in</span> &amp;<span class="kw">mut</span> <span class="kw">self</span>.materials {</span></div>
+<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code">            <span class="kw-2">if</span> m.<span class="number">1</span> == gone {</span></div>
+<div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code">                m.<span class="number">1</span> = keep;</span></div>
+<div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code">            }</span></div>
+<div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code">        }</span></div>
+<div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code">    }</span></div>
+<div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code"></span></div>
+<div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code">    <span class="doccomment">/// Whether two materials connect to each other. No tile connects to nothing.</span></span></div>
+<div class="src-line" id="85"><a class="line-no" href="#85">85</a><span class="line-code">    <span class="attr">#[inline]</span></span></div>
+<div class="src-line" id="86"><a class="line-no" href="#86">86</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">joined</span>(&amp;<span class="kw">self</span>, a: <span class="type">u16</span>, b: <span class="type">u16</span>) -&gt; <span class="type">bool</span> {</span></div>
+<div class="src-line" id="87"><a class="line-no" href="#87">87</a><span class="line-code">        <span class="kw">let</span> group = <span class="kw">self</span>.<span class="fn">group</span>(a);</span></div>
+<div class="src-line" id="88"><a class="line-no" href="#88">88</a><span class="line-code">        group != <span class="number">0</span> &amp;&amp; group == <span class="kw">self</span>.<span class="fn">group</span>(b)</span></div>
+<div class="src-line" id="89"><a class="line-no" href="#89">89</a><span class="line-code">    }</span></div>
+<div class="src-line" id="90"><a class="line-no" href="#90">90</a><span class="line-code"></span></div>
+<div class="src-line" id="91"><a class="line-no" href="#91">91</a><span class="line-code">    <span class="doccomment">/// The rule of a material.</span></span></div>
+<div class="src-line" id="92"><a class="line-no" href="#92">92</a><span class="line-code">    <span class="attr">#[inline]</span></span></div>
+<div class="src-line" id="93"><a class="line-no" href="#93">93</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">rule</span>(&amp;<span class="kw">self</span>, material: <span class="type">u16</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">Rule</span>&gt; {</span></div>
+<div class="src-line" id="94"><a class="line-no" href="#94">94</a><span class="line-code">        <span class="kw">self</span>.materials</span></div>
+<div class="src-line" id="95"><a class="line-no" href="#95">95</a><span class="line-code">            .<span class="fn">get</span>((material <span class="kw">as</span> <span class="type">usize</span>).<span class="fn">wrapping_sub</span>(<span class="number">1</span>))</span></div>
+<div class="src-line" id="96"><a class="line-no" href="#96">96</a><span class="line-code">            .<span class="fn">map</span>(|m| m.<span class="number">0</span>)</span></div>
+<div class="src-line" id="97"><a class="line-no" href="#97">97</a><span class="line-code">    }</span></div>
+<div class="src-line" id="98"><a class="line-no" href="#98">98</a><span class="line-code"></span></div>
+<div class="src-line" id="99"><a class="line-no" href="#99">99</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">group</span>(&amp;<span class="kw">self</span>, material: <span class="type">u16</span>) -&gt; <span class="type">u16</span> {</span></div>
+<div class="src-line" id="100"><a class="line-no" href="#100">100</a><span class="line-code">        <span class="kw">self</span>.materials</span></div>
+<div class="src-line" id="101"><a class="line-no" href="#101">101</a><span class="line-code">            .<span class="fn">get</span>((material <span class="kw">as</span> <span class="type">usize</span>).<span class="fn">wrapping_sub</span>(<span class="number">1</span>))</span></div>
+<div class="src-line" id="102"><a class="line-no" href="#102">102</a><span class="line-code">            .<span class="fn">map_or</span>(<span class="number">0</span>, |m| m.<span class="number">1</span>)</span></div>
+<div class="src-line" id="103"><a class="line-no" href="#103">103</a><span class="line-code">    }</span></div>
+<div class="src-line" id="104"><a class="line-no" href="#104">104</a><span class="line-code">}</span></div>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="tilemap" data-fero-registry-vers="0.1.0" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body>
+</html>

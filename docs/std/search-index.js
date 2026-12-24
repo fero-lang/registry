@@ -2677,6 +2677,8 @@ var SEARCH_INDEX = [
 ["each_ref","method","array","An array of references to the elements.","std/primitive.array.html#method.each_ref"],
 ["each_mut","method","array","An array of mutable references to the elements.","std/primitive.array.html#method.each_mut"],
 ["bool","primitive","std","","std/primitive.bool.html"],
+["then","method","bool","Some of f's value if it is true. f is not called otherwise.","std/primitive.bool.html#method.then"],
+["then_some","method","bool","Some(t) if it is true. t is evaluated either way; see then(bool::then).","std/primitive.bool.html#method.then_some"],
 ["char","primitive","std","","std/primitive.char.html"],
 ["from_u32","method","char","Converts a u32 to a char.","std/primitive.char.html#method.from_u32"],
 ["from_digit","method","char","Converts a digit in the given radix to a char.","std/primitive.char.html#method.from_digit"],
