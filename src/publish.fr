@@ -338,50 +338,14 @@ fn write_crate_index(root: &str, c: &CrateIndex) -> Result<(), String> {
 ///
 /// Only excludes `target` and `.work` at the crate root so nested source
 /// directories such as `src/target/` are always preserved.
-fn pack_crate_dir(root: &str) -> Result<Vec<u8>, String> {
-    let mut files: Vec<String> = Vec::new();
-    collect_crate_files(root, "", &mut files)?;
-    files.sort();
-    let mut writer = ZipWriter::new();
-    for rel in files.iter() {
-        let full = join_path(root, rel.as_str());
-        let data = fs::read(full.as_str()).map_err(|e| format!("{}: {}", full.as_str(), e))?;
-        writer.add_file(rel.as_str(), data.as_slice())?;
-    }
-    Ok(writer.finish())
-}
-
-fn collect_crate_files(root: &str, rel: &str, out: &mut Vec<String>) -> Result<(), String> {
-    let dir = if rel.is_empty() {
-        root.to_string()
-    } else {
-        join_path(root, rel)
-    };
-    let entries = fs::read_dir(dir.as_str()).map_err(|e| format!("{}: {}", dir.as_str(), e))?;
-    for ent_res in entries {
-        let ent = ent_res.map_err(|e| format!("{}: {}", dir.as_str(), e))?;
-        let fname = ent.file_name().to_string_lossy().into_owned();
-        if fname == ".git"
-            || fname == ".fero-ok"
-            || fname == ".DS_Store"
-            || (rel.is_empty() && (fname == "target" || fname == ".work"))
-        {
-            continue;
+pub(crate) fn pack_crate_dir(root: &str) -> Result<Vec<u8>, String> {
+    ZipWriter::pack_dir_with(root, |rel, _is_dir| {
+        let name = rel.rsplit('/').next().unwrap_or(rel);
+        if name == ".git" || name == ".fero-ok" || name == ".DS_Store" {
+            return false;
         }
-        let child_rel = if rel.is_empty() {
-            fname
-        } else {
-            format!("{}/{}", rel, fname)
-        };
-        let full = join_path(root, child_rel.as_str());
-        let md = fs::metadata(full.as_str()).map_err(|e| format!("{}: {}", full.as_str(), e))?;
-        if md.is_dir() {
-            collect_crate_files(root, child_rel.as_str(), out)?;
-        } else if md.is_file() {
-            out.push(child_rel);
-        }
-    }
-    Ok(())
+        rel != "target" && rel != ".work"
+    })
 }
 
 #[cfg(test)]
