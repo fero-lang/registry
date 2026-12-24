@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lib.fr - source - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../zip/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">zip</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../zip/index.html">zip</a></h2>
+<h3>Source Files</h3>
+<ul class="block">
+<li><a class="current" href="../../src/zip/lib.fr.html">lib.fr</a></li>
+</ul>
+
+</nav>
+<main class="src-main">
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Source </span><a class="mod" href="../../zip/index.html">zip</a><span class="crumb-sep">/</span><a class="mod" href="../../zip/index.html" title="View module documentation">lib.fr</a></h1><a class="src" href="../../zip/index.html">docs</a></div>
+<div class="src-view surface-card">
+<div class="src-line" id="1"><a class="line-no" href="#1">1</a><span class="line-code"><span class="doccomment">//! Pure-Fero deterministic ZIP archive reader and writer (Store + Deflate)</span></span></div>
+<div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"><span class="doccomment">//! with CRC-32 verification and zip-slip path traversal protection.</span></span></div>
+<div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code"><span class="doccomment">//! # Quick Start</span></span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code"><span class="doccomment">//! ```fero</span></span></div>
+<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code"><span class="doccomment">//! use zip::{ZipArchive, ZipWriter};</span></span></div>
+<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code"><span class="doccomment">//! let mut w = ZipWriter::new();</span></span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code"><span class="doccomment">//! w.add_file(&quot;hello.txt&quot;, b&quot;hello fero\n&quot;).unwrap();</span></span></div>
+<div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code"><span class="doccomment">//! let bytes = w.finish();</span></span></div>
+<div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code"><span class="doccomment">//! let archive = ZipArchive::new(bytes.as_slice()).unwrap();</span></span></div>
+<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code"><span class="doccomment">//! assert_eq!(archive.read_file(&quot;hello.txt&quot;).unwrap(), b&quot;hello fero\n&quot;);</span></span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code"><span class="doccomment">//! ```</span></span></div>
+<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code"></span></div>
+<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code"><span class="attr">#![deny(missing_docs)]</span></span></div>
+<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code"></span></div>
+<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code"><span class="kw">use</span> std::{fs, io::<span class="type">Read</span>, path::<span class="type">Path</span>};</span></div>
+<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code"></span></div>
+<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code"><span class="kw">use</span> compress::{</span></div>
+<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code">    <span class="type">Compression</span>,</span></div>
+<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code">    read::{<span class="type">DeflateDecoder</span>, <span class="type">DeflateEncoder</span>},</span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code">};</span></div>
+<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code"></span></div>
+<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code"><span class="kw">const</span> <span class="constant">SIG_LOCAL</span>: <span class="type">u32</span> = <span class="number">0x04034b50</span>;</span></div>
+<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code"><span class="kw">const</span> <span class="constant">SIG_CENTRAL</span>: <span class="type">u32</span> = <span class="number">0x02014b50</span>;</span></div>
+<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code"><span class="kw">const</span> <span class="constant">SIG_EOCD</span>: <span class="type">u32</span> = <span class="number">0x06054b50</span>;</span></div>
+<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code"></span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code"><span class="kw">const</span> <span class="constant">METHOD_STORE</span>: <span class="type">u16</span> = <span class="number">0</span>;</span></div>
+<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code"><span class="kw">const</span> <span class="constant">METHOD_DEFLATE</span>: <span class="type">u16</span> = <span class="number">8</span>;</span></div>
+<div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code"></span></div>
+<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code"><span class="comment">// Fixed DOS timestamp (2025-01-01 00:00:00) for deterministic archives.</span></span></div>
+<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code"><span class="kw">const</span> <span class="constant">FIXED_TIME</span>: <span class="type">u16</span> = <span class="number">0</span>;</span></div>
+<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code"><span class="kw">const</span> <span class="constant">FIXED_DATE</span>: <span class="type">u16</span> = (<span class="number">45</span> &lt;&lt; <span class="number">9</span>) | (<span class="number">1</span> &lt;&lt; <span class="number">5</span>) | <span class="number">1</span>;</span></div>
+<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code"></span></div>
+<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code"><span class="kw">struct</span> <span class="type">CentralEntry</span> {</span></div>
+<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code">    name: <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt;,</span></div>
+<div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code">    method: <span class="type">u16</span>,</span></div>
+<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code">    crc: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code">    comp_len: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code">    raw_len: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code">    offset: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code">}</span></div>
+<div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code"></span></div>
+<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code"><span class="doccomment">/// Deterministic in-memory ZIP archive builder.</span></span></div>
+<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">ZipWriter</span> {</span></div>
+<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code">    out: <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt;,</span></div>
+<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code">    central: <span class="type">Vec</span>&lt;<span class="type">CentralEntry</span>&gt;,</span></div>
+<div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code">}</span></div>
+<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code"></span></div>
+<div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code"><span class="kw">impl</span> <span class="type">Default</span> <span class="kw-2">for</span> <span class="type">ZipWriter</span> {</span></div>
+<div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">default</span>() -&gt; <span class="type">ZipWriter</span> {</span></div>
+<div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code">        <span class="type">ZipWriter</span>::<span class="fn">new</span>()</span></div>
+<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code">    }</span></div>
+<div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code">}</span></div>
+<div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code"></span></div>
+<div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code"><span class="kw">impl</span> <span class="type">ZipWriter</span> {</span></div>
+<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code">    <span class="doccomment">/// Creates an empty [`ZipWriter`].</span></span></div>
+<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">new</span>() -&gt; <span class="type">ZipWriter</span> {</span></div>
+<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code">        <span class="type">ZipWriter</span> {</span></div>
+<div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code">            out: <span class="type">Vec</span>::<span class="fn">new</span>(),</span></div>
+<div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code">            central: <span class="type">Vec</span>::<span class="fn">new</span>(),</span></div>
+<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code">        }</span></div>
+<div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code">    }</span></div>
+<div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code"></span></div>
+<div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code">    <span class="doccomment">/// Adds a file entry using Deflate when it shrinks the payload, else Store.</span></span></div>
+<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">add_file</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, name: &amp;<span class="type">str</span>, raw: &amp;[<span class="type">u8</span>]) -&gt; <span class="type">Result</span>&lt;(), <span class="type">String</span>&gt; {</span></div>
+<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code">        <span class="kw-2">if</span> !<span class="fn">safe_rel_path</span>(name) {</span></div>
+<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Err</span>(<span class="macro">format!</span>(<span class="string">&quot;zip: unsafe entry name '{}'&quot;</span>, name));</span></div>
+<div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code">        }</span></div>
+<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code">        <span class="kw">let</span> crc = crc32::<span class="fn">hash</span>(raw);</span></div>
+<div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> deflated: <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt; = <span class="type">Vec</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code">        {</span></div>
+<div class="src-line" id="75"><a class="line-no" href="#75">75</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> enc = <span class="type">DeflateEncoder</span>::<span class="fn">new</span>(raw, <span class="type">Compression</span>::<span class="fn">default</span>());</span></div>
+<div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code">            enc.<span class="fn">read_to_end</span>(&amp;<span class="kw">mut</span> deflated)</span></div>
+<div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code">                .<span class="fn">map_err</span>(|e| <span class="macro">format!</span>(<span class="string">&quot;zip: deflate {}: {}&quot;</span>, name, e))?;</span></div>
+<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code">        }</span></div>
+<div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code">        <span class="kw">let</span> (method, body) = <span class="kw-2">if</span> deflated.<span class="fn">len</span>() &lt; raw.<span class="fn">len</span>() {</span></div>
+<div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code">            (<span class="constant">METHOD_DEFLATE</span>, deflated)</span></div>
+<div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code">            (<span class="constant">METHOD_STORE</span>, raw.<span class="fn">to_vec</span>())</span></div>
+<div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code">        };</span></div>
+<div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code"></span></div>
+<div class="src-line" id="85"><a class="line-no" href="#85">85</a><span class="line-code">        <span class="kw">let</span> name_bytes = name.<span class="fn">as_bytes</span>().<span class="fn">to_vec</span>();</span></div>
+<div class="src-line" id="86"><a class="line-no" href="#86">86</a><span class="line-code">        <span class="kw">let</span> offset = <span class="kw">self</span>.out.<span class="fn">len</span>() <span class="kw">as</span> <span class="type">u32</span>;</span></div>
+<div class="src-line" id="87"><a class="line-no" href="#87">87</a><span class="line-code">        <span class="kw">let</span> comp_len = body.<span class="fn">len</span>() <span class="kw">as</span> <span class="type">u32</span>;</span></div>
+<div class="src-line" id="88"><a class="line-no" href="#88">88</a><span class="line-code">        <span class="kw">let</span> raw_len = raw.<span class="fn">len</span>() <span class="kw">as</span> <span class="type">u32</span>;</span></div>
+<div class="src-line" id="89"><a class="line-no" href="#89">89</a><span class="line-code"></span></div>
+<div class="src-line" id="90"><a class="line-no" href="#90">90</a><span class="line-code">        <span class="fn">put_u32</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, <span class="constant">SIG_LOCAL</span>);</span></div>
+<div class="src-line" id="91"><a class="line-no" href="#91">91</a><span class="line-code">        <span class="fn">put_u16</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, <span class="number">20</span>);</span></div>
+<div class="src-line" id="92"><a class="line-no" href="#92">92</a><span class="line-code">        <span class="fn">put_u16</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, <span class="number">0x0800</span>);</span></div>
+<div class="src-line" id="93"><a class="line-no" href="#93">93</a><span class="line-code">        <span class="fn">put_u16</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, method);</span></div>
+<div class="src-line" id="94"><a class="line-no" href="#94">94</a><span class="line-code">        <span class="fn">put_u16</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, <span class="constant">FIXED_TIME</span>);</span></div>
+<div class="src-line" id="95"><a class="line-no" href="#95">95</a><span class="line-code">        <span class="fn">put_u16</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, <span class="constant">FIXED_DATE</span>);</span></div>
+<div class="src-line" id="96"><a class="line-no" href="#96">96</a><span class="line-code">        <span class="fn">put_u32</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, crc);</span></div>
+<div class="src-line" id="97"><a class="line-no" href="#97">97</a><span class="line-code">        <span class="fn">put_u32</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, comp_len);</span></div>
+<div class="src-line" id="98"><a class="line-no" href="#98">98</a><span class="line-code">        <span class="fn">put_u32</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, raw_len);</span></div>
+<div class="src-line" id="99"><a class="line-no" href="#99">99</a><span class="line-code">        <span class="fn">put_u16</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, name_bytes.<span class="fn">len</span>() <span class="kw">as</span> <span class="type">u16</span>);</span></div>
+<div class="src-line" id="100"><a class="line-no" href="#100">100</a><span class="line-code">        <span class="fn">put_u16</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, <span class="number">0</span>);</span></div>
+<div class="src-line" id="101"><a class="line-no" href="#101">101</a><span class="line-code">        <span class="kw">self</span>.out.<span class="fn">extend_from_slice</span>(name_bytes.<span class="fn">as_slice</span>());</span></div>
+<div class="src-line" id="102"><a class="line-no" href="#102">102</a><span class="line-code">        <span class="kw">self</span>.out.<span class="fn">extend_from_slice</span>(body.<span class="fn">as_slice</span>());</span></div>
+<div class="src-line" id="103"><a class="line-no" href="#103">103</a><span class="line-code"></span></div>
+<div class="src-line" id="104"><a class="line-no" href="#104">104</a><span class="line-code">        <span class="kw">self</span>.central.<span class="fn">push</span>(<span class="type">CentralEntry</span> {</span></div>
+<div class="src-line" id="105"><a class="line-no" href="#105">105</a><span class="line-code">            name: name_bytes,</span></div>
+<div class="src-line" id="106"><a class="line-no" href="#106">106</a><span class="line-code">            method,</span></div>
+<div class="src-line" id="107"><a class="line-no" href="#107">107</a><span class="line-code">            crc,</span></div>
+<div class="src-line" id="108"><a class="line-no" href="#108">108</a><span class="line-code">            comp_len,</span></div>
+<div class="src-line" id="109"><a class="line-no" href="#109">109</a><span class="line-code">            raw_len,</span></div>
+<div class="src-line" id="110"><a class="line-no" href="#110">110</a><span class="line-code">            offset,</span></div>
+<div class="src-line" id="111"><a class="line-no" href="#111">111</a><span class="line-code">        });</span></div>
+<div class="src-line" id="112"><a class="line-no" href="#112">112</a><span class="line-code">        <span class="type">Ok</span>(())</span></div>
+<div class="src-line" id="113"><a class="line-no" href="#113">113</a><span class="line-code">    }</span></div>
+<div class="src-line" id="114"><a class="line-no" href="#114">114</a><span class="line-code"></span></div>
+<div class="src-line" id="115"><a class="line-no" href="#115">115</a><span class="line-code">    <span class="doccomment">/// Finalizes the central directory and returns the complete ZIP bytes.</span></span></div>
+<div class="src-line" id="116"><a class="line-no" href="#116">116</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">finish</span>(<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt; {</span></div>
+<div class="src-line" id="117"><a class="line-no" href="#117">117</a><span class="line-code">        <span class="kw">let</span> cd_offset = <span class="kw">self</span>.out.<span class="fn">len</span>() <span class="kw">as</span> <span class="type">u32</span>;</span></div>
+<div class="src-line" id="118"><a class="line-no" href="#118">118</a><span class="line-code">        <span class="kw-2">for</span> e <span class="kw-2">in</span> <span class="kw">self</span>.central.<span class="fn">iter</span>() {</span></div>
+<div class="src-line" id="119"><a class="line-no" href="#119">119</a><span class="line-code">            <span class="fn">put_u32</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, <span class="constant">SIG_CENTRAL</span>);</span></div>
+<div class="src-line" id="120"><a class="line-no" href="#120">120</a><span class="line-code">            <span class="fn">put_u16</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, (<span class="number">3</span> &lt;&lt; <span class="number">8</span>) | <span class="number">20</span>);</span></div>
+<div class="src-line" id="121"><a class="line-no" href="#121">121</a><span class="line-code">            <span class="fn">put_u16</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, <span class="number">20</span>);</span></div>
+<div class="src-line" id="122"><a class="line-no" href="#122">122</a><span class="line-code">            <span class="fn">put_u16</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, <span class="number">0x0800</span>);</span></div>
+<div class="src-line" id="123"><a class="line-no" href="#123">123</a><span class="line-code">            <span class="fn">put_u16</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, e.method);</span></div>
+<div class="src-line" id="124"><a class="line-no" href="#124">124</a><span class="line-code">            <span class="fn">put_u16</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, <span class="constant">FIXED_TIME</span>);</span></div>
+<div class="src-line" id="125"><a class="line-no" href="#125">125</a><span class="line-code">            <span class="fn">put_u16</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, <span class="constant">FIXED_DATE</span>);</span></div>
+<div class="src-line" id="126"><a class="line-no" href="#126">126</a><span class="line-code">            <span class="fn">put_u32</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, e.crc);</span></div>
+<div class="src-line" id="127"><a class="line-no" href="#127">127</a><span class="line-code">            <span class="fn">put_u32</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, e.comp_len);</span></div>
+<div class="src-line" id="128"><a class="line-no" href="#128">128</a><span class="line-code">            <span class="fn">put_u32</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, e.raw_len);</span></div>
+<div class="src-line" id="129"><a class="line-no" href="#129">129</a><span class="line-code">            <span class="fn">put_u16</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, e.name.<span class="fn">len</span>() <span class="kw">as</span> <span class="type">u16</span>);</span></div>
+<div class="src-line" id="130"><a class="line-no" href="#130">130</a><span class="line-code">            <span class="fn">put_u16</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, <span class="number">0</span>);</span></div>
+<div class="src-line" id="131"><a class="line-no" href="#131">131</a><span class="line-code">            <span class="fn">put_u16</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, <span class="number">0</span>);</span></div>
+<div class="src-line" id="132"><a class="line-no" href="#132">132</a><span class="line-code">            <span class="fn">put_u16</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, <span class="number">0</span>);</span></div>
+<div class="src-line" id="133"><a class="line-no" href="#133">133</a><span class="line-code">            <span class="fn">put_u16</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, <span class="number">0</span>);</span></div>
+<div class="src-line" id="134"><a class="line-no" href="#134">134</a><span class="line-code">            <span class="fn">put_u32</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, <span class="number">0o100644</span> &lt;&lt; <span class="number">16</span>);</span></div>
+<div class="src-line" id="135"><a class="line-no" href="#135">135</a><span class="line-code">            <span class="fn">put_u32</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, e.offset);</span></div>
+<div class="src-line" id="136"><a class="line-no" href="#136">136</a><span class="line-code">            <span class="kw">self</span>.out.<span class="fn">extend_from_slice</span>(e.name.<span class="fn">as_slice</span>());</span></div>
+<div class="src-line" id="137"><a class="line-no" href="#137">137</a><span class="line-code">        }</span></div>
+<div class="src-line" id="138"><a class="line-no" href="#138">138</a><span class="line-code">        <span class="kw">let</span> cd_size = (<span class="kw">self</span>.out.<span class="fn">len</span>() <span class="kw">as</span> <span class="type">u32</span>) - cd_offset;</span></div>
+<div class="src-line" id="139"><a class="line-no" href="#139">139</a><span class="line-code"></span></div>
+<div class="src-line" id="140"><a class="line-no" href="#140">140</a><span class="line-code">        <span class="fn">put_u32</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, <span class="constant">SIG_EOCD</span>);</span></div>
+<div class="src-line" id="141"><a class="line-no" href="#141">141</a><span class="line-code">        <span class="fn">put_u16</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, <span class="number">0</span>);</span></div>
+<div class="src-line" id="142"><a class="line-no" href="#142">142</a><span class="line-code">        <span class="fn">put_u16</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, <span class="number">0</span>);</span></div>
+<div class="src-line" id="143"><a class="line-no" href="#143">143</a><span class="line-code">        <span class="fn">put_u16</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, <span class="kw">self</span>.central.<span class="fn">len</span>() <span class="kw">as</span> <span class="type">u16</span>);</span></div>
+<div class="src-line" id="144"><a class="line-no" href="#144">144</a><span class="line-code">        <span class="fn">put_u16</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, <span class="kw">self</span>.central.<span class="fn">len</span>() <span class="kw">as</span> <span class="type">u16</span>);</span></div>
+<div class="src-line" id="145"><a class="line-no" href="#145">145</a><span class="line-code">        <span class="fn">put_u32</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, cd_size);</span></div>
+<div class="src-line" id="146"><a class="line-no" href="#146">146</a><span class="line-code">        <span class="fn">put_u32</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, cd_offset);</span></div>
+<div class="src-line" id="147"><a class="line-no" href="#147">147</a><span class="line-code">        <span class="fn">put_u16</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.out, <span class="number">0</span>);</span></div>
+<div class="src-line" id="148"><a class="line-no" href="#148">148</a><span class="line-code">        <span class="kw">self</span>.out</span></div>
+<div class="src-line" id="149"><a class="line-no" href="#149">149</a><span class="line-code">    }</span></div>
+<div class="src-line" id="150"><a class="line-no" href="#150">150</a><span class="line-code"></span></div>
+<div class="src-line" id="151"><a class="line-no" href="#151">151</a><span class="line-code">    <span class="doccomment">/// Packs all files in `src_dir` recursively into a deterministic ZIP byte</span></span></div>
+<div class="src-line" id="152"><a class="line-no" href="#152">152</a><span class="line-code">    <span class="doccomment">/// vector without excluding any paths.</span></span></div>
+<div class="src-line" id="153"><a class="line-no" href="#153">153</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">pack_dir</span>(src_dir: &amp;<span class="type">str</span>) -&gt; <span class="type">Result</span>&lt;<span class="type">Vec</span>&lt;<span class="type">u8</span>&gt;, <span class="type">String</span>&gt; {</span></div>
+<div class="src-line" id="154"><a class="line-no" href="#154">154</a><span class="line-code">        <span class="type">ZipWriter</span>::<span class="fn">pack_dir_with</span>(src_dir, |_, _| <span class="constant">true</span>)</span></div>
+<div class="src-line" id="155"><a class="line-no" href="#155">155</a><span class="line-code">    }</span></div>
+<div class="src-line" id="156"><a class="line-no" href="#156">156</a><span class="line-code"></span></div>
+<div class="src-line" id="157"><a class="line-no" href="#157">157</a><span class="line-code">    <span class="doccomment">/// Packs files in `src_dir` recursively into a deterministic ZIP byte</span></span></div>
+<div class="src-line" id="158"><a class="line-no" href="#158">158</a><span class="line-code">    <span class="doccomment">/// vector, calling `filter(rel_path, is_dir)` for each entry before adding</span></span></div>
+<div class="src-line" id="159"><a class="line-no" href="#159">159</a><span class="line-code">    <span class="doccomment">/// a file or descending into a subdirectory.</span></span></div>
+<div class="src-line" id="160"><a class="line-no" href="#160">160</a><span class="line-code">    <span class="doccomment">///</span></span></div>
+<div class="src-line" id="161"><a class="line-no" href="#161">161</a><span class="line-code">    <span class="doccomment">/// Returning `false` skips a file or prunes an entire subdirectory.</span></span></div>
+<div class="src-line" id="162"><a class="line-no" href="#162">162</a><span class="line-code">    <span class="doccomment">///</span></span></div>
+<div class="src-line" id="163"><a class="line-no" href="#163">163</a><span class="line-code">    <span class="doccomment">/// # Examples</span></span></div>
+<div class="src-line" id="164"><a class="line-no" href="#164">164</a><span class="line-code">    <span class="doccomment">///</span></span></div>
+<div class="src-line" id="165"><a class="line-no" href="#165">165</a><span class="line-code">    <span class="doccomment">/// ```fero,no_run</span></span></div>
+<div class="src-line" id="166"><a class="line-no" href="#166">166</a><span class="line-code">    <span class="doccomment">/// use zip::ZipWriter;</span></span></div>
+<div class="src-line" id="167"><a class="line-no" href="#167">167</a><span class="line-code">    <span class="doccomment">///</span></span></div>
+<div class="src-line" id="168"><a class="line-no" href="#168">168</a><span class="line-code">    <span class="doccomment">/// let bytes = ZipWriter::pack_dir_with(&quot;./my-dir&quot;, |rel, is_dir| {</span></span></div>
+<div class="src-line" id="169"><a class="line-no" href="#169">169</a><span class="line-code">    <span class="doccomment">///     !(is_dir &amp;&amp; (rel == &quot;.git&quot; || rel == &quot;target&quot;))</span></span></div>
+<div class="src-line" id="170"><a class="line-no" href="#170">170</a><span class="line-code">    <span class="doccomment">/// })</span></span></div>
+<div class="src-line" id="171"><a class="line-no" href="#171">171</a><span class="line-code">    <span class="doccomment">/// .unwrap();</span></span></div>
+<div class="src-line" id="172"><a class="line-no" href="#172">172</a><span class="line-code">    <span class="doccomment">/// ```</span></span></div>
+<div class="src-line" id="173"><a class="line-no" href="#173">173</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">pack_dir_with</span>&lt;<span class="type">F</span>&gt;(src_dir: &amp;<span class="type">str</span>, <span class="kw">mut</span> filter: <span class="type">F</span>) -&gt; <span class="type">Result</span>&lt;<span class="type">Vec</span>&lt;<span class="type">u8</span>&gt;, <span class="type">String</span>&gt;</span></div>
+<div class="src-line" id="174"><a class="line-no" href="#174">174</a><span class="line-code">    <span class="kw">where</span></span></div>
+<div class="src-line" id="175"><a class="line-no" href="#175">175</a><span class="line-code">        <span class="type">F</span>: <span class="type">FnMut</span>(&amp;<span class="type">str</span>, <span class="type">bool</span>) -&gt; <span class="type">bool</span>,</span></div>
+<div class="src-line" id="176"><a class="line-no" href="#176">176</a><span class="line-code">    {</span></div>
+<div class="src-line" id="177"><a class="line-no" href="#177">177</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> rels: <span class="type">Vec</span>&lt;<span class="type">String</span>&gt; = <span class="type">Vec</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="178"><a class="line-no" href="#178">178</a><span class="line-code">        <span class="fn">collect_files</span>(src_dir, <span class="string">&quot;&quot;</span>, &amp;<span class="kw">mut</span> filter, &amp;<span class="kw">mut</span> rels)?;</span></div>
+<div class="src-line" id="179"><a class="line-no" href="#179">179</a><span class="line-code">        rels.<span class="fn">sort</span>();</span></div>
+<div class="src-line" id="180"><a class="line-no" href="#180">180</a><span class="line-code"></span></div>
+<div class="src-line" id="181"><a class="line-no" href="#181">181</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> writer = <span class="type">ZipWriter</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="182"><a class="line-no" href="#182">182</a><span class="line-code">        <span class="kw-2">for</span> rel <span class="kw-2">in</span> rels.<span class="fn">iter</span>() {</span></div>
+<div class="src-line" id="183"><a class="line-no" href="#183">183</a><span class="line-code">            <span class="kw">let</span> full = <span class="fn">join_path</span>(src_dir, rel.<span class="fn">as_str</span>());</span></div>
+<div class="src-line" id="184"><a class="line-no" href="#184">184</a><span class="line-code">            <span class="kw">let</span> raw = fs::<span class="fn">read</span>(full.<span class="fn">as_str</span>()).<span class="fn">map_err</span>(|e| <span class="macro">format!</span>(<span class="string">&quot;{}: {}&quot;</span>, full, e))?;</span></div>
+<div class="src-line" id="185"><a class="line-no" href="#185">185</a><span class="line-code">            writer.<span class="fn">add_file</span>(rel.<span class="fn">as_str</span>(), raw.<span class="fn">as_slice</span>())?;</span></div>
+<div class="src-line" id="186"><a class="line-no" href="#186">186</a><span class="line-code">        }</span></div>
+<div class="src-line" id="187"><a class="line-no" href="#187">187</a><span class="line-code">        <span class="type">Ok</span>(writer.<span class="fn">finish</span>())</span></div>
+<div class="src-line" id="188"><a class="line-no" href="#188">188</a><span class="line-code">    }</span></div>
+<div class="src-line" id="189"><a class="line-no" href="#189">189</a><span class="line-code">}</span></div>
+<div class="src-line" id="190"><a class="line-no" href="#190">190</a><span class="line-code"></span></div>
+<div class="src-line" id="191"><a class="line-no" href="#191">191</a><span class="line-code"><span class="doccomment">/// Metadata for a single entry inside a [`ZipArchive`].</span></span></div>
+<div class="src-line" id="192"><a class="line-no" href="#192">192</a><span class="line-code"><span class="attr">#[derive(Clone, Debug)]</span></span></div>
+<div class="src-line" id="193"><a class="line-no" href="#193">193</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">ZipEntry</span> {</span></div>
+<div class="src-line" id="194"><a class="line-no" href="#194">194</a><span class="line-code">    <span class="doccomment">/// Archive-relative entry path (forward-slash separated).</span></span></div>
+<div class="src-line" id="195"><a class="line-no" href="#195">195</a><span class="line-code">    <span class="kw">pub</span> name: <span class="type">String</span>,</span></div>
+<div class="src-line" id="196"><a class="line-no" href="#196">196</a><span class="line-code">    <span class="doccomment">/// ZIP compression method (`0` for Store, `8` for Deflate).</span></span></div>
+<div class="src-line" id="197"><a class="line-no" href="#197">197</a><span class="line-code">    <span class="kw">pub</span> method: <span class="type">u16</span>,</span></div>
+<div class="src-line" id="198"><a class="line-no" href="#198">198</a><span class="line-code">    <span class="doccomment">/// Expected CRC-32 checksum of the uncompressed payload.</span></span></div>
+<div class="src-line" id="199"><a class="line-no" href="#199">199</a><span class="line-code">    <span class="kw">pub</span> crc32: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="200"><a class="line-no" href="#200">200</a><span class="line-code">    <span class="doccomment">/// Size of the compressed payload in bytes.</span></span></div>
+<div class="src-line" id="201"><a class="line-no" href="#201">201</a><span class="line-code">    <span class="kw">pub</span> compressed_size: <span class="type">usize</span>,</span></div>
+<div class="src-line" id="202"><a class="line-no" href="#202">202</a><span class="line-code">    <span class="doccomment">/// Size of the uncompressed payload in bytes.</span></span></div>
+<div class="src-line" id="203"><a class="line-no" href="#203">203</a><span class="line-code">    <span class="kw">pub</span> uncompressed_size: <span class="type">usize</span>,</span></div>
+<div class="src-line" id="204"><a class="line-no" href="#204">204</a><span class="line-code">    local_offset: <span class="type">usize</span>,</span></div>
+<div class="src-line" id="205"><a class="line-no" href="#205">205</a><span class="line-code">}</span></div>
+<div class="src-line" id="206"><a class="line-no" href="#206">206</a><span class="line-code"></span></div>
+<div class="src-line" id="207"><a class="line-no" href="#207">207</a><span class="line-code"><span class="doccomment">/// Parsed in-memory ZIP archive reader.</span></span></div>
+<div class="src-line" id="208"><a class="line-no" href="#208">208</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">ZipArchive</span>&lt;<span class="lifetime">'a</span>&gt; {</span></div>
+<div class="src-line" id="209"><a class="line-no" href="#209">209</a><span class="line-code">    data: &amp;<span class="lifetime">'a</span> [<span class="type">u8</span>],</span></div>
+<div class="src-line" id="210"><a class="line-no" href="#210">210</a><span class="line-code">    entries: <span class="type">Vec</span>&lt;<span class="type">ZipEntry</span>&gt;,</span></div>
+<div class="src-line" id="211"><a class="line-no" href="#211">211</a><span class="line-code">}</span></div>
+<div class="src-line" id="212"><a class="line-no" href="#212">212</a><span class="line-code"></span></div>
+<div class="src-line" id="213"><a class="line-no" href="#213">213</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; <span class="type">ZipArchive</span>&lt;<span class="lifetime">'a</span>&gt; {</span></div>
+<div class="src-line" id="214"><a class="line-no" href="#214">214</a><span class="line-code">    <span class="doccomment">/// Parses a ZIP archive's central directory, validating entry paths.</span></span></div>
+<div class="src-line" id="215"><a class="line-no" href="#215">215</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">new</span>(data: &amp;<span class="lifetime">'a</span> [<span class="type">u8</span>]) -&gt; <span class="type">Result</span>&lt;<span class="type">ZipArchive</span>&lt;<span class="lifetime">'a</span>&gt;, <span class="type">String</span>&gt; {</span></div>
+<div class="src-line" id="216"><a class="line-no" href="#216">216</a><span class="line-code">        <span class="kw-2">if</span> data.<span class="fn">len</span>() &lt; <span class="number">22</span> {</span></div>
+<div class="src-line" id="217"><a class="line-no" href="#217">217</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Err</span>(<span class="string">&quot;zip: archive too short&quot;</span>.<span class="fn">to_string</span>());</span></div>
+<div class="src-line" id="218"><a class="line-no" href="#218">218</a><span class="line-code">        }</span></div>
+<div class="src-line" id="219"><a class="line-no" href="#219">219</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> eocd: <span class="type">Option</span>&lt;<span class="type">usize</span>&gt; = <span class="type">None</span>;</span></div>
+<div class="src-line" id="220"><a class="line-no" href="#220">220</a><span class="line-code">        <span class="kw">let</span> min_pos = <span class="kw-2">if</span> data.<span class="fn">len</span>() &gt; <span class="number">65557</span> {</span></div>
+<div class="src-line" id="221"><a class="line-no" href="#221">221</a><span class="line-code">            data.<span class="fn">len</span>() - <span class="number">65557</span></span></div>
+<div class="src-line" id="222"><a class="line-no" href="#222">222</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="223"><a class="line-no" href="#223">223</a><span class="line-code">            <span class="number">0</span></span></div>
+<div class="src-line" id="224"><a class="line-no" href="#224">224</a><span class="line-code">        };</span></div>
+<div class="src-line" id="225"><a class="line-no" href="#225">225</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> p = data.<span class="fn">len</span>() - <span class="number">22</span>;</span></div>
+<div class="src-line" id="226"><a class="line-no" href="#226">226</a><span class="line-code">        <span class="kw-2">loop</span> {</span></div>
+<div class="src-line" id="227"><a class="line-no" href="#227">227</a><span class="line-code">            <span class="kw-2">if</span> <span class="fn">rd_u32</span>(data, p) == <span class="constant">SIG_EOCD</span> {</span></div>
+<div class="src-line" id="228"><a class="line-no" href="#228">228</a><span class="line-code">                eocd = <span class="type">Some</span>(p);</span></div>
+<div class="src-line" id="229"><a class="line-no" href="#229">229</a><span class="line-code">                <span class="kw-2">break</span>;</span></div>
+<div class="src-line" id="230"><a class="line-no" href="#230">230</a><span class="line-code">            }</span></div>
+<div class="src-line" id="231"><a class="line-no" href="#231">231</a><span class="line-code">            <span class="kw-2">if</span> p == min_pos {</span></div>
+<div class="src-line" id="232"><a class="line-no" href="#232">232</a><span class="line-code">                <span class="kw-2">break</span>;</span></div>
+<div class="src-line" id="233"><a class="line-no" href="#233">233</a><span class="line-code">            }</span></div>
+<div class="src-line" id="234"><a class="line-no" href="#234">234</a><span class="line-code">            p -= <span class="number">1</span>;</span></div>
+<div class="src-line" id="235"><a class="line-no" href="#235">235</a><span class="line-code">        }</span></div>
+<div class="src-line" id="236"><a class="line-no" href="#236">236</a><span class="line-code">        <span class="kw">let</span> eocd_pos = eocd.<span class="fn">ok_or_else</span>(|| <span class="string">&quot;zip: missing end-of-central-directory&quot;</span>.<span class="fn">to_string</span>())?;</span></div>
+<div class="src-line" id="237"><a class="line-no" href="#237">237</a><span class="line-code">        <span class="kw">let</span> count = <span class="fn">rd_u16</span>(data, eocd_pos + <span class="number">10</span>) <span class="kw">as</span> <span class="type">usize</span>;</span></div>
+<div class="src-line" id="238"><a class="line-no" href="#238">238</a><span class="line-code">        <span class="kw">let</span> cd_offset = <span class="fn">rd_u32</span>(data, eocd_pos + <span class="number">16</span>) <span class="kw">as</span> <span class="type">usize</span>;</span></div>
+<div class="src-line" id="239"><a class="line-no" href="#239">239</a><span class="line-code"></span></div>
+<div class="src-line" id="240"><a class="line-no" href="#240">240</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> entries: <span class="type">Vec</span>&lt;<span class="type">ZipEntry</span>&gt; = <span class="type">Vec</span>::<span class="fn">with_capacity</span>(count);</span></div>
+<div class="src-line" id="241"><a class="line-no" href="#241">241</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> pos = cd_offset;</span></div>
+<div class="src-line" id="242"><a class="line-no" href="#242">242</a><span class="line-code">        <span class="kw-2">for</span> _ <span class="kw-2">in</span> <span class="number">0</span>..count {</span></div>
+<div class="src-line" id="243"><a class="line-no" href="#243">243</a><span class="line-code">            <span class="kw-2">if</span> pos + <span class="number">46</span> &gt; data.<span class="fn">len</span>() || <span class="fn">rd_u32</span>(data, pos) != <span class="constant">SIG_CENTRAL</span> {</span></div>
+<div class="src-line" id="244"><a class="line-no" href="#244">244</a><span class="line-code">                <span class="kw-2">return</span> <span class="type">Err</span>(<span class="string">&quot;zip: corrupt central directory entry&quot;</span>.<span class="fn">to_string</span>());</span></div>
+<div class="src-line" id="245"><a class="line-no" href="#245">245</a><span class="line-code">            }</span></div>
+<div class="src-line" id="246"><a class="line-no" href="#246">246</a><span class="line-code">            <span class="kw">let</span> method = <span class="fn">rd_u16</span>(data, pos + <span class="number">10</span>);</span></div>
+<div class="src-line" id="247"><a class="line-no" href="#247">247</a><span class="line-code">            <span class="kw">let</span> want_crc = <span class="fn">rd_u32</span>(data, pos + <span class="number">16</span>);</span></div>
+<div class="src-line" id="248"><a class="line-no" href="#248">248</a><span class="line-code">            <span class="kw">let</span> comp_len = <span class="fn">rd_u32</span>(data, pos + <span class="number">20</span>) <span class="kw">as</span> <span class="type">usize</span>;</span></div>
+<div class="src-line" id="249"><a class="line-no" href="#249">249</a><span class="line-code">            <span class="kw">let</span> raw_len = <span class="fn">rd_u32</span>(data, pos + <span class="number">24</span>) <span class="kw">as</span> <span class="type">usize</span>;</span></div>
+<div class="src-line" id="250"><a class="line-no" href="#250">250</a><span class="line-code">            <span class="kw">let</span> name_len = <span class="fn">rd_u16</span>(data, pos + <span class="number">28</span>) <span class="kw">as</span> <span class="type">usize</span>;</span></div>
+<div class="src-line" id="251"><a class="line-no" href="#251">251</a><span class="line-code">            <span class="kw">let</span> extra_len = <span class="fn">rd_u16</span>(data, pos + <span class="number">30</span>) <span class="kw">as</span> <span class="type">usize</span>;</span></div>
+<div class="src-line" id="252"><a class="line-no" href="#252">252</a><span class="line-code">            <span class="kw">let</span> comment_len = <span class="fn">rd_u16</span>(data, pos + <span class="number">32</span>) <span class="kw">as</span> <span class="type">usize</span>;</span></div>
+<div class="src-line" id="253"><a class="line-no" href="#253">253</a><span class="line-code">            <span class="kw">let</span> local_off = <span class="fn">rd_u32</span>(data, pos + <span class="number">42</span>) <span class="kw">as</span> <span class="type">usize</span>;</span></div>
+<div class="src-line" id="254"><a class="line-no" href="#254">254</a><span class="line-code"></span></div>
+<div class="src-line" id="255"><a class="line-no" href="#255">255</a><span class="line-code">            <span class="kw-2">if</span> pos + <span class="number">46</span> + name_len &gt; data.<span class="fn">len</span>() {</span></div>
+<div class="src-line" id="256"><a class="line-no" href="#256">256</a><span class="line-code">                <span class="kw-2">return</span> <span class="type">Err</span>(<span class="string">&quot;zip: truncated entry name&quot;</span>.<span class="fn">to_string</span>());</span></div>
+<div class="src-line" id="257"><a class="line-no" href="#257">257</a><span class="line-code">            }</span></div>
+<div class="src-line" id="258"><a class="line-no" href="#258">258</a><span class="line-code">            <span class="kw">let</span> name = std::<span class="type">str</span>::<span class="fn">from_utf8</span>(&amp;data[pos + <span class="number">46</span>..pos + <span class="number">46</span> + name_len])</span></div>
+<div class="src-line" id="259"><a class="line-no" href="#259">259</a><span class="line-code">                .<span class="fn">map_err</span>(|_| <span class="string">&quot;zip: non-utf8 entry name&quot;</span>.<span class="fn">to_string</span>())?;</span></div>
+<div class="src-line" id="260"><a class="line-no" href="#260">260</a><span class="line-code">            pos += <span class="number">46</span> + name_len + extra_len + comment_len;</span></div>
+<div class="src-line" id="261"><a class="line-no" href="#261">261</a><span class="line-code"></span></div>
+<div class="src-line" id="262"><a class="line-no" href="#262">262</a><span class="line-code">            <span class="kw-2">if</span> !<span class="fn">safe_rel_path</span>(name) {</span></div>
+<div class="src-line" id="263"><a class="line-no" href="#263">263</a><span class="line-code">                <span class="kw-2">return</span> <span class="type">Err</span>(<span class="macro">format!</span>(<span class="string">&quot;zip: unsafe path '{}'&quot;</span>, name));</span></div>
+<div class="src-line" id="264"><a class="line-no" href="#264">264</a><span class="line-code">            }</span></div>
+<div class="src-line" id="265"><a class="line-no" href="#265">265</a><span class="line-code">            entries.<span class="fn">push</span>(<span class="type">ZipEntry</span> {</span></div>
+<div class="src-line" id="266"><a class="line-no" href="#266">266</a><span class="line-code">                name: name.<span class="fn">to_string</span>(),</span></div>
+<div class="src-line" id="267"><a class="line-no" href="#267">267</a><span class="line-code">                method,</span></div>
+<div class="src-line" id="268"><a class="line-no" href="#268">268</a><span class="line-code">                crc32: want_crc,</span></div>
+<div class="src-line" id="269"><a class="line-no" href="#269">269</a><span class="line-code">                compressed_size: comp_len,</span></div>
+<div class="src-line" id="270"><a class="line-no" href="#270">270</a><span class="line-code">                uncompressed_size: raw_len,</span></div>
+<div class="src-line" id="271"><a class="line-no" href="#271">271</a><span class="line-code">                local_offset: local_off,</span></div>
+<div class="src-line" id="272"><a class="line-no" href="#272">272</a><span class="line-code">            });</span></div>
+<div class="src-line" id="273"><a class="line-no" href="#273">273</a><span class="line-code">        }</span></div>
+<div class="src-line" id="274"><a class="line-no" href="#274">274</a><span class="line-code">        <span class="type">Ok</span>(<span class="type">ZipArchive</span> { data, entries })</span></div>
+<div class="src-line" id="275"><a class="line-no" href="#275">275</a><span class="line-code">    }</span></div>
+<div class="src-line" id="276"><a class="line-no" href="#276">276</a><span class="line-code"></span></div>
+<div class="src-line" id="277"><a class="line-no" href="#277">277</a><span class="line-code">    <span class="doccomment">/// Returns metadata for all entries in the archive.</span></span></div>
+<div class="src-line" id="278"><a class="line-no" href="#278">278</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">entries</span>(&amp;<span class="kw">self</span>) -&gt; &amp;[<span class="type">ZipEntry</span>] {</span></div>
+<div class="src-line" id="279"><a class="line-no" href="#279">279</a><span class="line-code">        <span class="kw">self</span>.entries.<span class="fn">as_slice</span>()</span></div>
+<div class="src-line" id="280"><a class="line-no" href="#280">280</a><span class="line-code">    }</span></div>
+<div class="src-line" id="281"><a class="line-no" href="#281">281</a><span class="line-code"></span></div>
+<div class="src-line" id="282"><a class="line-no" href="#282">282</a><span class="line-code">    <span class="doccomment">/// Reads and verifies a single entry by its index.</span></span></div>
+<div class="src-line" id="283"><a class="line-no" href="#283">283</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">read_entry</span>(&amp;<span class="kw">self</span>, entry: &amp;<span class="type">ZipEntry</span>) -&gt; <span class="type">Result</span>&lt;<span class="type">Vec</span>&lt;<span class="type">u8</span>&gt;, <span class="type">String</span>&gt; {</span></div>
+<div class="src-line" id="284"><a class="line-no" href="#284">284</a><span class="line-code">        <span class="kw">let</span> local_off = entry.local_offset;</span></div>
+<div class="src-line" id="285"><a class="line-no" href="#285">285</a><span class="line-code">        <span class="kw-2">if</span> local_off + <span class="number">30</span> &gt; <span class="kw">self</span>.data.<span class="fn">len</span>() || <span class="fn">rd_u32</span>(<span class="kw">self</span>.data, local_off) != <span class="constant">SIG_LOCAL</span> {</span></div>
+<div class="src-line" id="286"><a class="line-no" href="#286">286</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Err</span>(<span class="macro">format!</span>(<span class="string">&quot;zip: corrupt local header for {}&quot;</span>, entry.name));</span></div>
+<div class="src-line" id="287"><a class="line-no" href="#287">287</a><span class="line-code">        }</span></div>
+<div class="src-line" id="288"><a class="line-no" href="#288">288</a><span class="line-code">        <span class="kw">let</span> l_name = <span class="fn">rd_u16</span>(<span class="kw">self</span>.data, local_off + <span class="number">26</span>) <span class="kw">as</span> <span class="type">usize</span>;</span></div>
+<div class="src-line" id="289"><a class="line-no" href="#289">289</a><span class="line-code">        <span class="kw">let</span> l_extra = <span class="fn">rd_u16</span>(<span class="kw">self</span>.data, local_off + <span class="number">28</span>) <span class="kw">as</span> <span class="type">usize</span>;</span></div>
+<div class="src-line" id="290"><a class="line-no" href="#290">290</a><span class="line-code">        <span class="kw">let</span> body_start = local_off + <span class="number">30</span> + l_name + l_extra;</span></div>
+<div class="src-line" id="291"><a class="line-no" href="#291">291</a><span class="line-code">        <span class="kw-2">if</span> body_start + entry.compressed_size &gt; <span class="kw">self</span>.data.<span class="fn">len</span>() {</span></div>
+<div class="src-line" id="292"><a class="line-no" href="#292">292</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Err</span>(<span class="macro">format!</span>(<span class="string">&quot;zip: truncated payload for {}&quot;</span>, entry.name));</span></div>
+<div class="src-line" id="293"><a class="line-no" href="#293">293</a><span class="line-code">        }</span></div>
+<div class="src-line" id="294"><a class="line-no" href="#294">294</a><span class="line-code">        <span class="kw">let</span> comp = &amp;<span class="kw">self</span>.data[body_start..body_start + entry.compressed_size];</span></div>
+<div class="src-line" id="295"><a class="line-no" href="#295">295</a><span class="line-code">        <span class="kw">let</span> raw = <span class="kw-2">if</span> entry.method == <span class="constant">METHOD_STORE</span> {</span></div>
+<div class="src-line" id="296"><a class="line-no" href="#296">296</a><span class="line-code">            comp.<span class="fn">to_vec</span>()</span></div>
+<div class="src-line" id="297"><a class="line-no" href="#297">297</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> entry.method == <span class="constant">METHOD_DEFLATE</span> {</span></div>
+<div class="src-line" id="298"><a class="line-no" href="#298">298</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> dec = <span class="type">DeflateDecoder</span>::<span class="fn">new</span>(comp);</span></div>
+<div class="src-line" id="299"><a class="line-no" href="#299">299</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> buf: <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt; = <span class="type">Vec</span>::<span class="fn">with_capacity</span>(entry.uncompressed_size);</span></div>
+<div class="src-line" id="300"><a class="line-no" href="#300">300</a><span class="line-code">            dec.<span class="fn">read_to_end</span>(&amp;<span class="kw">mut</span> buf)</span></div>
+<div class="src-line" id="301"><a class="line-no" href="#301">301</a><span class="line-code">                .<span class="fn">map_err</span>(|e| <span class="macro">format!</span>(<span class="string">&quot;zip: inflate {}: {}&quot;</span>, entry.name, e))?;</span></div>
+<div class="src-line" id="302"><a class="line-no" href="#302">302</a><span class="line-code">            buf</span></div>
+<div class="src-line" id="303"><a class="line-no" href="#303">303</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="304"><a class="line-no" href="#304">304</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Err</span>(<span class="macro">format!</span>(</span></div>
+<div class="src-line" id="305"><a class="line-no" href="#305">305</a><span class="line-code">                <span class="string">&quot;zip: unsupported compression method {} for {}&quot;</span>,</span></div>
+<div class="src-line" id="306"><a class="line-no" href="#306">306</a><span class="line-code">                entry.method, entry.name</span></div>
+<div class="src-line" id="307"><a class="line-no" href="#307">307</a><span class="line-code">            ));</span></div>
+<div class="src-line" id="308"><a class="line-no" href="#308">308</a><span class="line-code">        };</span></div>
+<div class="src-line" id="309"><a class="line-no" href="#309">309</a><span class="line-code">        <span class="kw-2">if</span> raw.<span class="fn">len</span>() != entry.uncompressed_size {</span></div>
+<div class="src-line" id="310"><a class="line-no" href="#310">310</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Err</span>(<span class="macro">format!</span>(<span class="string">&quot;zip: size mismatch for {}&quot;</span>, entry.name));</span></div>
+<div class="src-line" id="311"><a class="line-no" href="#311">311</a><span class="line-code">        }</span></div>
+<div class="src-line" id="312"><a class="line-no" href="#312">312</a><span class="line-code">        <span class="kw-2">if</span> crc32::<span class="fn">hash</span>(raw.<span class="fn">as_slice</span>()) != entry.crc32 {</span></div>
+<div class="src-line" id="313"><a class="line-no" href="#313">313</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Err</span>(<span class="macro">format!</span>(<span class="string">&quot;zip: crc32 mismatch for {}&quot;</span>, entry.name));</span></div>
+<div class="src-line" id="314"><a class="line-no" href="#314">314</a><span class="line-code">        }</span></div>
+<div class="src-line" id="315"><a class="line-no" href="#315">315</a><span class="line-code">        <span class="type">Ok</span>(raw)</span></div>
+<div class="src-line" id="316"><a class="line-no" href="#316">316</a><span class="line-code">    }</span></div>
+<div class="src-line" id="317"><a class="line-no" href="#317">317</a><span class="line-code"></span></div>
+<div class="src-line" id="318"><a class="line-no" href="#318">318</a><span class="line-code">    <span class="doccomment">/// Finds and reads an entry by exact path.</span></span></div>
+<div class="src-line" id="319"><a class="line-no" href="#319">319</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">read_file</span>(&amp;<span class="kw">self</span>, name: &amp;<span class="type">str</span>) -&gt; <span class="type">Result</span>&lt;<span class="type">Vec</span>&lt;<span class="type">u8</span>&gt;, <span class="type">String</span>&gt; {</span></div>
+<div class="src-line" id="320"><a class="line-no" href="#320">320</a><span class="line-code">        <span class="kw-2">for</span> e <span class="kw-2">in</span> <span class="kw">self</span>.entries.<span class="fn">iter</span>() {</span></div>
+<div class="src-line" id="321"><a class="line-no" href="#321">321</a><span class="line-code">            <span class="kw-2">if</span> e.name == name {</span></div>
+<div class="src-line" id="322"><a class="line-no" href="#322">322</a><span class="line-code">                <span class="kw-2">return</span> <span class="kw">self</span>.<span class="fn">read_entry</span>(e);</span></div>
+<div class="src-line" id="323"><a class="line-no" href="#323">323</a><span class="line-code">            }</span></div>
+<div class="src-line" id="324"><a class="line-no" href="#324">324</a><span class="line-code">        }</span></div>
+<div class="src-line" id="325"><a class="line-no" href="#325">325</a><span class="line-code">        <span class="type">Err</span>(<span class="macro">format!</span>(<span class="string">&quot;zip: entry '{}' not found&quot;</span>, name))</span></div>
+<div class="src-line" id="326"><a class="line-no" href="#326">326</a><span class="line-code">    }</span></div>
+<div class="src-line" id="327"><a class="line-no" href="#327">327</a><span class="line-code"></span></div>
+<div class="src-line" id="328"><a class="line-no" href="#328">328</a><span class="line-code">    <span class="doccomment">/// Extracts all entries in this archive into `dest_dir`, verifying CRC-32</span></span></div>
+<div class="src-line" id="329"><a class="line-no" href="#329">329</a><span class="line-code">    <span class="doccomment">/// on every file and rejecting unsafe paths.</span></span></div>
+<div class="src-line" id="330"><a class="line-no" href="#330">330</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">extract_to</span>(&amp;<span class="kw">self</span>, dest_dir: &amp;<span class="type">str</span>) -&gt; <span class="type">Result</span>&lt;(), <span class="type">String</span>&gt; {</span></div>
+<div class="src-line" id="331"><a class="line-no" href="#331">331</a><span class="line-code">        fs::<span class="fn">create_dir_all</span>(dest_dir).<span class="fn">map_err</span>(|e| <span class="macro">format!</span>(<span class="string">&quot;{}: {}&quot;</span>, dest_dir, e))?;</span></div>
+<div class="src-line" id="332"><a class="line-no" href="#332">332</a><span class="line-code">        <span class="kw-2">for</span> e <span class="kw-2">in</span> <span class="kw">self</span>.entries.<span class="fn">iter</span>() {</span></div>
+<div class="src-line" id="333"><a class="line-no" href="#333">333</a><span class="line-code">            <span class="kw-2">if</span> e.name.<span class="fn">ends_with</span>(<span class="string">'/'</span>) {</span></div>
+<div class="src-line" id="334"><a class="line-no" href="#334">334</a><span class="line-code">                <span class="kw">let</span> d = <span class="fn">join_path</span>(dest_dir, e.name.<span class="fn">as_str</span>());</span></div>
+<div class="src-line" id="335"><a class="line-no" href="#335">335</a><span class="line-code">                fs::<span class="fn">create_dir_all</span>(d.<span class="fn">as_str</span>()).<span class="fn">map_err</span>(|err| <span class="macro">format!</span>(<span class="string">&quot;{}: {}&quot;</span>, d, err))?;</span></div>
+<div class="src-line" id="336"><a class="line-no" href="#336">336</a><span class="line-code">                <span class="kw-2">continue</span>;</span></div>
+<div class="src-line" id="337"><a class="line-no" href="#337">337</a><span class="line-code">            }</span></div>
+<div class="src-line" id="338"><a class="line-no" href="#338">338</a><span class="line-code">            <span class="kw">let</span> raw = <span class="kw">self</span>.<span class="fn">read_entry</span>(e)?;</span></div>
+<div class="src-line" id="339"><a class="line-no" href="#339">339</a><span class="line-code">            <span class="kw">let</span> out_path = <span class="fn">join_path</span>(dest_dir, e.name.<span class="fn">as_str</span>());</span></div>
+<div class="src-line" id="340"><a class="line-no" href="#340">340</a><span class="line-code">            <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(parent) = <span class="type">Path</span>::<span class="fn">new</span>(out_path.<span class="fn">as_str</span>()).<span class="fn">parent</span>() {</span></div>
+<div class="src-line" id="341"><a class="line-no" href="#341">341</a><span class="line-code">                <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(ps) = parent.<span class="fn">to_str</span>() {</span></div>
+<div class="src-line" id="342"><a class="line-no" href="#342">342</a><span class="line-code">                    <span class="kw-2">if</span> !ps.<span class="fn">is_empty</span>() {</span></div>
+<div class="src-line" id="343"><a class="line-no" href="#343">343</a><span class="line-code">                        fs::<span class="fn">create_dir_all</span>(ps).<span class="fn">map_err</span>(|err| <span class="macro">format!</span>(<span class="string">&quot;{}: {}&quot;</span>, ps, err))?;</span></div>
+<div class="src-line" id="344"><a class="line-no" href="#344">344</a><span class="line-code">                    }</span></div>
+<div class="src-line" id="345"><a class="line-no" href="#345">345</a><span class="line-code">                }</span></div>
+<div class="src-line" id="346"><a class="line-no" href="#346">346</a><span class="line-code">            }</span></div>
+<div class="src-line" id="347"><a class="line-no" href="#347">347</a><span class="line-code">            fs::<span class="fn">write</span>(out_path.<span class="fn">as_str</span>(), raw.<span class="fn">as_slice</span>())</span></div>
+<div class="src-line" id="348"><a class="line-no" href="#348">348</a><span class="line-code">                .<span class="fn">map_err</span>(|err| <span class="macro">format!</span>(<span class="string">&quot;{}: {}&quot;</span>, out_path, err))?;</span></div>
+<div class="src-line" id="349"><a class="line-no" href="#349">349</a><span class="line-code">        }</span></div>
+<div class="src-line" id="350"><a class="line-no" href="#350">350</a><span class="line-code">        <span class="type">Ok</span>(())</span></div>
+<div class="src-line" id="351"><a class="line-no" href="#351">351</a><span class="line-code">    }</span></div>
+<div class="src-line" id="352"><a class="line-no" href="#352">352</a><span class="line-code"></span></div>
+<div class="src-line" id="353"><a class="line-no" href="#353">353</a><span class="line-code">    <span class="doccomment">/// Parses a ZIP archive from `data` and unpacks it into `dest_dir`,</span></span></div>
+<div class="src-line" id="354"><a class="line-no" href="#354">354</a><span class="line-code">    <span class="doccomment">/// rejecting path traversal and verifying CRC-32 on every file.</span></span></div>
+<div class="src-line" id="355"><a class="line-no" href="#355">355</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">unpack_to</span>(data: &amp;<span class="lifetime">'a</span> [<span class="type">u8</span>], dest_dir: &amp;<span class="type">str</span>) -&gt; <span class="type">Result</span>&lt;(), <span class="type">String</span>&gt; {</span></div>
+<div class="src-line" id="356"><a class="line-no" href="#356">356</a><span class="line-code">        <span class="kw">let</span> archive = <span class="type">ZipArchive</span>::<span class="fn">new</span>(data)?;</span></div>
+<div class="src-line" id="357"><a class="line-no" href="#357">357</a><span class="line-code">        archive.<span class="fn">extract_to</span>(dest_dir)</span></div>
+<div class="src-line" id="358"><a class="line-no" href="#358">358</a><span class="line-code">    }</span></div>
+<div class="src-line" id="359"><a class="line-no" href="#359">359</a><span class="line-code">}</span></div>
+<div class="src-line" id="360"><a class="line-no" href="#360">360</a><span class="line-code"></span></div>
+<div class="src-line" id="361"><a class="line-no" href="#361">361</a><span class="line-code"><span class="kw">fn</span> <span class="fn">safe_rel_path</span>(p: &amp;<span class="type">str</span>) -&gt; <span class="type">bool</span> {</span></div>
+<div class="src-line" id="362"><a class="line-no" href="#362">362</a><span class="line-code">    <span class="kw-2">if</span> p.<span class="fn">is_empty</span>() || p.<span class="fn">starts_with</span>(<span class="string">'/'</span>) || p.<span class="fn">starts_with</span>(<span class="string">'\\'</span>) || p.<span class="fn">contains</span>(<span class="string">'\\'</span>) {</span></div>
+<div class="src-line" id="363"><a class="line-no" href="#363">363</a><span class="line-code">        <span class="kw-2">return</span> <span class="constant">false</span>;</span></div>
+<div class="src-line" id="364"><a class="line-no" href="#364">364</a><span class="line-code">    }</span></div>
+<div class="src-line" id="365"><a class="line-no" href="#365">365</a><span class="line-code">    <span class="kw-2">for</span> seg <span class="kw-2">in</span> p.<span class="fn">split</span>(<span class="string">'/'</span>) {</span></div>
+<div class="src-line" id="366"><a class="line-no" href="#366">366</a><span class="line-code">        <span class="kw-2">if</span> seg == <span class="string">&quot;..&quot;</span> || seg.<span class="fn">contains</span>(<span class="string">':'</span>) {</span></div>
+<div class="src-line" id="367"><a class="line-no" href="#367">367</a><span class="line-code">            <span class="kw-2">return</span> <span class="constant">false</span>;</span></div>
+<div class="src-line" id="368"><a class="line-no" href="#368">368</a><span class="line-code">        }</span></div>
+<div class="src-line" id="369"><a class="line-no" href="#369">369</a><span class="line-code">    }</span></div>
+<div class="src-line" id="370"><a class="line-no" href="#370">370</a><span class="line-code">    <span class="constant">true</span></span></div>
+<div class="src-line" id="371"><a class="line-no" href="#371">371</a><span class="line-code">}</span></div>
+<div class="src-line" id="372"><a class="line-no" href="#372">372</a><span class="line-code"></span></div>
+<div class="src-line" id="373"><a class="line-no" href="#373">373</a><span class="line-code"><span class="kw">fn</span> <span class="fn">join_path</span>(a: &amp;<span class="type">str</span>, b: &amp;<span class="type">str</span>) -&gt; <span class="type">String</span> {</span></div>
+<div class="src-line" id="374"><a class="line-no" href="#374">374</a><span class="line-code">    <span class="kw-2">if</span> a.<span class="fn">is_empty</span>() {</span></div>
+<div class="src-line" id="375"><a class="line-no" href="#375">375</a><span class="line-code">        <span class="kw-2">return</span> b.<span class="fn">to_string</span>();</span></div>
+<div class="src-line" id="376"><a class="line-no" href="#376">376</a><span class="line-code">    }</span></div>
+<div class="src-line" id="377"><a class="line-no" href="#377">377</a><span class="line-code">    <span class="kw-2">if</span> a.<span class="fn">ends_with</span>(<span class="string">'/'</span>) || a.<span class="fn">ends_with</span>(<span class="string">'\\'</span>) {</span></div>
+<div class="src-line" id="378"><a class="line-no" href="#378">378</a><span class="line-code">        <span class="macro">format!</span>(<span class="string">&quot;{}{}&quot;</span>, a, b)</span></div>
+<div class="src-line" id="379"><a class="line-no" href="#379">379</a><span class="line-code">    } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="380"><a class="line-no" href="#380">380</a><span class="line-code">        <span class="macro">format!</span>(<span class="string">&quot;{}/{}&quot;</span>, a, b)</span></div>
+<div class="src-line" id="381"><a class="line-no" href="#381">381</a><span class="line-code">    }</span></div>
+<div class="src-line" id="382"><a class="line-no" href="#382">382</a><span class="line-code">}</span></div>
+<div class="src-line" id="383"><a class="line-no" href="#383">383</a><span class="line-code"></span></div>
+<div class="src-line" id="384"><a class="line-no" href="#384">384</a><span class="line-code"><span class="kw">fn</span> <span class="fn">collect_files</span>&lt;<span class="type">F</span>&gt;(</span></div>
+<div class="src-line" id="385"><a class="line-no" href="#385">385</a><span class="line-code">    root: &amp;<span class="type">str</span>,</span></div>
+<div class="src-line" id="386"><a class="line-no" href="#386">386</a><span class="line-code">    rel: &amp;<span class="type">str</span>,</span></div>
+<div class="src-line" id="387"><a class="line-no" href="#387">387</a><span class="line-code">    filter: &amp;<span class="kw">mut</span> <span class="type">F</span>,</span></div>
+<div class="src-line" id="388"><a class="line-no" href="#388">388</a><span class="line-code">    out: &amp;<span class="kw">mut</span> <span class="type">Vec</span>&lt;<span class="type">String</span>&gt;,</span></div>
+<div class="src-line" id="389"><a class="line-no" href="#389">389</a><span class="line-code">) -&gt; <span class="type">Result</span>&lt;(), <span class="type">String</span>&gt;</span></div>
+<div class="src-line" id="390"><a class="line-no" href="#390">390</a><span class="line-code"><span class="kw">where</span></span></div>
+<div class="src-line" id="391"><a class="line-no" href="#391">391</a><span class="line-code">    <span class="type">F</span>: <span class="type">FnMut</span>(&amp;<span class="type">str</span>, <span class="type">bool</span>) -&gt; <span class="type">bool</span>,</span></div>
+<div class="src-line" id="392"><a class="line-no" href="#392">392</a><span class="line-code">{</span></div>
+<div class="src-line" id="393"><a class="line-no" href="#393">393</a><span class="line-code">    <span class="kw">let</span> dir = <span class="kw-2">if</span> rel.<span class="fn">is_empty</span>() {</span></div>
+<div class="src-line" id="394"><a class="line-no" href="#394">394</a><span class="line-code">        root.<span class="fn">to_string</span>()</span></div>
+<div class="src-line" id="395"><a class="line-no" href="#395">395</a><span class="line-code">    } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="396"><a class="line-no" href="#396">396</a><span class="line-code">        <span class="fn">join_path</span>(root, rel)</span></div>
+<div class="src-line" id="397"><a class="line-no" href="#397">397</a><span class="line-code">    };</span></div>
+<div class="src-line" id="398"><a class="line-no" href="#398">398</a><span class="line-code">    <span class="kw">let</span> entries = fs::<span class="fn">read_dir</span>(dir.<span class="fn">as_str</span>()).<span class="fn">map_err</span>(|e| <span class="macro">format!</span>(<span class="string">&quot;{}: {}&quot;</span>, dir.<span class="fn">as_str</span>(), e))?;</span></div>
+<div class="src-line" id="399"><a class="line-no" href="#399">399</a><span class="line-code">    <span class="kw-2">for</span> ent_res <span class="kw-2">in</span> entries {</span></div>
+<div class="src-line" id="400"><a class="line-no" href="#400">400</a><span class="line-code">        <span class="kw">let</span> ent = ent_res.<span class="fn">map_err</span>(|e| <span class="macro">format!</span>(<span class="string">&quot;{}: {}&quot;</span>, dir.<span class="fn">as_str</span>(), e))?;</span></div>
+<div class="src-line" id="401"><a class="line-no" href="#401">401</a><span class="line-code">        <span class="kw">let</span> fname = ent.<span class="fn">file_name</span>().<span class="fn">to_string_lossy</span>().<span class="fn">into_owned</span>();</span></div>
+<div class="src-line" id="402"><a class="line-no" href="#402">402</a><span class="line-code">        <span class="kw">let</span> child_rel = <span class="kw-2">if</span> rel.<span class="fn">is_empty</span>() {</span></div>
+<div class="src-line" id="403"><a class="line-no" href="#403">403</a><span class="line-code">            fname</span></div>
+<div class="src-line" id="404"><a class="line-no" href="#404">404</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="405"><a class="line-no" href="#405">405</a><span class="line-code">            <span class="macro">format!</span>(<span class="string">&quot;{}/{}&quot;</span>, rel, fname)</span></div>
+<div class="src-line" id="406"><a class="line-no" href="#406">406</a><span class="line-code">        };</span></div>
+<div class="src-line" id="407"><a class="line-no" href="#407">407</a><span class="line-code">        <span class="kw">let</span> full = <span class="fn">join_path</span>(root, child_rel.<span class="fn">as_str</span>());</span></div>
+<div class="src-line" id="408"><a class="line-no" href="#408">408</a><span class="line-code">        <span class="kw">let</span> md = fs::<span class="fn">metadata</span>(full.<span class="fn">as_str</span>()).<span class="fn">map_err</span>(|e| <span class="macro">format!</span>(<span class="string">&quot;{}: {}&quot;</span>, full, e))?;</span></div>
+<div class="src-line" id="409"><a class="line-no" href="#409">409</a><span class="line-code">        <span class="kw-2">if</span> md.<span class="fn">is_dir</span>() {</span></div>
+<div class="src-line" id="410"><a class="line-no" href="#410">410</a><span class="line-code">            <span class="kw-2">if</span> <span class="fn">filter</span>(child_rel.<span class="fn">as_str</span>(), <span class="constant">true</span>) {</span></div>
+<div class="src-line" id="411"><a class="line-no" href="#411">411</a><span class="line-code">                <span class="fn">collect_files</span>(root, child_rel.<span class="fn">as_str</span>(), filter, out)?;</span></div>
+<div class="src-line" id="412"><a class="line-no" href="#412">412</a><span class="line-code">            }</span></div>
+<div class="src-line" id="413"><a class="line-no" href="#413">413</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> md.<span class="fn">is_file</span>() &amp;&amp; <span class="fn">filter</span>(child_rel.<span class="fn">as_str</span>(), <span class="constant">false</span>) {</span></div>
+<div class="src-line" id="414"><a class="line-no" href="#414">414</a><span class="line-code">            out.<span class="fn">push</span>(child_rel);</span></div>
+<div class="src-line" id="415"><a class="line-no" href="#415">415</a><span class="line-code">        }</span></div>
+<div class="src-line" id="416"><a class="line-no" href="#416">416</a><span class="line-code">    }</span></div>
+<div class="src-line" id="417"><a class="line-no" href="#417">417</a><span class="line-code">    <span class="type">Ok</span>(())</span></div>
+<div class="src-line" id="418"><a class="line-no" href="#418">418</a><span class="line-code">}</span></div>
+<div class="src-line" id="419"><a class="line-no" href="#419">419</a><span class="line-code"></span></div>
+<div class="src-line" id="420"><a class="line-no" href="#420">420</a><span class="line-code"><span class="kw">fn</span> <span class="fn">put_u16</span>(out: &amp;<span class="kw">mut</span> <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt;, v: <span class="type">u16</span>) {</span></div>
+<div class="src-line" id="421"><a class="line-no" href="#421">421</a><span class="line-code">    out.<span class="fn">push</span>((v &amp; <span class="number">0xff</span>) <span class="kw">as</span> <span class="type">u8</span>);</span></div>
+<div class="src-line" id="422"><a class="line-no" href="#422">422</a><span class="line-code">    out.<span class="fn">push</span>(((v &gt;&gt; <span class="number">8</span>) &amp; <span class="number">0xff</span>) <span class="kw">as</span> <span class="type">u8</span>);</span></div>
+<div class="src-line" id="423"><a class="line-no" href="#423">423</a><span class="line-code">}</span></div>
+<div class="src-line" id="424"><a class="line-no" href="#424">424</a><span class="line-code"></span></div>
+<div class="src-line" id="425"><a class="line-no" href="#425">425</a><span class="line-code"><span class="kw">fn</span> <span class="fn">put_u32</span>(out: &amp;<span class="kw">mut</span> <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt;, v: <span class="type">u32</span>) {</span></div>
+<div class="src-line" id="426"><a class="line-no" href="#426">426</a><span class="line-code">    out.<span class="fn">push</span>((v &amp; <span class="number">0xff</span>) <span class="kw">as</span> <span class="type">u8</span>);</span></div>
+<div class="src-line" id="427"><a class="line-no" href="#427">427</a><span class="line-code">    out.<span class="fn">push</span>(((v &gt;&gt; <span class="number">8</span>) &amp; <span class="number">0xff</span>) <span class="kw">as</span> <span class="type">u8</span>);</span></div>
+<div class="src-line" id="428"><a class="line-no" href="#428">428</a><span class="line-code">    out.<span class="fn">push</span>(((v &gt;&gt; <span class="number">16</span>) &amp; <span class="number">0xff</span>) <span class="kw">as</span> <span class="type">u8</span>);</span></div>
+<div class="src-line" id="429"><a class="line-no" href="#429">429</a><span class="line-code">    out.<span class="fn">push</span>(((v &gt;&gt; <span class="number">24</span>) &amp; <span class="number">0xff</span>) <span class="kw">as</span> <span class="type">u8</span>);</span></div>
+<div class="src-line" id="430"><a class="line-no" href="#430">430</a><span class="line-code">}</span></div>
+<div class="src-line" id="431"><a class="line-no" href="#431">431</a><span class="line-code"></span></div>
+<div class="src-line" id="432"><a class="line-no" href="#432">432</a><span class="line-code"><span class="kw">fn</span> <span class="fn">rd_u16</span>(b: &amp;[<span class="type">u8</span>], i: <span class="type">usize</span>) -&gt; <span class="type">u16</span> {</span></div>
+<div class="src-line" id="433"><a class="line-no" href="#433">433</a><span class="line-code">    (b[i] <span class="kw">as</span> <span class="type">u16</span>) | ((b[i + <span class="number">1</span>] <span class="kw">as</span> <span class="type">u16</span>) &lt;&lt; <span class="number">8</span>)</span></div>
+<div class="src-line" id="434"><a class="line-no" href="#434">434</a><span class="line-code">}</span></div>
+<div class="src-line" id="435"><a class="line-no" href="#435">435</a><span class="line-code"></span></div>
+<div class="src-line" id="436"><a class="line-no" href="#436">436</a><span class="line-code"><span class="kw">fn</span> <span class="fn">rd_u32</span>(b: &amp;[<span class="type">u8</span>], i: <span class="type">usize</span>) -&gt; <span class="type">u32</span> {</span></div>
+<div class="src-line" id="437"><a class="line-no" href="#437">437</a><span class="line-code">    (b[i] <span class="kw">as</span> <span class="type">u32</span>) | ((b[i + <span class="number">1</span>] <span class="kw">as</span> <span class="type">u32</span>) &lt;&lt; <span class="number">8</span>) | ((b[i + <span class="number">2</span>] <span class="kw">as</span> <span class="type">u32</span>) &lt;&lt; <span class="number">16</span>) | ((b[i + <span class="number">3</span>] <span class="kw">as</span> <span class="type">u32</span>) &lt;&lt; <span class="number">24</span>)</span></div>
+<div class="src-line" id="438"><a class="line-no" href="#438">438</a><span class="line-code">}</span></div>
+<div class="src-line" id="439"><a class="line-no" href="#439">439</a><span class="line-code"></span></div>
+<div class="src-line" id="440"><a class="line-no" href="#440">440</a><span class="line-code"><span class="attr">#[cfg(test)]</span></span></div>
+<div class="src-line" id="441"><a class="line-no" href="#441">441</a><span class="line-code"><span class="kw">mod</span> <span class="mod">tests</span> {</span></div>
+<div class="src-line" id="442"><a class="line-no" href="#442">442</a><span class="line-code">    <span class="kw">use</span> <span class="kw">super</span>::*;</span></div>
+<div class="src-line" id="443"><a class="line-no" href="#443">443</a><span class="line-code"></span></div>
+<div class="src-line" id="444"><a class="line-no" href="#444">444</a><span class="line-code">    <span class="attr">#[test]</span></span></div>
+<div class="src-line" id="445"><a class="line-no" href="#445">445</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">memory_zip_round_trip_and_determinism</span>() {</span></div>
+<div class="src-line" id="446"><a class="line-no" href="#446">446</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> w1 = <span class="type">ZipWriter</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="447"><a class="line-no" href="#447">447</a><span class="line-code">        w1.<span class="fn">add_file</span>(<span class="string">&quot;a.txt&quot;</span>, <span class="string">b&quot;short&quot;</span>).<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="448"><a class="line-no" href="#448">448</a><span class="line-code">        <span class="kw">let</span> big = <span class="string">&quot;hello fero zip compression! &quot;</span>.<span class="fn">repeat</span>(<span class="number">80</span>);</span></div>
+<div class="src-line" id="449"><a class="line-no" href="#449">449</a><span class="line-code">        w1.<span class="fn">add_file</span>(<span class="string">&quot;sub/big.txt&quot;</span>, big.<span class="fn">as_bytes</span>()).<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="450"><a class="line-no" href="#450">450</a><span class="line-code">        <span class="kw">let</span> z1 = w1.<span class="fn">finish</span>();</span></div>
+<div class="src-line" id="451"><a class="line-no" href="#451">451</a><span class="line-code"></span></div>
+<div class="src-line" id="452"><a class="line-no" href="#452">452</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> w2 = <span class="type">ZipWriter</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="453"><a class="line-no" href="#453">453</a><span class="line-code">        w2.<span class="fn">add_file</span>(<span class="string">&quot;a.txt&quot;</span>, <span class="string">b&quot;short&quot;</span>).<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="454"><a class="line-no" href="#454">454</a><span class="line-code">        w2.<span class="fn">add_file</span>(<span class="string">&quot;sub/big.txt&quot;</span>, big.<span class="fn">as_bytes</span>()).<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="455"><a class="line-no" href="#455">455</a><span class="line-code">        <span class="kw">let</span> z2 = w2.<span class="fn">finish</span>();</span></div>
+<div class="src-line" id="456"><a class="line-no" href="#456">456</a><span class="line-code">        <span class="macro">assert_eq!</span>(z1, z2);</span></div>
+<div class="src-line" id="457"><a class="line-no" href="#457">457</a><span class="line-code"></span></div>
+<div class="src-line" id="458"><a class="line-no" href="#458">458</a><span class="line-code">        <span class="kw">let</span> ar = <span class="type">ZipArchive</span>::<span class="fn">new</span>(z1.<span class="fn">as_slice</span>()).<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="459"><a class="line-no" href="#459">459</a><span class="line-code">        <span class="macro">assert_eq!</span>(ar.<span class="fn">entries</span>().<span class="fn">len</span>(), <span class="number">2</span>);</span></div>
+<div class="src-line" id="460"><a class="line-no" href="#460">460</a><span class="line-code">        <span class="macro">assert_eq!</span>(ar.<span class="fn">read_file</span>(<span class="string">&quot;a.txt&quot;</span>).<span class="fn">unwrap</span>(), <span class="string">b&quot;short&quot;</span>);</span></div>
+<div class="src-line" id="461"><a class="line-no" href="#461">461</a><span class="line-code">        <span class="macro">assert_eq!</span>(ar.<span class="fn">read_file</span>(<span class="string">&quot;sub/big.txt&quot;</span>).<span class="fn">unwrap</span>(), big.<span class="fn">as_bytes</span>());</span></div>
+<div class="src-line" id="462"><a class="line-no" href="#462">462</a><span class="line-code">    }</span></div>
+<div class="src-line" id="463"><a class="line-no" href="#463">463</a><span class="line-code"></span></div>
+<div class="src-line" id="464"><a class="line-no" href="#464">464</a><span class="line-code">    <span class="attr">#[test]</span></span></div>
+<div class="src-line" id="465"><a class="line-no" href="#465">465</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">rejects_zip_slip</span>() {</span></div>
+<div class="src-line" id="466"><a class="line-no" href="#466">466</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> w = <span class="type">ZipWriter</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="467"><a class="line-no" href="#467">467</a><span class="line-code">        <span class="macro">assert!</span>(w.<span class="fn">add_file</span>(<span class="string">&quot;../evil.txt&quot;</span>, <span class="string">b&quot;x&quot;</span>).<span class="fn">is_err</span>());</span></div>
+<div class="src-line" id="468"><a class="line-no" href="#468">468</a><span class="line-code">        <span class="macro">assert!</span>(w.<span class="fn">add_file</span>(<span class="string">&quot;/abs.txt&quot;</span>, <span class="string">b&quot;x&quot;</span>).<span class="fn">is_err</span>());</span></div>
+<div class="src-line" id="469"><a class="line-no" href="#469">469</a><span class="line-code">    }</span></div>
+<div class="src-line" id="470"><a class="line-no" href="#470">470</a><span class="line-code"></span></div>
+<div class="src-line" id="471"><a class="line-no" href="#471">471</a><span class="line-code">    <span class="attr">#[test]</span></span></div>
+<div class="src-line" id="472"><a class="line-no" href="#472">472</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">pack_dir_and_unpack_to_round_trip</span>() {</span></div>
+<div class="src-line" id="473"><a class="line-no" href="#473">473</a><span class="line-code">        <span class="kw">let</span> base = std::env::<span class="fn">temp_dir</span>().<span class="fn">join</span>(<span class="macro">format!</span>(<span class="string">&quot;fero_zip_test_{}&quot;</span>, std::process::<span class="fn">id</span>()));</span></div>
+<div class="src-line" id="474"><a class="line-no" href="#474">474</a><span class="line-code">        <span class="kw">let</span> src = base.<span class="fn">join</span>(<span class="string">&quot;src&quot;</span>);</span></div>
+<div class="src-line" id="475"><a class="line-no" href="#475">475</a><span class="line-code">        <span class="kw">let</span> dst = base.<span class="fn">join</span>(<span class="string">&quot;dst&quot;</span>);</span></div>
+<div class="src-line" id="476"><a class="line-no" href="#476">476</a><span class="line-code">        <span class="kw">let</span> dst_filtered = base.<span class="fn">join</span>(<span class="string">&quot;dst_filtered&quot;</span>);</span></div>
+<div class="src-line" id="477"><a class="line-no" href="#477">477</a><span class="line-code">        <span class="kw">let</span> _ = fs::<span class="fn">remove_dir_all</span>(&amp;base);</span></div>
+<div class="src-line" id="478"><a class="line-no" href="#478">478</a><span class="line-code"></span></div>
+<div class="src-line" id="479"><a class="line-no" href="#479">479</a><span class="line-code">        fs::<span class="fn">create_dir_all</span>(src.<span class="fn">join</span>(<span class="string">&quot;nested/target&quot;</span>)).<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="480"><a class="line-no" href="#480">480</a><span class="line-code">        fs::<span class="fn">create_dir_all</span>(src.<span class="fn">join</span>(<span class="string">&quot;target&quot;</span>)).<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="481"><a class="line-no" href="#481">481</a><span class="line-code">        fs::<span class="fn">write</span>(src.<span class="fn">join</span>(<span class="string">&quot;hello.txt&quot;</span>), <span class="string">b&quot;hello world&quot;</span>).<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="482"><a class="line-no" href="#482">482</a><span class="line-code">        fs::<span class="fn">write</span>(</span></div>
+<div class="src-line" id="483"><a class="line-no" href="#483">483</a><span class="line-code">            src.<span class="fn">join</span>(<span class="string">&quot;nested/data.txt&quot;</span>),</span></div>
+<div class="src-line" id="484"><a class="line-no" href="#484">484</a><span class="line-code">            <span class="string">&quot;repeat &quot;</span>.<span class="fn">repeat</span>(<span class="number">100</span>).<span class="fn">as_bytes</span>(),</span></div>
+<div class="src-line" id="485"><a class="line-no" href="#485">485</a><span class="line-code">        )</span></div>
+<div class="src-line" id="486"><a class="line-no" href="#486">486</a><span class="line-code">        .<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="487"><a class="line-no" href="#487">487</a><span class="line-code">        fs::<span class="fn">write</span>(src.<span class="fn">join</span>(<span class="string">&quot;nested/target/mod.fr&quot;</span>), <span class="string">b&quot;// nested target module&quot;</span>).<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="488"><a class="line-no" href="#488">488</a><span class="line-code">        fs::<span class="fn">write</span>(src.<span class="fn">join</span>(<span class="string">&quot;target/build.o&quot;</span>), <span class="string">b&quot;build output&quot;</span>).<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="489"><a class="line-no" href="#489">489</a><span class="line-code">        fs::<span class="fn">write</span>(src.<span class="fn">join</span>(<span class="string">&quot;.DS_Store&quot;</span>), <span class="string">b&quot;metadata&quot;</span>).<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="490"><a class="line-no" href="#490">490</a><span class="line-code"></span></div>
+<div class="src-line" id="491"><a class="line-no" href="#491">491</a><span class="line-code">        <span class="comment">// pack_dir includes every file with no hardcoded exclusions.</span></span></div>
+<div class="src-line" id="492"><a class="line-no" href="#492">492</a><span class="line-code">        <span class="kw">let</span> all_bytes = <span class="type">ZipWriter</span>::<span class="fn">pack_dir</span>(src.<span class="fn">to_str</span>().<span class="fn">unwrap</span>()).<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="493"><a class="line-no" href="#493">493</a><span class="line-code">        <span class="type">ZipArchive</span>::<span class="fn">unpack_to</span>(all_bytes.<span class="fn">as_slice</span>(), dst.<span class="fn">to_str</span>().<span class="fn">unwrap</span>()).<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="494"><a class="line-no" href="#494">494</a><span class="line-code"></span></div>
+<div class="src-line" id="495"><a class="line-no" href="#495">495</a><span class="line-code">        <span class="macro">assert_eq!</span>(fs::<span class="fn">read</span>(dst.<span class="fn">join</span>(<span class="string">&quot;hello.txt&quot;</span>)).<span class="fn">unwrap</span>(), <span class="string">b&quot;hello world&quot;</span>);</span></div>
+<div class="src-line" id="496"><a class="line-no" href="#496">496</a><span class="line-code">        <span class="macro">assert_eq!</span>(</span></div>
+<div class="src-line" id="497"><a class="line-no" href="#497">497</a><span class="line-code">            fs::<span class="fn">read</span>(dst.<span class="fn">join</span>(<span class="string">&quot;nested/data.txt&quot;</span>)).<span class="fn">unwrap</span>(),</span></div>
+<div class="src-line" id="498"><a class="line-no" href="#498">498</a><span class="line-code">            <span class="string">&quot;repeat &quot;</span>.<span class="fn">repeat</span>(<span class="number">100</span>).<span class="fn">as_bytes</span>()</span></div>
+<div class="src-line" id="499"><a class="line-no" href="#499">499</a><span class="line-code">        );</span></div>
+<div class="src-line" id="500"><a class="line-no" href="#500">500</a><span class="line-code">        <span class="macro">assert_eq!</span>(</span></div>
+<div class="src-line" id="501"><a class="line-no" href="#501">501</a><span class="line-code">            fs::<span class="fn">read</span>(dst.<span class="fn">join</span>(<span class="string">&quot;nested/target/mod.fr&quot;</span>)).<span class="fn">unwrap</span>(),</span></div>
+<div class="src-line" id="502"><a class="line-no" href="#502">502</a><span class="line-code">            <span class="string">b&quot;// nested target module&quot;</span></span></div>
+<div class="src-line" id="503"><a class="line-no" href="#503">503</a><span class="line-code">        );</span></div>
+<div class="src-line" id="504"><a class="line-no" href="#504">504</a><span class="line-code">        <span class="macro">assert_eq!</span>(</span></div>
+<div class="src-line" id="505"><a class="line-no" href="#505">505</a><span class="line-code">            fs::<span class="fn">read</span>(dst.<span class="fn">join</span>(<span class="string">&quot;target/build.o&quot;</span>)).<span class="fn">unwrap</span>(),</span></div>
+<div class="src-line" id="506"><a class="line-no" href="#506">506</a><span class="line-code">            <span class="string">b&quot;build output&quot;</span></span></div>
+<div class="src-line" id="507"><a class="line-no" href="#507">507</a><span class="line-code">        );</span></div>
+<div class="src-line" id="508"><a class="line-no" href="#508">508</a><span class="line-code">        <span class="macro">assert_eq!</span>(fs::<span class="fn">read</span>(dst.<span class="fn">join</span>(<span class="string">&quot;.DS_Store&quot;</span>)).<span class="fn">unwrap</span>(), <span class="string">b&quot;metadata&quot;</span>);</span></div>
+<div class="src-line" id="509"><a class="line-no" href="#509">509</a><span class="line-code"></span></div>
+<div class="src-line" id="510"><a class="line-no" href="#510">510</a><span class="line-code">        <span class="comment">// pack_dir_with lets callers decide what to exclude.</span></span></div>
+<div class="src-line" id="511"><a class="line-no" href="#511">511</a><span class="line-code">        <span class="kw">let</span> filtered_bytes = <span class="type">ZipWriter</span>::<span class="fn">pack_dir_with</span>(src.<span class="fn">to_str</span>().<span class="fn">unwrap</span>(), |rel, is_dir| {</span></div>
+<div class="src-line" id="512"><a class="line-no" href="#512">512</a><span class="line-code">            !(is_dir &amp;&amp; rel == <span class="string">&quot;target&quot;</span>) &amp;&amp; rel != <span class="string">&quot;.DS_Store&quot;</span></span></div>
+<div class="src-line" id="513"><a class="line-no" href="#513">513</a><span class="line-code">        })</span></div>
+<div class="src-line" id="514"><a class="line-no" href="#514">514</a><span class="line-code">        .<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="515"><a class="line-no" href="#515">515</a><span class="line-code">        <span class="type">ZipArchive</span>::<span class="fn">unpack_to</span>(filtered_bytes.<span class="fn">as_slice</span>(), dst_filtered.<span class="fn">to_str</span>().<span class="fn">unwrap</span>()).<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="516"><a class="line-no" href="#516">516</a><span class="line-code"></span></div>
+<div class="src-line" id="517"><a class="line-no" href="#517">517</a><span class="line-code">        <span class="macro">assert_eq!</span>(</span></div>
+<div class="src-line" id="518"><a class="line-no" href="#518">518</a><span class="line-code">            fs::<span class="fn">read</span>(dst_filtered.<span class="fn">join</span>(<span class="string">&quot;hello.txt&quot;</span>)).<span class="fn">unwrap</span>(),</span></div>
+<div class="src-line" id="519"><a class="line-no" href="#519">519</a><span class="line-code">            <span class="string">b&quot;hello world&quot;</span></span></div>
+<div class="src-line" id="520"><a class="line-no" href="#520">520</a><span class="line-code">        );</span></div>
+<div class="src-line" id="521"><a class="line-no" href="#521">521</a><span class="line-code">        <span class="macro">assert_eq!</span>(</span></div>
+<div class="src-line" id="522"><a class="line-no" href="#522">522</a><span class="line-code">            fs::<span class="fn">read</span>(dst_filtered.<span class="fn">join</span>(<span class="string">&quot;nested/target/mod.fr&quot;</span>)).<span class="fn">unwrap</span>(),</span></div>
+<div class="src-line" id="523"><a class="line-no" href="#523">523</a><span class="line-code">            <span class="string">b&quot;// nested target module&quot;</span></span></div>
+<div class="src-line" id="524"><a class="line-no" href="#524">524</a><span class="line-code">        );</span></div>
+<div class="src-line" id="525"><a class="line-no" href="#525">525</a><span class="line-code">        <span class="macro">assert!</span>(!dst_filtered.<span class="fn">join</span>(<span class="string">&quot;target/build.o&quot;</span>).<span class="fn">exists</span>());</span></div>
+<div class="src-line" id="526"><a class="line-no" href="#526">526</a><span class="line-code">        <span class="macro">assert!</span>(!dst_filtered.<span class="fn">join</span>(<span class="string">&quot;.DS_Store&quot;</span>).<span class="fn">exists</span>());</span></div>
+<div class="src-line" id="527"><a class="line-no" href="#527">527</a><span class="line-code"></span></div>
+<div class="src-line" id="528"><a class="line-no" href="#528">528</a><span class="line-code">        <span class="kw">let</span> _ = fs::<span class="fn">remove_dir_all</span>(&amp;base);</span></div>
+<div class="src-line" id="529"><a class="line-no" href="#529">529</a><span class="line-code">    }</span></div>
+<div class="src-line" id="530"><a class="line-no" href="#530">530</a><span class="line-code">}</span></div>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="zip" data-fero-registry-vers="0.3.0" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body>
+</html>
