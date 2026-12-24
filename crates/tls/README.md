@@ -10,7 +10,7 @@ Add `tls` to your `fero.toml`:
 
 ```toml
 [dependencies]
-tls = "0.1.0"
+tls = "0.2.0"
 ```
 
 ## Documentation

@@ -10,7 +10,7 @@ Add `markdown` to your `fero.toml`:
 
 ```toml
 [dependencies]
-markdown = "0.2"
+markdown = "0.3"
 ```
 
 ```fero
