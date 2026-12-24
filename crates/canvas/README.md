@@ -75,14 +75,14 @@ Pure-CPU headless chart/image export (zero GPU dependency):
 
 ```toml
 [dependencies]
-canvas = { version = "0.1.1", default-features = false, features = ["software", "font"] }
+canvas = { version = "0.2.0", default-features = false, features = ["software", "font"] }
 ```
 
 Lightweight CPU-only `Canvas` command recorder and tessellator:
 
 ```toml
 [dependencies]
-canvas = { version = "0.1.1", default-features = false }
+canvas = { version = "0.2.0", default-features = false }
 ```
 
 ## License
