@@ -10,7 +10,7 @@ Add `url` to your `fero.toml`:
 
 ```toml
 [dependencies]
-url = "0.1.0"
+url = "0.2"
 ```
 
 ## Documentation

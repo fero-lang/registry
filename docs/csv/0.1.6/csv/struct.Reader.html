@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reader in csv - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../csv/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">csv</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../csv/index.html">csv</a></h2>
+<h3><a href="#implementations">Methods</a></h3>
+<ul class="block"><li><a href="#method.byte_headers" title="byte_headers">byte_headers</a></li><li><a href="#method.byte_records" title="byte_records">byte_records</a></li><li><a href="#method.deserialize" title="deserialize">deserialize</a></li><li><a href="#method.from_path" title="from_path">from_path</a></li><li><a href="#method.from_reader" title="from_reader">from_reader</a></li><li><a href="#method.get_mut" title="get_mut">get_mut</a></li><li><a href="#method.get_ref" title="get_ref">get_ref</a></li><li><a href="#method.has_headers" title="has_headers">has_headers</a></li><li><a href="#method.headers" title="headers">headers</a></li><li><a href="#method.into_byte_records" title="into_byte_records">into_byte_records</a></li><li><a href="#method.into_deserialize" title="into_deserialize">into_deserialize</a></li><li><a href="#method.into_inner" title="into_inner">into_inner</a></li><li><a href="#method.into_records" title="into_records">into_records</a></li><li><a href="#method.is_done" title="is_done">is_done</a></li><li><a href="#method.position" title="position">position</a></li><li><a href="#method.read_byte_record" title="read_byte_record">read_byte_record</a></li><li><a href="#method.read_record" title="read_record">read_record</a></li><li><a href="#method.records" title="records">records</a></li><li><a href="#method.set_headers" title="set_headers">set_headers</a></li></ul>
+<h3><a href="../csv/index.html">In csv</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Struct </span><a href="../csv/index.html">csv</a>::<span class="struct">Reader</span></h1><a class="src" href="../src/csv/lib.fr.html#1566">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">struct</span> <span class="struct">Reader</span>&lt;R: <a class="trait" href="../../../std/std/io/trait.Read.html" title="trait std::std::io::Read">Read</a>&gt; {
+    <span class="comment">/* private fields */</span>
+}</code></pre>
+<div class="docblock"><p>A CSV reader.</p>
+<p>It reads records from a <code>std::io::Read</code> as <a href="../csv/struct.StringRecord.html"><code>StringRecord</code></a>s
+(<a href="../csv/struct.Reader.html#method.records"><code>records</code></a>, <a href="../csv/struct.Reader.html#method.read_record"><code>read_record</code></a>),
+<a href="../csv/struct.ByteRecord.html"><code>ByteRecord</code></a>s (<a href="../csv/struct.Reader.html#method.byte_records"><code>byte_records</code></a>) or values of a
+type that implements <code>serde::DeserializeOwned</code>
+(<a href="../csv/struct.Reader.html#method.deserialize"><code>deserialize</code></a>). By default the first record is
+the header row; <a href="../csv/struct.ReaderBuilder.html"><code>ReaderBuilder</code></a> configures this and the format. Blank
+lines are skipped.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> csv::<span class="type">Reader</span>;
+
+<span class="kw">let</span> data = <span class="string">&quot;name,age</span><span class="escape">\n</span><span class="string">ann,30</span><span class="escape">\n</span><span class="string">ben,40</span><span class="escape">\n</span><span class="string">&quot;</span>;
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">Reader</span>::<span class="fn">from_reader</span>(data.<span class="fn">as_bytes</span>());
+<span class="kw">let</span> <span class="kw">mut</span> total = <span class="number">0</span>;
+<span class="kw-2">for</span> result <span class="kw-2">in</span> rdr.<span class="fn">records</span>() {
+    <span class="kw">let</span> record = result.<span class="fn">unwrap</span>();
+    total += record.<span class="fn">get</span>(<span class="number">1</span>).<span class="fn">unwrap</span>().parse::&lt;<span class="type">u32</span>&gt;().<span class="fn">unwrap</span>();
+}
+<span class="macro">assert_eq!</span>(total, <span class="number">70</span>);</code></pre>
+</div>
+<h2 id="implementations" class="section">Implementations</h2>
+<details class="impl" open><summary><a class="src" href="../src/csv/lib.fr.html#1584">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../csv/struct.Reader.html" title="struct csv::csv::Reader">Reader</a>&lt;<a class="struct" href="../../../std/std/fs/struct.File.html" title="struct std::std::fs::File">File</a>&gt;</h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section id="method.from_path" class="method"><a href="#method.from_path" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.from_path">from_path</a>&lt;P: <a class="trait" href="../../../std/std/convert/trait.AsRef.html" title="trait std::std::convert::AsRef">AsRef</a>&lt;<a class="struct" href="../../../std/std/path/struct.Path.html" title="struct std::std::path::Path">Path</a>&gt;&gt;(path: P) -&gt; <a class="type" href="../csv/type.Result.html" title="type csv::csv::Result">Result</a>&lt;<a class="struct" href="../csv/struct.Reader.html" title="struct csv::csv::Reader">Reader</a>&lt;<a class="struct" href="../../../std/std/fs/struct.File.html" title="struct std::std::fs::File">File</a>&gt;&gt;</h4><a class="src" href="../src/csv/lib.fr.html#1603">source</a></section>
+<div class="docblock"><p>Creates a reader with the default configuration that reads the file at
+<code>path</code>.</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p>Returns an <a href="../csv/enum.ErrorKind.html#variant.Io"><code>ErrorKind::Io</code></a> error if the file cannot be opened.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> csv::<span class="type">Reader</span>;
+
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">Reader</span>::<span class="fn">from_path</span>(<span class="string">&quot;people.csv&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw-2">for</span> result <span class="kw-2">in</span> rdr.<span class="fn">records</span>() {
+    <span class="kw">let</span> record = result.<span class="fn">unwrap</span>();
+    <span class="macro">println!</span>(<span class="string">&quot;{:?}&quot;</span>, record);
+}</code></pre>
+</div>
+</div>
+</div></details>
+<details class="impl" open><summary><a class="src" href="../src/csv/lib.fr.html#1614">source</a><h3 class="code-header"><span class="kw">impl</span>&lt;R: <a class="trait" href="../../../std/std/io/trait.Read.html" title="trait std::std::io::Read">Read</a>&gt; <a class="struct" href="../csv/struct.Reader.html" title="struct csv::csv::Reader">Reader</a>&lt;R&gt;</h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section id="method.from_reader" class="method"><a href="#method.from_reader" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.from_reader">from_reader</a>(rdr: R) -&gt; <a class="struct" href="../csv/struct.Reader.html" title="struct csv::csv::Reader">Reader</a>&lt;R&gt;</h4><a class="src" href="../src/csv/lib.fr.html#1629">source</a></section>
+<div class="docblock"><p>Creates a reader with the default configuration that reads from <code>rdr</code>.</p>
+<p>Use <a href="../csv/struct.ReaderBuilder.html"><code>ReaderBuilder</code></a> for another configuration. The reader is
+buffered.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> csv::<span class="type">Reader</span>;
+
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">Reader</span>::<span class="fn">from_reader</span>(<span class="string">&quot;a,b</span><span class="escape">\n</span><span class="string">1,2</span><span class="escape">\n</span><span class="string">&quot;</span>.<span class="fn">as_bytes</span>());
+<span class="kw">let</span> record = rdr.<span class="fn">records</span>().<span class="fn">next</span>().<span class="fn">unwrap</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(record.<span class="fn">get</span>(<span class="number">1</span>), <span class="type">Some</span>(<span class="string">&quot;2&quot;</span>));</code></pre>
+</div>
+</div>
+<div class="method-block">
+<section id="method.headers" class="method"><a href="#method.headers" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.headers">headers</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="type" href="../csv/type.Result.html" title="type csv::csv::Result">Result</a>&lt;&amp;<a class="struct" href="../csv/struct.StringRecord.html" title="struct csv::csv::StringRecord">StringRecord</a>&gt;</h4><a class="src" href="../src/csv/lib.fr.html#1868">source</a></section>
+<div class="docblock"><p>Returns a reference to the header row, reading it if no record has been
+read yet.</p>
+<p>It is empty if the input is empty or, unless
+<a href="../csv/struct.Reader.html#method.set_headers"><code>set_headers</code></a> was called, if the reader has no
+header row (<a href="../csv/struct.ReaderBuilder.html#structfield.has_headers"><code>ReaderBuilder::has_headers</code></a> off).</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p>Returns an error if the header row cannot be read: an I/O error, or a
+header row that is not UTF-8.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> csv::<span class="type">Reader</span>;
+
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">Reader</span>::<span class="fn">from_reader</span>(<span class="string">&quot;city,pop</span><span class="escape">\n</span><span class="string">Oslo,700000</span><span class="escape">\n</span><span class="string">&quot;</span>.<span class="fn">as_bytes</span>());
+<span class="kw">let</span> headers = rdr.<span class="fn">headers</span>().<span class="fn">unwrap</span>();
+<span class="kw">let</span> names: <span class="type">Vec</span>&lt;&amp;<span class="type">str</span>&gt; = headers.<span class="fn">iter</span>().<span class="fn">collect</span>();
+<span class="macro">assert_eq!</span>(names, <span class="macro">vec!</span>[<span class="string">&quot;city&quot;</span>, <span class="string">&quot;pop&quot;</span>]);
+<span class="comment">// Reading the headers does not take a record away.</span>
+<span class="macro">assert_eq!</span>(rdr.<span class="fn">records</span>().<span class="fn">count</span>(), <span class="number">1</span>);</code></pre>
+</div>
+</div>
+<div class="method-block">
+<section id="method.byte_headers" class="method"><a href="#method.byte_headers" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.byte_headers">byte_headers</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="type" href="../csv/type.Result.html" title="type csv::csv::Result">Result</a>&lt;&amp;<a class="struct" href="../csv/struct.ByteRecord.html" title="struct csv::csv::ByteRecord">ByteRecord</a>&gt;</h4><a class="src" href="../src/csv/lib.fr.html#1885">source</a></section>
+<div class="docblock"><p>Returns a reference to the header row as a <a href="../csv/struct.ByteRecord.html"><code>ByteRecord</code></a> (see
+<a href="../csv/struct.Reader.html#structfield.headers"><code>headers</code></a>).</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p>As <a href="../csv/struct.Reader.html#structfield.headers"><code>headers</code></a>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.set_headers" class="method"><a href="#method.set_headers" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.set_headers">set_headers</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, h: <a class="struct" href="../csv/struct.StringRecord.html" title="struct csv::csv::StringRecord">StringRecord</a>)</h4><a class="src" href="../src/csv/lib.fr.html#1914">source</a></section>
+<div class="docblock"><p>Sets the header row used by <a href="../csv/struct.Reader.html#method.deserialize"><code>deserialize</code></a> and
+returned by <a href="../csv/struct.Reader.html#structfield.headers"><code>headers</code></a>.</p>
+<p>If no record has been read yet, the first row is then not taken as a
+header row: it is read as a record.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> csv::{<span class="type">ReaderBuilder</span>, <span class="type">StringRecord</span>};
+<span class="kw">use</span> serde::<span class="type">Deserialize</span>;
+
+<span class="attr">#[derive(Deserialize)]</span>
+<span class="kw">struct</span> <span class="type">Point</span> {
+    y: <span class="type">i32</span>,
+    x: <span class="type">i32</span>,
+}
+
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">ReaderBuilder</span>::<span class="fn">new</span>()
+    .<span class="fn">has_headers</span>(<span class="constant">false</span>)
+    .<span class="fn">from_reader</span>(<span class="string">&quot;1,2</span><span class="escape">\n</span><span class="string">&quot;</span>.<span class="fn">as_bytes</span>());
+rdr.<span class="fn">set_headers</span>(<span class="type">StringRecord</span>::<span class="fn">from</span>(<span class="macro">vec!</span>[<span class="string">&quot;x&quot;</span>, <span class="string">&quot;y&quot;</span>]));
+<span class="kw">let</span> p = rdr.deserialize::&lt;<span class="type">Point</span>&gt;().<span class="fn">next</span>().<span class="fn">unwrap</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>((p.x, p.y), (<span class="number">1</span>, <span class="number">2</span>));</code></pre>
+</div>
+</div>
+<div class="method-block">
+<section id="method.has_headers" class="method"><a href="#method.has_headers" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.has_headers">has_headers</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../src/csv/lib.fr.html#1921">source</a></section>
+<div class="docblock"><p>Returns <code>true</code> if the first record is read as a header row (see
+<a href="../csv/struct.ReaderBuilder.html#structfield.has_headers"><code>ReaderBuilder::has_headers</code></a>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.read_record" class="method"><a href="#method.read_record" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.read_record">read_record</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, rec: &amp;mut <a class="struct" href="../csv/struct.StringRecord.html" title="struct csv::csv::StringRecord">StringRecord</a>) -&gt; <a class="type" href="../csv/type.Result.html" title="type csv::csv::Result">Result</a>&lt;<span class="primitive">bool</span>&gt;</h4><a class="src" href="../src/csv/lib.fr.html#1950">source</a></section>
+<div class="docblock"><p>Reads the next record into <code>rec</code>, returning <code>false</code> at the end of the
+input.</p>
+<p>The header row, if any, is skipped. The record's fields are replaced
+in place: reading every record into one record allocates nothing once
+its buffer has grown to fit the longest.</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p>Returns an error on an I/O error, a field that is not UTF-8, or a record
+of another length than the first (unless flexible).</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> csv::{<span class="type">Reader</span>, <span class="type">StringRecord</span>};
+
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">Reader</span>::<span class="fn">from_reader</span>(<span class="string">&quot;n</span><span class="escape">\n</span><span class="string">1</span><span class="escape">\n</span><span class="string">2</span><span class="escape">\n</span><span class="string">&quot;</span>.<span class="fn">as_bytes</span>());
+<span class="kw">let</span> <span class="kw">mut</span> record = <span class="type">StringRecord</span>::<span class="fn">new</span>();
+<span class="kw">let</span> <span class="kw">mut</span> sum = <span class="number">0</span>;
+<span class="kw-2">while</span> rdr.<span class="fn">read_record</span>(&amp;<span class="kw">mut</span> record).<span class="fn">unwrap</span>() {
+    sum += record.<span class="fn">get</span>(<span class="number">0</span>).<span class="fn">unwrap</span>().parse::&lt;<span class="type">i32</span>&gt;().<span class="fn">unwrap</span>();
+}
+<span class="macro">assert_eq!</span>(sum, <span class="number">3</span>);</code></pre>
+</div>
+</div>
+<div class="method-block">
+<section id="method.read_byte_record" class="method"><a href="#method.read_byte_record" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.read_byte_record">read_byte_record</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, rec: &amp;mut <a class="struct" href="../csv/struct.ByteRecord.html" title="struct csv::csv::ByteRecord">ByteRecord</a>) -&gt; <a class="type" href="../csv/type.Result.html" title="type csv::csv::Result">Result</a>&lt;<span class="primitive">bool</span>&gt;</h4><a class="src" href="../src/csv/lib.fr.html#1976">source</a></section>
+<div class="docblock"><p>Reads the next record into <code>rec</code> as bytes, returning <code>false</code> at the end
+of the input.</p>
+<p>The header row, if any, is skipped.</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p>Returns an error on an I/O error or a record of another length than the
+first (unless flexible).</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> csv::{<span class="type">ByteRecord</span>, <span class="type">Reader</span>};
+
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">Reader</span>::<span class="fn">from_reader</span>(<span class="string">&quot;h</span><span class="escape">\n</span><span class="string">abc</span><span class="escape">\n</span><span class="string">&quot;</span>.<span class="fn">as_bytes</span>());
+<span class="kw">let</span> <span class="kw">mut</span> record = <span class="type">ByteRecord</span>::<span class="fn">new</span>();
+<span class="macro">assert!</span>(rdr.<span class="fn">read_byte_record</span>(&amp;<span class="kw">mut</span> record).<span class="fn">unwrap</span>());
+<span class="macro">assert_eq!</span>(record.<span class="fn">get</span>(<span class="number">0</span>), <span class="type">Some</span>(&amp;<span class="string">b&quot;abc&quot;</span>[..]));
+<span class="macro">assert!</span>(!rdr.<span class="fn">read_byte_record</span>(&amp;<span class="kw">mut</span> record).<span class="fn">unwrap</span>());</code></pre>
+</div>
+</div>
+<div class="method-block">
+<section id="method.records" class="method"><a href="#method.records" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.records">records</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="struct" href="../csv/struct.StringRecordsIter.html" title="struct csv::csv::StringRecordsIter">StringRecordsIter</a>&lt;'_, R&gt;</h4><a class="src" href="../src/csv/lib.fr.html#2006">source</a></section>
+<div class="docblock"><p>Returns an iterator over the records after the header row, as
+<a href="../csv/struct.StringRecord.html"><code>StringRecord</code></a>s.</p>
+<p>Each item is a <code>Result</code>: see <a href="../csv/struct.Reader.html#method.read_record"><code>read_record</code></a> for
+the errors.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> csv::<span class="type">Reader</span>;
+
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">Reader</span>::<span class="fn">from_reader</span>(<span class="string">&quot;a,b</span><span class="escape">\n</span><span class="string">1,2</span><span class="escape">\n</span><span class="string">3,4</span><span class="escape">\n</span><span class="string">&quot;</span>.<span class="fn">as_bytes</span>());
+<span class="kw">let</span> firsts: <span class="type">Vec</span>&lt;<span class="type">String</span>&gt; = rdr
+    .<span class="fn">records</span>()
+    .<span class="fn">map</span>(|r| r.<span class="fn">unwrap</span>().<span class="fn">get</span>(<span class="number">0</span>).<span class="fn">unwrap</span>().<span class="fn">to_string</span>())
+    .<span class="fn">collect</span>();
+<span class="macro">assert_eq!</span>(firsts, <span class="macro">vec!</span>[<span class="type">String</span>::<span class="fn">from</span>(<span class="string">&quot;1&quot;</span>), <span class="type">String</span>::<span class="fn">from</span>(<span class="string">&quot;3&quot;</span>)]);</code></pre>
+</div>
+</div>
+<div class="method-block">
+<section id="method.into_records" class="method"><a href="#method.into_records" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.into_records">into_records</a>(<span class="kw">self</span>) -&gt; <a class="struct" href="../csv/struct.StringRecordsIntoIter.html" title="struct csv::csv::StringRecordsIntoIter">StringRecordsIntoIter</a>&lt;R&gt;</h4><a class="src" href="../src/csv/lib.fr.html#2021">source</a></section>
+<div class="docblock"><p>Returns an iterator over the records after the header row, consuming the
+reader.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> csv::<span class="type">Reader</span>;
+
+<span class="kw">let</span> records = <span class="type">Reader</span>::<span class="fn">from_reader</span>(<span class="string">&quot;a</span><span class="escape">\n</span><span class="string">1</span><span class="escape">\n</span><span class="string">2</span><span class="escape">\n</span><span class="string">&quot;</span>.<span class="fn">as_bytes</span>()).<span class="fn">into_records</span>();
+<span class="macro">assert_eq!</span>(records.<span class="fn">count</span>(), <span class="number">2</span>);</code></pre>
+</div>
+</div>
+<div class="method-block">
+<section id="method.byte_records" class="method"><a href="#method.byte_records" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.byte_records">byte_records</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="struct" href="../csv/struct.ByteRecordsIter.html" title="struct csv::csv::ByteRecordsIter">ByteRecordsIter</a>&lt;'_, R&gt;</h4><a class="src" href="../src/csv/lib.fr.html#2037">source</a></section>
+<div class="docblock"><p>Returns an iterator over the records after the header row, as
+<a href="../csv/struct.ByteRecord.html"><code>ByteRecord</code></a>s.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> csv::<span class="type">Reader</span>;
+
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">Reader</span>::<span class="fn">from_reader</span>(<span class="string">&quot;a</span><span class="escape">\n</span><span class="string">x</span><span class="escape">\n</span><span class="string">&quot;</span>.<span class="fn">as_bytes</span>());
+<span class="kw">let</span> record = rdr.<span class="fn">byte_records</span>().<span class="fn">next</span>().<span class="fn">unwrap</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(record.<span class="fn">get</span>(<span class="number">0</span>), <span class="type">Some</span>(&amp;<span class="string">b&quot;x&quot;</span>[..]));</code></pre>
+</div>
+</div>
+<div class="method-block">
+<section id="method.into_byte_records" class="method"><a href="#method.into_byte_records" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.into_byte_records">into_byte_records</a>(<span class="kw">self</span>) -&gt; <a class="struct" href="../csv/struct.ByteRecordsIntoIter.html" title="struct csv::csv::ByteRecordsIntoIter">ByteRecordsIntoIter</a>&lt;R&gt;</h4><a class="src" href="../src/csv/lib.fr.html#2043">source</a></section>
+<div class="docblock"><p>Returns an iterator over the records after the header row as
+<a href="../csv/struct.ByteRecord.html"><code>ByteRecord</code></a>s, consuming the reader.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.deserialize" class="method"><a href="#method.deserialize" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.deserialize">deserialize</a>&lt;D: DeserializeOwned&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="struct" href="../csv/struct.DeserializeRecordsIter.html" title="struct csv::csv::DeserializeRecordsIter">DeserializeRecordsIter</a>&lt;'_, R, D&gt;</h4><a class="src" href="../src/csv/lib.fr.html#2093">source</a></section>
+<div class="docblock"><p>Returns an iterator over the records after the header row, each
+deserialized into a <code>D</code>.</p>
+<p>A struct's fields are matched with the header row by name (by position
+without a header row); tuples, arrays and <code>Vec</code>s take the fields in
+order; a type that is not a sequence takes the first field. An empty
+field is <code>None</code> for an <code>Option</code>. Numbers and booleans are parsed from
+the field's text.</p>
+<p>For zero-copy deserialization into types borrowing <code>&amp;'de str</code> or
+<code>&amp;'de [u8]</code>, read records with <a href="../csv/struct.Reader.html#method.read_record"><code>read_record</code></a> or
+<a href="../csv/struct.Reader.html#method.read_byte_record"><code>read_byte_record</code></a> and call
+<a href="../csv/struct.StringRecord.html#method.deserialize"><code>StringRecord::deserialize</code></a> or <a href="../csv/struct.ByteRecord.html#method.deserialize"><code>ByteRecord::deserialize</code></a>.</p>
+<h2 id="errors"><a class="anchor" href="#errors">§</a>Errors</h2>
+<p>Each item is an error when the record cannot be read (see
+<a href="../csv/struct.Reader.html#method.read_record"><code>read_record</code></a>) or does not fit <code>D</code>
+(<a href="../csv/enum.ErrorKind.html#variant.Deserialize"><code>ErrorKind::Deserialize</code></a>).</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> csv::<span class="type">Reader</span>;
+<span class="kw">use</span> serde::<span class="type">Deserialize</span>;
+
+<span class="attr">#[derive(Debug, Deserialize, PartialEq)]</span>
+<span class="kw">struct</span> <span class="type">Record</span> {
+    city: <span class="type">String</span>,
+    pop: <span class="type">u64</span>,
+    note: <span class="type">Option</span>&lt;<span class="type">String</span>&gt;,
+}
+
+<span class="kw">let</span> data = <span class="string">&quot;pop,city,note</span><span class="escape">\n</span><span class="string">700000,Oslo,</span><span class="escape">\n</span><span class="string">&quot;</span>;
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">Reader</span>::<span class="fn">from_reader</span>(data.<span class="fn">as_bytes</span>());
+<span class="kw">let</span> r = rdr.deserialize::&lt;<span class="type">Record</span>&gt;().<span class="fn">next</span>().<span class="fn">unwrap</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(r, <span class="type">Record</span> {
+        city: <span class="string">&quot;Oslo&quot;</span>.<span class="fn">to_string</span>(),
+        pop: <span class="number">700000</span>,
+        note: <span class="type">None</span>,
+    });
+
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">Reader</span>::<span class="fn">from_reader</span>(data.<span class="fn">as_bytes</span>());
+<span class="kw">let</span> t = rdr.deserialize::&lt;(<span class="type">u64</span>, <span class="type">String</span>)&gt;().<span class="fn">next</span>().<span class="fn">unwrap</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(t, (<span class="number">700000</span>, <span class="string">&quot;Oslo&quot;</span>.<span class="fn">to_string</span>()));</code></pre>
+</div>
+</div>
+<div class="method-block">
+<section id="method.into_deserialize" class="method"><a href="#method.into_deserialize" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.into_deserialize">into_deserialize</a>&lt;D: DeserializeOwned&gt;(<span class="kw">self</span>) -&gt; <a class="struct" href="../csv/struct.DeserializeRecordsIntoIter.html" title="struct csv::csv::DeserializeRecordsIntoIter">DeserializeRecordsIntoIter</a>&lt;R, D&gt;</h4><a class="src" href="../src/csv/lib.fr.html#2103">source</a></section>
+<div class="docblock"><p>Returns an iterator over the records after the header row deserialized
+into values of type <code>D</code>, consuming the reader.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.position" class="method"><a href="#method.position" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.position">position</a>(&amp;<span class="kw">self</span>) -&gt; <a class="struct" href="../csv/struct.Position.html" title="struct csv::csv::Position">Position</a></h4><a class="src" href="../src/csv/lib.fr.html#2126">source</a></section>
+<div class="docblock"><p>Returns the position the reader has reached: that of the byte after the
+last record read.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> csv::{<span class="type">Reader</span>, <span class="type">StringRecord</span>};
+
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">Reader</span>::<span class="fn">from_reader</span>(<span class="string">&quot;a,b</span><span class="escape">\n</span><span class="string">1,2</span><span class="escape">\n</span><span class="string">&quot;</span>.<span class="fn">as_bytes</span>());
+<span class="macro">assert_eq!</span>(rdr.<span class="fn">position</span>().<span class="fn">byte</span>(), <span class="number">0</span>);
+<span class="kw">let</span> <span class="kw">mut</span> record = <span class="type">StringRecord</span>::<span class="fn">new</span>();
+rdr.<span class="fn">read_record</span>(&amp;<span class="kw">mut</span> record).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(rdr.<span class="fn">position</span>().<span class="fn">byte</span>(), <span class="number">8</span>);
+<span class="macro">assert_eq!</span>(rdr.<span class="fn">position</span>().<span class="fn">line</span>(), <span class="number">3</span>);</code></pre>
+</div>
+</div>
+<div class="method-block">
+<section id="method.is_done" class="method"><a href="#method.is_done" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.is_done">is_done</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../src/csv/lib.fr.html#2148">source</a></section>
+<div class="docblock"><p>Returns <code>true</code> once the reader has reached the end of the input.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> csv::{<span class="type">Reader</span>, <span class="type">StringRecord</span>};
+
+<span class="kw">let</span> <span class="kw">mut</span> rdr = <span class="type">Reader</span>::<span class="fn">from_reader</span>(<span class="string">&quot;a</span><span class="escape">\n</span><span class="string">1</span><span class="escape">\n</span><span class="string">&quot;</span>.<span class="fn">as_bytes</span>());
+<span class="kw">let</span> <span class="kw">mut</span> record = <span class="type">StringRecord</span>::<span class="fn">new</span>();
+<span class="macro">assert!</span>(rdr.<span class="fn">read_record</span>(&amp;<span class="kw">mut</span> record).<span class="fn">unwrap</span>());
+<span class="macro">assert!</span>(!rdr.<span class="fn">is_done</span>());
+<span class="macro">assert!</span>(!rdr.<span class="fn">read_record</span>(&amp;<span class="kw">mut</span> record).<span class="fn">unwrap</span>());
+<span class="macro">assert!</span>(rdr.<span class="fn">is_done</span>());</code></pre>
+</div>
+</div>
+<div class="method-block">
+<section id="method.get_ref" class="method"><a href="#method.get_ref" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_ref">get_ref</a>(&amp;<span class="kw">self</span>) -&gt; &amp;R</h4><a class="src" href="../src/csv/lib.fr.html#2153">source</a></section>
+<div class="docblock"><p>Returns a reference to the underlying reader.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.get_mut" class="method"><a href="#method.get_mut" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_mut">get_mut</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; &amp;mut R</h4><a class="src" href="../src/csv/lib.fr.html#2160">source</a></section>
+<div class="docblock"><p>Returns a mutable reference to the underlying reader.</p>
+<p>Reading from it directly skips data the CSV reader has not buffered.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.into_inner" class="method"><a href="#method.into_inner" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.into_inner">into_inner</a>(<span class="kw">self</span>) -&gt; R</h4><a class="src" href="../src/csv/lib.fr.html#2166">source</a></section>
+<div class="docblock"><p>Returns the underlying reader, consuming the CSV reader (data it has
+buffered is lost).</p>
+</div>
+</div>
+</div></details>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="csv" data-fero-registry-vers="0.1.6" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

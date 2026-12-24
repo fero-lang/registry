@@ -10,7 +10,7 @@ Add `toml` to your `fero.toml`:
 
 ```toml
 [dependencies]
-toml = "0.1.0"
+toml = "0.2"
 ```
 
 ## Documentation

@@ -19,10 +19,10 @@ grid and assertions.
   `Cell` / `Buffer` powered by `unicode` (`str_width`, `graphemes`), automatic
   broken-half cleanup on partial CJK/Emoji overwrites, and minimal frame
   `Buffer::diff` with wide-character invalidation.
-- **Backends & Double-Buffered Terminal (`tui::backend`, `tui::terminal`)**:
+- **Backends & Double-Buffered Terminal (`tui::backend`, `tui::Terminal`, `tui::Frame`)**:
   `Backend` trait, minimal-ANSI `TermBackend` (skips redundant cursor moves and
-  SGR transitions, wraps frames in `term::SYNC_UPDATE_BEGIN` /
-  `term::SYNC_UPDATE_END`), deterministic `TestBackend` with
+  SGR transitions, wraps frames in `term::control::SYNC_UPDATE_BEGIN` /
+  `term::control::SYNC_UPDATE_END`), deterministic `TestBackend` with
   `assert_buffer_lines`, and double-buffered `Terminal` + `Frame`.
 - **Core Widgets (`tui::widgets`)**: `Widget`, `StatefulWidget`, `Block`
   (`Plain`, `Rounded`, `Double`, `Thick`), `Paragraph` (UAX #14 word & CJK
@@ -35,7 +35,7 @@ Add `tui` to your `fero.toml`:
 
 ```toml
 [dependencies]
-tui = "0.1"
+tui = "0.2"
 ```
 
 Render widgets with `Terminal` and `TestBackend` or `TermBackend`:
