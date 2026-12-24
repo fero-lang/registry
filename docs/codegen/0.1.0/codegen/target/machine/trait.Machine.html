@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine in codegen::target::machine - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../../..";</script>
+<script defer src="../../../search-index.js"></script>
+<script defer src="../../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../../codegen/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">codegen</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../../codegen/index.html">codegen</a></h2>
+<h3><a href="#required-methods">Required Methods</a></h3>
+<ul class="block"><li><a href="#tymethod.info" title="info">info</a></li><li><a href="#tymethod.begin" title="begin">begin</a></li><li><a href="#tymethod.finish" title="finish">finish</a></li><li><a href="#tymethod.offset" title="offset">offset</a></li><li><a href="#tymethod.new_label" title="new_label">new_label</a></li><li><a href="#tymethod.bind" title="bind">bind</a></li><li><a href="#tymethod.prologue" title="prologue">prologue</a></li><li><a href="#tymethod.ret" title="ret">ret</a></li><li><a href="#tymethod.entry_prologue" title="entry_prologue">entry_prologue</a></li><li><a href="#tymethod.entry_return0" title="entry_return0">entry_return0</a></li><li><a href="#tymethod.entry_args" title="entry_args">entry_args</a></li><li><a href="#tymethod.mov_imm" title="mov_imm">mov_imm</a></li><li><a href="#tymethod.mov" title="mov">mov</a></li><li><a href="#tymethod.load" title="load">load</a></li><li><a href="#tymethod.store" title="store">store</a></li><li><a href="#tymethod.store_zero" title="store_zero">store_zero</a></li><li><a href="#tymethod.addr_of" title="addr_of">addr_of</a></li><li><a href="#tymethod.add_imm" title="add_imm">add_imm</a></li><li><a href="#tymethod.adr_sym" title="adr_sym">adr_sym</a></li><li><a href="#tymethod.mark" title="mark">mark</a></li><li><a href="#tymethod.load_sym" title="load_sym">load_sym</a></li><li><a href="#tymethod.sign_ext" title="sign_ext">sign_ext</a></li><li><a href="#tymethod.zero_ext" title="zero_ext">zero_ext</a></li><li><a href="#tymethod.arith" title="arith">arith</a></li><li><a href="#tymethod.arith_ovf" title="arith_ovf">arith_ovf</a></li><li><a href="#tymethod.mul_add" title="mul_add">mul_add</a></li><li><a href="#tymethod.fload" title="fload">fload</a></li><li><a href="#tymethod.fstore" title="fstore">fstore</a></li><li><a href="#tymethod.fmov" title="fmov">fmov</a></li><li><a href="#tymethod.shift_imm" title="shift_imm">shift_imm</a></li><li><a href="#tymethod.rotl_imm" title="rotl_imm">rotl_imm</a></li><li><a href="#tymethod.ctz64" title="ctz64">ctz64</a></li><li><a href="#tymethod.clz64" title="clz64">clz64</a></li><li><a href="#tymethod.bswap64" title="bswap64">bswap64</a></li><li><a href="#tymethod.add_scaled" title="add_scaled">add_scaled</a></li><li><a href="#tymethod.neg" title="neg">neg</a></li><li><a href="#tymethod.not" title="not">not</a></li><li><a href="#tymethod.cmp" title="cmp">cmp</a></li><li><a href="#tymethod.cmp_imm" title="cmp_imm">cmp_imm</a></li><li><a href="#tymethod.set_cond" title="set_cond">set_cond</a></li><li><a href="#tymethod.carry_in" title="carry_in">carry_in</a></li><li><a href="#tymethod.add_carry" title="add_carry">add_carry</a></li><li><a href="#tymethod.carry_out" title="carry_out">carry_out</a></li><li><a href="#tymethod.branch_if" title="branch_if">branch_if</a></li><li><a href="#tymethod.select_reg" title="select_reg">select_reg</a></li><li><a href="#tymethod.jump" title="jump">jump</a></li><li><a href="#tymethod.branch_zero" title="branch_zero">branch_zero</a></li><li><a href="#tymethod.branch_non_zero" title="branch_non_zero">branch_non_zero</a></li><li><a href="#tymethod.fmov_to" title="fmov_to">fmov_to</a></li><li><a href="#tymethod.fmov_from" title="fmov_from">fmov_from</a></li><li><a href="#tymethod.farith" title="farith">farith</a></li><li><a href="#tymethod.fneg" title="fneg">fneg</a></li><li><a href="#tymethod.fsqrt" title="fsqrt">fsqrt</a></li><li><a href="#tymethod.fcompare" title="fcompare">fcompare</a></li><li><a href="#tymethod.int_to_float" title="int_to_float">int_to_float</a></li><li><a href="#tymethod.float_to_int" title="float_to_int">float_to_int</a></li><li><a href="#tymethod.float_conv" title="float_conv">float_conv</a></li><li><a href="#tymethod.call" title="call">call</a></li><li><a href="#tymethod.jump_sym" title="jump_sym">jump_sym</a></li><li><a href="#tymethod.call_reg" title="call_reg">call_reg</a></li><li><a href="#tymethod.call_c" title="call_c">call_c</a></li><li><a href="#tymethod.c_callback" title="c_callback">c_callback</a></li><li><a href="#tymethod.trap" title="trap">trap</a></li><li><a href="#tymethod.copy_words" title="copy_words">copy_words</a></li><li><a href="#tymethod.set_tag" title="set_tag">set_tag</a></li><li><a href="#tymethod.atomic_cas" title="atomic_cas">atomic_cas</a></li><li><a href="#tymethod.atomic_add" title="atomic_add">atomic_add</a></li><li><a href="#tymethod.atomic_load" title="atomic_load">atomic_load</a></li><li><a href="#tymethod.atomic_store" title="atomic_store">atomic_store</a></li><li><a href="#tymethod.fence" title="fence">fence</a></li></ul>
+<h3><a href="#provided-methods">Provided Methods</a></h3>
+<ul class="block"><li><a href="#method.entry_point" title="entry_point">entry_point</a></li><li><a href="#method.branches_fit" title="branches_fit">branches_fit</a></li><li><a href="#method.long_branches" title="long_branches">long_branches</a></li><li><a href="#method.prologue_saved" title="prologue_saved">prologue_saved</a></li><li><a href="#method.epilogue_saved" title="epilogue_saved">epilogue_saved</a></li><li><a href="#method.bare_ret" title="bare_ret">bare_ret</a></li><li><a href="#method.arith_ovf_imm" title="arith_ovf_imm">arith_ovf_imm</a></li><li><a href="#method.arith_ovf32" title="arith_ovf32">arith_ovf32</a></li><li><a href="#method.can_logic_imm" title="can_logic_imm">can_logic_imm</a></li><li><a href="#method.logic_imm" title="logic_imm">logic_imm</a></li><li><a href="#method.arith_shifted" title="arith_shifted">arith_shifted</a></li><li><a href="#method.fbranch" title="fbranch">fbranch</a></li><li><a href="#method.ret_trampoline" title="ret_trampoline">ret_trampoline</a></li><li><a href="#method.set_lse_flag" title="set_lse_flag">set_lse_flag</a></li><li><a href="#method.has_avx2" title="has_avx2">has_avx2</a></li><li><a href="#method.vload" title="vload">vload</a></li><li><a href="#method.vstore" title="vstore">vstore</a></li><li><a href="#method.vmov" title="vmov">vmov</a></li><li><a href="#method.vsplat" title="vsplat">vsplat</a></li><li><a href="#method.varith" title="varith">varith</a></li><li><a href="#method.vsqrt" title="vsqrt">vsqrt</a></li><li><a href="#method.vpack2" title="vpack2">vpack2</a></li><li><a href="#method.vextract" title="vextract">vextract</a></li><li><a href="#method.vfma" title="vfma">vfma</a></li><li><a href="#method.vreduce_add" title="vreduce_add">vreduce_add</a></li><li><a href="#method.vzeroupper" title="vzeroupper">vzeroupper</a></li><li><a href="#method.memory_copy" title="memory_copy">memory_copy</a></li><li><a href="#method.memory_fill" title="memory_fill">memory_fill</a></li></ul>
+<h3><a href="#implementors">Implementors</a></h3>
+<h3><a href="../../../codegen/target/machine/index.html">In codegen::target::machine</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Trait </span><a href="../../../codegen/index.html">codegen</a>::<a href="../../../codegen/target/index.html">target</a>::<a href="../../../codegen/target/machine/index.html">machine</a>::<span class="trait">Machine</span> <span class="cfg-badge">ssa</span></h1><a class="src" href="../../../src/codegen/target/machine.fr.html#323">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">trait</span> <span class="trait">Machine</span> {
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.info">info</a>(&amp;<span class="kw">self</span>) -&gt; <a class="struct" href="../../../codegen/target/machine/struct.TargetInfo.html" title="struct codegen::codegen::target::machine::TargetInfo">TargetInfo</a>;
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.begin">begin</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.finish">finish</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="struct" href="../../../codegen/target/machine/struct.Code.html" title="struct codegen::codegen::target::machine::Code">Code</a>;
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.offset">offset</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">usize</span>;
+    <span class="kw">fn</span> <a class="fn" href="#method.entry_point">entry_point</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="primitive">usize</span> { ... }
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.new_label">new_label</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="type" href="../../../codegen/target/machine/type.Label.html" title="type codegen::codegen::target::machine::Label">Label</a>;
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.bind">bind</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, l: <a class="type" href="../../../codegen/target/machine/type.Label.html" title="type codegen::codegen::target::machine::Label">Label</a>);
+    <span class="kw">fn</span> <a class="fn" href="#method.branches_fit">branches_fit</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">bool</span> { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.long_branches">long_branches</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, on: <span class="primitive">bool</span>) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.prologue">prologue</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, frame: <span class="primitive">i64</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.ret">ret</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>);
+    <span class="kw">fn</span> <a class="fn" href="#method.prologue_saved">prologue_saved</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, frame: <span class="primitive">i64</span>, saved: &amp;[(<a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, <span class="primitive">i64</span>)]) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.epilogue_saved">epilogue_saved</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, saved: &amp;[(<a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, <span class="primitive">i64</span>)]) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.bare_ret">bare_ret</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.entry_prologue">entry_prologue</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, frame: <span class="primitive">i64</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.entry_return0">entry_return0</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.entry_args">entry_args</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.mov_imm">mov_imm</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, r: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, v: <span class="primitive">i64</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.mov">mov</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.load">load</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, size: <span class="primitive">i64</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, base: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, off: <span class="primitive">i64</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.store">store</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, size: <span class="primitive">i64</span>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, base: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, off: <span class="primitive">i64</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.store_zero">store_zero</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, size: <span class="primitive">i64</span>, base: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, off: <span class="primitive">i64</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.addr_of">addr_of</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, base: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, off: <span class="primitive">i64</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.add_imm">add_imm</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, r: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, v: <span class="primitive">i64</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.adr_sym">adr_sym</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, sym: &amp;<a class="struct" href="../../../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.mark">mark</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, kind: <a class="type" href="../../../codegen/obj/type.RelocKind.html" title="type codegen::codegen::obj::RelocKind">RelocKind</a>, sym: &amp;<a class="struct" href="../../../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.load_sym">load_sym</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, sym: &amp;<a class="struct" href="../../../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.sign_ext">sign_ext</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, size: <span class="primitive">i64</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.zero_ext">zero_ext</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, size: <span class="primitive">i64</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.arith">arith</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, op: <a class="type" href="../../../codegen/target/machine/type.Op.html" title="type codegen::codegen::target::machine::Op">Op</a>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.arith_ovf">arith_ovf</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, op: <a class="type" href="../../../codegen/target/machine/type.Op.html" title="type codegen::codegen::target::machine::Op">Op</a>, signed: <span class="primitive">bool</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, ovf: <a class="type" href="../../../codegen/target/machine/type.Label.html" title="type codegen::codegen::target::machine::Label">Label</a>);
+    <span class="kw">fn</span> <a class="fn" href="#method.arith_ovf_imm">arith_ovf_imm</a>(
+        &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+        op: <a class="type" href="../../../codegen/target/machine/type.Op.html" title="type codegen::codegen::target::machine::Op">Op</a>,
+        signed: <span class="primitive">bool</span>,
+        size: <span class="primitive">i64</span>,
+        dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>,
+        a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>,
+        c: <span class="primitive">i64</span>,
+        ovf: <a class="type" href="../../../codegen/target/machine/type.Label.html" title="type codegen::codegen::target::machine::Label">Label</a>,
+    ) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.arith_ovf32">arith_ovf32</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, op: <a class="type" href="../../../codegen/target/machine/type.Op.html" title="type codegen::codegen::target::machine::Op">Op</a>, signed: <span class="primitive">bool</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, ovf: <a class="type" href="../../../codegen/target/machine/type.Label.html" title="type codegen::codegen::target::machine::Label">Label</a>) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.can_logic_imm">can_logic_imm</a>(&amp;<span class="kw">self</span>, c: <span class="primitive">i64</span>) -&gt; <span class="primitive">bool</span> { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.logic_imm">logic_imm</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, op: <a class="type" href="../../../codegen/target/machine/type.Op.html" title="type codegen::codegen::target::machine::Op">Op</a>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, c: <span class="primitive">i64</span>) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.arith_shifted">arith_shifted</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, op: <span class="primitive">i64</span>, shift: <span class="primitive">i64</span>, n: <span class="primitive">i64</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.mul_add">mul_add</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, c: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.fload">fload</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, size: <span class="primitive">i64</span>, f: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, base: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, off: <span class="primitive">i64</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.fstore">fstore</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, size: <span class="primitive">i64</span>, f: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, base: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, off: <span class="primitive">i64</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.fmov">fmov</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.shift_imm">shift_imm</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, op: <a class="type" href="../../../codegen/target/machine/type.Op.html" title="type codegen::codegen::target::machine::Op">Op</a>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, n: <span class="primitive">i64</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.rotl_imm">rotl_imm</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, n: <span class="primitive">i64</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.ctz64">ctz64</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.clz64">clz64</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.bswap64">bswap64</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.add_scaled">add_scaled</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, base: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, index: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, shift: <span class="primitive">i64</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.neg">neg</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.not">not</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.cmp">cmp</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.cmp_imm">cmp_imm</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, v: <span class="primitive">i64</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.set_cond">set_cond</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, c: <a class="type" href="../../../codegen/target/machine/type.Cond.html" title="type codegen::codegen::target::machine::Cond">Cond</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.carry_in">carry_in</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, c: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, sub: <span class="primitive">bool</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.add_carry">add_carry</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, carried: <span class="primitive">bool</span>, sub: <span class="primitive">bool</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.carry_out">carry_out</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, sub: <span class="primitive">bool</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.branch_if">branch_if</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, c: <a class="type" href="../../../codegen/target/machine/type.Cond.html" title="type codegen::codegen::target::machine::Cond">Cond</a>, l: <a class="type" href="../../../codegen/target/machine/type.Label.html" title="type codegen::codegen::target::machine::Label">Label</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.select_reg">select_reg</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, c: <a class="type" href="../../../codegen/target/machine/type.Cond.html" title="type codegen::codegen::target::machine::Cond">Cond</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.jump">jump</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, l: <a class="type" href="../../../codegen/target/machine/type.Label.html" title="type codegen::codegen::target::machine::Label">Label</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.branch_zero">branch_zero</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, r: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, l: <a class="type" href="../../../codegen/target/machine/type.Label.html" title="type codegen::codegen::target::machine::Label">Label</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.branch_non_zero">branch_non_zero</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, r: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, l: <a class="type" href="../../../codegen/target/machine/type.Label.html" title="type codegen::codegen::target::machine::Label">Label</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.fmov_to">fmov_to</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, f: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, r: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, f64: <span class="primitive">bool</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.fmov_from">fmov_from</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, r: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, f: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, f64: <span class="primitive">bool</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.farith">farith</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, op: <a class="type" href="../../../codegen/target/machine/type.Op.html" title="type codegen::codegen::target::machine::Op">Op</a>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, f64: <span class="primitive">bool</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.fneg">fneg</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, f64: <span class="primitive">bool</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.fsqrt">fsqrt</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, f64: <span class="primitive">bool</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.fcompare">fcompare</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, c: <a class="type" href="../../../codegen/target/machine/type.Cond.html" title="type codegen::codegen::target::machine::Cond">Cond</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, f64: <span class="primitive">bool</span>);
+    <span class="kw">fn</span> <a class="fn" href="#method.fbranch">fbranch</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, c: <a class="type" href="../../../codegen/target/machine/type.Cond.html" title="type codegen::codegen::target::machine::Cond">Cond</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, f64: <span class="primitive">bool</span>, invert: <span class="primitive">bool</span>, target: <a class="type" href="../../../codegen/target/machine/type.Label.html" title="type codegen::codegen::target::machine::Label">Label</a>) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.int_to_float">int_to_float</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, f: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, r: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, signed: <span class="primitive">bool</span>, f64: <span class="primitive">bool</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.float_to_int">float_to_int</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, r: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, f: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, signed: <span class="primitive">bool</span>, f64: <span class="primitive">bool</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.float_conv">float_conv</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, to_f64: <span class="primitive">bool</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.call">call</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, sym: &amp;<a class="struct" href="../../../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.jump_sym">jump_sym</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, sym: &amp;<a class="struct" href="../../../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>);
+    <span class="kw">fn</span> <a class="fn" href="#method.ret_trampoline">ret_trampoline</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, target: <a class="type" href="../../../codegen/target/machine/type.Label.html" title="type codegen::codegen::target::machine::Label">Label</a>, rw: <span class="primitive">i64</span>, ws: <span class="primitive">i64</span>, ws1: <span class="primitive">i64</span>) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.call_reg">call_reg</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, r: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.call_c">call_c</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, sym: &amp;<span class="primitive">str</span>, fn_reg: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, args: &amp;<a class="struct" href="../../../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<a class="struct" href="../../../codegen/target/machine/struct.CArg.html" title="struct codegen::codegen::target::machine::CArg">CArg</a>&gt;, cret: &amp;<a class="struct" href="../../../codegen/target/machine/struct.CRet.html" title="struct codegen::codegen::target::machine::CRet">CRet</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.c_callback">c_callback</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, cb: &amp;<a class="struct" href="../../../codegen/target/machine/struct.CCallback.html" title="struct codegen::codegen::target::machine::CCallback">CCallback</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.trap">trap</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.copy_words">copy_words</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, n: <span class="primitive">i64</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.set_tag">set_tag</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, tag: <span class="primitive">i64</span>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.atomic_cas">atomic_cas</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, size: <span class="primitive">i64</span>, old: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, new: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, addr: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>);
+    <span class="kw">fn</span> <a class="fn" href="#method.set_lse_flag">set_lse_flag</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, sym: &amp;<a class="struct" href="../../../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.has_avx2">has_avx2</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.vload">vload</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, vbytes: <span class="primitive">i64</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, base: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, off: <span class="primitive">i64</span>) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.vstore">vstore</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, vbytes: <span class="primitive">i64</span>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, base: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, off: <span class="primitive">i64</span>) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.vmov">vmov</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, vbytes: <span class="primitive">i64</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.vsplat">vsplat</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, vbytes: <span class="primitive">i64</span>, elem: <span class="primitive">u8</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.varith">varith</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, vbytes: <span class="primitive">i64</span>, elem: <span class="primitive">u8</span>, op: <a class="type" href="../../../codegen/target/machine/type.Op.html" title="type codegen::codegen::target::machine::Op">Op</a>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.vsqrt">vsqrt</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, vbytes: <span class="primitive">i64</span>, elem: <span class="primitive">u8</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.vpack2">vpack2</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, elem: <span class="primitive">u8</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, lo: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, hi: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.vextract">vextract</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, elem: <span class="primitive">u8</span>, lane: <span class="primitive">i64</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.vfma">vfma</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, vbytes: <span class="primitive">i64</span>, elem: <span class="primitive">u8</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, acc: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.vreduce_add">vreduce_add</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, vbytes: <span class="primitive">i64</span>, elem: <span class="primitive">u8</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.vzeroupper">vzeroupper</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.atomic_add">atomic_add</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, size: <span class="primitive">i64</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, delta: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, addr: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.atomic_load">atomic_load</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, size: <span class="primitive">i64</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, addr: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.atomic_store">atomic_store</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, size: <span class="primitive">i64</span>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, addr: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>);
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.fence">fence</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>);
+    <span class="kw">fn</span> <a class="fn" href="#method.memory_copy">memory_copy</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, n: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>) { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.memory_fill">memory_fill</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, val: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, n: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>) { ... }
+}</code></pre>
+<div class="docblock"><p>Emits the code of one function at a time. Operations may clobber I2
+(large offsets) and T1 (multiplication, division); calls clobber every
+register but the saved ones (S0 on).</p>
+</div>
+<h2 id="required-methods" class="section">Required Methods</h2>
+<div class="methods surface-card">
+<div class="method-block">
+<section id="tymethod.info" class="method"><a href="#tymethod.info" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.info">info</a>(&amp;<span class="kw">self</span>) -&gt; <a class="struct" href="../../../codegen/target/machine/struct.TargetInfo.html" title="struct codegen::codegen::target::machine::TargetInfo">TargetInfo</a></h4><a class="src" href="../../../src/codegen/target/machine.fr.html#325">source</a></section>
+<div class="docblock"><p>The target's facts.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.begin" class="method"><a href="#tymethod.begin" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.begin">begin</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#327">source</a></section>
+<div class="docblock"><p>Starts a new function.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.finish" class="method"><a href="#tymethod.finish" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.finish">finish</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="struct" href="../../../codegen/target/machine/struct.Code.html" title="struct codegen::codegen::target::machine::Code">Code</a></h4><a class="src" href="../../../src/codegen/target/machine.fr.html#329">source</a></section>
+<div class="docblock"><p>Ends the function.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.offset" class="method"><a href="#tymethod.offset" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.offset">offset</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">usize</span></h4><a class="src" href="../../../src/codegen/target/machine.fr.html#331">source</a></section>
+<div class="docblock"><p>The size of the code emitted so far for the current function.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.new_label" class="method"><a href="#tymethod.new_label" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.new_label">new_label</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="type" href="../../../codegen/target/machine/type.Label.html" title="type codegen::codegen::target::machine::Label">Label</a></h4><a class="src" href="../../../src/codegen/target/machine.fr.html#337">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.bind" class="method"><a href="#tymethod.bind" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.bind">bind</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, l: <a class="type" href="../../../codegen/target/machine/type.Label.html" title="type codegen::codegen::target::machine::Label">Label</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#338">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.prologue" class="method"><a href="#tymethod.prologue" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.prologue">prologue</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, frame: <span class="primitive">i64</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#353">source</a></section>
+<div class="docblock"><p>Saves the frame pointer and return address, sets FP and reserves
+frame bytes (a multiple of 16) below FP. Incoming stack arguments are
+at FP+16. ret undoes it and returns.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.ret" class="method"><a href="#tymethod.ret" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.ret">ret</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#354">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.entry_prologue" class="method"><a href="#tymethod.entry_prologue" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.entry_prologue">entry_prologue</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, frame: <span class="primitive">i64</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#378">source</a></section>
+<div class="docblock"><p>The same for the C entry point, which also preserves the C
+callee-saved registers and returns 0.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.entry_return0" class="method"><a href="#tymethod.entry_return0" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.entry_return0">entry_return0</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#379">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.entry_args" class="method"><a href="#tymethod.entry_args" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.entry_args">entry_args</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#381">source</a></section>
+<div class="docblock"><p>Stores the entry point's C arguments (argc, argv) to sp+0 and sp+8.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.mov_imm" class="method"><a href="#tymethod.mov_imm" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.mov_imm">mov_imm</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, r: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, v: <span class="primitive">i64</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#382">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.mov" class="method"><a href="#tymethod.mov" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.mov">mov</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#383">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.load" class="method"><a href="#tymethod.load" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.load">load</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, size: <span class="primitive">i64</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, base: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, off: <span class="primitive">i64</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#385">source</a></section>
+<div class="docblock"><p>Reads size bytes (1, 2, 4 or 8), zero-extended.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.store" class="method"><a href="#tymethod.store" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.store">store</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, size: <span class="primitive">i64</span>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, base: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, off: <span class="primitive">i64</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#386">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.store_zero" class="method"><a href="#tymethod.store_zero" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.store_zero">store_zero</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, size: <span class="primitive">i64</span>, base: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, off: <span class="primitive">i64</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#387">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.addr_of" class="method"><a href="#tymethod.addr_of" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.addr_of">addr_of</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, base: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, off: <span class="primitive">i64</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#389">source</a></section>
+<div class="docblock"><p>dst = base + off.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.add_imm" class="method"><a href="#tymethod.add_imm" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.add_imm">add_imm</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, r: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, v: <span class="primitive">i64</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#390">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.adr_sym" class="method"><a href="#tymethod.adr_sym" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.adr_sym">adr_sym</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, sym: &amp;<a class="struct" href="../../../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#392">source</a></section>
+<div class="docblock"><p>Loads the address of a symbol.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.mark" class="method"><a href="#tymethod.mark" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.mark">mark</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, kind: <a class="type" href="../../../codegen/obj/type.RelocKind.html" title="type codegen::codegen::obj::RelocKind">RelocKind</a>, sym: &amp;<a class="struct" href="../../../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#394">source</a></section>
+<div class="docblock"><p>A relocation of kind (one without bytes: obj::DYN_USE) here.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.load_sym" class="method"><a href="#tymethod.load_sym" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.load_sym">load_sym</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, sym: &amp;<a class="struct" href="../../../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#396">source</a></section>
+<div class="docblock"><p>Loads the 8-byte word at a symbol (8-aligned).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.sign_ext" class="method"><a href="#tymethod.sign_ext" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.sign_ext">sign_ext</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, size: <span class="primitive">i64</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#397">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.zero_ext" class="method"><a href="#tymethod.zero_ext" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.zero_ext">zero_ext</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, size: <span class="primitive">i64</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#398">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.arith" class="method"><a href="#tymethod.arith" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.arith">arith</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, op: <a class="type" href="../../../codegen/target/machine/type.Op.html" title="type codegen::codegen::target::machine::Op">Op</a>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#400">source</a></section>
+<div class="docblock"><p>dst = a op b on 64-bit values.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.arith_ovf" class="method"><a href="#tymethod.arith_ovf" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.arith_ovf">arith_ovf</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, op: <a class="type" href="../../../codegen/target/machine/type.Op.html" title="type codegen::codegen::target::machine::Op">Op</a>, signed: <span class="primitive">bool</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, ovf: <a class="type" href="../../../codegen/target/machine/type.Label.html" title="type codegen::codegen::target::machine::Label">Label</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#402">source</a></section>
+<div class="docblock"><p>Add, Sub or Mul that jumps to ovf when the result overflows.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.mul_add" class="method"><a href="#tymethod.mul_add" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.mul_add">mul_add</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, c: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#442">source</a></section>
+<div class="docblock"><p>dst = c + a*b.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.fload" class="method"><a href="#tymethod.fload" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.fload">fload</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, size: <span class="primitive">i64</span>, f: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, base: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, off: <span class="primitive">i64</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#445">source</a></section>
+<div class="docblock"><p>Loads and stores a float of size 4 or 8 in a floating point
+register; moves one floating point register to another.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.fstore" class="method"><a href="#tymethod.fstore" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.fstore">fstore</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, size: <span class="primitive">i64</span>, f: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, base: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, off: <span class="primitive">i64</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#446">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.fmov" class="method"><a href="#tymethod.fmov" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.fmov">fmov</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#447">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.shift_imm" class="method"><a href="#tymethod.shift_imm" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.shift_imm">shift_imm</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, op: <a class="type" href="../../../codegen/target/machine/type.Op.html" title="type codegen::codegen::target::machine::Op">Op</a>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, n: <span class="primitive">i64</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#449">source</a></section>
+<div class="docblock"><p>dst = src shifted by n (SHL, SHR_U or SHR_S; 0 &lt;= n &lt; 64).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.rotl_imm" class="method"><a href="#tymethod.rotl_imm" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.rotl_imm">rotl_imm</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, n: <span class="primitive">i64</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#451">source</a></section>
+<div class="docblock"><p>64-bit rotate left by immediate n in 1..64.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.ctz64" class="method"><a href="#tymethod.ctz64" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.ctz64">ctz64</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#453">source</a></section>
+<div class="docblock"><p>Count trailing zero bits in a 64-bit register (returns 64 if src == 0).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.clz64" class="method"><a href="#tymethod.clz64" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.clz64">clz64</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#455">source</a></section>
+<div class="docblock"><p>Count leading zero bits in a 64-bit register (returns 64 if src == 0).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.bswap64" class="method"><a href="#tymethod.bswap64" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.bswap64">bswap64</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#457">source</a></section>
+<div class="docblock"><p>dst = src with its 8 bytes reversed.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.add_scaled" class="method"><a href="#tymethod.add_scaled" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.add_scaled">add_scaled</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, base: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, index: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, shift: <span class="primitive">i64</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#459">source</a></section>
+<div class="docblock"><p>dst = base + (index &lt;&lt; shift), shift 0 to 3 (index is not SP).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.neg" class="method"><a href="#tymethod.neg" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.neg">neg</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#460">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.not" class="method"><a href="#tymethod.not" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.not">not</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#461">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.cmp" class="method"><a href="#tymethod.cmp" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.cmp">cmp</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#462">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.cmp_imm" class="method"><a href="#tymethod.cmp_imm" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.cmp_imm">cmp_imm</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, v: <span class="primitive">i64</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#463">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.set_cond" class="method"><a href="#tymethod.set_cond" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.set_cond">set_cond</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, c: <a class="type" href="../../../codegen/target/machine/type.Cond.html" title="type codegen::codegen::target::machine::Cond">Cond</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#464">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.carry_in" class="method"><a href="#tymethod.carry_in" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.carry_in">carry_in</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, c: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, sub: <span class="primitive">bool</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#466">source</a></section>
+<div class="docblock"><p>Sets the carry flag from c (0 or 1) for add_carry (sub: the borrow).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.add_carry" class="method"><a href="#tymethod.add_carry" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.add_carry">add_carry</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, carried: <span class="primitive">bool</span>, sub: <span class="primitive">bool</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#469">source</a></section>
+<div class="docblock"><p>dst = a + b, plus the carry flag if carried, setting it (sub: a - b,
+less the borrow).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.carry_out" class="method"><a href="#tymethod.carry_out" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.carry_out">carry_out</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, sub: <span class="primitive">bool</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#471">source</a></section>
+<div class="docblock"><p>dst = the carry flag (sub: the borrow) as 0 or 1, the flags kept.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.branch_if" class="method"><a href="#tymethod.branch_if" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.branch_if">branch_if</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, c: <a class="type" href="../../../codegen/target/machine/type.Cond.html" title="type codegen::codegen::target::machine::Cond">Cond</a>, l: <a class="type" href="../../../codegen/target/machine/type.Label.html" title="type codegen::codegen::target::machine::Label">Label</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#472">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.select_reg" class="method"><a href="#tymethod.select_reg" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.select_reg">select_reg</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, c: <a class="type" href="../../../codegen/target/machine/type.Cond.html" title="type codegen::codegen::target::machine::Cond">Cond</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#474">source</a></section>
+<div class="docblock"><p>dst = c ? a : b.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.jump" class="method"><a href="#tymethod.jump" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.jump">jump</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, l: <a class="type" href="../../../codegen/target/machine/type.Label.html" title="type codegen::codegen::target::machine::Label">Label</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#475">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.branch_zero" class="method"><a href="#tymethod.branch_zero" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.branch_zero">branch_zero</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, r: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, l: <a class="type" href="../../../codegen/target/machine/type.Label.html" title="type codegen::codegen::target::machine::Label">Label</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#476">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.branch_non_zero" class="method"><a href="#tymethod.branch_non_zero" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.branch_non_zero">branch_non_zero</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, r: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, l: <a class="type" href="../../../codegen/target/machine/type.Label.html" title="type codegen::codegen::target::machine::Label">Label</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#477">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.fmov_to" class="method"><a href="#tymethod.fmov_to" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.fmov_to">fmov_to</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, f: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, r: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, f64: <span class="primitive">bool</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#478">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.fmov_from" class="method"><a href="#tymethod.fmov_from" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.fmov_from">fmov_from</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, r: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, f: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, f64: <span class="primitive">bool</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#479">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.farith" class="method"><a href="#tymethod.farith" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.farith">farith</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, op: <a class="type" href="../../../codegen/target/machine/type.Op.html" title="type codegen::codegen::target::machine::Op">Op</a>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, f64: <span class="primitive">bool</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#481">source</a></section>
+<div class="docblock"><p>Add, Sub, Mul, FDiv.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.fneg" class="method"><a href="#tymethod.fneg" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.fneg">fneg</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, f64: <span class="primitive">bool</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#482">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.fsqrt" class="method"><a href="#tymethod.fsqrt" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.fsqrt">fsqrt</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, f64: <span class="primitive">bool</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#484">source</a></section>
+<div class="docblock"><p>IEEE-754 square root (sqrtsd/sqrtss, fsqrt, f64.sqrt/f32.sqrt).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.fcompare" class="method"><a href="#tymethod.fcompare" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.fcompare">fcompare</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, c: <a class="type" href="../../../codegen/target/machine/type.Cond.html" title="type codegen::codegen::target::machine::Cond">Cond</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, f64: <span class="primitive">bool</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#487">source</a></section>
+<div class="docblock"><p>dst = a c b (EQ, NE, LT, LE, GT, GE); comparisons with NaN are false
+except NE.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.int_to_float" class="method"><a href="#tymethod.int_to_float" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.int_to_float">int_to_float</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, f: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, r: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, signed: <span class="primitive">bool</span>, f64: <span class="primitive">bool</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#498">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.float_to_int" class="method"><a href="#tymethod.float_to_int" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.float_to_int">float_to_int</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, r: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, f: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, signed: <span class="primitive">bool</span>, f64: <span class="primitive">bool</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#500">source</a></section>
+<div class="docblock"><p>Converts to a 64-bit integer with Rust's saturating semantics.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.float_conv" class="method"><a href="#tymethod.float_conv" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.float_conv">float_conv</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, to_f64: <span class="primitive">bool</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#501">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.call" class="method"><a href="#tymethod.call" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.call">call</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, sym: &amp;<a class="struct" href="../../../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#503">source</a></section>
+<div class="docblock"><p>Calls a symbol.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.jump_sym" class="method"><a href="#tymethod.jump_sym" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.jump_sym">jump_sym</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, sym: &amp;<a class="struct" href="../../../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#505">source</a></section>
+<div class="docblock"><p>Jumps to a symbol (a tail call: the stack as it is).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.call_reg" class="method"><a href="#tymethod.call_reg" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.call_reg">call_reg</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, r: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#513">source</a></section>
+<div class="docblock"><p>Calls the code address in a register.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.call_c" class="method"><a href="#tymethod.call_c" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.call_c">call_c</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, sym: &amp;<span class="primitive">str</span>, fn_reg: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, args: &amp;<a class="struct" href="../../../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<a class="struct" href="../../../codegen/target/machine/struct.CArg.html" title="struct codegen::codegen::target::machine::CArg">CArg</a>&gt;, cret: &amp;<a class="struct" href="../../../codegen/target/machine/struct.CRet.html" title="struct codegen::codegen::target::machine::CRet">CRet</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#517">source</a></section>
+<div class="docblock"><p>Calls a C function (sym, or the address in fn_reg if sym is &quot;&quot;) with
+the arguments staged at SP + arg.off; scalar results are left in V1
+(float bits too), composite results are written to <a href="../../../codegen/target/machine/constant.RET.html">RET</a>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.c_callback" class="method"><a href="#tymethod.c_callback" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.c_callback">c_callback</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, cb: &amp;<a class="struct" href="../../../codegen/target/machine/struct.CCallback.html" title="struct codegen::codegen::target::machine::CCallback">CCallback</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#521">source</a></section>
+<div class="docblock"><p>The C entry of a fero function (callable from C, under the C ABI):
+keeps C's saved registers and calls the function on C's stack, returning
+the result to C.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.trap" class="method"><a href="#tymethod.trap" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.trap">trap</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#522">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.copy_words" class="method"><a href="#tymethod.copy_words" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.copy_words">copy_words</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, n: <span class="primitive">i64</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#524">source</a></section>
+<div class="docblock"><p>Copies <code>n</code> 8-byte words from <code>[src]</code> to <code>[dst]</code> (both advanced).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.set_tag" class="method"><a href="#tymethod.set_tag" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.set_tag">set_tag</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, tag: <span class="primitive">i64</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#527">source</a></section>
+<div class="docblock"><p>The tag of the calls emitted from now on (the lowering's position in
+the function, for stack maps; -1: unknown).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.atomic_cas" class="method"><a href="#tymethod.atomic_cas" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.atomic_cas">atomic_cas</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, size: <span class="primitive">i64</span>, old: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, new: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, addr: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#535">source</a></section>
+<div class="docblock"><p>Atomic (sequentially consistent) operations on the size bytes (1,
+2, 4 or 8) at addr: compare and swap (old, zero-extended, is replaced
+by what was there), fetch and add (dst gets the old value; it is
+neither delta nor addr), load and store; a full fence. They may
+clobber T1 and I2, no other register. (A value read of fewer than 8
+bytes is zero-extended on arm64, wasm, and amd64 but by cmpxchg and
+xadd of 1 and 2: the caller extends it.)</p>
+</div>
+</div>
+<div class="method-block">
+<section id="tymethod.atomic_add" class="method"><a href="#tymethod.atomic_add" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.atomic_add">atomic_add</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, size: <span class="primitive">i64</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, delta: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, addr: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#601">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.atomic_load" class="method"><a href="#tymethod.atomic_load" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.atomic_load">atomic_load</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, size: <span class="primitive">i64</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, addr: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#602">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.atomic_store" class="method"><a href="#tymethod.atomic_store" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.atomic_store">atomic_store</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, size: <span class="primitive">i64</span>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, addr: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#603">source</a></section>
+</div>
+<div class="method-block">
+<section id="tymethod.fence" class="method"><a href="#tymethod.fence" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.fence">fence</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#604">source</a></section>
+</div>
+</div>
+<h2 id="provided-methods" class="section">Provided Methods</h2>
+<div class="methods surface-card">
+<div class="method-block">
+<section id="method.entry_point" class="method"><a href="#method.entry_point" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.entry_point">entry_point</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="primitive">usize</span></h4><a class="src" href="../../../src/codegen/target/machine.fr.html#334">source</a></section>
+<div class="docblock"><p>The offset of code that is entered from elsewhere (a symbol is
+defined there) and that follows.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.branches_fit" class="method"><a href="#method.branches_fit" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.branches_fit">branches_fit</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../../../src/codegen/target/machine.fr.html#342">source</a></section>
+<div class="docblock"><p>Whether every branch of the function so far reaches its label (an
+arm64 conditional branch reaches 1 MiB); if not, the function is
+made again with long branches.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.long_branches" class="method"><a href="#method.long_branches" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.long_branches">long_branches</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, on: <span class="primitive">bool</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#347">source</a></section>
+<div class="docblock"><p>Conditional branches in a form that reaches any label (arm64: the
+inverse condition over an unconditional branch).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.prologue_saved" class="method"><a href="#method.prologue_saved" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.prologue_saved">prologue_saved</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, frame: <span class="primitive">i64</span>, saved: &amp;[(<a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, <span class="primitive">i64</span>)])</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#357">source</a></section>
+<div class="docblock"><p>Saves the frame pointer, return address, allocates <code>frame</code> bytes, and
+saves the callee-saved registers in <code>saved</code> (<code>(reg, fp_off)</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.epilogue_saved" class="method"><a href="#method.epilogue_saved" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.epilogue_saved">epilogue_saved</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, saved: &amp;[(<a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, <span class="primitive">i64</span>)])</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#365">source</a></section>
+<div class="docblock"><p>Restores the callee-saved registers in <code>saved</code> (<code>(reg, fp_off)</code>),
+tears down the frame, and returns.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.bare_ret" class="method"><a href="#method.bare_ret" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.bare_ret">bare_ret</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#373">source</a></section>
+<div class="docblock"><p>Returns directly without tearing down a stack frame (used on a
+shrink-wrapped fast-return path where no prologue ran).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.arith_ovf_imm" class="method"><a href="#method.arith_ovf_imm" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.arith_ovf_imm">arith_ovf_imm</a>(
+    &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+    op: <a class="type" href="../../../codegen/target/machine/type.Op.html" title="type codegen::codegen::target::machine::Op">Op</a>,
+    signed: <span class="primitive">bool</span>,
+    size: <span class="primitive">i64</span>,
+    dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>,
+    a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>,
+    c: <span class="primitive">i64</span>,
+    ovf: <a class="type" href="../../../codegen/target/machine/type.Label.html" title="type codegen::codegen::target::machine::Label">Label</a>,
+)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#406">source</a></section>
+<div class="docblock"><p>Add or Sub of a constant 0 &lt;= c &lt; 4096 that jumps to ovf when the
+result overflows, on values of size 8 (arm64 and amd64) or 4
+(arm64: the result zero-extended).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.arith_ovf32" class="method"><a href="#method.arith_ovf32" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.arith_ovf32">arith_ovf32</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, op: <a class="type" href="../../../codegen/target/machine/type.Op.html" title="type codegen::codegen::target::machine::Op">Op</a>, signed: <span class="primitive">bool</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, ovf: <a class="type" href="../../../codegen/target/machine/type.Label.html" title="type codegen::codegen::target::machine::Label">Label</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#421">source</a></section>
+<div class="docblock"><p>arith_ovf's Add and Sub on 4-byte values (arm64; the result
+zero-extended, the arguments' upper halves ignored).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.can_logic_imm" class="method"><a href="#method.can_logic_imm" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.can_logic_imm">can_logic_imm</a>(&amp;<span class="kw">self</span>, c: <span class="primitive">i64</span>) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../../../src/codegen/target/machine.fr.html#426">source</a></section>
+<div class="docblock"><p>Whether logic_imm encodes c.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.logic_imm" class="method"><a href="#method.logic_imm" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.logic_imm">logic_imm</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, op: <a class="type" href="../../../codegen/target/machine/type.Op.html" title="type codegen::codegen::target::machine::Op">Op</a>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, c: <span class="primitive">i64</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#431">source</a></section>
+<div class="docblock"><p>dst = a op c (AND, OR or XOR on 64-bit values; can_logic_imm(c)).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.arith_shifted" class="method"><a href="#method.arith_shifted" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.arith_shifted">arith_shifted</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, op: <span class="primitive">i64</span>, shift: <span class="primitive">i64</span>, n: <span class="primitive">i64</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#437">source</a></section>
+<div class="docblock"><p>dst = a op (b shifted by n), 64-bit (ssa::OP_SHOP: op and shift as
+its aux_int has them; arm64).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.fbranch" class="method"><a href="#method.fbranch" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.fbranch">fbranch</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, c: <a class="type" href="../../../codegen/target/machine/type.Cond.html" title="type codegen::codegen::target::machine::Cond">Cond</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, f64: <span class="primitive">bool</span>, invert: <span class="primitive">bool</span>, target: <a class="type" href="../../../codegen/target/machine/type.Label.html" title="type codegen::codegen::target::machine::Label">Label</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#490">source</a></section>
+<div class="docblock"><p>Compares floats a and b and branches to target if (a c b) != invert
+(LT or LE; exact IEEE-754 NaN semantics).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.ret_trampoline" class="method"><a href="#method.ret_trampoline" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.ret_trampoline">ret_trampoline</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, target: <a class="type" href="../../../codegen/target/machine/type.Label.html" title="type codegen::codegen::target::machine::Label">Label</a>, rw: <span class="primitive">i64</span>, ws: <span class="primitive">i64</span>, ws1: <span class="primitive">i64</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#508">source</a></section>
+<div class="docblock"><p>Wraps the stack entry of a register-returning function: calls <code>target</code>
+(the register entry) and writes V1 (and V2 if rw == 2) to <a href="../../../codegen/target/machine/constant.RET.html">RET</a>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.set_lse_flag" class="method"><a href="#method.set_lse_flag" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.set_lse_flag">set_lse_flag</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, sym: &amp;<a class="struct" href="../../../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#539">source</a></section>
+<div class="docblock"><p>arm64 without static LSE: the symbol of the word saying whether the
+CPU has LSE atomics (std::rt::native::LSE, set at start), which the
+atomic operations test (as Go's runtime tests HasATOMICS).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.has_avx2" class="method"><a href="#method.has_avx2" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.has_avx2">has_avx2</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#543">source</a></section>
+<div class="docblock"><p>Sets dst to 1 if CPU supports AVX2 + FMA + OSXSAVE, else 0.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.vload" class="method"><a href="#method.vload" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.vload">vload</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, vbytes: <span class="primitive">i64</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, base: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, off: <span class="primitive">i64</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#547">source</a></section>
+<div class="docblock"><p>Unaligned SIMD vector load (16 or 32 bytes) into FP/vector reg dst.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.vstore" class="method"><a href="#method.vstore" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.vstore">vstore</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, vbytes: <span class="primitive">i64</span>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, base: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, off: <span class="primitive">i64</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#552">source</a></section>
+<div class="docblock"><p>Unaligned SIMD vector store (16 or 32 bytes) from FP/vector reg src.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.vmov" class="method"><a href="#method.vmov" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.vmov">vmov</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, vbytes: <span class="primitive">i64</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#557">source</a></section>
+<div class="docblock"><p>Full-width vector register move (16 or 32 bytes).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.vsplat" class="method"><a href="#method.vsplat" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.vsplat">vsplat</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, vbytes: <span class="primitive">i64</span>, elem: <span class="primitive">u8</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#563">source</a></section>
+<div class="docblock"><p>Broadcast scalar reg <code>src</code> (FP reg for floats, GP reg for ints) to all
+lanes of <code>dst</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.varith" class="method"><a href="#method.varith" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.varith">varith</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, vbytes: <span class="primitive">i64</span>, elem: <span class="primitive">u8</span>, op: <a class="type" href="../../../codegen/target/machine/type.Op.html" title="type codegen::codegen::target::machine::Op">Op</a>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#568">source</a></section>
+<div class="docblock"><p>Lane-wise SIMD arithmetic (ADD, SUB, MUL, FDIV).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.vsqrt" class="method"><a href="#method.vsqrt" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.vsqrt">vsqrt</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, vbytes: <span class="primitive">i64</span>, elem: <span class="primitive">u8</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#573">source</a></section>
+<div class="docblock"><p>Lane-wise SIMD IEEE-754 square root.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.vpack2" class="method"><a href="#method.vpack2" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.vpack2">vpack2</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, elem: <span class="primitive">u8</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, lo: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, hi: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#578">source</a></section>
+<div class="docblock"><p>Packs two 64-bit scalar FP registers <code>(lo, hi)</code> into 128-bit vector <code>dst</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.vextract" class="method"><a href="#method.vextract" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.vextract">vextract</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, elem: <span class="primitive">u8</span>, lane: <span class="primitive">i64</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#583">source</a></section>
+<div class="docblock"><p>Extracts 64-bit scalar lane <code>lane</code> (0 or 1) from 128-bit vector <code>src</code> into <code>dst</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.vfma" class="method"><a href="#method.vfma" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.vfma">vfma</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, vbytes: <span class="primitive">i64</span>, elem: <span class="primitive">u8</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, acc: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, a: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, b: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#588">source</a></section>
+<div class="docblock"><p>SIMD fused multiply-add: dst = acc + a * b.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.vreduce_add" class="method"><a href="#method.vreduce_add" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.vreduce_add">vreduce_add</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, vbytes: <span class="primitive">i64</span>, elem: <span class="primitive">u8</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#594">source</a></section>
+<div class="docblock"><p>Horizontal sum of all lanes of <code>src</code> into scalar <code>dst</code> (FP reg for
+float, GP reg for int).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.vzeroupper" class="method"><a href="#method.vzeroupper" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.vzeroupper">vzeroupper</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#600">source</a></section>
+<div class="docblock"><p>Clears upper 128 bits of YMM registers (x86-64 vzeroupper; no-op
+elsewhere).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.memory_copy" class="method"><a href="#method.memory_copy" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.memory_copy">memory_copy</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, src: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, n: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#607">source</a></section>
+<div class="docblock"><p>wasm: memory.copy and memory.fill of n bytes (std::rt's mem_copy
+and mem_fill intrinsics, declared on js only).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.memory_fill" class="method"><a href="#method.memory_fill" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.memory_fill">memory_fill</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, dst: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, val: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>, n: <a class="type" href="../../../codegen/target/machine/type.Reg.html" title="type codegen::codegen::target::machine::Reg">Reg</a>)</h4><a class="src" href="../../../src/codegen/target/machine.fr.html#611">source</a></section>
+</div>
+</div>
+<h2 id="implementors" class="section">Implementors</h2>
+<div class="implementors surface-card">
+<h3 class="code-header impl"><span class="kw">impl</span> <a class="trait" href="../../../codegen/target/machine/trait.Machine.html" title="trait codegen::codegen::target::machine::Machine">Machine</a> <span class="kw">for</span> <a class="struct" href="../../../codegen/target/amd64/struct.Amd64.html" title="struct codegen::codegen::target::amd64::Amd64">Amd64</a></h3>
+<h3 class="code-header impl"><span class="kw">impl</span> <a class="trait" href="../../../codegen/target/machine/trait.Machine.html" title="trait codegen::codegen::target::machine::Machine">Machine</a> <span class="kw">for</span> <a class="struct" href="../../../codegen/target/arm64/struct.Arm64.html" title="struct codegen::codegen::target::arm64::Arm64">Arm64</a></h3>
+<h3 class="code-header impl"><span class="kw">impl</span> <a class="trait" href="../../../codegen/target/machine/trait.Machine.html" title="trait codegen::codegen::target::machine::Machine">Machine</a> <span class="kw">for</span> <a class="struct" href="../../../codegen/target/wasm/struct.Wasm.html" title="struct codegen::codegen::target::wasm::Wasm">Wasm</a></h3>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="codegen" data-fero-registry-vers="0.1.0" data-fero-registry-depth="3" src="../../../../../versions.js"></script>
+</body>
+</html>
