@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UserData in lua - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../lua/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">lua</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../lua/index.html">lua</a></h2>
+<h3><a href="#provided-methods">Provided Methods</a></h3>
+<ul class="block"><li><a href="#method.type_name" title="type_name">type_name</a></li><li><a href="#method.add_methods" title="add_methods">add_methods</a></li></ul>
+<h3><a href="../lua/index.html">In lua</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Trait </span><a href="../lua/index.html">lua</a>::<span class="trait">UserData</span></h1><a class="src" href="../src/lua/userdata.fr.html#57">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">trait</span> <span class="trait">UserData</span>: <a class="trait" href="../../../std/std/marker/trait.Sized.html" title="trait std::std::marker::Sized">Sized</a> + 'static {
+    <span class="kw">fn</span> <a class="fn" href="#method.type_name">type_name</a>() -&gt; &amp;'static <span class="primitive">str</span> { ... }
+    <span class="kw">fn</span> <a class="fn" href="#method.add_methods">add_methods</a>(methods: &amp;mut <a class="struct" href="../lua/struct.UserDataMethods.html" title="struct lua::lua::userdata::UserDataMethods">UserDataMethods</a>&lt;<span class="kw">Self</span>&gt;) { ... }
+}</code></pre>
+<div class="docblock"><p>Trait implemented by host types exposed to Lua via <a href="../lua/struct.Lua.html#method.create_userdata"><code>Lua::create_userdata</code></a>.</p>
+<p>Implementing <code>UserData</code> automatically builds and caches a per-type Lua metatable
+(<code>__name</code>, <code>__index</code> method dispatch table, and any registered metamethods) on the first
+<a href="../lua/struct.Lua.html#method.create_userdata"><code>Lua::create_userdata</code></a> call for that type.</p>
+<h2 id="example"><a class="anchor" href="#example">§</a>Example</h2>
+<pre class="fero"><code><span class="kw">use</span> lua::prelude::*;
+
+<span class="kw">struct</span> <span class="type">Counter</span> {
+    value: <span class="type">i64</span>,
+}
+
+<span class="kw">impl</span> <span class="type">UserData</span> <span class="kw-2">for</span> <span class="type">Counter</span> {
+    <span class="kw">fn</span> <span class="fn">type_name</span>() -&gt; &amp;<span class="lifetime">'static</span> <span class="type">str</span> {
+        <span class="string">&quot;Counter&quot;</span>
+    }
+
+    <span class="kw">fn</span> <span class="fn">add_methods</span>(methods: &amp;<span class="kw">mut</span> <span class="type">UserDataMethods</span>&lt;<span class="kw">Self</span>&gt;) {
+        methods.<span class="fn">add_method</span>(<span class="string">&quot;get&quot;</span>, |_, this, ()| <span class="type">Ok</span>(this.value));
+        methods.<span class="fn">add_method_mut</span>(<span class="string">&quot;add&quot;</span>, |_, this, delta: <span class="type">i64</span>| {
+            this.value += delta;
+            <span class="type">Ok</span>(this.value)
+        });
+        methods.<span class="fn">add_meta_method</span>(<span class="string">&quot;__tostring&quot;</span>, |_, this, ()| {
+            <span class="type">Ok</span>(<span class="macro">format!</span>(<span class="string">&quot;Counter({})&quot;</span>, this.value))
+        });
+    }
+}
+
+<span class="kw">let</span> <span class="kw">mut</span> lua = <span class="type">Lua</span>::<span class="fn">new</span>().<span class="fn">unwrap</span>();
+<span class="kw">let</span> ud = lua.<span class="fn">create_userdata</span>(<span class="type">Counter</span> { value: <span class="number">10</span> }).<span class="fn">unwrap</span>();
+lua.<span class="fn">set_global</span>(<span class="string">&quot;c&quot;</span>, ud).<span class="fn">unwrap</span>();
+<span class="kw">let</span> next: <span class="type">i64</span> = lua.<span class="fn">eval</span>(<span class="string">&quot;c:add(5)&quot;</span>).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(next, <span class="number">15</span>);
+<span class="kw">let</span> s: <span class="type">String</span> = lua.<span class="fn">eval</span>(<span class="string">&quot;tostring(c)&quot;</span>).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(s, <span class="string">&quot;Counter(15)&quot;</span>);</code></pre>
+</div>
+<h2 id="provided-methods" class="section">Provided Methods</h2>
+<div class="methods surface-card">
+<div class="method-block">
+<section id="method.type_name" class="method"><a href="#method.type_name" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.type_name">type_name</a>() -&gt; &amp;'static <span class="primitive">str</span></h4><a class="src" href="../src/lua/userdata.fr.html#59">source</a></section>
+<div class="docblock"><p>Human-readable Lua type name placed in <code>__name</code> and used in error messages.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.add_methods" class="method"><a href="#method.add_methods" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#method.add_methods">add_methods</a>(methods: &amp;mut <a class="struct" href="../lua/struct.UserDataMethods.html" title="struct lua::lua::userdata::UserDataMethods">UserDataMethods</a>&lt;<span class="kw">Self</span>&gt;)</h4><a class="src" href="../src/lua/userdata.fr.html#64">source</a></section>
+<div class="docblock"><p>Registers methods and metamethods for this type on <code>methods</code>.</p>
+</div>
+</div>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="lua" data-fero-registry-vers="0.3.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

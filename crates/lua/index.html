@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">lua</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.2.2</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.3.0</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
-<p class="hero-desc">Pure-Fero sandboxed Lua 5.4 bytecode VM with generic host bindings, UserData traits, coroutines, GC, and optional serde support</p>
+<p class="hero-desc">Pure-Fero sandboxed Lua 5.4 bytecode VM with optional native JIT compiler, generic host bindings, UserData traits, coroutines, GC, and optional serde support</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/lua/0.2.2/lua/index.html">
+<sl-button variant="primary" size="small" href="../../docs/lua/0.3.0/lua/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">lua</span> = <span class="string">&quot;0.2.2&quot;</span></code></pre>
+<span class="prop">lua</span> = <span class="string">&quot;0.3.0&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-lua = &quot;0.2.2&quot;"></sl-copy-button>
+lua = &quot;0.3.0&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ lua = &quot;0.2.2&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/lua/0.2.2/lua/index.html">docs/lua/0.2.2</a></dd>
+<dd><a href="../../docs/lua/0.3.0/lua/index.html">docs/lua/0.3.0</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/lua" target="_blank" rel="noopener">https://github.com/fero-crates/lua</a></dd>
 <dt>License</dt>
@@ -167,6 +167,7 @@ lua = &quot;0.2.2&quot;"></sl-copy-button>
 <li><strong>Full Lua 5.4 language</strong>: 64-bit integers &amp; IEEE-754 floats, byte-safe strings, hybrid array/hash tables, lexical closures &amp; upvalues, all metamethods, <code>&lt;const&gt;</code> &amp; <code>&lt;close&gt;</code> variables, <code>goto</code>/<code>::label::</code>, varargs, multi-returns, proper tail calls, and stackful coroutines.</li>
 <li><strong>Zero-<code>RefCell</code> generic host API</strong>: <code>IntoLua</code>, <code>FromLua</code>, <code>IntoLuaMulti</code>, and <code>FromLuaMulti</code> (backed by a stack-first zero-allocation <code>MultiValue</code> buffer) automatically convert primitives, strings, <code>Option</code>, <code>Vec</code>, <code>HashMap</code>, <code>BTreeMap</code>, tuples, and Lua handles across <code>Lua::eval</code>, <code>Lua::set_function</code>, <code>Table::get</code>/<code>set</code>, <code>Function::call</code>, and <code>Thread::resume</code>.</li>
 <li><strong>Declarative <code>UserData</code></strong>: implement <code>UserData</code> once for any Fero struct to register typed methods, mutating methods, and metamethods with automatically cached metatables.</li>
+<li><strong>Optional <code>jit</code> feature</strong>: enable <code>features = [&quot;jit&quot;]</code> for a type-specialized native SSA JIT compiler powered by <code>codegen</code> (with unboxed numeric arrays, register-promoted table fields, direct native recursion, and pure deoptimization back to the bytecode interpreter — automatically yielding to the interpreter when <code>set_instruction_limit</code> is active).</li>
 <li><strong>Optional <code>serde</code> feature</strong>: enable <code>features = [&quot;serde&quot;]</code> for <code>Lua::to_value</code> / <code>Lua::from_value</code> direct conversion between any <code>Serialize</code> / <code>DeserializeOwned</code> Fero type and Lua tables.</li>
 <li><strong>Sandbox-first</strong>: <code>Lua::new()</code> enables <code>StdLib::SAFE</code> only (no filesystem, shell, or OS access), with uncatchable instruction (<code>set_instruction_limit</code>) and memory (<code>set_memory_limit</code>) budgets, custom <code>print</code> sinks, virtual <code>require</code> modules, and per-mod isolated environments (<code>load_with_env</code>).</li>
 <li><strong>Complete standard libraries</strong>:
@@ -197,11 +198,27 @@ lua = &quot;0.2.2&quot;"></sl-copy-button>
     <span class="macro">println!</span>(<span class="string">&quot;width = {}&quot;</span>, width);
     <span class="type">Ok</span>(())
 }</code></pre>
+<h3 id="performance-features-jit-vs-official-luajit-2-1"><a class="anchor" href="#performance-features-jit-vs-official-luajit-2-1">§</a>Performance (<code>--features jit</code> vs Official LuaJIT 2.1)</h3>
+<p>Measured on Apple Silicon (<code>macos-arm64</code>) against official <code>LuaJIT 2.1</code> (<code>arm64</code>):</p>
+<table>
+<thead><tr><th>Benchmark</th><th style="text-align:right">Interpreter</th><th style="text-align:right">Official LuaJIT 2.1</th><th style="text-align:right"><code>lua --features jit</code></th><th style="text-align:right">Speedup vs Interp</th></tr></thead>
+<tbody>
+<tr><td><code>sum_10000</code></td><td style="text-align:right"><code>33.03 µs</code></td><td style="text-align:right"><code>2.45 µs</code></td><td style="text-align:right"><code>2.46 µs</code></td><td style="text-align:right"><strong>13.4x</strong></td></tr>
+<tr><td><code>sum_10M</code></td><td style="text-align:right"><code>32.85 ms</code></td><td style="text-align:right"><code>5.94 ms</code></td><td style="text-align:right"><code>2.25 ms</code></td><td style="text-align:right"><strong>14.6x</strong></td></tr>
+<tr><td><code>fib(18)</code></td><td style="text-align:right"><code>143.40 µs</code></td><td style="text-align:right"><code>9.88 µs</code></td><td style="text-align:right"><code>8.31 µs</code></td><td style="text-align:right"><strong>17.3x</strong></td></tr>
+<tr><td><code>fib(30)</code></td><td style="text-align:right"><code>46.52 ms</code></td><td style="text-align:right"><code>3.18 ms</code></td><td style="text-align:right"><code>2.60 ms</code></td><td style="text-align:right"><strong>17.9x</strong></td></tr>
+<tr><td><code>mandelbrot_200</code></td><td style="text-align:right"><code>30.00 ms</code></td><td style="text-align:right"><code>1.69 ms</code></td><td style="text-align:right"><code>1.24 ms</code></td><td style="text-align:right"><strong>24.2x</strong></td></tr>
+<tr><td><code>sieve_100k</code></td><td style="text-align:right"><code>10.73 ms</code></td><td style="text-align:right"><code>351.49 µs</code></td><td style="text-align:right"><code>303.15 µs</code></td><td style="text-align:right"><strong>35.4x</strong></td></tr>
+<tr><td><code>dot_f64_100k</code></td><td style="text-align:right"><code>1.56 ms</code></td><td style="text-align:right"><code>63.85 µs</code></td><td style="text-align:right"><code>62.86 µs</code></td><td style="text-align:right"><strong>24.8x</strong></td></tr>
+<tr><td><code>table_fields_100k</code></td><td style="text-align:right"><code>29.22 ms</code></td><td style="text-align:right"><code>62.40 µs</code></td><td style="text-align:right"><code>54.53 µs</code></td><td style="text-align:right"><strong>536x</strong></td></tr>
+<tr><td><code>table_ops_500</code></td><td style="text-align:right"><code>84.88 µs</code></td><td style="text-align:right"><code>20.76 µs</code></td><td style="text-align:right"><code>23.49 µs</code></td><td style="text-align:right"><strong>3.6x</strong></td></tr>
+</tbody></table>
 <h3 id="running-examples-tests-benchmarks"><a class="anchor" href="#running-examples-tests-benchmarks">§</a>Running Examples, Tests &amp; Benchmarks</h3>
 <pre class="lang-bash"><code>fero test
 fero test --all-features
 fero run --example basic
-fero bench</code></pre>
+fero bench
+fero bench --features jit</code></pre>
 <h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
 <p>MIT</p>
 </div>
@@ -209,12 +226,18 @@ fero bench</code></pre>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">4 releases</span>
+<span class="panel-sub">5 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.3.0</code></td>
+<td><a class="table-link" href="../../docs/lua/0.3.0/lua/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/lua-0.3.0/lua-0.3.0.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-24T09:37:05Z" title="2026-12-24T09:37:05Z">2026-12-24 09:37 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.2.2</code></td>
 <td><a class="table-link" href="../../docs/lua/0.2.2/lua/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
