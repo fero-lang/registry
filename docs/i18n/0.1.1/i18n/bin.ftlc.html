@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ftlc in i18n - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../i18n/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">i18n</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../i18n/index.html">i18n</a></h2>
+<h3 class="location">Binary ftlc</h3>
+<h3><a href="index.html">In i18n</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Binary </span><a href="index.html">i18n</a>::<span class="bin">ftlc</span></h1><a class="src" href="../src/i18n/bin/ftlc/main.fr.html">source</a></div>
+<div class="surface-card install-card">
+<div class="install-header"><span class="install-label">Install</span><code class="install-src">src/bin/ftlc/main.fr</code></div>
+<pre><code>fero install i18n</code></pre>
+</div>
+<div class="docblock"><h2 id="ftlc"><a class="anchor" href="#ftlc">§</a>ftlc</h2>
+<p>Offline compiler, auditor, and inspector for Mozilla Fluent (<code>.ftl</code>) translation resources — bundled with <a href="../../../README.md"><code>i18n</code></a>.</p>
+<p><code>ftlc</code> compiles human-readable <code>.ftl</code> files into compact, checksummed <code>.ftlb</code> binary ASTs (skipping text lexing/parsing at startup while preserving 100% of Fluent semantics), runs CI translation completeness audits, and can emit embeddable Fero byte modules for single-binary or <code>js-wasm32</code> apps.</p>
+<h3 id="installation"><a class="anchor" href="#installation">§</a>Installation</h3>
+<pre class="lang-sh"><code>fero install i18n</code></pre>
+<p>Or run directly from the crate repository:</p>
+<pre class="lang-sh"><code>fero run --bin ftlc -- --help</code></pre>
+<h3 id="subcommands"><a class="anchor" href="#subcommands">§</a>Subcommands</h3>
+<h4 id="compile"><a class="anchor" href="#compile">§</a><code>compile</code></h4>
+<p>Compiles a single <code>.ftl</code> file or a directory of locales (supporting both <code>locales/zh-CN.ftl</code> and <code>locales/zh-CN/*.ftl</code>, merging multiple files per locale into one <code>.ftlb</code>).</p>
+<pre class="lang-sh"><code><span class="comment"># Compile a directory of locales into dist/*.ftlb and fail on syntax or audit issues</span>
+ftlc compile locales/ -o dist/ --strict --audit en-US
+
+<span class="comment"># Compile a single file</span>
+ftlc compile locales/zh-CN.ftl -o dist/zh-CN.ftlb
+
+<span class="comment"># Also emit an embeddable Fero module (`pub const ..._FTLB: &amp;[u8]` + `load_embedded`)</span>
+ftlc compile locales/ -o dist/ --emit-fr src/embedded_i18n.fr</code></pre>
+<table>
+<thead><tr><th style="text-align:left">Flag</th><th style="text-align:left">Description</th></tr></thead>
+<tbody>
+<tr><td style="text-align:left"><code>-o, --output &lt;PATH&gt;</code></td><td style="text-align:left">Output <code>.ftlb</code> file (single-file mode) or output directory (directory mode).</td></tr>
+<tr><td style="text-align:left"><code>--strict</code></td><td style="text-align:left">Fail with a non-zero exit code on any FTL syntax diagnostic.</td></tr>
+<tr><td style="text-align:left"><code>--audit &lt;LOCALE&gt;</code></td><td style="text-align:left">Audit all compiled locales against <code>&lt;LOCALE&gt;</code> and fail on missing keys/attributes/variables or broken references.</td></tr>
+<tr><td style="text-align:left"><code>--emit-fr &lt;FILE.fr&gt;</code></td><td style="text-align:left">Generate a Fero module containing compiled <code>.ftlb</code> byte constants and a <code>load_embedded(&amp;mut Catalog)</code> helper.</td></tr>
+</tbody></table>
+<h4 id="audit"><a class="anchor" href="#audit">§</a><code>audit</code></h4>
+<p>Audits <code>.ftl</code> and/or <code>.ftlb</code> resources in a directory against a base locale (CI-ready exit status).</p>
+<pre class="lang-sh"><code>ftlc audit locales/ --base en-US</code></pre>
+<h4 id="inspect"><a class="anchor" href="#inspect">§</a><code>inspect</code></h4>
+<p>Verifies the <code>FTLB</code> v1 header and FNV-1a checksum and lists all terms, messages, attributes, and <code>$variable</code> placeholders stored inside a compiled <code>.ftlb</code> file.</p>
+<pre class="lang-sh"><code>ftlc inspect dist/en-US.ftlb</code></pre>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="i18n" data-fero-registry-vers="0.1.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

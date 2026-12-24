@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>i18n - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../i18n/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">i18n</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../i18n/index.html">i18n</a></h2>
+<ul class="block">
+<li><a href="#binaries">Binaries</a></li>
+<li><a href="#features">Features</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#traits">Traits</a></li>
+<li><a href="#functions">Functions</a></li>
+<li><a href="#types">Type Aliases</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">i18n</span></h1><a class="src" href="../src/i18n/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="i18n"><a class="anchor" href="#i18n">§</a>i18n</h2>
+<p>Full-featured internationalization (i18n) library for Fero — combining an <strong>ICU4X-style CLDR formatting engine</strong> with a <strong>Mozilla Fluent (<code>.ftl</code>) message engine</strong>, BCP 47 locale negotiation, translation auditing, and pseudo-localization.</p>
+<h3 id="highlights"><a class="anchor" href="#highlights">§</a>Highlights</h3>
+<ul>
+<li><strong>BCP 47 <code>Locale</code> &amp; <code>LocaleNegotiator</code></strong>:
+<ul>
+<li>Canonical parsing (<code>zh_hans_cn-u-nu-latn</code> → <code>zh-Hans-CN-u-nu-latn</code>), POSIX suffix cleanup, and Unicode <code>-u-</code> extensions.</li>
+<li>UTS #35 Likely Subtags (<code>zh-TW</code> → <code>zh-Hant-TW</code>, <code>zh-CN</code> → <code>zh-Hans-CN</code>, <code>en-Latn-US</code> → <code>en</code>).</li>
+<li>Writing direction (<code>TextDirection::Ltr | Rtl</code>), HTTP <code>Accept-Language</code> quality-factor parsing, cross-platform native OS locale detection (<code>system_locales()</code> / <code>system_locale()</code> via macOS CoreFoundation, Windows Win32, Linux/Unix <code>LANGUAGE</code>/<code>LC_*</code>, and browser <code>navigator.languages</code>), distance-based matching (<code>en-AU</code> → <code>en-GB</code>, <code>zh-HK</code> → <code>zh-Hant-TW</code>), and CLDR parent fallback chains.</li>
+</ul></li>
+<li><strong>Complete CLDR <code>PluralRules</code></strong>:
+<ul>
+<li>Exact UTS #35 plural operands (<code>n, i, v, w, f, t, e</code>) — correctly distinguishing <code>1</code> (<code>One</code>) vs <code>1.0</code> (<code>Other</code>) in English.</li>
+<li>Cardinal, ordinal (<code>1st</code>/<code>2nd</code>/<code>3rd</code>/<code>11th</code>), and range rules across global language families (English, Chinese, Japanese, French, Spanish, German, Russian, Polish, Czech, Arabic 6-form, Hebrew, etc.).</li>
+</ul></li>
+<li><strong>Locale-Aware Formatting Suite</strong> (zero external dependencies by default):
+<ul>
+<li><code>NumberFormatter</code>: decimal, percent, ISO 4217 currency (symbol/narrow/code/name, accounting negative <code>($42.50)</code>, per-currency fraction digits), compact (<code>1.5万</code>, <code>1.2K</code>, <code>1,2 Mio.</code>), units (<code>80公里/小时</code>), Indian 3+2 grouping (<code>12,34,567</code>), and numbering systems (<code>latn</code>, <code>arab</code>, <code>arabext</code>, <code>deva</code>, <code>thai</code>, <code>hanidec</code>).</li>
+<li><code>DateTimeFormatter</code> &amp; <code>RelativeTimeFormatter</code>: <code>Full</code>/<code>Long</code>/<code>Medium</code>/<code>Short</code> styles, 12h/24h clocks, localized month/weekday names, natural relative words (<code>yesterday</code>, <code>昨天</code>, <code>后天</code>, <code>3分钟前</code>), and optional <code>chrono</code> integration.</li>
+<li><code>ListFormatter</code> (<code>Conjunction</code> / <code>Disjunction</code> / <code>Unit</code>), <code>DisplayNames</code> (language/region/script/currency), and <code>Collator</code> (accent/case sensitivity, locale tailoring, natural numeric sort <code>&quot;file2&quot; &lt; &quot;file10&quot;</code>).</li>
+</ul></li>
+<li><strong>Mozilla Fluent (<code>.ftl</code>) Engine</strong>:
+<ul>
+<li>Multi-dimensional <code>Select</code> expressions (exact + CLDR cardinal/ordinal plural + gender/case), reusable <code>-terms</code> with grammatical attributes (<code>-brand.gender</code>) and parameterized calls (<code>-brand(case: &quot;genitive&quot;)</code>), UI message <code>.attributes</code>, multiline block dedent, built-in <code>NUMBER</code>/<code>CURRENCY</code>/<code>DATETIME</code>/<code>RELTIME</code>/<code>LIST</code>/<code>UNIT</code> + custom functions, Unicode BiDi isolation (<code>FSI</code>/<code>PDI</code>), and resilient error recovery.</li>
+</ul></li>
+<li><strong>Hybrid Embedded + External Resource Architecture</strong>:
+<ul>
+<li><strong>Built-in CLDR data</strong>: Compact static tables for ~35 major locales ship directly inside the binary (zero external files, <code>js-wasm32</code> ready), extensible at runtime via <code>LocaleDataProvider</code> / <code>CustomDataProvider</code>.</li>
+<li><strong>Application translations</strong>: Compile into the binary (<code>Catalog::add_ftl</code> / <code>Catalog::add_binary</code> for pre-compiled <code>.ftlb</code> binary ASTs via <code>FluentResource::to_bytes</code>), load/hot-reload from external directories (<code>Catalog::load_dir</code> / <code>Catalog::reload_dir</code> supporting <code>.ftl</code> and <code>.ftlb</code>), or <strong>layer both</strong> (embedded defaults overridden by external patch/mod files).</li>
+</ul></li>
+<li><strong>Engineering Quality Tools</strong>:
+<ul>
+<li><code>Catalog::audit(&amp;base_locale)</code>: CI-ready linter reporting missing/extra keys, missing attributes, mismatched <code>$variable</code> placeholders, broken message/term references, and parse errors.</li>
+<li><code>PseudoConfig</code>: Accented + 35% length expansion, bracket tagging, and mirrored RTL pseudo-localization to catch hardcoded strings and UI overflow early.</li>
+</ul></li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> i18n::prelude::*;
+
+<span class="kw">let</span> <span class="kw">mut</span> i18n = <span class="type">Catalog</span>::<span class="fn">new</span>(<span class="type">Locale</span>::<span class="fn">en_us</span>());
+i18n.<span class="fn">add_ftl</span>(
+    <span class="type">Locale</span>::<span class="fn">en_us</span>(),
+    <span class="string">r#&quot;</span>
+<span class="string">-brand = Fero Studio</span>
+<span class="string">welcome = Welcome to { -brand }, { $user }!</span>
+<span class="string">    .tooltip = Open your workspace</span>
+<span class="string">items = { $count -&gt;</span>
+<span class="string">    [0] No items</span>
+<span class="string">    [one] 1 item</span>
+<span class="string">   *[other] { $count } items</span>
+<span class="string">}</span>
+<span class="string">&quot;#</span>,
+);
+i18n.<span class="fn">add_ftl</span>(
+    <span class="type">Locale</span>::<span class="fn">zh_cn</span>(),
+    <span class="string">r#&quot;</span>
+<span class="string">-brand = Fero 工作台</span>
+<span class="string">welcome = 欢迎来到 { -brand }，{ $user }！</span>
+<span class="string">    .tooltip = 打开工作区</span>
+<span class="string">items = { $count -&gt;</span>
+<span class="string">    [0] 暂无项目</span>
+<span class="string">   *[other] 共 { $count } 项</span>
+<span class="string">}</span>
+<span class="string">&quot;#</span>,
+);
+
+i18n.<span class="fn">set_locale_from_accept_language</span>(<span class="string">&quot;zh-CN, en-US;q=0.8&quot;</span>);
+<span class="macro">println!</span>(<span class="string">&quot;{}&quot;</span>, i18n.<span class="fn">msg</span>(<span class="string">&quot;welcome&quot;</span>).<span class="fn">arg</span>(<span class="string">&quot;user&quot;</span>, <span class="string">&quot;Alice&quot;</span>).<span class="fn">format</span>());
+<span class="macro">println!</span>(<span class="string">&quot;{}&quot;</span>, i18n.<span class="fn">attr</span>(<span class="string">&quot;welcome&quot;</span>, <span class="string">&quot;tooltip&quot;</span>));
+<span class="macro">println!</span>(<span class="string">&quot;{}&quot;</span>, i18n.<span class="fn">format_currency</span>(<span class="number">1234.5</span>, <span class="string">&quot;CNY&quot;</span>));
+<span class="macro">assert!</span>(i18n.<span class="fn">audit</span>(&amp;<span class="type">Locale</span>::<span class="fn">en_us</span>()).<span class="fn">is_clean</span>());</code></pre>
+<h3 id="example"><a class="anchor" href="#example">§</a>Example</h3>
+<pre class="lang-sh"><code>fero run --example app_i18n</code></pre>
+<h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
+<table>
+<thead><tr><th style="text-align:left">Feature</th><th style="text-align:center">Default</th><th style="text-align:left">Description</th></tr></thead>
+<tbody>
+<tr><td style="text-align:left"><code>chrono</code></td><td style="text-align:center">No</td><td style="text-align:left"><code>From&lt;chrono::NaiveDate / NaiveDateTime / DateTime&lt;Tz&gt;&gt;</code> for <code>DateTimeParts</code>.</td></tr>
+<tr><td style="text-align:left"><code>serde</code></td><td style="text-align:center">No</td><td style="text-align:left"><code>Serialize</code> / <code>Deserialize</code> implementations for <code>Locale</code>.</td></tr>
+<tr><td style="text-align:left"><code>json</code></td><td style="text-align:center">No</td><td style="text-align:left">Import nested/flat JSON translation files via <code>Catalog::add_json</code> and <code>load_dir</code>.</td></tr>
+<tr><td style="text-align:left"><code>toml</code></td><td style="text-align:center">No</td><td style="text-align:left">Import nested/flat TOML translation files via <code>Catalog::add_toml</code> and <code>load_dir</code>.</td></tr>
+</tbody></table>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="binaries" class="section">Binaries</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="bin" href="bin.ftlc.html">ftlc</a></dt><dd>Offline compiler, auditor, and inspector for Mozilla Fluent (<code>.ftl</code>) translation resources — bundled with <a href="../../../README.md"><code>i18n</code></a>.</dd>
+</dl>
+</div>
+<h2 id="features" class="section">Features</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><code>default</code></dt><dd></dd>
+<dt><code>chrono</code></dt><dd>Enables <code>dep:chrono</code></dd>
+<dt><code>json</code></dt><dd>Enables <code>dep:json</code></dd>
+<dt><code>serde</code></dt><dd>Enables <code>dep:serde</code></dd>
+<dt><code>toml</code></dt><dd>Enables <code>dep:toml</code></dd>
+</dl>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="prelude/index.html">prelude</a></dt><dd>Curated imports for everyday internationalization, Fluent messaging, and locale-aware
+formatting.</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.AuditIssue.html">AuditIssue</a></dt><dd>Single issue reported in an <a href="../i18n/struct.AuditReport.html"><code>AuditReport</code></a>.</dd>
+<dt><a class="struct" href="struct.AuditReport.html">AuditReport</a></dt><dd>Aggregated result of auditing all locales in a <a href="../i18n/struct.Catalog.html"><code>Catalog</code></a> against a base reference locale.</dd>
+<dt><a class="struct" href="struct.Catalog.html">Catalog</a></dt><dd>Multi-locale internationalization catalog supporting both compiled-in (embedded) resources and
+external filesystem loading / hot-reload overrides.</dd>
+<dt><a class="struct" href="struct.Collator.html">Collator</a></dt><dd>Locale-aware string comparator and sorter.</dd>
+<dt><a class="struct" href="struct.CollatorOptions.html">CollatorOptions</a></dt><dd>Configuration options for <a href="../i18n/struct.Collator.html"><code>Collator</code></a>.</dd>
+<dt><a class="struct" href="struct.CompactRule.html">CompactRule</a></dt><dd>A compact decimal notation rule (e.g. <code>1_000 -&gt; &quot;K&quot;</code>, <code>10_000 -&gt; &quot;万&quot;</code>).</dd>
+<dt><a class="struct" href="struct.CurrencyMeta.html">CurrencyMeta</a></dt><dd>ISO 4217 currency display metadata.</dd>
+<dt><a class="struct" href="struct.CustomDataProvider.html">CustomDataProvider</a></dt><dd>Overlay <a href="../i18n/trait.LocaleDataProvider.html"><code>LocaleDataProvider</code></a> that layers user-supplied locale rules on top of a fallback
+provider (defaulting to <a href="../i18n/struct.StaticDataProvider.html"><code>StaticDataProvider</code></a>).</dd>
+<dt><a class="struct" href="struct.DateTimeFormatOptions.html">DateTimeFormatOptions</a></dt><dd>Configuration options for <a href="../i18n/struct.DateTimeFormatter.html"><code>DateTimeFormatter</code></a>.</dd>
+<dt><a class="struct" href="struct.DateTimeFormatter.html">DateTimeFormatter</a></dt><dd>Locale-aware civil date and time formatter.</dd>
+<dt><a class="struct" href="struct.DateTimeParts.html">DateTimeParts</a></dt><dd>Zero-dependency broken-down civil date and time components.</dd>
+<dt><a class="struct" href="struct.DateTimeSymbols.html">DateTimeSymbols</a></dt><dd>Localized calendar names and date/time formatting patterns.</dd>
+<dt><a class="struct" href="struct.Diagnostic.html">Diagnostic</a></dt><dd>Non-fatal diagnostic emitted during resilient Fluent parsing or message resolution.</dd>
+<dt><a class="struct" href="struct.DisplayNames.html">DisplayNames</a></dt><dd>Resolves localized names of languages, regions, scripts, and currencies for a target <a href="../i18n/struct.Locale.html"><code>Locale</code></a>.</dd>
+<dt><a class="struct" href="struct.FluentArgs.html">FluentArgs</a></dt><dd>Named argument map passed when formatting a Fluent message.</dd>
+<dt><a class="struct" href="struct.FluentBundle.html">FluentBundle</a></dt><dd>Single-locale Fluent message bundle with built-in CLDR formatting functions, custom function
+hooks, and optional Unicode BiDi isolation.</dd>
+<dt><a class="struct" href="struct.FluentResource.html">FluentResource</a></dt><dd>Parsed Fluent (<code>.ftl</code>) resource containing entries and any recoverable parse diagnostics.</dd>
+<dt><a class="struct" href="struct.ListFormatter.html">ListFormatter</a></dt><dd>Formats sequences of items using locale-specific conjunction, disjunction, or unit patterns.</dd>
+<dt><a class="struct" href="struct.ListPatterns.html">ListPatterns</a></dt><dd>List conjunction/disjunction/unit joining patterns containing <code>{0}</code> and <code>{1}</code>.</dd>
+<dt><a class="struct" href="struct.Locale.html">Locale</a></dt><dd>Canonical BCP 47 / UTS #35 Unicode Locale Identifier.</dd>
+<dt><a class="struct" href="struct.LocaleNegotiator.html">LocaleNegotiator</a></dt><dd>Distance-based CLDR locale negotiator selecting the closest available locales for a user's
+preferences.</dd>
+<dt><a class="struct" href="struct.MessageBuilder.html">MessageBuilder</a></dt><dd>Fluent ergonomic builder returned by <a href="../i18n/struct.Catalog.html#method.msg"><code>Catalog::msg</code></a>.</dd>
+<dt><a class="struct" href="struct.NumberFormatOptions.html">NumberFormatOptions</a></dt><dd>Configuration options for <a href="../i18n/struct.NumberFormatter.html"><code>NumberFormatter</code></a>.</dd>
+<dt><a class="struct" href="struct.NumberFormatter.html">NumberFormatter</a></dt><dd>Locale-aware numeric formatter supporting decimal, percent, currency, compact, and unit styles.</dd>
+<dt><a class="struct" href="struct.NumberSymbols.html">NumberSymbols</a></dt><dd>Numeric formatting symbols and grouping conventions for a locale.</dd>
+<dt><a class="struct" href="struct.PluralOperands.html">PluralOperands</a></dt><dd>UTS #35 plural operands computed from a formatted numeric value.</dd>
+<dt><a class="struct" href="struct.PluralRules.html">PluralRules</a></dt><dd>Locale-aware CLDR plural category evaluator.</dd>
+<dt><a class="struct" href="struct.PseudoConfig.html">PseudoConfig</a></dt><dd>Configuration for pseudo-localization enabled via <a href="../i18n/struct.Catalog.html#method.set_pseudo"><code>crate::Catalog::set_pseudo</code></a>.</dd>
+<dt><a class="struct" href="struct.RelativeTimeFormatter.html">RelativeTimeFormatter</a></dt><dd>Locale-aware relative time formatter (e.g. <code>&quot;3 minutes ago&quot;</code>, <code>&quot;yesterday&quot;</code>, <code>&quot;后天&quot;</code>).</dd>
+<dt><a class="struct" href="struct.RelativeUnitPatterns.html">RelativeUnitPatterns</a></dt><dd>Localized past/future templates and natural-word shortcuts for a relative time unit.</dd>
+<dt><a class="struct" href="struct.StaticDataProvider.html">StaticDataProvider</a></dt><dd>Built-in zero-allocation CLDR data provider covering major global locales.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.AuditIssueKind.html">AuditIssueKind</a></dt><dd>Category of translation issue detected by <a href="../i18n/struct.Catalog.html#method.audit"><code>Catalog::audit</code></a>.</dd>
+<dt><a class="enum" href="enum.CollationSensitivity.html">CollationSensitivity</a></dt><dd>Sensitivity level controlling which character differences affect ordering.</dd>
+<dt><a class="enum" href="enum.CompactDisplay.html">CompactDisplay</a></dt><dd>Compact notation display length.</dd>
+<dt><a class="enum" href="enum.CurrencyDisplay.html">CurrencyDisplay</a></dt><dd>How currency identifiers are rendered.</dd>
+<dt><a class="enum" href="enum.CurrencySign.html">CurrencySign</a></dt><dd>How negative currency values are formatted.</dd>
+<dt><a class="enum" href="enum.DateStyle.html">DateStyle</a></dt><dd>Preset date formatting verbosity.</dd>
+<dt><a class="enum" href="enum.DiagnosticKind.html">DiagnosticKind</a></dt><dd>Classification of a <a href="../i18n/struct.Diagnostic.html"><code>Diagnostic</code></a>.</dd>
+<dt><a class="enum" href="enum.DisplayNameKind.html">DisplayNameKind</a></dt><dd>Category of code resolved by <a href="../i18n/struct.DisplayNames.html"><code>DisplayNames</code></a>.</dd>
+<dt><a class="enum" href="enum.Error.html">Error</a></dt><dd>Errors returned by locale parsing, resource loading, and formatting operations.</dd>
+<dt><a class="enum" href="enum.FluentValue.html">FluentValue</a></dt><dd>Typed runtime value passed into Fluent message arguments (<code>$var</code>) or returned by functions.</dd>
+<dt><a class="enum" href="enum.ListType.html">ListType</a></dt><dd>Kind of list joining semantics.</dd>
+<dt><a class="enum" href="enum.NumberStyle.html">NumberStyle</a></dt><dd>Top-level formatting style for <a href="../i18n/struct.NumberFormatter.html"><code>NumberFormatter</code></a>.</dd>
+<dt><a class="enum" href="enum.NumberingSystem.html">NumberingSystem</a></dt><dd>Unicode CLDR decimal numbering system used to render ASCII digits <code>'0'..='9'</code>.</dd>
+<dt><a class="enum" href="enum.PluralCategory.html">PluralCategory</a></dt><dd>CLDR plural category.</dd>
+<dt><a class="enum" href="enum.PluralRuleType.html">PluralRuleType</a></dt><dd>Whether pluralization evaluates cardinal counts (<code>1 item</code>, <code>2 items</code>) or ordinal ranks
+(<code>1st</code>, <code>2nd</code>, <code>3rd</code>).</dd>
+<dt><a class="enum" href="enum.PseudoMode.html">PseudoMode</a></dt><dd>Pseudo-localization strategy applied to resolved UI strings.</dd>
+<dt><a class="enum" href="enum.RelativeTimeNumeric.html">RelativeTimeNumeric</a></dt><dd>Controls whether <a href="../i18n/struct.RelativeTimeFormatter.html"><code>RelativeTimeFormatter</code></a> prefers natural words (<code>&quot;yesterday&quot;</code>, <code>&quot;昨天&quot;</code>) or
+always renders a numeric offset (<code>&quot;1 day ago&quot;</code>, <code>&quot;1天前&quot;</code>).</dd>
+<dt><a class="enum" href="enum.RelativeUnit.html">RelativeUnit</a></dt><dd>Time unit for <a href="../i18n/struct.RelativeTimeFormatter.html"><code>crate::RelativeTimeFormatter</code></a>.</dd>
+<dt><a class="enum" href="enum.RoundingMode.html">RoundingMode</a></dt><dd>Rounding strategy used by <a href="../i18n/struct.NumberFormatter.html"><code>NumberFormatter</code></a>.</dd>
+<dt><a class="enum" href="enum.SignDisplay.html">SignDisplay</a></dt><dd>When to display the numeric sign (<code>+</code> / <code>-</code>).</dd>
+<dt><a class="enum" href="enum.TextDirection.html">TextDirection</a></dt><dd>Primary script reading direction for a <a href="../i18n/struct.Locale.html"><code>Locale</code></a>.</dd>
+<dt><a class="enum" href="enum.TimeStyle.html">TimeStyle</a></dt><dd>Preset time formatting verbosity.</dd>
+</dl>
+</div>
+<h2 id="traits" class="section">Traits</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="trait" href="trait.LocaleDataProvider.html">LocaleDataProvider</a></dt><dd>Trait providing locale-specific CLDR formatting data.</dd>
+</dl>
+</div>
+<h2 id="functions" class="section">Functions</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="fn" href="fn.parse_accept_language.html">parse_accept_language</a></dt><dd>Parses an HTTP <code>Accept-Language</code> header (RFC 9110), sorting valid locales by descending quality
+factor (<code>q=0.0..=1.0</code>) while preserving relative order on ties.</dd>
+<dt><a class="fn" href="fn.pseudo_localize.html">pseudo_localize</a></dt><dd>Applies pseudo-localization transform <code>cfg</code> to <code>text</code>.</dd>
+<dt><a class="fn" href="fn.system_locale.html">system_locale</a></dt><dd>Detects the host OS's primary preferred user locale, falling back to <code>en-US</code>.</dd>
+<dt><a class="fn" href="fn.system_locales.html">system_locales</a></dt><dd>Detects the host OS's ordered list of preferred user locales (most preferred first), using
+native platform APIs with zero external dependencies:</dd>
+</dl>
+</div>
+<h2 id="types" class="section">Type Aliases</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="type" href="type.CustomFunction.html">CustomFunction</a></dt><dd>Signature for a custom Fluent function registered via <a href="../i18n/struct.FluentBundle.html#method.add_function"><code>FluentBundle::add_function</code></a>.</dd>
+<dt><a class="type" href="type.Result.html">Result</a></dt><dd>Convenience result alias for fallible <code>i18n</code> operations.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="i18n" data-fero-registry-vers="0.1.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>
