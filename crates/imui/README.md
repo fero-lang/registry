@@ -1,16 +1,16 @@
 # imui
 
-Modern, deeply customizable immediate-mode UI library for Fero games and tools — built on [`canvas`](https://github.com/fero-crates/canvas) with cross-frame persistent memory, smooth animations, flexible layouts, and a pluggable `StylePainter` trait.
+Modern, deeply customizable immediate-mode UI library for Fero games and tools — powered by [`layout`](https://github.com/fero-crates/layout) (CSS Flexbox, Grid, and Block in a single-frame build → solve → paint pipeline) and [`canvas`](https://github.com/fero-crates/canvas), with cross-frame persistent memory, smooth animations, and a pluggable `StylePainter` trait.
 
 ## Three-Tier Customization
 
 1. **Declarative `Theme` Tokens**: Customize `Palette` and `Metrics` (including `anim_speed` & `popup_anim_speed`), switch minimalist built-in presets (`Theme::dark()`, `Theme::light()`), or override styles locally with `ui.with_theme(...)` / `ui.with_accent(...)`.
 2. **Pluggable `StylePainter` Trait**: Implement `StylePainter` (including `paint_combo_popup` and the built-in `self.draw_nine_slice(...)` helper for seamless 9-slice RPG textures) and install it via `ctx.set_painter(MySkin)` to transform visual craft (e.g. Minimalist → Refined Glass → Gilded Luxury) without touching layout or interaction logic.
-3. **Custom `canvas` Escape Hatch**: Use `ui.custom(id, w, h, |canvas, rect, resp| ...)` to embed live `canvas::chart::*` charts, minimaps, or vector art inside any `imui` layout — and display offscreen 3D `gpu::Texture` renders via `ui.image(...)`.
+3. **Zero-Core-Touch Custom Widgets & Overlays**: Use `ui.custom_deferred`, `ui.custom_measured`, `ui.use_state`, and `ui.overlay` — or the immediate `ui.custom` escape hatch — to build custom widgets, embed live `canvas::chart::*` charts, minimaps, or offscreen 3D `gpu::Texture` renders (`ui.image(...)`) inside any layout.
 
 ## Built-in Widgets
 
-- **Containers & Data**: `panel`, draggable/collapsible/resizable `window` & `window_closable`, animated `modal`, `group`, `column`, `row`, `grid`, `indent`, `scroll_area`, `virtual_list` (100k+ rows in `O(visible)`), virtualized `table` (`TableColumn`), `split_horizontal` / `split_vertical`, `collapsing`, `tabs`, `separator`
+- **Flexbox, CSS Grid & Containers**: `flex` (full `LayoutStyle`), `with_item_style` / `item_grow` (zero-wrapper per-item overrides), `row`, `row_spaced`, `row_align`, `column`, `column_align`, `flex_wrap`, `grid`, `grid_template`, `spacer`, `grow`, `panel`, click-to-front Z-ordered draggable/collapsible/resizable `window` & `window_closable`, animated `modal`, `group` (0-frame auto-size), `indent`, `scroll_area`, `virtual_list` (100k+ rows in `O(visible)`), virtualized `table` (`TableColumn`), `split_horizontal` / `split_vertical`, `collapsing`, `tabs`, `separator`
 - **Controls & Text**: `button`, `primary_button`, `ghost_button`, `danger_button`, `checkbox`, `toggle`, `radio`, `selectable`, `slider`, `slider_int`, `drag_value`, `color_edit`, `combo_box` (animated overlay popup), `context_menu` (right-click overlay), `text_input` & `text_area` (drag selection, `Shift+Arrow`, `Tab` focus cycling, clipboard, live IME preedit), `tooltip`
 - **Display & Animation**: `heading`, `label`, `label_wrapped` (word & CJK line wrap), `muted`, `badge`, `progress_bar`, `image`, `custom`, `animate` / `animate_bool` / `animate_eased` (`Easing`)
 
