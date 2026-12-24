@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>layout - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../layout/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">layout</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../layout/index.html">layout</a></h2>
+<ul class="block">
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#traits">Traits</a></li>
+<li><a href="#functions">Functions</a></li>
+<li><a href="#types">Type Aliases</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">layout</span></h1><a class="src" href="../src/layout/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="layout"><a class="anchor" href="#layout">§</a>layout</h2>
+<p>Fast, zero-dependency CSS <strong>Flexbox</strong>, <strong>Grid</strong>, and <strong>Block</strong> layout engine for Fero — engineered for both <strong>immediate-mode UIs</strong> (zero-allocation per-frame rebuilding) and <strong>retained-mode GUIs</strong> (dirty-flag incremental caching and a minimal zero-copy adapter trait).</p>
+<h3 id="highlights"><a class="anchor" href="#highlights">§</a>Highlights</h3>
+<ul>
+<li><strong>Full Taffy-compatible CSS Property Coverage</strong>:
+<ul>
+<li><strong>Flexbox</strong>: <code>Row</code>/<code>Column</code>/<code>RowReverse</code>/<code>ColumnReverse</code>, <code>NoWrap</code>/<code>Wrap</code>/<code>WrapReverse</code>, <code>flex_grow</code>, <code>flex_shrink</code>, <code>flex_basis</code>, <code>justify_content</code>, <code>align_items</code>, <code>align_self</code>, <code>align_content</code>, <code>Baseline</code>, <code>gap</code>, <code>margin: auto</code>, <code>aspect_ratio</code>, <code>BoxSizing::BorderBox | ContentBox</code>.</li>
+<li><strong>CSS Grid</strong>: <code>px</code>, <code>%</code>, <code>fr</code>, <code>auto</code>, <code>min-content</code>, <code>max-content</code>, <code>fit-content</code>, <code>minmax</code>, <code>repeat(Count | AutoFill | AutoFit)</code>, explicit &amp; negative line indices, spanning items, <code>Row</code>/<code>Column</code>/<code>RowDense</code>/<code>ColumnDense</code> auto-placement, implicit tracks, and <code>justify/align</code> alignment.</li>
+<li><strong>CSS Block &amp; Positioning</strong>: Vertical flow, CSS 2.1 margin collapsing, horizontal <code>margin: auto</code> centering, <code>text_align</code>, <code>Position::Relative</code> / <code>Position::Absolute</code>, <code>Overflow::Scroll</code> scrollbar gutter, and <code>Display::None</code>.</li>
+<li><strong>Error-free Cumulative Pixel Rounding</strong>: Eliminates 1px seams between adjacent fractional siblings.</li>
+</ul></li>
+<li><strong>Two Modes on One Fast Arena (<code>LayoutTree</code>)</strong>:
+<ul>
+<li><strong>Immediate-Mode</strong>: <code>tree.clear()</code> retains arena &amp; child-vector capacities for zero-allocation per-frame rebuilds using <code>scope(...)</code> / <code>begin(...)</code> / <code>end()</code> / <code>leaf(...)</code>.</li>
+<li><strong>Retained-Mode</strong>: <code>new_leaf</code>, <code>new_with_children</code>, <code>set_style</code>, <code>add_child</code>, <code>remove</code>, <code>mark_dirty</code>, backed by a 9-slot per-node <code>LayoutCache</code>.</li>
+</ul></li>
+<li><strong>Minimal Low-Level Trait (<code>LayoutView</code>)</strong>: Plug any existing DOM, ECS, or widget tree into <code>compute_root_layout</code> by implementing just 5 required methods (<code>child_count</code>, <code>child_at</code>, <code>style</code>, <code>layout</code>, <code>set_layout</code>).</li>
+<li><strong>Lean Non-Grid Nodes</strong>: Container-level <code>GridTemplate</code> vectors are stored behind <code>Option&lt;Box&lt;GridTemplate&gt;&gt;</code>, so Flexbox/Block/IMGUI nodes incur zero heap allocations.</li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> layout::prelude::*;
+
+<span class="kw">let</span> <span class="kw">mut</span> tree: <span class="type">LayoutTree</span> = <span class="type">LayoutTree</span>::<span class="fn">new</span>();
+<span class="kw">let</span> <span class="kw">mut</span> content = <span class="type">None</span>;
+
+<span class="kw">let</span> root = tree.<span class="fn">scope</span>(
+    <span class="type">Style</span>::<span class="fn">column</span>().<span class="fn">size_px</span>(<span class="number">800.0</span>, <span class="number">600.0</span>).<span class="fn">gap_px</span>(<span class="number">8.0</span>).<span class="fn">padding_px</span>(<span class="number">12.0</span>),
+    |t| {
+        t.<span class="fn">leaf</span>(<span class="type">Style</span>::<span class="fn">default</span>().<span class="fn">height</span>(<span class="fn">px</span>(<span class="number">48.0</span>)));
+        t.<span class="fn">scope</span>(<span class="type">Style</span>::<span class="fn">row</span>().<span class="fn">grow</span>(<span class="number">1.0</span>).<span class="fn">gap_px</span>(<span class="number">8.0</span>), |t| {
+            t.<span class="fn">leaf</span>(<span class="type">Style</span>::<span class="fn">default</span>().<span class="fn">width</span>(<span class="fn">px</span>(<span class="number">200.0</span>)));
+            content = <span class="type">Some</span>(t.<span class="fn">leaf</span>(<span class="type">Style</span>::<span class="fn">default</span>().<span class="fn">grow</span>(<span class="number">1.0</span>)));
+        });
+    },
+);
+
+tree.<span class="fn">compute_layout</span>(
+    root,
+    <span class="type">Size</span>::<span class="fn">new</span>(<span class="type">AvailableSpace</span>::<span class="type">Definite</span>(<span class="number">800.0</span>), <span class="type">AvailableSpace</span>::<span class="type">Definite</span>(<span class="number">600.0</span>)),
+)
+.<span class="fn">unwrap</span>();
+
+<span class="kw">let</span> rect = tree.<span class="fn">layout</span>(content.<span class="fn">unwrap</span>()).<span class="fn">unwrap</span>().<span class="fn">rect</span>();
+<span class="macro">assert_eq!</span>(rect.width, <span class="number">568.0</span>);
+<span class="macro">assert_eq!</span>(rect.height, <span class="number">520.0</span>);</code></pre>
+<h3 id="example"><a class="anchor" href="#example">§</a>Example</h3>
+<pre class="lang-sh"><code>fero run --example dashboard</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="prelude/index.html">prelude</a></dt><dd>Curated imports for constructing styles, trees, and running layout computation.</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.CollapsibleMarginSet.html">CollapsibleMarginSet</a></dt><dd>Collapsible margin pair <code>(positive, negative)</code> following CSS 2.1 margin collapsing rules.</dd>
+<dt><a class="struct" href="struct.Edges.html">Edges</a></dt><dd>Four-sided box values (<code>top</code>, <code>right</code>, <code>bottom</code>, <code>left</code>) used for margin, padding, border, and
+inset.</dd>
+<dt><a class="struct" href="struct.GridTemplate.html">GridTemplate</a></dt><dd>Container-level CSS Grid track templates and auto-placement rules.</dd>
+<dt><a class="struct" href="struct.Layout.html">Layout</a></dt><dd>Final computed geometry of a node relative to its parent's border box.</dd>
+<dt><a class="struct" href="struct.LayoutCache.html">LayoutCache</a></dt><dd>Per-node layout cache storing the last full layout result and up to 9 size-measurement
+entries indexed by <code>(known_dimensions, available_space)</code> shape.</dd>
+<dt><a class="struct" href="struct.LayoutInput.html">LayoutInput</a></dt><dd>Inputs passed into a single layout invocation for a node.</dd>
+<dt><a class="struct" href="struct.LayoutOutput.html">LayoutOutput</a></dt><dd>Result returned by a single layout invocation for a node.</dd>
+<dt><a class="struct" href="struct.LayoutTree.html">LayoutTree</a></dt><dd>High-level layout tree supporting both <strong>retained-mode</strong> incremental updates and
+<strong>immediate-mode</strong> zero-allocation per-frame rebuilding.</dd>
+<dt><a class="struct" href="struct.Line.html">Line</a></dt><dd>Start and end values along a single axis (used for CSS Grid line placement).</dd>
+<dt><a class="struct" href="struct.NodeId.html">NodeId</a></dt><dd>Generational handle identifying a node in a <a href="../layout/struct.LayoutTree.html"><code>LayoutTree</code></a>.</dd>
+<dt><a class="struct" href="struct.Point.html">Point</a></dt><dd>A 2D point or per-axis pair <code>(x, y)</code>.</dd>
+<dt><a class="struct" href="struct.Rect.html">Rect</a></dt><dd>Axis-aligned rectangle in layout coordinates <code>(x, y, width, height)</code>.</dd>
+<dt><a class="struct" href="struct.Size.html">Size</a></dt><dd>A 2D extent <code>(width, height)</code>.</dd>
+<dt><a class="struct" href="struct.Style.html">Style</a></dt><dd>Complete CSS layout style for a node, covering all properties supported by Flexbox, CSS Grid,
+Block, and Absolute layout.</dd>
+<dt><a class="struct" href="struct.TrackSizing.html">TrackSizing</a></dt><dd>A <code>(min, max)</code> track sizing function pair for a single CSS Grid track.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.AbsoluteAxis.html">AbsoluteAxis</a></dt><dd>Physical coordinate axis (<code>Horizontal</code> or <code>Vertical</code>).</dd>
+<dt><a class="enum" href="enum.AbstractAxis.html">AbstractAxis</a></dt><dd>Abstract container axis relative to flex or grid orientation.</dd>
+<dt><a class="enum" href="enum.AlignContent.html">AlignContent</a></dt><dd>Space distribution along an axis (<code>align-content</code> and <code>justify-content</code>).</dd>
+<dt><a class="enum" href="enum.AlignItems.html">AlignItems</a></dt><dd>Cross-axis item alignment (<code>align-items</code>, <code>align-self</code>, <code>justify-items</code>, <code>justify-self</code>).</dd>
+<dt><a class="enum" href="enum.AvailableSpace.html">AvailableSpace</a></dt><dd>Available space constraint along one axis passed from parent to child.</dd>
+<dt><a class="enum" href="enum.BoxSizing.html">BoxSizing</a></dt><dd>Whether <code>size</code>, <code>min_size</code>, and <code>max_size</code> apply to the border box or content box.</dd>
+<dt><a class="enum" href="enum.Dimension.html">Dimension</a></dt><dd>A CSS dimension (<code>Px</code>, <code>Percent</code>, or <code>Auto</code>) used for <code>size</code>, <code>min_size</code>, <code>max_size</code>, and
+<code>flex_basis</code>.</dd>
+<dt><a class="enum" href="enum.Display.html">Display</a></dt><dd>Layout algorithm used to arrange a node's children.</dd>
+<dt><a class="enum" href="enum.FlexDirection.html">FlexDirection</a></dt><dd>Primary axis and direction for a Flexbox container.</dd>
+<dt><a class="enum" href="enum.FlexWrap.html">FlexWrap</a></dt><dd>Wrapping behavior for Flexbox lines.</dd>
+<dt><a class="enum" href="enum.GridAutoFlow.html">GridAutoFlow</a></dt><dd>Auto-placement flow direction and packing mode for CSS Grid.</dd>
+<dt><a class="enum" href="enum.GridPlacement.html">GridPlacement</a></dt><dd>CSS Grid line placement for an item's start or end line.</dd>
+<dt><a class="enum" href="enum.GridTrack.html">GridTrack</a></dt><dd>A single entry in <code>grid_template_rows</code> or <code>grid_template_columns</code>.</dd>
+<dt><a class="enum" href="enum.LayoutError.html">LayoutError</a></dt><dd>Error returned by fallible <a href="../layout/struct.LayoutTree.html"><code>LayoutTree</code></a> operations.</dd>
+<dt><a class="enum" href="enum.LengthPercentage.html">LengthPercentage</a></dt><dd>A fixed pixel length or percentage (<code>0.0..=1.0</code>, where <code>0.5</code> means <code>50%</code>).</dd>
+<dt><a class="enum" href="enum.LengthPercentageAuto.html">LengthPercentageAuto</a></dt><dd>A fixed pixel length, percentage (<code>0.0..=1.0</code>), or <code>Auto</code>.</dd>
+<dt><a class="enum" href="enum.MaxTrackSizing.html">MaxTrackSizing</a></dt><dd>Maximum sizing function for a CSS Grid track.</dd>
+<dt><a class="enum" href="enum.MinTrackSizing.html">MinTrackSizing</a></dt><dd>Minimum sizing function for a CSS Grid track.</dd>
+<dt><a class="enum" href="enum.Overflow.html">Overflow</a></dt><dd>Overflow behavior along one axis.</dd>
+<dt><a class="enum" href="enum.Position.html">Position</a></dt><dd>Positioning scheme for a node.</dd>
+<dt><a class="enum" href="enum.RequestedAxis.html">RequestedAxis</a></dt><dd>Which axis the parent requires during a <code>ComputeSize</code> pass.</dd>
+<dt><a class="enum" href="enum.RunMode.html">RunMode</a></dt><dd>Whether the solver is only measuring a node's size or computing full child positions.</dd>
+<dt><a class="enum" href="enum.SizingMode.html">SizingMode</a></dt><dd>Whether the node's own <code>size</code>/<code>min_size</code>/<code>max_size</code> should be respected or bypassed for
+intrinsic content sizing.</dd>
+<dt><a class="enum" href="enum.TextAlign.html">TextAlign</a></dt><dd>Legacy block-level horizontal alignment (<code>text-align</code> on block containers).</dd>
+<dt><a class="enum" href="enum.TrackRepeat.html">TrackRepeat</a></dt><dd>Repetition count for CSS Grid <code>repeat(...)</code> track definitions.</dd>
+</dl>
+</div>
+<h2 id="traits" class="section">Traits</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="trait" href="trait.LayoutView.html">LayoutView</a></dt><dd>Minimal adapter trait allowing any external tree structure to run <code>layout</code>'s Flexbox, Grid,
+and Block solvers directly without duplicating the tree.</dd>
+</dl>
+</div>
+<h2 id="functions" class="section">Functions</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="fn" href="fn.auto.html">auto</a></dt><dd>Creates a <a href="../layout/enum.Dimension.html#variant.Auto"><code>Dimension::Auto</code></a>.</dd>
+<dt><a class="fn" href="fn.compute_node_layout.html">compute_node_layout</a></dt><dd>Computes layout for a single <code>node</code> given an explicit <a href="../layout/struct.LayoutInput.html"><code>LayoutInput</code></a>.</dd>
+<dt><a class="fn" href="fn.compute_root_layout.html">compute_root_layout</a></dt><dd>Computes layout for <code>root</code> and its entire subtree within <code>available_space</code>, optionally applying
+error-free pixel rounding when <code>round</code> is <code>true</code>.</dd>
+<dt><a class="fn" href="fn.fr.html">fr</a></dt><dd>Creates a single flexible <a href="../layout/enum.GridTrack.html"><code>GridTrack</code></a> (<code>fr</code> unit).</dd>
+<dt><a class="fn" href="fn.lp_pct.html">lp_pct</a></dt><dd>Creates a <a href="../layout/enum.LengthPercentage.html#variant.Percent"><code>LengthPercentage::Percent</code></a> (<code>0.5</code> = <code>50%</code>).</dd>
+<dt><a class="fn" href="fn.lp_px.html">lp_px</a></dt><dd>Creates a <a href="../layout/enum.LengthPercentage.html#variant.Px"><code>LengthPercentage::Px</code></a>.</dd>
+<dt><a class="fn" href="fn.lpa_auto.html">lpa_auto</a></dt><dd>Creates a <a href="../layout/enum.LengthPercentageAuto.html#variant.Auto"><code>LengthPercentageAuto::Auto</code></a>.</dd>
+<dt><a class="fn" href="fn.lpa_pct.html">lpa_pct</a></dt><dd>Creates a <a href="../layout/enum.LengthPercentageAuto.html#variant.Percent"><code>LengthPercentageAuto::Percent</code></a> (<code>0.5</code> = <code>50%</code>).</dd>
+<dt><a class="fn" href="fn.lpa_px.html">lpa_px</a></dt><dd>Creates a <a href="../layout/enum.LengthPercentageAuto.html#variant.Px"><code>LengthPercentageAuto::Px</code></a>.</dd>
+<dt><a class="fn" href="fn.minmax.html">minmax</a></dt><dd>Creates a single <code>minmax(min, max)</code> <a href="../layout/enum.GridTrack.html"><code>GridTrack</code></a>.</dd>
+<dt><a class="fn" href="fn.pct.html">pct</a></dt><dd>Creates a <a href="../layout/enum.Dimension.html#variant.Percent"><code>Dimension::Percent</code></a> (<code>0.5</code> = <code>50%</code>).</dd>
+<dt><a class="fn" href="fn.px.html">px</a></dt><dd>Creates a <a href="../layout/enum.Dimension.html#variant.Px"><code>Dimension::Px</code></a>.</dd>
+<dt><a class="fn" href="fn.repeat.html">repeat</a></dt><dd>Creates a repeating <a href="../layout/enum.GridTrack.html"><code>GridTrack</code></a> (<code>repeat(count, tracks)</code>).</dd>
+<dt><a class="fn" href="fn.round_layout.html">round_layout</a></dt><dd>Rounds unrounded layouts in the subtree rooted at <code>root</code> to integer pixel boundaries without
+introducing cumulative drift or 1px gaps between adjacent siblings.</dd>
+<dt><a class="fn" href="fn.track_auto.html">track_auto</a></dt><dd>Creates a single <code>auto</code> <a href="../layout/enum.GridTrack.html"><code>GridTrack</code></a>.</dd>
+<dt><a class="fn" href="fn.track_pct.html">track_pct</a></dt><dd>Creates a single percentage <a href="../layout/enum.GridTrack.html"><code>GridTrack</code></a>.</dd>
+<dt><a class="fn" href="fn.track_px.html">track_px</a></dt><dd>Creates a single fixed-pixel <a href="../layout/enum.GridTrack.html"><code>GridTrack</code></a>.</dd>
+</dl>
+</div>
+<h2 id="types" class="section">Type Aliases</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="type" href="type.AlignSelf.html">AlignSelf</a></dt><dd>Alias for <a href="../layout/enum.AlignItems.html"><code>AlignItems</code></a> when used for <code>align-self</code>.</dd>
+<dt><a class="type" href="type.JustifyContent.html">JustifyContent</a></dt><dd>Alias for <a href="../layout/enum.AlignContent.html"><code>AlignContent</code></a> when used for <code>justify-content</code>.</dd>
+<dt><a class="type" href="type.JustifyItems.html">JustifyItems</a></dt><dd>Alias for <a href="../layout/enum.AlignItems.html"><code>AlignItems</code></a> when used for <code>justify-items</code>.</dd>
+<dt><a class="type" href="type.JustifySelf.html">JustifySelf</a></dt><dd>Alias for <a href="../layout/enum.AlignItems.html"><code>AlignItems</code></a> when used for <code>justify-self</code>.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="layout" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>
