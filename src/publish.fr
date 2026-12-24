@@ -12,7 +12,7 @@ use chrono::{SecondsFormat, Utc};
 use crypto::sha2::{Digest, Sha256};
 use hex;
 use json;
-use zip::pack_dir;
+use zip::ZipWriter;
 
 use crate::{
     model::{CrateIndex, join_path, latest_version, load_all_crates, shard_path, version_has_lib},
@@ -102,7 +102,7 @@ pub(crate) fn publish_pending(
 
             if is_pending {
                 // 1. Deterministic source zip + SHA-256
-                let zip_bytes = pack_dir(pkg_dir.as_str())?;
+                let zip_bytes = pack_crate_dir(pkg_dir.as_str())?;
                 let sha = hex::encode(Sha256::digest(zip_bytes.as_slice()));
                 let tag = format!("{}-{}", cname, vers);
                 let zip_name = format!("{}-{}.zip", cname, vers);
@@ -332,4 +332,96 @@ fn write_crate_index(root: &str, c: &CrateIndex) -> Result<(), String> {
     text.push('\n');
     fs::write(full.as_str(), text.as_bytes()).map_err(|e| format!("{}: {}", full, e))?;
     Ok(())
+}
+
+/// Packs a crate directory deterministically into a `.zip` archive.
+///
+/// Only excludes `target` and `.work` at the crate root so nested source
+/// directories such as `src/target/` are always preserved.
+fn pack_crate_dir(root: &str) -> Result<Vec<u8>, String> {
+    let mut files: Vec<String> = Vec::new();
+    collect_crate_files(root, "", &mut files)?;
+    files.sort();
+    let mut writer = ZipWriter::new();
+    for rel in files.iter() {
+        let full = join_path(root, rel.as_str());
+        let data = fs::read(full.as_str()).map_err(|e| format!("{}: {}", full.as_str(), e))?;
+        writer.add_file(rel.as_str(), data.as_slice())?;
+    }
+    Ok(writer.finish())
+}
+
+fn collect_crate_files(root: &str, rel: &str, out: &mut Vec<String>) -> Result<(), String> {
+    let dir = if rel.is_empty() {
+        root.to_string()
+    } else {
+        join_path(root, rel)
+    };
+    let entries = fs::read_dir(dir.as_str()).map_err(|e| format!("{}: {}", dir.as_str(), e))?;
+    for ent_res in entries {
+        let ent = ent_res.map_err(|e| format!("{}: {}", dir.as_str(), e))?;
+        let fname = ent.file_name().to_string_lossy().into_owned();
+        if fname == ".git"
+            || fname == ".fero-ok"
+            || fname == ".DS_Store"
+            || (rel.is_empty() && (fname == "target" || fname == ".work"))
+        {
+            continue;
+        }
+        let child_rel = if rel.is_empty() {
+            fname
+        } else {
+            format!("{}/{}", rel, fname)
+        };
+        let full = join_path(root, child_rel.as_str());
+        let md = fs::metadata(full.as_str()).map_err(|e| format!("{}: {}", full.as_str(), e))?;
+        if md.is_dir() {
+            collect_crate_files(root, child_rel.as_str(), out)?;
+        } else if md.is_file() {
+            out.push(child_rel);
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pack_crate_dir_preserves_nested_target_and_skips_root_target() {
+        let base = format!(
+            "{}/fero-reg-pack-test-{}",
+            std::env::temp_dir().to_str().unwrap_or("/tmp"),
+            std::process::id()
+        );
+        let _ = fs::remove_dir_all(base.as_str());
+        fs::create_dir_all(join_path(base.as_str(), "src/target").as_str()).unwrap();
+        fs::create_dir_all(join_path(base.as_str(), "target").as_str()).unwrap();
+        fs::write(
+            join_path(base.as_str(), "src/lib.fr").as_str(),
+            b"pub mod target;",
+        )
+        .unwrap();
+        fs::write(
+            join_path(base.as_str(), "src/target/mod.fr").as_str(),
+            b"pub fn ok() {}",
+        )
+        .unwrap();
+        fs::write(
+            join_path(base.as_str(), "target/artifact.o").as_str(),
+            b"ignored",
+        )
+        .unwrap();
+
+        let bytes = pack_crate_dir(base.as_str()).unwrap();
+        let archive = zip::ZipArchive::new(bytes.as_slice()).unwrap();
+        assert_eq!(
+            archive.read_file("src/target/mod.fr").unwrap(),
+            b"pub fn ok() {}"
+        );
+        assert!(archive.read_file("target/artifact.o").is_err());
+
+        let _ = fs::remove_dir_all(base.as_str());
+    }
 }
