@@ -7,7 +7,7 @@ Full-featured internationalization (i18n) library for Fero — combining an **IC
 - **BCP 47 `Locale` & `LocaleNegotiator`**:
   - Canonical parsing (`zh_hans_cn-u-nu-latn` → `zh-Hans-CN-u-nu-latn`), POSIX suffix cleanup, and Unicode `-u-` extensions.
   - UTS #35 Likely Subtags (`zh-TW` → `zh-Hant-TW`, `zh-CN` → `zh-Hans-CN`, `en-Latn-US` → `en`).
-  - Writing direction (`TextDirection::Ltr | Rtl`), HTTP `Accept-Language` quality-factor parsing, cross-platform native OS locale detection (`system_locales()` / `system_locale()` via macOS CoreFoundation, Windows Win32, Linux/Unix `LANGUAGE`/`LC_*`, and browser `navigator.languages`), distance-based matching (`en-AU` → `en-GB`, `zh-HK` → `zh-Hant-TW`), and CLDR parent fallback chains.
+  - Writing direction (`TextDirection::Ltr | Rtl`), HTTP `Accept-Language` quality-factor parsing, cross-platform native OS locale detection (`Locale::system_all()` / `Locale::system()` via macOS CoreFoundation, Windows Win32, Linux/Unix `LANGUAGE`/`LC_*`, and browser `navigator.languages`), distance-based matching (`en-AU` → `en-GB`, `zh-HK` → `zh-Hant-TW`), and CLDR parent fallback chains.
 - **Complete CLDR `PluralRules`**:
   - Exact UTS #35 plural operands (`n, i, v, w, f, t, e`) — correctly distinguishing `1` (`One`) vs `1.0` (`Other`) in English.
   - Cardinal, ordinal (`1st`/`2nd`/`3rd`/`11th`), and range rules across global language families (English, Chinese, Japanese, French, Spanish, German, Russian, Polish, Czech, Arabic 6-form, Hebrew, etc.).

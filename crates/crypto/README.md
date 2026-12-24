@@ -10,7 +10,7 @@ Add `crypto` to your `fero.toml`:
 
 ```toml
 [dependencies]
-crypto = "0.1.0"
+crypto = "0.2.0"
 ```
 
 ## Documentation

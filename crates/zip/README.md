@@ -10,8 +10,21 @@ Add `zip` to your `fero.toml`:
 
 ```toml
 [dependencies]
-zip = "0.1.0"
+zip = "0.2.0"
 ```
+
+```fero
+use zip::{ZipArchive, ZipWriter};
+
+let mut w = ZipWriter::new();
+w.add_file("hello.txt", b"hello fero\n").unwrap();
+let bytes = w.finish();
+
+let archive = ZipArchive::new(bytes.as_slice()).unwrap();
+assert_eq!(archive.read_file("hello.txt").unwrap(), b"hello fero\n");
+```
+
+Directory helpers are available via `ZipWriter::pack_dir(src_dir)`, `ZipArchive::extract_to(&self, dest_dir)`, and `ZipArchive::unpack_to(data, dest_dir)`.
 
 ## Documentation
 

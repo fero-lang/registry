@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crypto::x25519 - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../crypto/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">crypto</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../crypto/index.html">crypto</a></h2>
+<h3 class="location">Module x25519</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#functions">Functions</a></li>
+<li><a href="#constants">Constants</a></li>
+</ul>
+<h3><a href="../../crypto/index.html">In crypto</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Module </span><a href="../../crypto/index.html">crypto</a>::<span class="mod">x25519</span> <span class="cfg-badge">x25519</span></h1><a class="src" href="../../src/crypto/x25519.fr.html#1">source</a></div>
+<div class="docblock"><p>X25519 Diffie-Hellman key agreement (RFC 7748):
+<a href="../../crypto/x25519/struct.StaticSecret.html"><code>StaticSecret</code></a> (random or from bytes),
+<a href="../../crypto/x25519/struct.PublicKey.html"><code>PublicKey</code></a> derived from a secret, and
+<code>diffie_hellman</code> with a peer's public key;
+<a href="../../crypto/x25519/fn.x25519.html"><code>x25519(k, u)</code></a> provides the raw scalar
+multiplication function.</p>
+<h2 id="security"><a class="anchor" href="#security">§</a>Security</h2>
+<p>The shared secret is not a key: derive keys from it with a KDF such as
+<a href="../../crypto/hkdf/index.html"><code>crate::hkdf</code></a>. Check
+<a href="../../crypto/x25519/struct.SharedSecret.html#method.was_contributory"><code>SharedSecret::was_contributory</code></a>
+when the peer could send a low-order point.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> crypto::x25519::{<span class="type">PublicKey</span>, <span class="type">StaticSecret</span>};
+
+<span class="kw">let</span> alice = <span class="type">StaticSecret</span>::<span class="fn">random</span>();
+<span class="kw">let</span> bob = <span class="type">StaticSecret</span>::<span class="fn">random</span>();
+<span class="kw">let</span> ab = alice.<span class="fn">diffie_hellman</span>(&amp;<span class="type">PublicKey</span>::<span class="fn">from</span>(&amp;bob));
+<span class="kw">let</span> ba = bob.<span class="fn">diffie_hellman</span>(&amp;<span class="type">PublicKey</span>::<span class="fn">from</span>(&amp;alice));
+<span class="macro">assert_eq!</span>(ab.<span class="fn">to_bytes</span>(), ba.<span class="fn">to_bytes</span>());</code></pre>
+<p>Constant-time: the field (mod 2^255 - 19) in five 51-bit limbs, the
+Montgomery ladder with masked swaps.</p>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.PublicKey.html">PublicKey</a></dt><dd>An X25519 public key: a u-coordinate, 32 bytes.</dd>
+<dt><a class="struct" href="struct.SharedSecret.html">SharedSecret</a></dt><dd>The result of a Diffie-Hellman exchange: 32 bytes both sides share.</dd>
+<dt><a class="struct" href="struct.StaticSecret.html">StaticSecret</a></dt><dd>An X25519 secret key, which can be used for many exchanges.</dd>
+</dl>
+</div>
+<h2 id="functions" class="section">Functions</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="fn" href="fn.x25519.html">x25519</a></dt><dd>Computes X25519(k, u): the scalar <code>k</code> (clamped) times the point with
+u-coordinate <code>u</code> (RFC 7748 section 5). Both are 32 bytes,
+little-endian.</dd>
+</dl>
+</div>
+<h2 id="constants" class="section">Constants</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="constant" href="constant.X25519_BASEPOINT_BYTES.html">X25519_BASEPOINT_BYTES</a></dt><dd>The base point's u-coordinate (9).</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="crypto" data-fero-registry-vers="0.2.0" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body>
+</html>
