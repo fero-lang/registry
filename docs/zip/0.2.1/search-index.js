@@ -1,0 +1,16 @@
+var SEARCH_INDEX = [
+["zip","mod","","Pure-Fero deterministic ZIP archive reader and writer (Store + Deflate).","zip/index.html"],
+["ZipWriter","struct","zip","Deterministic in-memory ZIP archive builder.","zip/struct.ZipWriter.html"],
+["new","method","zip::ZipWriter","Creates an empty ZipWriter.","zip/struct.ZipWriter.html#method.new"],
+["add_file","method","zip::ZipWriter","Adds a file entry using Deflate when it shrinks the payload, else Store.","zip/struct.ZipWriter.html#method.add_file"],
+["finish","method","zip::ZipWriter","Finalizes the central directory and returns the complete ZIP bytes.","zip/struct.ZipWriter.html#method.finish"],
+["pack_dir","method","zip::ZipWriter","Packs all clean source files in src_dir into a deterministic ZIP byte vector. Excludes .git/, target/, .fero-ok, and .DS_Store.","zip/struct.ZipWriter.html#method.pack_dir"],
+["ZipEntry","struct","zip","Metadata for a single entry inside a ZipArchive.","zip/struct.ZipEntry.html"],
+["ZipArchive","struct","zip","Parsed in-memory ZIP archive reader.","zip/struct.ZipArchive.html"],
+["new","method","zip::ZipArchive","Parses a ZIP archive's central directory, validating entry paths.","zip/struct.ZipArchive.html#method.new"],
+["entries","method","zip::ZipArchive","Returns metadata for all entries in the archive.","zip/struct.ZipArchive.html#method.entries"],
+["read_entry","method","zip::ZipArchive","Reads and verifies a single entry by its index.","zip/struct.ZipArchive.html#method.read_entry"],
+["read_file","method","zip::ZipArchive","Finds and reads an entry by exact path.","zip/struct.ZipArchive.html#method.read_file"],
+["extract_to","method","zip::ZipArchive","Extracts all entries in this archive into dest_dir, verifying CRC-32 on every file and rejecting unsafe paths.","zip/struct.ZipArchive.html#method.extract_to"],
+["unpack_to","method","zip::ZipArchive","Parses a ZIP archive from data and unpacks it into dest_dir, rejecting path traversal and verifying CRC-32 on every file.","zip/struct.ZipArchive.html#method.unpack_to"],
+];
