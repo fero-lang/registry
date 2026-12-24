@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FunctionBuilder in codegen - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../codegen/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">codegen</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../codegen/index.html">codegen</a></h2>
+<h3><a href="#implementations">Methods</a></h3>
+<ul class="block"><li><a href="#method.add" title="add">add</a></li><li><a href="#method.add_phi_incoming" title="add_phi_incoming">add_phi_incoming</a></li><li><a href="#method.and" title="and">and</a></li><li><a href="#method.atomic_add" title="atomic_add">atomic_add</a></li><li><a href="#method.atomic_cas" title="atomic_cas">atomic_cas</a></li><li><a href="#method.atomic_load" title="atomic_load">atomic_load</a></li><li><a href="#method.atomic_store" title="atomic_store">atomic_store</a></li><li><a href="#method.bconst" title="bconst">bconst</a></li><li><a href="#method.bitcast" title="bitcast">bitcast</a></li><li><a href="#method.br_if" title="br_if">br_if</a></li><li><a href="#method.bswap" title="bswap">bswap</a></li><li><a href="#method.build" title="build">build</a></li><li><a href="#method.call" title="call">call</a></li><li><a href="#method.call_extern" title="call_extern">call_extern</a></li><li><a href="#method.call_indirect" title="call_indirect">call_indirect</a></li><li><a href="#method.clz" title="clz">clz</a></li><li><a href="#method.create_block" title="create_block">create_block</a></li><li><a href="#method.create_stack_slot" title="create_stack_slot">create_stack_slot</a></li><li><a href="#method.ctz" title="ctz">ctz</a></li><li><a href="#method.current_block" title="current_block">current_block</a></li><li><a href="#method.declare_var" title="declare_var">declare_var</a></li><li><a href="#method.def_var" title="def_var">def_var</a></li><li><a href="#method.entry_block" title="entry_block">entry_block</a></li><li><a href="#method.f32const" title="f32const">f32const</a></li><li><a href="#method.f64const" title="f64const">f64const</a></li><li><a href="#method.fadd" title="fadd">fadd</a></li><li><a href="#method.fcmp_eq" title="fcmp_eq">fcmp_eq</a></li><li><a href="#method.fcmp_ge" title="fcmp_ge">fcmp_ge</a></li><li><a href="#method.fcmp_gt" title="fcmp_gt">fcmp_gt</a></li><li><a href="#method.fcmp_le" title="fcmp_le">fcmp_le</a></li><li><a href="#method.fcmp_lt" title="fcmp_lt">fcmp_lt</a></li><li><a href="#method.fcmp_ne" title="fcmp_ne">fcmp_ne</a></li><li><a href="#method.fdiv" title="fdiv">fdiv</a></li><li><a href="#method.float_conv" title="float_conv">float_conv</a></li><li><a href="#method.float_to_int" title="float_to_int">float_to_int</a></li><li><a href="#method.fmul" title="fmul">fmul</a></li><li><a href="#method.fneg" title="fneg">fneg</a></li><li><a href="#method.fsqrt" title="fsqrt">fsqrt</a></li><li><a href="#method.fsub" title="fsub">fsub</a></li><li><a href="#method.icmp_eq" title="icmp_eq">icmp_eq</a></li><li><a href="#method.icmp_ne" title="icmp_ne">icmp_ne</a></li><li><a href="#method.icmp_sge" title="icmp_sge">icmp_sge</a></li><li><a href="#method.icmp_sgt" title="icmp_sgt">icmp_sgt</a></li><li><a href="#method.icmp_sle" title="icmp_sle">icmp_sle</a></li><li><a href="#method.icmp_slt" title="icmp_slt">icmp_slt</a></li><li><a href="#method.icmp_uge" title="icmp_uge">icmp_uge</a></li><li><a href="#method.icmp_ugt" title="icmp_ugt">icmp_ugt</a></li><li><a href="#method.icmp_ule" title="icmp_ule">icmp_ule</a></li><li><a href="#method.icmp_ult" title="icmp_ult">icmp_ult</a></li><li><a href="#method.iconst" title="iconst">iconst</a></li><li><a href="#method.int_to_float" title="int_to_float">int_to_float</a></li><li><a href="#method.jump" title="jump">jump</a></li><li><a href="#method.load" title="load">load</a></li><li><a href="#method.mul" title="mul">mul</a></li><li><a href="#method.neg" title="neg">neg</a></li><li><a href="#method.new" title="new">new</a></li><li><a href="#method.not" title="not">not</a></li><li><a href="#method.or" title="or">or</a></li><li><a href="#method.param" title="param">param</a></li><li><a href="#method.phi" title="phi">phi</a></li><li><a href="#method.ptr_add" title="ptr_add">ptr_add</a></li><li><a href="#method.ret" title="ret">ret</a></li><li><a href="#method.ret_void" title="ret_void">ret_void</a></li><li><a href="#method.rotl" title="rotl">rotl</a></li><li><a href="#method.sdiv" title="sdiv">sdiv</a></li><li><a href="#method.select" title="select">select</a></li><li><a href="#method.set_optimize" title="set_optimize">set_optimize</a></li><li><a href="#method.sext" title="sext">sext</a></li><li><a href="#method.shl" title="shl">shl</a></li><li><a href="#method.srem" title="srem">srem</a></li><li><a href="#method.sshr" title="sshr">sshr</a></li><li><a href="#method.stack_addr" title="stack_addr">stack_addr</a></li><li><a href="#method.store" title="store">store</a></li><li><a href="#method.sub" title="sub">sub</a></li><li><a href="#method.switch_to_block" title="switch_to_block">switch_to_block</a></li><li><a href="#method.symbol_addr" title="symbol_addr">symbol_addr</a></li><li><a href="#method.trap" title="trap">trap</a></li><li><a href="#method.trunc" title="trunc">trunc</a></li><li><a href="#method.udiv" title="udiv">udiv</a></li><li><a href="#method.urem" title="urem">urem</a></li><li><a href="#method.use_var" title="use_var">use_var</a></li><li><a href="#method.ushr" title="ushr">ushr</a></li><li><a href="#method.value_type" title="value_type">value_type</a></li><li><a href="#method.xor" title="xor">xor</a></li><li><a href="#method.zext" title="zext">zext</a></li></ul>
+<h3><a href="../codegen/index.html">In codegen</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Struct </span><a href="../codegen/index.html">codegen</a>::<span class="struct">FunctionBuilder</span></h1><a class="src" href="../src/codegen/builder.fr.html#337">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">struct</span> <span class="struct">FunctionBuilder</span> {
+    <span class="comment">/* private fields */</span>
+}</code></pre>
+<div class="docblock"><p>Ergonomic builder for constructing a <a href="../codegen/struct.Function.html"><code>Function</code></a>.</p>
+<p>The builder starts positioned at the entry block (<code>BlockId(0)</code>), with
+parameter values pre-bound (<code>param(0)</code>, <code>param(1)</code>, ...).</p>
+</div>
+<h2 id="implementations" class="section">Implementations</h2>
+<details class="impl" open><summary><a class="src" href="../src/codegen/builder.fr.html#349">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../codegen/struct.FunctionBuilder.html" title="struct codegen::codegen::builder::FunctionBuilder">FunctionBuilder</a> <span class="cfg-badge">aot or jit</span></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section id="method.new" class="method"><a href="#method.new" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.new">new</a>(name: &amp;<span class="primitive">str</span>, sig: <a class="struct" href="../codegen/struct.Signature.html" title="struct codegen::codegen::builder::Signature">Signature</a>) -&gt; <a class="struct" href="../codegen/struct.FunctionBuilder.html" title="struct codegen::codegen::builder::FunctionBuilder">FunctionBuilder</a></h4><a class="src" href="../src/codegen/builder.fr.html#351">source</a></section>
+<div class="docblock"><p>Creates a new builder for function <code>name</code> with <code>sig</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.set_optimize" class="method"><a href="#method.set_optimize" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.set_optimize">set_optimize</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, enabled: <span class="primitive">bool</span>)</h4><a class="src" href="../src/codegen/builder.fr.html#376">source</a></section>
+<div class="docblock"><p>Enables or disables SSA optimization passes for the built function.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.entry_block" class="method"><a href="#method.entry_block" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.entry_block">entry_block</a>(&amp;<span class="kw">self</span>) -&gt; <a class="struct" href="../codegen/struct.BlockId.html" title="struct codegen::codegen::builder::BlockId">BlockId</a></h4><a class="src" href="../src/codegen/builder.fr.html#381">source</a></section>
+<div class="docblock"><p>Returns the entry basic block (<code>BlockId(0)</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.current_block" class="method"><a href="#method.current_block" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.current_block">current_block</a>(&amp;<span class="kw">self</span>) -&gt; <a class="struct" href="../codegen/struct.BlockId.html" title="struct codegen::codegen::builder::BlockId">BlockId</a></h4><a class="src" href="../src/codegen/builder.fr.html#386">source</a></section>
+<div class="docblock"><p>Returns the currently active basic block.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.create_block" class="method"><a href="#method.create_block" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.create_block">create_block</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="struct" href="../codegen/struct.BlockId.html" title="struct codegen::codegen::builder::BlockId">BlockId</a></h4><a class="src" href="../src/codegen/builder.fr.html#391">source</a></section>
+<div class="docblock"><p>Creates a new empty basic block and returns its handle.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.switch_to_block" class="method"><a href="#method.switch_to_block" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.switch_to_block">switch_to_block</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, block: <a class="struct" href="../codegen/struct.BlockId.html" title="struct codegen::codegen::builder::BlockId">BlockId</a>)</h4><a class="src" href="../src/codegen/builder.fr.html#401">source</a></section>
+<div class="docblock"><p>Switches subsequent instruction emission to <code>block</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.param" class="method"><a href="#method.param" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.param">param</a>(&amp;<span class="kw">self</span>, index: <span class="primitive">usize</span>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#410">source</a></section>
+<div class="docblock"><p>Returns the <a href="../codegen/struct.ValueId.html"><code>ValueId</code></a> of parameter <code>index</code>.</p>
+<h2 id="panics"><a class="anchor" href="#panics">§</a>Panics</h2>
+<p>Panics if <code>index &gt;= sig.params.len()</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.value_type" class="method"><a href="#method.value_type" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.value_type">value_type</a>(&amp;<span class="kw">self</span>, v: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="enum" href="../codegen/enum.Type.html" title="enum codegen::codegen::builder::Type">Type</a></h4><a class="src" href="../src/codegen/builder.fr.html#415">source</a></section>
+<div class="docblock"><p>Returns the <a href="../codegen/enum.Type.html"><code>Type</code></a> of value <code>v</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.declare_var" class="method"><a href="#method.declare_var" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.declare_var">declare_var</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, ty: <a class="enum" href="../codegen/enum.Type.html" title="enum codegen::codegen::builder::Type">Type</a>) -&gt; <a class="struct" href="../codegen/struct.VarId.html" title="struct codegen::codegen::builder::VarId">VarId</a></h4><a class="src" href="../src/codegen/builder.fr.html#425">source</a></section>
+<div class="docblock"><p>Declares a mutable local variable of type <code>ty</code>.</p>
+<p>Values written via <a href="../codegen/struct.FunctionBuilder.html#method.def_var"><code>Self::def_var</code></a> and read via <a href="../codegen/struct.FunctionBuilder.html#method.use_var"><code>Self::use_var</code></a> are
+automatically promoted to SSA form with minimal phi nodes.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.def_var" class="method"><a href="#method.def_var" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.def_var">def_var</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, var: <a class="struct" href="../codegen/struct.VarId.html" title="struct codegen::codegen::builder::VarId">VarId</a>, val: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>)</h4><a class="src" href="../src/codegen/builder.fr.html#432">source</a></section>
+<div class="docblock"><p>Assigns <code>val</code> to mutable variable <code>var</code> in the current block.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.use_var" class="method"><a href="#method.use_var" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.use_var">use_var</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, var: <a class="struct" href="../codegen/struct.VarId.html" title="struct codegen::codegen::builder::VarId">VarId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#437">source</a></section>
+<div class="docblock"><p>Reads the current SSA value of mutable variable <code>var</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.phi" class="method"><a href="#method.phi" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.phi">phi</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, ty: <a class="enum" href="../codegen/enum.Type.html" title="enum codegen::codegen::builder::Type">Type</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#443">source</a></section>
+<div class="docblock"><p>Creates an explicit SSA phi node of type <code>ty</code> in the current block.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.add_phi_incoming" class="method"><a href="#method.add_phi_incoming" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.add_phi_incoming">add_phi_incoming</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, phi: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, pred: <a class="struct" href="../codegen/struct.BlockId.html" title="struct codegen::codegen::builder::BlockId">BlockId</a>, val: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>)</h4><a class="src" href="../src/codegen/builder.fr.html#448">source</a></section>
+<div class="docblock"><p>Appends an incoming <code>(predecessor, value)</code> edge to an explicit phi node.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.create_stack_slot" class="method"><a href="#method.create_stack_slot" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.create_stack_slot">create_stack_slot</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, size: <span class="primitive">i64</span>, align: <span class="primitive">i64</span>) -&gt; <a class="struct" href="../codegen/struct.StackSlot.html" title="struct codegen::codegen::builder::StackSlot">StackSlot</a></h4><a class="src" href="../src/codegen/builder.fr.html#464">source</a></section>
+<div class="docblock"><p>Allocates a stack slot of <code>size</code> bytes aligned to <code>align</code> bytes.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.stack_addr" class="method"><a href="#method.stack_addr" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.stack_addr">stack_addr</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, slot: <a class="struct" href="../codegen/struct.StackSlot.html" title="struct codegen::codegen::builder::StackSlot">StackSlot</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#473">source</a></section>
+<div class="docblock"><p>Computes the address (<code>Type::Ptr</code>) of stack slot <code>slot</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.iconst" class="method"><a href="#method.iconst" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.iconst">iconst</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, ty: <a class="enum" href="../codegen/enum.Type.html" title="enum codegen::codegen::builder::Type">Type</a>, val: <span class="primitive">i64</span>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#480">source</a></section>
+<div class="docblock"><p>Emits an integer or pointer constant of type <code>ty</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.bconst" class="method"><a href="#method.bconst" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.bconst">bconst</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, val: <span class="primitive">bool</span>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#485">source</a></section>
+<div class="docblock"><p>Emits a boolean constant.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.f32const" class="method"><a href="#method.f32const" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.f32const">f32const</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, val: <span class="primitive">f32</span>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#490">source</a></section>
+<div class="docblock"><p>Emits a 32-bit floating-point constant.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.f64const" class="method"><a href="#method.f64const" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.f64const">f64const</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, val: <span class="primitive">f64</span>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#495">source</a></section>
+<div class="docblock"><p>Emits a 64-bit floating-point constant.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.symbol_addr" class="method"><a href="#method.symbol_addr" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.symbol_addr">symbol_addr</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, sym: &amp;<span class="primitive">str</span>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#500">source</a></section>
+<div class="docblock"><p>Loads the runtime address (<code>Type::Ptr</code>) of a named symbol (data or function).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.add" class="method"><a href="#method.add" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.add">add</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#507">source</a></section>
+<div class="docblock"><p>Integer addition (<code>a + b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.sub" class="method"><a href="#method.sub" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.sub">sub</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#513">source</a></section>
+<div class="docblock"><p>Integer subtraction (<code>a - b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.mul" class="method"><a href="#method.mul" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.mul">mul</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#519">source</a></section>
+<div class="docblock"><p>Integer multiplication (<code>a * b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.sdiv" class="method"><a href="#method.sdiv" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.sdiv">sdiv</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#525">source</a></section>
+<div class="docblock"><p>Signed integer division (<code>a / b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.udiv" class="method"><a href="#method.udiv" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.udiv">udiv</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#531">source</a></section>
+<div class="docblock"><p>Unsigned integer division (<code>a / b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.srem" class="method"><a href="#method.srem" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.srem">srem</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#537">source</a></section>
+<div class="docblock"><p>Signed integer remainder (<code>a % b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.urem" class="method"><a href="#method.urem" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.urem">urem</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#543">source</a></section>
+<div class="docblock"><p>Unsigned integer remainder (<code>a % b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.neg" class="method"><a href="#method.neg" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.neg">neg</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#549">source</a></section>
+<div class="docblock"><p>Integer negation (<code>-a</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.and" class="method"><a href="#method.and" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.and">and</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#555">source</a></section>
+<div class="docblock"><p>Bitwise AND (<code>a &amp; b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.or" class="method"><a href="#method.or" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.or">or</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#561">source</a></section>
+<div class="docblock"><p>Bitwise OR (<code>a | b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.xor" class="method"><a href="#method.xor" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.xor">xor</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#567">source</a></section>
+<div class="docblock"><p>Bitwise XOR (<code>a ^ b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.not" class="method"><a href="#method.not" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.not">not</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#573">source</a></section>
+<div class="docblock"><p>Bitwise NOT (<code>!a</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.shl" class="method"><a href="#method.shl" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.shl">shl</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#579">source</a></section>
+<div class="docblock"><p>Shift left (<code>a &lt;&lt; b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.ushr" class="method"><a href="#method.ushr" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.ushr">ushr</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#585">source</a></section>
+<div class="docblock"><p>Logical (unsigned) shift right (<code>a &gt;&gt; b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.sshr" class="method"><a href="#method.sshr" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.sshr">sshr</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#591">source</a></section>
+<div class="docblock"><p>Arithmetic (signed) shift right (<code>a &gt;&gt; b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.ctz" class="method"><a href="#method.ctz" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.ctz">ctz</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#597">source</a></section>
+<div class="docblock"><p>Count trailing zero bits of a 64-bit integer (<code>64</code> when <code>a == 0</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.clz" class="method"><a href="#method.clz" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.clz">clz</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#602">source</a></section>
+<div class="docblock"><p>Count leading zero bits of a 64-bit integer (<code>64</code> when <code>a == 0</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.bswap" class="method"><a href="#method.bswap" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.bswap">bswap</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#607">source</a></section>
+<div class="docblock"><p>Reverses the 8 bytes of a 64-bit integer (endian byte-swap).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.rotl" class="method"><a href="#method.rotl" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.rotl">rotl</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, bits: <span class="primitive">i64</span>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#613">source</a></section>
+<div class="docblock"><p>Rotates a 64-bit integer left by constant <code>bits</code> (masked to <code>1..=63</code>;
+returns <code>a</code> unchanged when <code>bits % 64 == 0</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.fadd" class="method"><a href="#method.fadd" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.fadd">fadd</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#624">source</a></section>
+<div class="docblock"><p>Floating-point addition (<code>a + b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.fsub" class="method"><a href="#method.fsub" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.fsub">fsub</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#630">source</a></section>
+<div class="docblock"><p>Floating-point subtraction (<code>a - b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.fmul" class="method"><a href="#method.fmul" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.fmul">fmul</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#636">source</a></section>
+<div class="docblock"><p>Floating-point multiplication (<code>a * b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.fdiv" class="method"><a href="#method.fdiv" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.fdiv">fdiv</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#642">source</a></section>
+<div class="docblock"><p>Floating-point division (<code>a / b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.fneg" class="method"><a href="#method.fneg" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.fneg">fneg</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#648">source</a></section>
+<div class="docblock"><p>Floating-point negation (<code>-a</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.fsqrt" class="method"><a href="#method.fsqrt" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.fsqrt">fsqrt</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#654">source</a></section>
+<div class="docblock"><p>IEEE-754 square root.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.sext" class="method"><a href="#method.sext" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.sext">sext</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, to: <a class="enum" href="../codegen/enum.Type.html" title="enum codegen::codegen::builder::Type">Type</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#662">source</a></section>
+<div class="docblock"><p>Sign-extends integer <code>a</code> to wider integer type <code>to</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.zext" class="method"><a href="#method.zext" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.zext">zext</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, to: <a class="enum" href="../codegen/enum.Type.html" title="enum codegen::codegen::builder::Type">Type</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#668">source</a></section>
+<div class="docblock"><p>Zero-extends integer <code>a</code> to wider integer type <code>to</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.trunc" class="method"><a href="#method.trunc" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.trunc">trunc</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, to: <a class="enum" href="../codegen/enum.Type.html" title="enum codegen::codegen::builder::Type">Type</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#674">source</a></section>
+<div class="docblock"><p>Truncates integer <code>a</code> to narrower integer type <code>to</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.int_to_float" class="method"><a href="#method.int_to_float" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.int_to_float">int_to_float</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, signed: <span class="primitive">bool</span>, to: <a class="enum" href="../codegen/enum.Type.html" title="enum codegen::codegen::builder::Type">Type</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#680">source</a></section>
+<div class="docblock"><p>Converts integer <code>a</code> (signed if <code>signed</code>, else unsigned) to float <code>to</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.float_to_int" class="method"><a href="#method.float_to_int" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.float_to_int">float_to_int</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, signed: <span class="primitive">bool</span>, to: <a class="enum" href="../codegen/enum.Type.html" title="enum codegen::codegen::builder::Type">Type</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#687">source</a></section>
+<div class="docblock"><p>Converts float <code>a</code> to integer <code>to</code> (signed if <code>signed</code>, else unsigned).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.float_conv" class="method"><a href="#method.float_conv" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.float_conv">float_conv</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, to: <a class="enum" href="../codegen/enum.Type.html" title="enum codegen::codegen::builder::Type">Type</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#694">source</a></section>
+<div class="docblock"><p>Converts between <code>Type::F32</code> and <code>Type::F64</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.bitcast" class="method"><a href="#method.bitcast" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.bitcast">bitcast</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, to: <a class="enum" href="../codegen/enum.Type.html" title="enum codegen::codegen::builder::Type">Type</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#700">source</a></section>
+<div class="docblock"><p>Reinterprets the bits of <code>a</code> as type <code>to</code> (same width).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.icmp_eq" class="method"><a href="#method.icmp_eq" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.icmp_eq">icmp_eq</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#715">source</a></section>
+<div class="docblock"><p>Integer equality (<code>a == b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.icmp_ne" class="method"><a href="#method.icmp_ne" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.icmp_ne">icmp_ne</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#720">source</a></section>
+<div class="docblock"><p>Integer inequality (<code>a != b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.icmp_slt" class="method"><a href="#method.icmp_slt" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.icmp_slt">icmp_slt</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#725">source</a></section>
+<div class="docblock"><p>Signed integer less-than (<code>a &lt; b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.icmp_sle" class="method"><a href="#method.icmp_sle" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.icmp_sle">icmp_sle</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#730">source</a></section>
+<div class="docblock"><p>Signed integer less-than-or-equal (<code>a &lt;= b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.icmp_sgt" class="method"><a href="#method.icmp_sgt" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.icmp_sgt">icmp_sgt</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#735">source</a></section>
+<div class="docblock"><p>Signed integer greater-than (<code>a &gt; b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.icmp_sge" class="method"><a href="#method.icmp_sge" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.icmp_sge">icmp_sge</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#740">source</a></section>
+<div class="docblock"><p>Signed integer greater-than-or-equal (<code>a &gt;= b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.icmp_ult" class="method"><a href="#method.icmp_ult" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.icmp_ult">icmp_ult</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#745">source</a></section>
+<div class="docblock"><p>Unsigned integer less-than (<code>a &lt; b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.icmp_ule" class="method"><a href="#method.icmp_ule" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.icmp_ule">icmp_ule</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#750">source</a></section>
+<div class="docblock"><p>Unsigned integer less-than-or-equal (<code>a &lt;= b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.icmp_ugt" class="method"><a href="#method.icmp_ugt" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.icmp_ugt">icmp_ugt</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#755">source</a></section>
+<div class="docblock"><p>Unsigned integer greater-than (<code>a &gt; b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.icmp_uge" class="method"><a href="#method.icmp_uge" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.icmp_uge">icmp_uge</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#760">source</a></section>
+<div class="docblock"><p>Unsigned integer greater-than-or-equal (<code>a &gt;= b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.fcmp_eq" class="method"><a href="#method.fcmp_eq" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.fcmp_eq">fcmp_eq</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#765">source</a></section>
+<div class="docblock"><p>Floating-point equality (<code>a == b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.fcmp_ne" class="method"><a href="#method.fcmp_ne" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.fcmp_ne">fcmp_ne</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#770">source</a></section>
+<div class="docblock"><p>Floating-point inequality (<code>a != b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.fcmp_lt" class="method"><a href="#method.fcmp_lt" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.fcmp_lt">fcmp_lt</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#775">source</a></section>
+<div class="docblock"><p>Floating-point less-than (<code>a &lt; b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.fcmp_le" class="method"><a href="#method.fcmp_le" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.fcmp_le">fcmp_le</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#780">source</a></section>
+<div class="docblock"><p>Floating-point less-than-or-equal (<code>a &lt;= b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.fcmp_gt" class="method"><a href="#method.fcmp_gt" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.fcmp_gt">fcmp_gt</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#785">source</a></section>
+<div class="docblock"><p>Floating-point greater-than (<code>a &gt; b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.fcmp_ge" class="method"><a href="#method.fcmp_ge" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.fcmp_ge">fcmp_ge</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, b: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#790">source</a></section>
+<div class="docblock"><p>Floating-point greater-than-or-equal (<code>a &gt;= b</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.select" class="method"><a href="#method.select" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.select">select</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, cond: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, then_val: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, else_val: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#795">source</a></section>
+<div class="docblock"><p>Conditional selection (<code>if cond != 0 { then_val } else { else_val }</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.ptr_add" class="method"><a href="#method.ptr_add" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.ptr_add">ptr_add</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, base: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, byte_offset: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#803">source</a></section>
+<div class="docblock"><p>Computes <code>base + byte_offset</code> as a <code>Type::Ptr</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.load" class="method"><a href="#method.load" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.load">load</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, ty: <a class="enum" href="../codegen/enum.Type.html" title="enum codegen::codegen::builder::Type">Type</a>, addr: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, offset: <span class="primitive">i64</span>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#808">source</a></section>
+<div class="docblock"><p>Loads a value of type <code>ty</code> from <code>addr + offset</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.store" class="method"><a href="#method.store" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.store">store</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, val: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, addr: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, offset: <span class="primitive">i64</span>)</h4><a class="src" href="../src/codegen/builder.fr.html#813">source</a></section>
+<div class="docblock"><p>Stores <code>val</code> into <code>addr + offset</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.atomic_load" class="method"><a href="#method.atomic_load" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.atomic_load">atomic_load</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, ty: <a class="enum" href="../codegen/enum.Type.html" title="enum codegen::codegen::builder::Type">Type</a>, addr: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#819">source</a></section>
+<div class="docblock"><p>Sequentially-consistent atomic load of type <code>ty</code> (<code>I8</code>, <code>I16</code>, <code>I32</code>, <code>I64</code>, or <code>Ptr</code>)
+from <code>addr</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.atomic_store" class="method"><a href="#method.atomic_store" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.atomic_store">atomic_store</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, val: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, addr: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>)</h4><a class="src" href="../src/codegen/builder.fr.html#824">source</a></section>
+<div class="docblock"><p>Sequentially-consistent atomic store of <code>val</code> into <code>addr</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.atomic_add" class="method"><a href="#method.atomic_add" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.atomic_add">atomic_add</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, ty: <a class="enum" href="../codegen/enum.Type.html" title="enum codegen::codegen::builder::Type">Type</a>, addr: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, delta: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#830">source</a></section>
+<div class="docblock"><p>Sequentially-consistent atomic fetch-and-add at <code>addr</code>, returning the
+previous value.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.atomic_cas" class="method"><a href="#method.atomic_cas" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.atomic_cas">atomic_cas</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, addr: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, expected: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, desired: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>) -&gt; <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a></h4><a class="src" href="../src/codegen/builder.fr.html#836">source</a></section>
+<div class="docblock"><p>Sequentially-consistent atomic compare-and-swap at <code>addr</code>: if <code>*addr == expected</code>,
+stores <code>desired</code> and returns <code>true</code>; otherwise returns <code>false</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.call" class="method"><a href="#method.call" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.call">call</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, name: &amp;<span class="primitive">str</span>, args: &amp;[<a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>], ret: <a class="enum" href="../codegen/enum.Type.html" title="enum codegen::codegen::builder::Type">Type</a>) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>&gt;</h4><a class="src" href="../src/codegen/builder.fr.html#844">source</a></section>
+<div class="docblock"><p>Direct call to another function in the same module using the fast
+internal register calling convention.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.call_extern" class="method"><a href="#method.call_extern" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.call_extern">call_extern</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, name: &amp;<span class="primitive">str</span>, sig: &amp;<a class="struct" href="../codegen/struct.Signature.html" title="struct codegen::codegen::builder::Signature">Signature</a>, args: &amp;[<a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>]) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>&gt;</h4><a class="src" href="../src/codegen/builder.fr.html#855">source</a></section>
+<div class="docblock"><p>Calls an external C-ABI symbol <code>name</code> (e.g. a host <code>extern &quot;C&quot;</code> helper
+registered in <code>JitModule</code> or a libc symbol in <code>AotModule</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.call_indirect" class="method"><a href="#method.call_indirect" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.call_indirect">call_indirect</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, fn_ptr: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, sig: &amp;<a class="struct" href="../codegen/struct.Signature.html" title="struct codegen::codegen::builder::Signature">Signature</a>, args: &amp;[<a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>]) -&gt; <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>&gt;</h4><a class="src" href="../src/codegen/builder.fr.html#873">source</a></section>
+<div class="docblock"><p>Calls a C-ABI function pointer <code>fn_ptr</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.jump" class="method"><a href="#method.jump" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.jump">jump</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, target: <a class="struct" href="../codegen/struct.BlockId.html" title="struct codegen::codegen::builder::BlockId">BlockId</a>)</h4><a class="src" href="../src/codegen/builder.fr.html#890">source</a></section>
+<div class="docblock"><p>Unconditional branch to <code>target</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.br_if" class="method"><a href="#method.br_if" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.br_if">br_if</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, cond: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>, then_block: <a class="struct" href="../codegen/struct.BlockId.html" title="struct codegen::codegen::builder::BlockId">BlockId</a>, else_block: <a class="struct" href="../codegen/struct.BlockId.html" title="struct codegen::codegen::builder::BlockId">BlockId</a>)</h4><a class="src" href="../src/codegen/builder.fr.html#895">source</a></section>
+<div class="docblock"><p>Conditional branch: jumps to <code>then_block</code> if <code>cond != 0</code>, else <code>else_block</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.ret" class="method"><a href="#method.ret" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.ret">ret</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, val: <a class="struct" href="../codegen/struct.ValueId.html" title="struct codegen::codegen::builder::ValueId">ValueId</a>)</h4><a class="src" href="../src/codegen/builder.fr.html#900">source</a></section>
+<div class="docblock"><p>Returns <code>val</code> from the current function.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.ret_void" class="method"><a href="#method.ret_void" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.ret_void">ret_void</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>)</h4><a class="src" href="../src/codegen/builder.fr.html#905">source</a></section>
+<div class="docblock"><p>Returns from a void function.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.trap" class="method"><a href="#method.trap" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.trap">trap</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>)</h4><a class="src" href="../src/codegen/builder.fr.html#910">source</a></section>
+<div class="docblock"><p>Emits an unconditional hardware trap (unreachable / abort).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.build" class="method"><a href="#method.build" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.build">build</a>(<span class="kw">self</span>) -&gt; <a class="struct" href="../codegen/struct.Function.html" title="struct codegen::codegen::builder::Function">Function</a></h4><a class="src" href="../src/codegen/builder.fr.html#915">source</a></section>
+<div class="docblock"><p>Consumes the builder and returns the completed <a href="../codegen/struct.Function.html"><code>Function</code></a>.</p>
+</div>
+</div>
+</div></details>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="codegen" data-fero-registry-vers="0.2.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>
