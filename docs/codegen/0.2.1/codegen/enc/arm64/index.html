@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>codegen::enc::arm64 - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../../..";</script>
+<script defer src="../../../search-index.js"></script>
+<script defer src="../../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../../codegen/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">codegen</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../../codegen/index.html">codegen</a></h2>
+<h3 class="location">Module arm64</h3>
+<ul class="block">
+<li><a href="#functions">Functions</a></li>
+<li><a href="#types">Type Aliases</a></li>
+<li><a href="#constants">Constants</a></li>
+</ul>
+<h3><a href="../../../codegen/enc/index.html">In codegen::enc</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Module </span><a href="../../../codegen/index.html">codegen</a>::<a href="../../../codegen/enc/index.html">enc</a>::<span class="mod">arm64</span></h1><a class="src" href="../../../src/codegen/enc/arm64.fr.html#1">source</a></div>
+<div class="docblock"><p>AArch64 instruction encodings: each function makes one instruction word
+from its fields, named as in the Arm Architecture Reference Manual's
+encoding classes. Registers are numbers 0-31; 31 is SP or ZR as the
+instruction reads it. Immediates are the fields' values (branch
+offsets in instructions, not bytes) and are masked to their width:
+range checks are the callers'.</p>
+<p>The backend (backend/arm64.fr), the assembler of .s files
+(asm/arm64.fr) and the linkers (patching relocated fields) encode
+through these; tools/asmcheck.py checks them against clang through the
+assembler.</p>
+</div>
+<h2 id="functions" class="section">Functions</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="fn" href="fn.adc_sbc.html">adc_sbc</a></dt><dd>adc/sbc (setf: adcs/sbcs): rd = rn + rm + C, rd = rn - rm - !C.</dd>
+<dt><a class="fn" href="fn.add_sub_ext.html">add_sub_ext</a></dt><dd>add/sub (extended register): rd = rn +/- (rm extended, &lt;&lt; imm3); rd and
+rn may be SP.</dd>
+<dt><a class="fn" href="fn.add_sub_imm.html">add_sub_imm</a></dt><dd>add/sub (immediate): rd = rn +/- imm12 (&lt;&lt; 12 if sh12); setf: adds/subs.</dd>
+<dt><a class="fn" href="fn.add_sub_shifted.html">add_sub_shifted</a></dt><dd>add/sub (shifted register): rd = rn +/- (rm shifted by amount).</dd>
+<dt><a class="fn" href="fn.adr.html">adr</a></dt><dd>adr rd, pc + imm21 (bytes).</dd>
+<dt><a class="fn" href="fn.adr_field.html">adr_field</a></dt><dd>The imm21 field of adr and adrp (immlo at 29, immhi at 5).</dd>
+<dt><a class="fn" href="fn.adrp.html">adrp</a></dt><dd>adrp rd, the page imm21 pages from pc's.</dd>
+<dt><a class="fn" href="fn.arrangement.html">arrangement</a></dt><dd>A vector arrangement's size field and Q bit.</dd>
+<dt><a class="fn" href="fn.b.html">b</a></dt><dd>b pc + 4 * imm26.</dd>
+<dt><a class="fn" href="fn.b_cond.html">b_cond</a></dt><dd>b.c pc + 4 * imm19.</dd>
+<dt><a class="fn" href="fn.bitfield.html">bitfield</a></dt><dd>sbfm/bfm/ubfm rd, rn, #immr, #imms (the shifts and extensions).</dd>
+<dt><a class="fn" href="fn.bitmask.html">bitmask</a></dt><dd>The N:immr:imms of a logical immediate (a repeated rotated run of ones),
+for a register of width bits.</dd>
+<dt><a class="fn" href="fn.bl.html">bl</a></dt><dd>bl pc + 4 * imm26.</dd>
+<dt><a class="fn" href="fn.blr.html">blr</a></dt><dd>blr rn.</dd>
+<dt><a class="fn" href="fn.br.html">br</a></dt><dd>br rn.</dd>
+<dt><a class="fn" href="fn.brk.html">brk</a></dt><dd>brk #imm16.</dd>
+<dt><a class="fn" href="fn.casal.html">casal</a></dt><dd><code>casal rs, rt, [rn]</code> (ARMv8.1): <code>rs = [rn]</code>; if it was <code>rs</code>, <code>[rn] = rt</code>.</dd>
+<dt><a class="fn" href="fn.cbz.html">cbz</a></dt><dd>cbz/cbnz rt, pc + 4 * imm19.</dd>
+<dt><a class="fn" href="fn.cond_of.html">cond_of</a></dt><dd>A condition's name (eq, ne, cs/hs, ...).</dd>
+<dt><a class="fn" href="fn.cond_select.html">cond_select</a></dt><dd>csel/csinc/csinv/csneg rd, rn, rm, c.</dd>
+<dt><a class="fn" href="fn.crypto_aes.html">crypto_aes</a></dt><dd>aese 4, aesd 5, aesmc 6, aesimc 7.</dd>
+<dt><a class="fn" href="fn.crypto_sha2.html">crypto_sha2</a></dt><dd>sha256su0 2 (two registers).</dd>
+<dt><a class="fn" href="fn.crypto_sha3.html">crypto_sha3</a></dt><dd>sha256h 4, sha256h2 5, sha256su1 6 (three registers).</dd>
+<dt><a class="fn" href="fn.data1.html">data1</a></dt><dd>rbit/rev16/rev32/rev/clz rd, rn.</dd>
+<dt><a class="fn" href="fn.data2.html">data2</a></dt><dd>udiv/sdiv/lslv/lsrv/asrv/rorv rd, rn, rm.</dd>
+<dt><a class="fn" href="fn.data3.html">data3</a></dt><dd>madd/msub rd, rn, rm, ra (rd = ra +/- rn * rm); smulh/umulh rd, rn, rm
+(ra 31): the high 64 bits of the product.</dd>
+<dt><a class="fn" href="fn.dmb_ish.html">dmb_ish</a></dt><dd>dmb ish: a full barrier between the inner shareable domain's memory
+accesses.</dd>
+<dt><a class="fn" href="fn.extr.html">extr</a></dt><dd>extr rd, rn, rm, #lsb (ror rd, rn, #lsb when rm is rn).</dd>
+<dt><a class="fn" href="fn.fcmp.html">fcmp</a></dt><dd>fcmp rn, rm.</dd>
+<dt><a class="fn" href="fn.fp1.html">fp1</a></dt><dd>fmov/fabs/fneg/fsqrt/fcvt rd, rn (f64: rn is a double).</dd>
+<dt><a class="fn" href="fn.fp2.html">fp2</a></dt><dd>fmul/fdiv/fadd/fsub rd, rn, rm.</dd>
+<dt><a class="fn" href="fn.fp_int.html">fp_int</a></dt><dd>scvtf/ucvtf/fcvtzs/fcvtzu/fmov between a general register (x64: x)
+and a floating point one (f64: d).</dd>
+<dt><a class="fn" href="fn.imm19.html">imm19</a></dt><dd>The imm19 field of b.cond, cbz/cbnz and ldr (literal).</dd>
+<dt><a class="fn" href="fn.imm26.html">imm26</a></dt><dd>The imm26 field of b and bl.</dd>
+<dt><a class="fn" href="fn.ldaddal.html">ldaddal</a></dt><dd><code>ldaddal rs, rt, [rn]</code> (ARMv8.1): <code>rt = [rn]</code>; <code>[rn] += rs</code>.</dd>
+<dt><a class="fn" href="fn.ldar.html">ldar</a></dt><dd><code>ldar rt, [rn]</code>.</dd>
+<dt><a class="fn" href="fn.ldaxr.html">ldaxr</a></dt><dd><code>ldaxr rt, [rn]</code> (of size bytes: ldaxrb, ldaxrh, w, x).</dd>
+<dt><a class="fn" href="fn.ldst_fields.html">ldst_fields</a></dt><dd>The size field and opc of a load or store of 1 &lt;&lt; size bytes (simd: a
+SIMD&amp;FP register; its 16-byte q is size 0 with opc 2 or 3).</dd>
+<dt><a class="fn" href="fn.ldst_imm9.html">ldst_imm9</a></dt><dd><code>ldur/stur rt, [rn, #imm9]</code>, or post-indexed <code>[rn], #imm9</code>, or
+pre-indexed <code>[rn, #imm9]!</code>.</dd>
+<dt><a class="fn" href="fn.ldst_multi.html">ldst_multi</a></dt><dd><code>ld1/st1 {rt..rt+n-1}, [rn]</code> (opcode by n: 7, 10, 6, 2); post: then rn +=
+rm (31: the registers' size).</dd>
+<dt><a class="fn" href="fn.ldst_pair.html">ldst_pair</a></dt><dd>ldp/stp rt, rt2, [rn, #imm7 * size] (opc: 0 w/s, 1 d, 2 x/q).</dd>
+<dt><a class="fn" href="fn.ldst_q_u.html">ldst_q_u</a></dt><dd>128-bit SIMD unsigned-offset load/store (ldr/str qt, [rn, #imm12*16]).</dd>
+<dt><a class="fn" href="fn.ldst_q_unscaled.html">ldst_q_unscaled</a></dt><dd>128-bit SIMD unscaled load/store (ldur/stur qt, [rn, #simm9]).</dd>
+<dt><a class="fn" href="fn.ldst_reg.html">ldst_reg</a></dt><dd>ldr/str rt, [rn, rm{, lsl #sz if scaled}] (option UXTX: rm itself).</dd>
+<dt><a class="fn" href="fn.ldst_single.html">ldst_single</a></dt><dd><code>ld1/st1</code> single element <code>{rt.&lt;T&gt;}[index], [rn]</code> (opcode: 0 b, 2 h, 4 s/d).</dd>
+<dt><a class="fn" href="fn.ldst_uimm.html">ldst_uimm</a></dt><dd>ldr/str rt, [rn, #imm12 * (1 &lt;&lt; sz)] (unsigned offset).</dd>
+<dt><a class="fn" href="fn.logical_imm.html">logical_imm</a></dt><dd>and/orr/eor/ands (immediate); nrs is N:immr:imms (see bitmask).</dd>
+<dt><a class="fn" href="fn.logical_shifted.html">logical_shifted</a></dt><dd>and/orr/eor/ands (shifted register); invert: bic/orn/eon/bics.</dd>
+<dt><a class="fn" href="fn.move_wide.html">move_wide</a></dt><dd>movn/movz/movk rd, #imm16, lsl #(16 * hw).</dd>
+<dt><a class="fn" href="fn.neon_addp_2d.html">neon_addp_2d</a></dt><dd>addp dd, vn.2d: scalar pairwise 64-bit integer add.</dd>
+<dt><a class="fn" href="fn.neon_addv_4s.html">neon_addv_4s</a></dt><dd>addv sd, vn.4s: across-vector 32-bit integer sum.</dd>
+<dt><a class="fn" href="fn.neon_faddp_scalar.html">neon_faddp_scalar</a></dt><dd>faddp dd, vn.2d (f64) or faddp sd, vn.2s (f32): scalar pairwise float add.</dd>
+<dt><a class="fn" href="fn.patch_branch26.html">patch_branch26</a></dt><dd>w (a b or bl) branching delta bytes away, or None out of range.</dd>
+<dt><a class="fn" href="fn.patch_page21.html">patch_page21</a></dt><dd>w (an adrp) addressing the page pages away, or None out of range.</dd>
+<dt><a class="fn" href="fn.patch_pageoff12.html">patch_pageoff12</a></dt><dd>w (an add, or a load or store with an unsigned offset, which scales it
+by the access size) with the low 12 bits of an address.</dd>
+<dt><a class="fn" href="fn.ret.html">ret</a></dt><dd>ret rn (ret is ret x30).</dd>
+<dt><a class="fn" href="fn.simd2misc.html">simd2misc</a></dt><dd>Two registers (rev64, rev32, rev16, rbit...).</dd>
+<dt><a class="fn" href="fn.simd3diff.html">simd3diff</a></dt><dd>Three registers of different arrangements (pmull: size 3, opcode 14).</dd>
+<dt><a class="fn" href="fn.simd3same.html">simd3same</a></dt><dd>Three registers of the same arrangement (and, orr, eor, add, fadd,
+fsub, fmul, fdiv, fmla, fmls, faddp, fmax, fmin, bsl, bit, bif...): u,
+size and opcode as the manual's table.</dd>
+<dt><a class="fn" href="fn.simd_copy.html">simd_copy</a></dt><dd>The copies between elements and registers (dup element imm4 0, dup
+general 1, ins general 3, umov 7; imm5: the element's size and index).</dd>
+<dt><a class="fn" href="fn.simd_elem.html">simd_elem</a></dt><dd>Vector x indexed element (fmla 1, fmls 5, fmul 9; sz: 0 single, 1 double;
+h: high index bit, l: low index bit).</dd>
+<dt><a class="fn" href="fn.simd_ext.html">simd_ext</a></dt><dd>ext rd, rn, rm, #imm4.</dd>
+<dt><a class="fn" href="fn.simd_mod_imm.html">simd_mod_imm</a></dt><dd>movi and the other modified immediates (cmode 14, op 0: 8-bit
+elements).</dd>
+<dt><a class="fn" href="fn.simd_permute.html">simd_permute</a></dt><dd>The permutes (uzp1 1, trn1 2, zip1 3, uzp2 5, trn2 6, zip2 7).</dd>
+<dt><a class="fn" href="fn.simd_shift_imm.html">simd_shift_imm</a></dt><dd>A shift by an immediate (sshr 0, shl 10, ushr u 0, sri u 8, sli u 10):
+immhb is immh:immb (the element size plus or minus the shift).</dd>
+<dt><a class="fn" href="fn.simd_tbl.html">simd_tbl</a></dt><dd>tbl rd, {rn..rn+len}, rm.</dd>
+<dt><a class="fn" href="fn.stlr.html">stlr</a></dt><dd><code>stlr rt, [rn]</code>.</dd>
+<dt><a class="fn" href="fn.stlxr.html">stlxr</a></dt><dd><code>stlxr ws, rt, [rn]</code> (<code>ws = 0</code> if stored).</dd>
+<dt><a class="fn" href="fn.tbz.html">tbz</a></dt><dd>tbz/tbnz rt, #bit, pc + 4 * imm14.</dd>
+</dl>
+</div>
+<h2 id="types" class="section">Type Aliases</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="type" href="type.Cond.html">Cond</a></dt><dd>A condition code.</dd>
+<dt><a class="type" href="type.Reg.html">Reg</a></dt><dd>A register number.</dd>
+</dl>
+</div>
+<h2 id="constants" class="section">Constants</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="constant" href="constant.AL.html">AL</a></dt><dd></dd>
+<dt><a class="constant" href="constant.AND.html">AND</a></dt><dd>The logical operations (opc of logical_imm and logical_shifted).</dd>
+<dt><a class="constant" href="constant.ANDS.html">ANDS</a></dt><dd></dd>
+<dt><a class="constant" href="constant.ASR.html">ASR</a></dt><dd></dd>
+<dt><a class="constant" href="constant.ASRV.html">ASRV</a></dt><dd></dd>
+<dt><a class="constant" href="constant.BFM.html">BFM</a></dt><dd></dd>
+<dt><a class="constant" href="constant.CLZ.html">CLZ</a></dt><dd></dd>
+<dt><a class="constant" href="constant.CSEL.html">CSEL</a></dt><dd>The conditional selects (op of cond_select).</dd>
+<dt><a class="constant" href="constant.CSINC.html">CSINC</a></dt><dd></dd>
+<dt><a class="constant" href="constant.CSINV.html">CSINV</a></dt><dd></dd>
+<dt><a class="constant" href="constant.CSNEG.html">CSNEG</a></dt><dd></dd>
+<dt><a class="constant" href="constant.EOR.html">EOR</a></dt><dd></dd>
+<dt><a class="constant" href="constant.EQ.html">EQ</a></dt><dd></dd>
+<dt><a class="constant" href="constant.FABS.html">FABS</a></dt><dd></dd>
+<dt><a class="constant" href="constant.FADD.html">FADD</a></dt><dd></dd>
+<dt><a class="constant" href="constant.FCVTZS.html">FCVTZS</a></dt><dd></dd>
+<dt><a class="constant" href="constant.FCVTZU.html">FCVTZU</a></dt><dd></dd>
+<dt><a class="constant" href="constant.FCVT_D.html">FCVT_D</a></dt><dd>fcvt to double precision (from a single).</dd>
+<dt><a class="constant" href="constant.FCVT_S.html">FCVT_S</a></dt><dd>fcvt to single precision (from a double).</dd>
+<dt><a class="constant" href="constant.FDIV.html">FDIV</a></dt><dd></dd>
+<dt><a class="constant" href="constant.FMOV.html">FMOV</a></dt><dd>The one-source operations (opcode of fp1).</dd>
+<dt><a class="constant" href="constant.FMOV_FROM_GP.html">FMOV_FROM_GP</a></dt><dd>fmov from a general register.</dd>
+<dt><a class="constant" href="constant.FMOV_TO_GP.html">FMOV_TO_GP</a></dt><dd>fmov to a general register.</dd>
+<dt><a class="constant" href="constant.FMUL.html">FMUL</a></dt><dd>The two-source operations (opcode of fp2).</dd>
+<dt><a class="constant" href="constant.FNEG.html">FNEG</a></dt><dd></dd>
+<dt><a class="constant" href="constant.FP.html">FP</a></dt><dd></dd>
+<dt><a class="constant" href="constant.FSQRT.html">FSQRT</a></dt><dd></dd>
+<dt><a class="constant" href="constant.FSUB.html">FSUB</a></dt><dd></dd>
+<dt><a class="constant" href="constant.GE.html">GE</a></dt><dd></dd>
+<dt><a class="constant" href="constant.GT.html">GT</a></dt><dd></dd>
+<dt><a class="constant" href="constant.HI.html">HI</a></dt><dd></dd>
+<dt><a class="constant" href="constant.HS.html">HS</a></dt><dd></dd>
+<dt><a class="constant" href="constant.LE.html">LE</a></dt><dd></dd>
+<dt><a class="constant" href="constant.LO.html">LO</a></dt><dd></dd>
+<dt><a class="constant" href="constant.LR.html">LR</a></dt><dd></dd>
+<dt><a class="constant" href="constant.LS.html">LS</a></dt><dd></dd>
+<dt><a class="constant" href="constant.LSL.html">LSL</a></dt><dd>The shifts of a shifted register operand (and of the variable shifts,
+lslv + kind).</dd>
+<dt><a class="constant" href="constant.LSLV.html">LSLV</a></dt><dd></dd>
+<dt><a class="constant" href="constant.LSR.html">LSR</a></dt><dd></dd>
+<dt><a class="constant" href="constant.LSRV.html">LSRV</a></dt><dd></dd>
+<dt><a class="constant" href="constant.LT.html">LT</a></dt><dd></dd>
+<dt><a class="constant" href="constant.MADD.html">MADD</a></dt><dd>The three-source operations (op of data3: op31 &lt;&lt; 1 | o0).</dd>
+<dt><a class="constant" href="constant.MI.html">MI</a></dt><dd></dd>
+<dt><a class="constant" href="constant.MOVK.html">MOVK</a></dt><dd></dd>
+<dt><a class="constant" href="constant.MOVN.html">MOVN</a></dt><dd>The move wide operations (opc of move_wide).</dd>
+<dt><a class="constant" href="constant.MOVZ.html">MOVZ</a></dt><dd></dd>
+<dt><a class="constant" href="constant.MSUB.html">MSUB</a></dt><dd></dd>
+<dt><a class="constant" href="constant.NE.html">NE</a></dt><dd></dd>
+<dt><a class="constant" href="constant.NOP.html">NOP</a></dt><dd></dd>
+<dt><a class="constant" href="constant.ORR.html">ORR</a></dt><dd></dd>
+<dt><a class="constant" href="constant.PAIR_OFFSET.html">PAIR_OFFSET</a></dt><dd></dd>
+<dt><a class="constant" href="constant.PAIR_POST.html">PAIR_POST</a></dt><dd>The addressing modes of ldst_pair.</dd>
+<dt><a class="constant" href="constant.PAIR_PRE.html">PAIR_PRE</a></dt><dd></dd>
+<dt><a class="constant" href="constant.PL.html">PL</a></dt><dd></dd>
+<dt><a class="constant" href="constant.POST.html">POST</a></dt><dd></dd>
+<dt><a class="constant" href="constant.PRE.html">PRE</a></dt><dd></dd>
+<dt><a class="constant" href="constant.RBIT.html">RBIT</a></dt><dd>The one-source operations (opcode of data1).</dd>
+<dt><a class="constant" href="constant.REV16.html">REV16</a></dt><dd></dd>
+<dt><a class="constant" href="constant.REV32.html">REV32</a></dt><dd>rev of a w register, rev32 of an x register.</dd>
+<dt><a class="constant" href="constant.REV64.html">REV64</a></dt><dd>rev of an x register.</dd>
+<dt><a class="constant" href="constant.ROR.html">ROR</a></dt><dd></dd>
+<dt><a class="constant" href="constant.RORV.html">RORV</a></dt><dd></dd>
+<dt><a class="constant" href="constant.SBFM.html">SBFM</a></dt><dd>The bitfield operations (opc of bitfield).</dd>
+<dt><a class="constant" href="constant.SCVTF.html">SCVTF</a></dt><dd>The conversions between general and floating point registers (rmode
+&lt;&lt; 3 | opcode of fp_int).</dd>
+<dt><a class="constant" href="constant.SDIV.html">SDIV</a></dt><dd></dd>
+<dt><a class="constant" href="constant.SMULH.html">SMULH</a></dt><dd></dd>
+<dt><a class="constant" href="constant.SP.html">SP</a></dt><dd></dd>
+<dt><a class="constant" href="constant.UBFM.html">UBFM</a></dt><dd></dd>
+<dt><a class="constant" href="constant.UCVTF.html">UCVTF</a></dt><dd></dd>
+<dt><a class="constant" href="constant.UDIV.html">UDIV</a></dt><dd>The two-source operations (opcode of data2).</dd>
+<dt><a class="constant" href="constant.UMULH.html">UMULH</a></dt><dd></dd>
+<dt><a class="constant" href="constant.UNSCALED.html">UNSCALED</a></dt><dd>The addressing modes of ldst_imm9.</dd>
+<dt><a class="constant" href="constant.UXTX.html">UXTX</a></dt><dd>The extension of add_sub_ext's rm that is the register itself.</dd>
+<dt><a class="constant" href="constant.VC.html">VC</a></dt><dd></dd>
+<dt><a class="constant" href="constant.VS.html">VS</a></dt><dd></dd>
+<dt><a class="constant" href="constant.ZR.html">ZR</a></dt><dd></dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="codegen" data-fero-registry-vers="0.2.1" data-fero-registry-depth="3" src="../../../../../versions.js"></script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>codegen - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../codegen/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">codegen</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../codegen/index.html">codegen</a></h2>
+<ul class="block">
+<li><a href="#features">Features</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">codegen</span></h1><a class="src" href="../src/codegen/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="codegen"><a class="anchor" href="#codegen">§</a>codegen</h2>
+<p>Standalone, zero-dependency native code generation, SSA optimization, linking, and JIT execution library for Fero.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>High-Level IR Builder (<code>builder</code>)</strong>: Ergonomic <code>FunctionBuilder</code> with automatic SSA construction (<code>declare_var</code> / <code>def_var</code> / <code>use_var</code>), explicit phis, integer/float arithmetic, stack slots, memory ops, and direct/extern/indirect C-ABI calls.</li>
+<li><strong>In-Memory JIT (<code>jit</code> feature)</strong>: Cross-platform W^X executable memory (<code>ExecBuffer</code> for macOS <code>MAP_JIT</code>, Linux <code>mmap+mprotect</code>, Windows <code>VirtualAlloc+VirtualProtect</code>), in-memory relocation patching with automatic ARM64/AMD64 far-call veneers, and host <code>extern &quot;C&quot;</code> callback binding.</li>
+<li><strong>AOT Linking (<code>link</code> feature)</strong>: Built-in Mach-O, ELF, PE/COFF, and WebAssembly linkers — produce standalone native executables with zero external linker or C toolchain dependencies.</li>
+<li><strong>SSA Backend &amp; Encoders (<code>ssa</code> feature)</strong>: Frontend-independent SSA IR, CSE/prove/LICM/unroll/SLP/vectorization passes, greedy register allocator, spill-slot sharing, ARM64/AMD64/Wasm code emitters, assemblers, and object model.</li>
+</ul>
+<h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
+<table>
+<thead><tr><th>Feature</th><th>Default</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>ssa</code></td><td>Yes (via <code>aot</code>/<code>jit</code>)</td><td>SSA IR, optimizer, register allocator, and target backends</td></tr>
+<tr><td><code>link</code></td><td>Yes (via <code>aot</code>)</td><td>Built-in Mach-O, ELF, PE/COFF, and WebAssembly linkers</td></tr>
+<tr><td><code>aot</code></td><td>Yes</td><td>High-level <code>FunctionBuilder</code> + <code>AotModule</code> (enables <code>ssa</code>, <code>link</code>)</td></tr>
+<tr><td><code>jit</code></td><td>Yes</td><td>High-level <code>FunctionBuilder</code> + W^X <code>JitModule</code> (enables <code>ssa</code>)</td></tr>
+</tbody></table>
+<h3 id="quick-start-jit"><a class="anchor" href="#quick-start-jit">§</a>Quick Start (JIT)</h3>
+<pre class="fero"><code><span class="kw">use</span> codegen::{<span class="type">Function</span>, <span class="type">Signature</span>, <span class="type">Type</span>};
+<span class="kw">use</span> codegen::jit::<span class="type">JitModule</span>;
+
+<span class="kw">let</span> <span class="kw">mut</span> fb = <span class="type">Function</span>::<span class="fn">builder</span>(<span class="string">&quot;add&quot;</span>, <span class="type">Signature</span>::<span class="fn">new</span>(<span class="macro">vec!</span>[<span class="type">Type</span>::<span class="constant">I64</span>, <span class="type">Type</span>::<span class="constant">I64</span>], <span class="type">Type</span>::<span class="constant">I64</span>));
+<span class="kw">let</span> sum = fb.<span class="fn">add</span>(fb.<span class="fn">param</span>(<span class="number">0</span>), fb.<span class="fn">param</span>(<span class="number">1</span>));
+fb.<span class="fn">ret</span>(sum);
+
+<span class="kw">let</span> <span class="kw">mut</span> jit = <span class="type">JitModule</span>::<span class="fn">new</span>();
+jit.<span class="fn">define_function</span>(fb.<span class="fn">build</span>());
+<span class="kw">let</span> code = jit.<span class="fn">finalize</span>().<span class="fn">unwrap</span>();
+<span class="kw">let</span> add: <span class="kw">extern</span> <span class="string">&quot;C&quot;</span> <span class="kw">fn</span>(<span class="type">i64</span>, <span class="type">i64</span>) -&gt; <span class="type">i64</span> =
+    <span class="kw">unsafe</span> { std::mem::<span class="fn">transmute</span>(code.<span class="fn">get_fn_ptr</span>(<span class="string">&quot;add&quot;</span>).<span class="fn">unwrap</span>()) };
+<span class="macro">assert_eq!</span>(<span class="fn">add</span>(<span class="number">20</span>, <span class="number">22</span>), <span class="number">42</span>);</code></pre>
+</div>
+<h2 id="features" class="section">Features</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><code>default</code></dt><dd>Enables <code>aot</code>, <code>jit</code></dd>
+<dt><code>aot</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>ssa</code>, <code>link</code></dd>
+<dt><code>jit</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>ssa</code></dd>
+<dt><code>link</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>ssa</code> <span class="cfg-badge">default</span></dt><dd></dd>
+</dl>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="arena/index.html">arena</a></dt><dd>Session-lived bump arena handles for compiler IR nodes.</dd>
+<dt><a class="mod" href="asm/index.html">asm</a></dt><dd>The assembler of <code>#[asm]</code> functions (as Go's): a module's
+<code>&lt;file&gt;_arm64.s</code> and <code>&lt;file&gt;_amd64.s</code> define its <code>#[asm]</code> fn declarations,
+one label each. The syntax is the usual one of each architecture (GNU
+for arm64, Intel for amd64), with // comments; labels starting with .
+are local to the function above them; .byte, .hword, .word, .quad and
+.balign put data (a function's constants follow its code).</dd>
+<dt><a class="mod" href="bits/index.html">bits</a></dt><dd>Shared binary encoding helpers and low-level constants used across
+object linking, wasm emission, merging, and SSA.</dd>
+<dt><a class="mod" href="dwarf/index.html">dwarf</a></dt><dd>DWARF 4 debug information for debug builds: one compilation unit with a
+subprogram per function and a line table built from the positions the
+backend recorded (calls, checked arithmetic, function entries). The
+linker puts the sections in a __DWARF segment of the executable, where
+lldb, atos and dsymutil find them.</dd>
+<dt><a class="mod" href="enc/index.html">enc</a></dt><dd>Instruction encodings, one module per architecture: what the backend,
+the assembler of .s files and the linkers' stubs and relocations share.</dd>
+<dt><a class="mod" href="jit/index.html">jit</a> <span class="cfg-badge">jit</span></dt><dd>Cross-platform in-memory JIT compiler and runtime loader.</dd>
+<dt><a class="mod" href="lazylib/index.html">lazylib</a></dt><dd>Zero-copy, pre-indexed library object shared between <a href="../codegen/obj/struct.Object.html"><code>crate::obj::Object</code></a>,
+<a href="../codegen/merge/index.html"><code>crate::merge</code></a>, and external object caches.</dd>
+<dt><a class="mod" href="link/index.html">link</a> <span class="cfg-badge">link</span></dt><dd>Native and WebAssembly linkers: Mach-O (macOS), ELF (Linux and Android),
+PE/COFF (Windows), and WebAssembly (<code>js-wasm32</code>).</dd>
+<dt><a class="mod" href="mach/index.html">mach</a> <span class="cfg-badge">ssa</span></dt><dd>Target machine abstractions, ABI descriptors, block layout, and
+architecture-specific code emitters (<code>amd64</code>, <code>arm64</code>, <code>wasm</code>).</dd>
+<dt><a class="mod" href="merge/index.html">merge</a></dt><dd>Several objects merged into one relocatable <a href="../codegen/obj/struct.Object.html"><code>crate::obj::Object</code></a>.</dd>
+<dt><a class="mod" href="obj/index.html">obj</a></dt><dd>The format-neutral object file model the backends fill and the Mach-O
+(and later ELF and COFF) writers encode.</dd>
+<dt><a class="mod" href="ssa/index.html">ssa</a> <span class="cfg-badge">ssa</span></dt><dd>The SSA form the backend optimizes and allocates registers on, after Go's
+cmd/compile/internal/ssa (see docs/ssa.md). A function is a list of
+blocks of values; a value is an operation on other values. The memory
+state is a value too: loads take one, stores and calls take one and make
+the next, so two loads with the same address and memory read the same.</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.AotModule.html">AotModule</a> <span class="cfg-badge">aot</span></dt><dd>Ahead-of-Time (AOT) compilation module for emitting relocatable objects or
+standalone native executables (Mach-O, ELF, PE/COFF).</dd>
+<dt><a class="struct" href="struct.BlockId.html">BlockId</a></dt><dd>Handle to a basic block inside a <a href="../codegen/struct.FunctionBuilder.html"><code>FunctionBuilder</code></a>.</dd>
+<dt><a class="struct" href="struct.Function.html">Function</a></dt><dd>Finished, arena-independent high-level function IR ready to be compiled by
+<a href="../codegen/struct.AotModule.html"><code>crate::AotModule</code></a> or <a href="../codegen/jit/struct.JitModule.html"><code>crate::jit::JitModule</code></a>.</dd>
+<dt><a class="struct" href="struct.FunctionBuilder.html">FunctionBuilder</a></dt><dd>Ergonomic builder for constructing a <a href="../codegen/struct.Function.html"><code>Function</code></a>.</dd>
+<dt><a class="struct" href="struct.Signature.html">Signature</a></dt><dd>Function signature (parameter types and return type).</dd>
+<dt><a class="struct" href="struct.StackSlot.html">StackSlot</a></dt><dd>Handle to a fixed-size stack allocation slot in a function frame.</dd>
+<dt><a class="struct" href="struct.Target.html">Target</a></dt><dd>Compilation target architecture and operating system.</dd>
+<dt><a class="struct" href="struct.ValueId.html">ValueId</a></dt><dd>Handle to an SSA value inside a <a href="../codegen/struct.FunctionBuilder.html"><code>FunctionBuilder</code></a>.</dd>
+<dt><a class="struct" href="struct.VarId.html">VarId</a></dt><dd>Handle to a mutable variable (promoted to SSA phis automatically).</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.Type.html">Type</a></dt><dd>Scalar value types supported by the high-level IR builder.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="codegen" data-fero-registry-vers="0.2.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

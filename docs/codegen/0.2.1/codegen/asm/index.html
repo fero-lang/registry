@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>codegen::asm - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../codegen/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">codegen</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../codegen/index.html">codegen</a></h2>
+<h3 class="location">Module asm</h3>
+<ul class="block">
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+<h3><a href="../../codegen/index.html">In codegen</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Module </span><a href="../../codegen/index.html">codegen</a>::<span class="mod">asm</span></h1><a class="src" href="../../src/codegen/asm/mod.fr.html#1">source</a></div>
+<div class="docblock"><p>The assembler of <code>#[asm]</code> functions (as Go's): a module's
+<code>&lt;file&gt;_arm64.s</code> and <code>&lt;file&gt;_amd64.s</code> define its <code>#[asm]</code> fn declarations,
+one label each. The syntax is the usual one of each architecture (GNU
+for arm64, Intel for amd64), with // comments; labels starting with .
+are local to the function above them; .byte, .hword, .word, .quad and
+.balign put data (a function's constants follow its code).</p>
+<p>The functions use fero's calling convention (lower.fr): the
+arguments are on the stack, 8 bytes each (arm64: at [sp, #8<em>i] on entry;
+amd64: at [rsp + 8 + 8</em>i]), and the result is written to the address in
+the result register (arm64 x8, amd64 r13). They are leaves, as Go's
+NOSPLIT functions: no calls, no stack of their own, no allocation, no
+GC pointers stored to memory. They must keep arm64's x18-x29, sp and
+x30 (to return), and amd64's rbx, rbp, r12, r14 and rsp; every vector
+register is free.</p>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="amd64/index.html">amd64</a></dt><dd>The amd64 assembler (Intel syntax: <code>mov rax, qword ptr [rsp + 8]</code>,
+<code>movdqu xmm0, xmmword ptr [rdi]</code>): the general purpose instructions a
+leaf function needs, jumps to local labels (always rel32), rip-relative
+addresses of local labels, and the SSE, AES-NI and PCLMULQDQ
+instructions.</dd>
+<dt><a class="mod" href="arm64/index.html">arm64</a></dt><dd>The arm64 assembler (GNU syntax): the general purpose instructions a
+leaf function needs, loads and stores in every addressing mode, branches
+to local labels, and the SIMD and cryptography instructions (ld1/st1,
+aese/aesmc, pmull, ext, eor...), and the floating point and atomic
+instructions the backend uses (so tools/asmcheck.py checks enc::arm64,
+which both encode with, against clang). Every instruction is 4 bytes.</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Error.html">Error</a></dt><dd>An error at a line of the source.</dd>
+<dt><a class="struct" href="struct.Func.html">Func</a></dt><dd>An assembled function: its code and the relocations in it (offsets
+from its start).</dd>
+<dt><a class="struct" href="struct.Stmt.html">Stmt</a></dt><dd>One statement: a label, a directive or an instruction (its mnemonic in
+lower case and its operands as written).</dd>
+</dl>
+</div>
+<h2 id="functions" class="section">Functions</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="fn" href="fn.assemble.html">assemble</a></dt><dd>Assembles src (a .s file) for arch (&quot;arm64&quot; or &quot;amd64&quot;).</dd>
+<dt><a class="fn" href="fn.data.html">data</a></dt><dd>The bytes of a data directive (.byte, .hword, .word, .quad), or None if
+op is not one.</dd>
+<dt><a class="fn" href="fn.functions.html">functions</a></dt><dd>The functions of assembled statements: each non-local label starts one;
+local labels are offsets within it. sizes: each statement's size
+(labels 0); code: each statement's bytes.</dd>
+<dt><a class="fn" href="fn.int.html">int</a></dt><dd>An integer as written: decimal, 0x hex or 0b binary, maybe negative.</dd>
+<dt><a class="fn" href="fn.is_local.html">is_local</a></dt><dd>Whether a label is local (to the function above it).</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="codegen" data-fero-registry-vers="0.2.1" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body>
+</html>
