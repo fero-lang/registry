@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>codegen::arena - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../codegen/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">codegen</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../codegen/index.html">codegen</a></h2>
+<h3 class="location">Module arena</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+<h3><a href="../../codegen/index.html">In codegen</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Module </span><a href="../../codegen/index.html">codegen</a>::<span class="mod">arena</span></h1><a class="src" href="../../src/codegen/arena.fr.html#1">source</a></div>
+<div class="docblock"><p>Session-lived bump arena handles for compiler IR nodes.</p>
+<p>Compiler IR graphs (AST, Def/Module/Crate, interned Types, MIR, SSA) are
+shared, cyclic, and read across parallel worker threads for the lifetime of
+a compilation. <code>Ref&lt;T&gt;</code> (immutable) and <code>Mut&lt;T&gt;</code> (mutable) are <code>Copy</code>
+non-null pointers bump-allocated out of thread-local 256 KB chunks;
+dereferencing them accesses the underlying node directly via <code>Deref</code> /
+<code>DerefMut</code>. Inside <code>arena::scope</code>, all chunks and drop glue are reclaimed
+when the scope exits.</p>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Mut.html">Mut</a></dt><dd>A <code>Copy</code> handle to a mutable arena-allocated value of type <code>T</code>.</dd>
+<dt><a class="struct" href="struct.Ref.html">Ref</a></dt><dd>A <code>Copy</code> handle to an immutable arena-allocated value of type <code>T</code>.</dd>
+<dt><a class="struct" href="struct.WorkerScopeGuard.html">WorkerScopeGuard</a></dt><dd>Guard that attaches a worker thread to a parent's arena scope and flushes
+its thread-local drop buffer before the worker returns.</dd>
+</dl>
+</div>
+<h2 id="functions" class="section">Functions</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="fn" href="fn.alloc.html">alloc</a></dt><dd>Allocates <code>v</code> in the bump arena and returns an immutable handle.</dd>
+<dt><a class="fn" href="fn.alloc_box.html">alloc_box</a></dt><dd>Allocates <code>v</code> on the heap as an individually freeable <code>Mut&lt;T&gt;</code> (see
+<code>free_box</code>).</dd>
+<dt><a class="fn" href="fn.alloc_mut.html">alloc_mut</a></dt><dd>Allocates <code>v</code> in the bump arena and returns a mutable handle.</dd>
+<dt><a class="fn" href="fn.alloc_str.html">alloc_str</a></dt><dd>Allocates <code>s</code> in the bump arena and returns a <code>&amp;'static str</code>.</dd>
+<dt><a class="fn" href="fn.current_scope.html">current_scope</a></dt><dd>The current thread's active arena scope id (0 if none).</dd>
+<dt><a class="fn" href="fn.enter_worker_scope.html">enter_worker_scope</a></dt><dd>Attaches the current worker thread to <code>id</code> (from <code>current_scope()</code>).</dd>
+<dt><a class="fn" href="fn.free_box.html">free_box</a></dt><dd>Frees a handle allocated with <code>alloc_box</code>.</dd>
+<dt><a class="fn" href="fn.mut_eq.html">mut_eq</a></dt><dd>Pointer identity for two <code>Mut&lt;T&gt;</code> handles.</dd>
+<dt><a class="fn" href="fn.ptr_eq.html">ptr_eq</a></dt><dd>Pointer identity for two <code>Ref&lt;T&gt;</code> handles.</dd>
+<dt><a class="fn" href="fn.scope.html">scope</a></dt><dd>Runs <code>f</code> inside a scoped bump arena: every <code>alloc</code>, <code>alloc_mut</code>,
+<code>alloc_str</code>, and unfreed <code>alloc_box</code> made on this thread (or worker threads
+that call <code>enter_worker_scope</code>) during <code>f</code> is dropped and freed when <code>scope</code>
+returns.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="codegen" data-fero-registry-vers="0.2.4" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body>
+</html>
