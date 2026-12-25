@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>text - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../text/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">text</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../text/index.html">text</a></h2>
+<ul class="block">
+<li><a href="#reexports">Re-exports</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">text</span></h1><a class="src" href="../src/text/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="text"><a class="anchor" href="#text">§</a>text</h2>
+<p>Cross-platform GPU text rendering for Fero built on <a href="https://github.com/fero-crates/font"><code>font</code></a>, <a href="https://github.com/fero-crates/gpu"><code>gpu</code></a>, <a href="https://github.com/fero-crates/lru"><code>lru</code></a>, and <a href="https://github.com/fero-crates/math"><code>math</code></a>.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Dynamic <code>R8Unorm</code> Glyph Atlas (<code>GlyphAtlas</code> + <code>AtlasAllocator</code>)</strong>: Shelf bin packer with 1-texel bleed padding + O(1) <code>lru::LruCache</code> recency tracking, on-demand glyph rasterization, incremental <code>Queue::write_texture</code> uploads, automatic atlas growth (<code>1024 -&gt; 2048 -&gt; 4096</code>), and safe reset on overflow.</li>
+<li><strong>Single-Draw-Call Instanced Batching (<code>TextRenderer</code>)</strong>: Draws all queued <code>TextArea</code> or pre-computed <code>PreparedLayout</code> blocks in a single <code>pass.draw(6, glyph_count, 0, 0)</code> call with per-glyph RGBA color and per-area screen-space <code>ClipRect</code>.</li>
+<li><strong>HiDPI Retina Support</strong>: Pass <code>window.scale_factor()</code> to <code>prepare(...)</code> to rasterize crisp physical-pixel glyphs with 1/4-pixel horizontal subpixel positioning.</li>
+<li><strong>Unified Alpha &amp; Signed Distance Field (SDF) WGSL Shader</strong>: Built-in pure WGSL shader compiling automatically across Metal, Direct3D 12, Vulkan, and WebGPU — switch between <code>TextRenderMode::Alpha</code> (sharp UI/editor text) and <code>TextRenderMode::Sdf</code> (smooth zoomed / 3D transformed text via <code>set_transform(Mat4)</code>).</li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">text</span> = <span class="string">&quot;0.3.0&quot;</span></code></pre>
+<pre class="fero"><code><span class="kw">use</span> font::{<span class="type">FontCollection</span>, <span class="type">LayoutOptions</span>, <span class="type">TextStyle</span>};
+<span class="kw">use</span> math::<span class="type">Vec4</span>;
+<span class="kw">use</span> text::{<span class="type">TextArea</span>, <span class="type">TextRenderer</span>, <span class="type">TextRendererConfig</span>};
+
+<span class="kw">let</span> <span class="kw">mut</span> renderer = <span class="type">TextRenderer</span>::<span class="fn">new</span>(&amp;device, surface_format, <span class="type">TextRendererConfig</span>::<span class="fn">default</span>())?;
+renderer.<span class="fn">prepare</span>(
+    &amp;device,
+    &amp;queue,
+    &amp;fonts,
+    (width, height),
+    scale_factor,
+    &amp;[<span class="type">TextArea</span> {
+        text: <span class="string">&quot;Hello Fero GPU!&quot;</span>,
+        x: <span class="number">24.0</span>,
+        y: <span class="number">24.0</span>,
+        color: <span class="type">Vec4</span>::<span class="constant">ONE</span>,
+        style: <span class="type">TextStyle</span>::<span class="fn">default</span>(),
+        options: <span class="type">LayoutOptions</span>::<span class="fn">default</span>(),
+        clip_rect: <span class="type">None</span>,
+    }],
+)?;
+<span class="comment">// Inside your gpu::RenderPass:</span>
+renderer.<span class="fn">render</span>(&amp;<span class="kw">mut</span> pass);</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="reexports" class="section">Re-exports</h2>
+<div class="surface-card list-card">
+<ul class="reexports">
+<li><code><span class="kw">pub use</span> atlas::<a class="struct" href="../text/atlas/struct.GlyphAtlas.html" title="struct text::text::atlas::GlyphAtlas">GlyphAtlas</a>;</code></li>
+</ul>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="atlas/index.html">atlas</a></dt><dd>Low-level shelf packer, cache key, and <code>R8Unorm</code> glyph texture atlas types.</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.ClipRect.html">ClipRect</a></dt><dd>Screen-space clip rectangle <code>[min_x, min_y, max_x, max_y]</code> in logical pixels.</dd>
+<dt><a class="struct" href="struct.PreparedLayout.html">PreparedLayout</a></dt><dd>A pre-computed <code>font::TextLayout</code> positioned at <code>(x, y)</code> for zero-relayout rendering.</dd>
+<dt><a class="struct" href="struct.TextArea.html">TextArea</a></dt><dd>A high-level text block queued for batched rendering in <a href="../text/struct.TextRenderer.html#method.prepare"><code>TextRenderer::prepare</code></a>.</dd>
+<dt><a class="struct" href="struct.TextRenderer.html">TextRenderer</a></dt><dd>Cross-platform batched GPU text renderer powered by <a href="../text/atlas/struct.GlyphAtlas.html"><code>GlyphAtlas</code></a> and <code>gpu</code>.</dd>
+<dt><a class="struct" href="struct.TextRendererConfig.html">TextRendererConfig</a></dt><dd>Configuration for creating a <a href="../text/struct.TextRenderer.html"><code>TextRenderer</code></a>.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.TextRenderMode.html">TextRenderMode</a></dt><dd>Glyph shading mode for <a href="../text/struct.TextRenderer.html"><code>TextRenderer</code></a>.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="text" data-fero-registry-vers="0.3.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>
