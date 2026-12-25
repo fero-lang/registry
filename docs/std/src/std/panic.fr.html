@@ -620,57 +620,72 @@
 <div class="src-line" id="439"><a class="line-no" href="#439">439</a><span class="line-code"></span></div>
 <div class="src-line" id="440"><a class="line-no" href="#440">440</a><span class="line-code"><span class="comment">// The hook set_hook set (None: the default one).</span></span></div>
 <div class="src-line" id="441"><a class="line-no" href="#441">441</a><span class="line-code"><span class="kw">static</span> <span class="constant">HOOK</span>: <span class="kw">crate</span>::sync::<span class="type">RwLock</span>&lt;<span class="type">Option</span>&lt;<span class="type">Hook</span>&gt;&gt; = <span class="kw">crate</span>::sync::<span class="type">RwLock</span>::<span class="fn">new</span>(<span class="type">None</span>);</span></div>
-<div class="src-line" id="442"><a class="line-no" href="#442">442</a><span class="line-code"><span class="kw">static</span> <span class="constant">HOOK_SET</span>: <span class="kw">crate</span>::sync::atomic::<span class="type">AtomicBool</span> = <span class="kw">crate</span>::sync::atomic::<span class="type">AtomicBool</span>::<span class="fn">new</span>(<span class="constant">false</span>);</span></div>
-<div class="src-line" id="443"><a class="line-no" href="#443">443</a><span class="line-code"></span></div>
-<div class="src-line" id="444"><a class="line-no" href="#444">444</a><span class="line-code"><span class="doccomment">/// Makes hook what a panic calls (before unwinding) instead of the</span></span></div>
-<div class="src-line" id="445"><a class="line-no" href="#445">445</a><span class="line-code"><span class="doccomment">/// default, which prints the message. Panics if the thread is panicking.</span></span></div>
-<div class="src-line" id="446"><a class="line-no" href="#446">446</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">set_hook</span>(hook: <span class="type">Hook</span>) {</span></div>
-<div class="src-line" id="447"><a class="line-no" href="#447">447</a><span class="line-code">    <span class="kw-2">if</span> <span class="kw">crate</span>::thread::<span class="fn">panicking</span>() {</span></div>
-<div class="src-line" id="448"><a class="line-no" href="#448">448</a><span class="line-code">        <span class="kw">crate</span>::<span class="macro">panic!</span>(<span class="string">&quot;cannot modify the panic hook from a panicking thread&quot;</span>);</span></div>
-<div class="src-line" id="449"><a class="line-no" href="#449">449</a><span class="line-code">    }</span></div>
-<div class="src-line" id="450"><a class="line-no" href="#450">450</a><span class="line-code">    <span class="kw">let</span> old = {</span></div>
-<div class="src-line" id="451"><a class="line-no" href="#451">451</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> g = <span class="kw-2">match</span> <span class="constant">HOOK</span>.<span class="fn">write</span>() {</span></div>
-<div class="src-line" id="452"><a class="line-no" href="#452">452</a><span class="line-code">            <span class="type">Ok</span>(g) =&gt; g,</span></div>
-<div class="src-line" id="453"><a class="line-no" href="#453">453</a><span class="line-code">            <span class="type">Err</span>(p) =&gt; p.<span class="fn">into_inner</span>(),</span></div>
-<div class="src-line" id="454"><a class="line-no" href="#454">454</a><span class="line-code">        };</span></div>
-<div class="src-line" id="455"><a class="line-no" href="#455">455</a><span class="line-code">        <span class="constant">HOOK_SET</span>.<span class="fn">store</span>(<span class="constant">true</span>, <span class="kw">crate</span>::sync::atomic::<span class="type">Ordering</span>::<span class="type">Release</span>);</span></div>
-<div class="src-line" id="456"><a class="line-no" href="#456">456</a><span class="line-code">        <span class="kw">crate</span>::mem::<span class="fn">replace</span>(&amp;<span class="kw">mut</span> *g, <span class="type">Some</span>(hook))</span></div>
-<div class="src-line" id="457"><a class="line-no" href="#457">457</a><span class="line-code">    };</span></div>
-<div class="src-line" id="458"><a class="line-no" href="#458">458</a><span class="line-code">    <span class="fn">drop</span>(old);</span></div>
-<div class="src-line" id="459"><a class="line-no" href="#459">459</a><span class="line-code">}</span></div>
-<div class="src-line" id="460"><a class="line-no" href="#460">460</a><span class="line-code"></span></div>
-<div class="src-line" id="461"><a class="line-no" href="#461">461</a><span class="line-code"><span class="doccomment">/// Puts the default hook back: the one there was.</span></span></div>
-<div class="src-line" id="462"><a class="line-no" href="#462">462</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">take_hook</span>() -&gt; <span class="type">Hook</span> {</span></div>
-<div class="src-line" id="463"><a class="line-no" href="#463">463</a><span class="line-code">    <span class="kw-2">if</span> <span class="kw">crate</span>::thread::<span class="fn">panicking</span>() {</span></div>
-<div class="src-line" id="464"><a class="line-no" href="#464">464</a><span class="line-code">        <span class="kw">crate</span>::<span class="macro">panic!</span>(<span class="string">&quot;cannot modify the panic hook from a panicking thread&quot;</span>);</span></div>
-<div class="src-line" id="465"><a class="line-no" href="#465">465</a><span class="line-code">    }</span></div>
-<div class="src-line" id="466"><a class="line-no" href="#466">466</a><span class="line-code">    <span class="kw">let</span> old = {</span></div>
-<div class="src-line" id="467"><a class="line-no" href="#467">467</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> g = <span class="kw-2">match</span> <span class="constant">HOOK</span>.<span class="fn">write</span>() {</span></div>
-<div class="src-line" id="468"><a class="line-no" href="#468">468</a><span class="line-code">            <span class="type">Ok</span>(g) =&gt; g,</span></div>
-<div class="src-line" id="469"><a class="line-no" href="#469">469</a><span class="line-code">            <span class="type">Err</span>(p) =&gt; p.<span class="fn">into_inner</span>(),</span></div>
-<div class="src-line" id="470"><a class="line-no" href="#470">470</a><span class="line-code">        };</span></div>
-<div class="src-line" id="471"><a class="line-no" href="#471">471</a><span class="line-code">        g.<span class="fn">take</span>()</span></div>
-<div class="src-line" id="472"><a class="line-no" href="#472">472</a><span class="line-code">    };</span></div>
-<div class="src-line" id="473"><a class="line-no" href="#473">473</a><span class="line-code">    <span class="kw-2">match</span> old {</span></div>
-<div class="src-line" id="474"><a class="line-no" href="#474">474</a><span class="line-code">        <span class="type">Some</span>(h) =&gt; h,</span></div>
-<div class="src-line" id="475"><a class="line-no" href="#475">475</a><span class="line-code">        <span class="type">None</span> =&gt; <span class="type">Box</span>::<span class="fn">new</span>(<span class="kw">crate</span>::panicking::default_hook),</span></div>
-<div class="src-line" id="476"><a class="line-no" href="#476">476</a><span class="line-code">    }</span></div>
+<div class="src-line" id="442"><a class="line-no" href="#442">442</a><span class="line-code"><span class="comment">// Registered lazily by `set_hook()` so programs without a custom panic hook</span></span></div>
+<div class="src-line" id="443"><a class="line-no" href="#443">443</a><span class="line-code"><span class="comment">// do not pull `RwLock` and `futex_wait` into panic reporting.</span></span></div>
+<div class="src-line" id="444"><a class="line-no" href="#444">444</a><span class="line-code"><span class="kw">static</span> <span class="constant">HOOK_RUN_FN</span>: <span class="kw">crate</span>::sync::atomic::<span class="type">AtomicUsize</span> = <span class="kw">crate</span>::sync::atomic::<span class="type">AtomicUsize</span>::<span class="fn">new</span>(<span class="number">0</span>);</span></div>
+<div class="src-line" id="445"><a class="line-no" href="#445">445</a><span class="line-code"></span></div>
+<div class="src-line" id="446"><a class="line-no" href="#446">446</a><span class="line-code"><span class="kw">fn</span> <span class="fn">run_installed_hook</span>(info: &amp;<span class="type">PanicHookInfo</span>) -&gt; <span class="type">bool</span> {</span></div>
+<div class="src-line" id="447"><a class="line-no" href="#447">447</a><span class="line-code">    <span class="kw">let</span> g = <span class="kw-2">match</span> <span class="constant">HOOK</span>.<span class="fn">read</span>() {</span></div>
+<div class="src-line" id="448"><a class="line-no" href="#448">448</a><span class="line-code">        <span class="type">Ok</span>(g) =&gt; g,</span></div>
+<div class="src-line" id="449"><a class="line-no" href="#449">449</a><span class="line-code">        <span class="type">Err</span>(p) =&gt; p.<span class="fn">into_inner</span>(),</span></div>
+<div class="src-line" id="450"><a class="line-no" href="#450">450</a><span class="line-code">    };</span></div>
+<div class="src-line" id="451"><a class="line-no" href="#451">451</a><span class="line-code">    <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(h) = &amp;*g {</span></div>
+<div class="src-line" id="452"><a class="line-no" href="#452">452</a><span class="line-code">        <span class="fn">h</span>(info);</span></div>
+<div class="src-line" id="453"><a class="line-no" href="#453">453</a><span class="line-code">        <span class="kw-2">return</span> <span class="constant">true</span>;</span></div>
+<div class="src-line" id="454"><a class="line-no" href="#454">454</a><span class="line-code">    }</span></div>
+<div class="src-line" id="455"><a class="line-no" href="#455">455</a><span class="line-code">    <span class="constant">false</span></span></div>
+<div class="src-line" id="456"><a class="line-no" href="#456">456</a><span class="line-code">}</span></div>
+<div class="src-line" id="457"><a class="line-no" href="#457">457</a><span class="line-code"></span></div>
+<div class="src-line" id="458"><a class="line-no" href="#458">458</a><span class="line-code"><span class="doccomment">/// Makes hook what a panic calls (before unwinding) instead of the</span></span></div>
+<div class="src-line" id="459"><a class="line-no" href="#459">459</a><span class="line-code"><span class="doccomment">/// default, which prints the message. Panics if the thread is panicking.</span></span></div>
+<div class="src-line" id="460"><a class="line-no" href="#460">460</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">set_hook</span>(hook: <span class="type">Hook</span>) {</span></div>
+<div class="src-line" id="461"><a class="line-no" href="#461">461</a><span class="line-code">    <span class="kw-2">if</span> <span class="kw">crate</span>::thread::<span class="fn">panicking</span>() {</span></div>
+<div class="src-line" id="462"><a class="line-no" href="#462">462</a><span class="line-code">        <span class="kw">crate</span>::<span class="macro">panic!</span>(<span class="string">&quot;cannot modify the panic hook from a panicking thread&quot;</span>);</span></div>
+<div class="src-line" id="463"><a class="line-no" href="#463">463</a><span class="line-code">    }</span></div>
+<div class="src-line" id="464"><a class="line-no" href="#464">464</a><span class="line-code">    <span class="kw">let</span> old = {</span></div>
+<div class="src-line" id="465"><a class="line-no" href="#465">465</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> g = <span class="kw-2">match</span> <span class="constant">HOOK</span>.<span class="fn">write</span>() {</span></div>
+<div class="src-line" id="466"><a class="line-no" href="#466">466</a><span class="line-code">            <span class="type">Ok</span>(g) =&gt; g,</span></div>
+<div class="src-line" id="467"><a class="line-no" href="#467">467</a><span class="line-code">            <span class="type">Err</span>(p) =&gt; p.<span class="fn">into_inner</span>(),</span></div>
+<div class="src-line" id="468"><a class="line-no" href="#468">468</a><span class="line-code">        };</span></div>
+<div class="src-line" id="469"><a class="line-no" href="#469">469</a><span class="line-code">        <span class="kw">let</span> f: <span class="kw">fn</span>(&amp;<span class="type">PanicHookInfo</span>) -&gt; <span class="type">bool</span> = run_installed_hook;</span></div>
+<div class="src-line" id="470"><a class="line-no" href="#470">470</a><span class="line-code">        <span class="constant">HOOK_RUN_FN</span>.<span class="fn">store</span>(</span></div>
+<div class="src-line" id="471"><a class="line-no" href="#471">471</a><span class="line-code">            <span class="kw">unsafe</span> { <span class="kw">crate</span>::mem::transmute::&lt;<span class="kw">fn</span>(&amp;<span class="type">PanicHookInfo</span>) -&gt; <span class="type">bool</span>, <span class="type">usize</span>&gt;(f) },</span></div>
+<div class="src-line" id="472"><a class="line-no" href="#472">472</a><span class="line-code">            <span class="kw">crate</span>::sync::atomic::<span class="type">Ordering</span>::<span class="type">Release</span>,</span></div>
+<div class="src-line" id="473"><a class="line-no" href="#473">473</a><span class="line-code">        );</span></div>
+<div class="src-line" id="474"><a class="line-no" href="#474">474</a><span class="line-code">        <span class="kw">crate</span>::mem::<span class="fn">replace</span>(&amp;<span class="kw">mut</span> *g, <span class="type">Some</span>(hook))</span></div>
+<div class="src-line" id="475"><a class="line-no" href="#475">475</a><span class="line-code">    };</span></div>
+<div class="src-line" id="476"><a class="line-no" href="#476">476</a><span class="line-code">    <span class="fn">drop</span>(old);</span></div>
 <div class="src-line" id="477"><a class="line-no" href="#477">477</a><span class="line-code">}</span></div>
 <div class="src-line" id="478"><a class="line-no" href="#478">478</a><span class="line-code"></span></div>
-<div class="src-line" id="479"><a class="line-no" href="#479">479</a><span class="line-code"><span class="comment">// What a panic calls: the hook, or the default one.</span></span></div>
-<div class="src-line" id="480"><a class="line-no" href="#480">480</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">run_hook</span>(info: &amp;<span class="type">PanicHookInfo</span>) {</span></div>
-<div class="src-line" id="481"><a class="line-no" href="#481">481</a><span class="line-code">    <span class="kw-2">if</span> <span class="constant">HOOK_SET</span>.<span class="fn">load</span>(<span class="kw">crate</span>::sync::atomic::<span class="type">Ordering</span>::<span class="type">Acquire</span>) {</span></div>
-<div class="src-line" id="482"><a class="line-no" href="#482">482</a><span class="line-code">        <span class="kw">let</span> g = <span class="kw-2">match</span> <span class="constant">HOOK</span>.<span class="fn">read</span>() {</span></div>
-<div class="src-line" id="483"><a class="line-no" href="#483">483</a><span class="line-code">            <span class="type">Ok</span>(g) =&gt; g,</span></div>
-<div class="src-line" id="484"><a class="line-no" href="#484">484</a><span class="line-code">            <span class="type">Err</span>(p) =&gt; p.<span class="fn">into_inner</span>(),</span></div>
-<div class="src-line" id="485"><a class="line-no" href="#485">485</a><span class="line-code">        };</span></div>
-<div class="src-line" id="486"><a class="line-no" href="#486">486</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(h) = &amp;*g {</span></div>
-<div class="src-line" id="487"><a class="line-no" href="#487">487</a><span class="line-code">            <span class="fn">h</span>(info);</span></div>
-<div class="src-line" id="488"><a class="line-no" href="#488">488</a><span class="line-code">            <span class="kw-2">return</span>;</span></div>
-<div class="src-line" id="489"><a class="line-no" href="#489">489</a><span class="line-code">        }</span></div>
-<div class="src-line" id="490"><a class="line-no" href="#490">490</a><span class="line-code">    }</span></div>
-<div class="src-line" id="491"><a class="line-no" href="#491">491</a><span class="line-code">    <span class="kw">crate</span>::panicking::<span class="fn">default_hook</span>(info);</span></div>
-<div class="src-line" id="492"><a class="line-no" href="#492">492</a><span class="line-code">}</span></div>
+<div class="src-line" id="479"><a class="line-no" href="#479">479</a><span class="line-code"><span class="doccomment">/// Puts the default hook back: the one there was.</span></span></div>
+<div class="src-line" id="480"><a class="line-no" href="#480">480</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">take_hook</span>() -&gt; <span class="type">Hook</span> {</span></div>
+<div class="src-line" id="481"><a class="line-no" href="#481">481</a><span class="line-code">    <span class="kw-2">if</span> <span class="kw">crate</span>::thread::<span class="fn">panicking</span>() {</span></div>
+<div class="src-line" id="482"><a class="line-no" href="#482">482</a><span class="line-code">        <span class="kw">crate</span>::<span class="macro">panic!</span>(<span class="string">&quot;cannot modify the panic hook from a panicking thread&quot;</span>);</span></div>
+<div class="src-line" id="483"><a class="line-no" href="#483">483</a><span class="line-code">    }</span></div>
+<div class="src-line" id="484"><a class="line-no" href="#484">484</a><span class="line-code">    <span class="kw">let</span> old = {</span></div>
+<div class="src-line" id="485"><a class="line-no" href="#485">485</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> g = <span class="kw-2">match</span> <span class="constant">HOOK</span>.<span class="fn">write</span>() {</span></div>
+<div class="src-line" id="486"><a class="line-no" href="#486">486</a><span class="line-code">            <span class="type">Ok</span>(g) =&gt; g,</span></div>
+<div class="src-line" id="487"><a class="line-no" href="#487">487</a><span class="line-code">            <span class="type">Err</span>(p) =&gt; p.<span class="fn">into_inner</span>(),</span></div>
+<div class="src-line" id="488"><a class="line-no" href="#488">488</a><span class="line-code">        };</span></div>
+<div class="src-line" id="489"><a class="line-no" href="#489">489</a><span class="line-code">        g.<span class="fn">take</span>()</span></div>
+<div class="src-line" id="490"><a class="line-no" href="#490">490</a><span class="line-code">    };</span></div>
+<div class="src-line" id="491"><a class="line-no" href="#491">491</a><span class="line-code">    <span class="kw-2">match</span> old {</span></div>
+<div class="src-line" id="492"><a class="line-no" href="#492">492</a><span class="line-code">        <span class="type">Some</span>(h) =&gt; h,</span></div>
+<div class="src-line" id="493"><a class="line-no" href="#493">493</a><span class="line-code">        <span class="type">None</span> =&gt; <span class="type">Box</span>::<span class="fn">new</span>(<span class="kw">crate</span>::panicking::default_hook),</span></div>
+<div class="src-line" id="494"><a class="line-no" href="#494">494</a><span class="line-code">    }</span></div>
+<div class="src-line" id="495"><a class="line-no" href="#495">495</a><span class="line-code">}</span></div>
+<div class="src-line" id="496"><a class="line-no" href="#496">496</a><span class="line-code"></span></div>
+<div class="src-line" id="497"><a class="line-no" href="#497">497</a><span class="line-code"><span class="comment">// What a panic calls: the hook, or the default one.</span></span></div>
+<div class="src-line" id="498"><a class="line-no" href="#498">498</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">run_hook</span>(info: &amp;<span class="type">PanicHookInfo</span>) {</span></div>
+<div class="src-line" id="499"><a class="line-no" href="#499">499</a><span class="line-code">    <span class="kw">let</span> p = <span class="constant">HOOK_RUN_FN</span>.<span class="fn">load</span>(<span class="kw">crate</span>::sync::atomic::<span class="type">Ordering</span>::<span class="type">Acquire</span>);</span></div>
+<div class="src-line" id="500"><a class="line-no" href="#500">500</a><span class="line-code">    <span class="kw-2">if</span> p != <span class="number">0</span> {</span></div>
+<div class="src-line" id="501"><a class="line-no" href="#501">501</a><span class="line-code">        <span class="kw">let</span> hook: <span class="kw">fn</span>(&amp;<span class="type">PanicHookInfo</span>) -&gt; <span class="type">bool</span> = <span class="kw">unsafe</span> { <span class="kw">crate</span>::mem::<span class="fn">transmute</span>(p) };</span></div>
+<div class="src-line" id="502"><a class="line-no" href="#502">502</a><span class="line-code">        <span class="kw-2">if</span> <span class="fn">hook</span>(info) {</span></div>
+<div class="src-line" id="503"><a class="line-no" href="#503">503</a><span class="line-code">            <span class="kw-2">return</span>;</span></div>
+<div class="src-line" id="504"><a class="line-no" href="#504">504</a><span class="line-code">        }</span></div>
+<div class="src-line" id="505"><a class="line-no" href="#505">505</a><span class="line-code">    }</span></div>
+<div class="src-line" id="506"><a class="line-no" href="#506">506</a><span class="line-code">    <span class="kw">crate</span>::panicking::<span class="fn">default_hook</span>(info);</span></div>
+<div class="src-line" id="507"><a class="line-no" href="#507">507</a><span class="line-code">}</span></div>
 </div>
 
 </section>
@@ -680,6 +695,6 @@
 </footer>
 </main>
 </div>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.15.1" data-fero-registry-depth="2" src="../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.15.2" data-fero-registry-depth="2" src="../../../versions.js"></script>
 </body>
 </html>

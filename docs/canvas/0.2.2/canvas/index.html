@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>canvas - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../canvas/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">canvas</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../canvas/index.html">canvas</a></h2>
+<ul class="block">
+<li><a href="#features">Features</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#types">Type Aliases</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">canvas</span></h1><a class="src" href="../src/canvas/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="canvas"><a class="anchor" href="#canvas">§</a>canvas</h2>
+<p>Cross-platform, GPU-accelerated 2D vector graphics, charts, and HUD drawing library for Fero — inspired by HTML5 Canvas 2D and built natively on <a href="https://github.com/fero-crates/gpu"><code>gpu</code></a>, <a href="https://github.com/fero-crates/math"><code>math</code></a>, <a href="https://github.com/fero-crates/image"><code>image</code></a>, <a href="https://github.com/fero-crates/font"><code>font</code></a>, and <a href="https://github.com/fero-crates/text"><code>text</code></a>.</p>
+<h3 id="highlights"><a class="anchor" href="#highlights">§</a>Highlights</h3>
+<ul>
+<li><strong>Analytic GPU SDF Primitives</strong>: Resolution-independent anti-aliased rounded rectangles, crisp borders, circles, and soft drop shadows in a single instanced GPU pass.</li>
+<li><strong>2D Vector Path Tessellation</strong>: <code>move_to</code>, <code>line_to</code>, <code>quad_to</code>, <code>cubic_to</code>, <code>arc</code>, <code>arc_to</code>, <code>circle</code>, <code>ellipse</code>, <code>ellipse_arc</code>, <code>round_rect</code>, <code>polygon</code>, hole-bridging concave polygon triangulation (<code>FillRule::NonZero</code> / <code>FillRule::EvenOdd</code>), <code>is_point_in_path</code> / <code>is_point_in_stroke</code> hit-testing, and anti-aliased stroke expansion with line caps (<code>Butt</code>, <code>Round</code>, <code>Square</code>), joins (<code>Miter</code>, <code>Bevel</code>, <code>Round</code>), and dash patterns.</li>
+<li><strong>Canvas 2D State Machine</strong>: <code>save</code> / <code>restore</code>, 2D affine transforms (<code>translate</code>, <code>rotate</code>, <code>scale</code>), rectangular &amp; arbitrary nested path clipping (<code>clip_rect</code>, <code>clip</code>, <code>clip_path</code>), <code>global_alpha</code>, <code>BlendMode</code> (<code>SourceOver</code>, <code>Additive</code>, <code>Multiply</code>, <code>Screen</code>), automatic generalized drop shadows (<code>set_shadow</code> on shapes, paths, images, and text), linear / radial / conic gradients, tiled texture patterns (<code>Paint::Pattern</code> with <code>Repeat</code> / <code>RepeatX</code> / <code>RepeatY</code> / <code>NoRepeat</code>), and exact painter's-order batch merging.</li>
+<li><strong>Built-in Charts (<code>canvas::chart</code>)</strong>: Ready-to-use <code>line_chart</code> (multi-series with translucent area fill), <code>bar_chart</code>, <code>donut_chart</code>, and <code>radar_chart</code> for game HUDs and telemetry dashboards.</li>
+<li><strong>HiDPI Typography &amp; GPU Sprites</strong>: Integrated <code>font</code> + <code>text::GlyphAtlas</code> text rendering (<code>draw_text</code>, <code>measure_text</code>, and zero-relayout <code>draw_text_layout</code> for pre-wrapped <code>font::TextLayout</code> blocks), plus rounded GPU texture sprites via <code>image::Image</code>.</li>
+<li><strong>Cross-Platform</strong>: Runs on Metal (macOS), Direct3D 12 (Windows), Vulkan (Linux/Windows), and WebGPU (<code>js-wasm32</code>).</li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> canvas::prelude::*;
+
+<span class="kw">let</span> <span class="kw">mut</span> ctx = <span class="type">Canvas</span>::<span class="fn">new</span>(<span class="number">1280.0</span>, <span class="number">800.0</span>);
+ctx.<span class="fn">draw_shadow</span>(
+    <span class="type">Rect</span>::<span class="fn">new</span>(<span class="number">40.0</span>, <span class="number">40.0</span>, <span class="number">320.0</span>, <span class="number">180.0</span>),
+    <span class="number">14.0</span>,
+    <span class="number">18.0</span>,
+    <span class="type">Color</span>::<span class="fn">rgba</span>(<span class="number">0.0</span>, <span class="number">0.0</span>, <span class="number">0.0</span>, <span class="number">0.45</span>),
+);
+ctx.<span class="fn">fill_round_rect</span>(
+    <span class="type">Rect</span>::<span class="fn">new</span>(<span class="number">40.0</span>, <span class="number">40.0</span>, <span class="number">320.0</span>, <span class="number">180.0</span>),
+    <span class="number">14.0</span>,
+    <span class="type">Paint</span>::<span class="fn">linear_gradient</span>(
+        <span class="number">40.0</span>,
+        <span class="number">40.0</span>,
+        <span class="number">360.0</span>,
+        <span class="number">220.0</span>,
+        <span class="type">Color</span>::<span class="fn">hex</span>(<span class="number">0x162038</span>),
+        <span class="type">Color</span>::<span class="fn">hex</span>(<span class="number">0x0E1526</span>),
+    ),
+);
+ctx.<span class="fn">stroke_round_rect</span>(
+    <span class="type">Rect</span>::<span class="fn">new</span>(<span class="number">40.0</span>, <span class="number">40.0</span>, <span class="number">320.0</span>, <span class="number">180.0</span>),
+    <span class="number">14.0</span>,
+    <span class="type">Paint</span>::<span class="fn">color</span>(<span class="type">Color</span>::<span class="constant">CYAN</span>.<span class="fn">with_alpha</span>(<span class="number">0.45</span>)),
+    <span class="number">1.5</span>,
+);
+ctx.<span class="fn">draw_text</span>(<span class="string">&quot;GAME TELEMETRY&quot;</span>, <span class="number">60.0</span>, <span class="number">62.0</span>, <span class="number">18.0</span>, <span class="type">Color</span>::<span class="constant">WHITE</span>);
+
+<span class="comment">// Upload &amp; render onto any `gpu::RenderPass`:</span>
+<span class="comment">// renderer.prepare(&amp;device, &amp;queue, &amp;ctx, scale_factor)?;</span>
+<span class="comment">// renderer.render(&amp;mut rpass);</span></code></pre>
+<h3 id="interactive-example"><a class="anchor" href="#interactive-example">§</a>Interactive Example</h3>
+<p>Run the live animated Game HUD &amp; Telemetry Dashboard:</p>
+<pre class="lang-sh"><code>fero run --example dashboard</code></pre>
+<p>Or capture a headless 1280×800 GPU snapshot:</p>
+<pre class="lang-sh"><code>fero run --example dashboard -- --snapshot preview.ppm</code></pre>
+<h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
+<table>
+<thead><tr><th style="text-align:left">Feature</th><th style="text-align:center">Default</th><th style="text-align:left">Description</th></tr></thead>
+<tbody>
+<tr><td style="text-align:left"><code>gpu</code></td><td style="text-align:center">Yes</td><td style="text-align:left">Enables <code>CanvasRenderer</code> backed by <code>gpu</code> (Metal / DX12 / Vulkan / WebGPU).</td></tr>
+<tr><td style="text-align:left"><code>text</code></td><td style="text-align:center">Yes</td><td style="text-align:left">Enables HiDPI TrueType/OpenType GPU text rendering via <code>font</code> + <code>text::GlyphAtlas</code> (implies <code>font</code> and <code>gpu</code>).</td></tr>
+<tr><td style="text-align:left"><code>software</code></td><td style="text-align:center">No</td><td style="text-align:left">Enables pure-CPU <code>SoftwareRenderer</code> rasterizing any <code>Canvas</code> into an <code>image::Image</code> with zero GPU dependency.</td></tr>
+<tr><td style="text-align:left"><code>font</code></td><td style="text-align:center">No</td><td style="text-align:left">Enables CPU TrueType font loading, <code>Canvas::draw_text_layout</code>, and text rendering for <code>SoftwareRenderer</code> without requiring <code>gpu</code>.</td></tr>
+</tbody></table>
+<p>Pure-CPU headless chart/image export (zero GPU dependency):</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">canvas</span> = { <span class="prop">version</span> = <span class="string">&quot;0.2.0&quot;</span>, <span class="prop">default-features</span> = <span class="constant">false</span>, <span class="prop">features</span> = [<span class="string">&quot;software&quot;</span>, <span class="string">&quot;font&quot;</span>] }</code></pre>
+<p>Lightweight CPU-only <code>Canvas</code> command recorder and tessellator:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">canvas</span> = { <span class="prop">version</span> = <span class="string">&quot;0.2.0&quot;</span>, <span class="prop">default-features</span> = <span class="constant">false</span> }</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="features" class="section">Features</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><code>default</code></dt><dd>Enables <code>gpu</code>, <code>text</code></dd>
+<dt><code>font</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>dep:font</code></dd>
+<dt><code>gpu</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>dep:gpu</code></dd>
+<dt><code>software</code></dt><dd></dd>
+<dt><code>text</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>dep:text</code>, <code>font</code>, <code>gpu</code></dd>
+</dl>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="chart/index.html">chart</a></dt><dd>Ready-to-use game and telemetry charts (line/area, bar, donut/pie, and RPG radar charts).</dd>
+<dt><a class="mod" href="prelude/index.html">prelude</a></dt><dd>Curated imports for 2D vector graphics, charts, and HUD drawing.</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Canvas.html">Canvas</a></dt><dd>Immediate-mode 2D drawing canvas recording vector paths, SDF shapes, gradients,
+shadows, images, and text in exact painter's order.</dd>
+<dt><a class="struct" href="struct.CanvasRenderer.html">CanvasRenderer</a></dt><dd>GPU-accelerated 2D canvas renderer supporting analytic SDF shapes, tessellated vector paths,
+repeating texture patterns, arbitrary path clipping masks, rounded image sprites, and HiDPI
+text in exact painter's order.</dd>
+<dt><a class="struct" href="struct.Color.html">Color</a></dt><dd>Normalized RGBA color (<code>0.0..=1.0</code> per channel) for 2D vector fills, strokes, and text.</dd>
+<dt><a class="struct" href="struct.ColorStop.html">ColorStop</a></dt><dd>A position-color stop inside a linear or radial gradient <a href="../canvas/enum.Paint.html"><code>Paint</code></a>.</dd>
+<dt><a class="struct" href="struct.ImageId.html">ImageId</a></dt><dd>Opaque handle to a GPU texture uploaded via <a href="../canvas/struct.CanvasRenderer.html#method.register_image"><code>crate::CanvasRenderer::register_image</code></a>.</dd>
+<dt><a class="struct" href="struct.Path.html">Path</a></dt><dd>Reusable 2D vector path supporting lines, quadratic/cubic Beziers, arcs, circles,
+polygons, and rounded rectangles (modeled after HTML5 <code>Path2D</code>).</dd>
+<dt><a class="struct" href="struct.Rect.html">Rect</a></dt><dd>Axis-aligned 2D rectangle in logical canvas pixels.</dd>
+<dt><a class="struct" href="struct.ShadowStyle.html">ShadowStyle</a></dt><dd>Drop-shadow configuration applied automatically to subsequent draw calls
+(matching HTML5 Canvas 2D <code>shadowColor</code>, <code>shadowBlur</code>, <code>shadowOffsetX</code>, and <code>shadowOffsetY</code>).</dd>
+<dt><a class="struct" href="struct.SoftwareRenderer.html">SoftwareRenderer</a></dt><dd>Pure-CPU software renderer that rasterizes any <a href="../canvas/struct.Canvas.html"><code>Canvas</code></a> directly into an <code>image::Image</code>
+without requiring a GPU device or graphics driver.</dd>
+<dt><a class="struct" href="struct.StrokeStyle.html">StrokeStyle</a></dt><dd>Stroke configuration matching HTML5 Canvas 2D line styling.</dd>
+<dt><a class="struct" href="struct.Transform2D.html">Transform2D</a></dt><dd>2D affine transformation matrix <code>[a, b, c, d, tx, ty]</code>:</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.BlendMode.html">BlendMode</a></dt><dd>Compositing blend mode for subsequent draw calls (matching common Canvas 2D
+<code>globalCompositeOperation</code> modes).</dd>
+<dt><a class="enum" href="enum.CanvasError.html">CanvasError</a></dt><dd>Errors produced during canvas GPU initialization, texture upload, or rendering.</dd>
+<dt><a class="enum" href="enum.FillRule.html">FillRule</a></dt><dd>Fill rule controlling how self-intersecting paths and nested hole contours are filled
+(matching HTML5 Canvas 2D <code>nonzero</code> and <code>evenodd</code> fill rules).</dd>
+<dt><a class="enum" href="enum.LineCap.html">LineCap</a></dt><dd>Cap style applied to the open endpoints of a stroked path.</dd>
+<dt><a class="enum" href="enum.LineJoin.html">LineJoin</a></dt><dd>Corner join style connecting consecutive segments of a stroked path.</dd>
+<dt><a class="enum" href="enum.Paint.html">Paint</a></dt><dd>Fill or stroke paint source: solid color, linear/radial/conic gradient, or image pattern.</dd>
+<dt><a class="enum" href="enum.RepeatMode.html">RepeatMode</a></dt><dd>Tiling behavior for <a href="../canvas/enum.Paint.html#variant.Pattern"><code>Paint::Pattern</code></a> fills and strokes (matching HTML5 <code>CanvasPattern</code>).</dd>
+<dt><a class="enum" href="enum.TextAlign.html">TextAlign</a></dt><dd>Horizontal text alignment relative to the anchor X coordinate.</dd>
+<dt><a class="enum" href="enum.TextBaseline.html">TextBaseline</a></dt><dd>Vertical text alignment relative to the anchor Y coordinate.</dd>
+</dl>
+</div>
+<h2 id="types" class="section">Type Aliases</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="type" href="type.CanvasResult.html">CanvasResult</a></dt><dd>Convenient result alias for fallible canvas operations.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="canvas" data-fero-registry-vers="0.2.2" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>
