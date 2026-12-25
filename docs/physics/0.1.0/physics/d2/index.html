@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>physics::d2 - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../physics/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">physics</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../physics/index.html">physics</a></h2>
+<h3 class="location">Module d2</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+</ul>
+<h3><a href="../../physics/index.html">In physics</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Module </span><a href="../../physics/index.html">physics</a>::<span class="mod">d2</span> <span class="cfg-badge">2d</span></h1><a class="src" href="../../src/physics/d2/mod.fr.html#1">source</a></div>
+<div class="docblock"><p>2D rigid-body physics engine.</p>
+<p>Includes <a href="../../physics/d2/struct.World.html"><code>World</code></a>, <a href="../../physics/d2/struct.RigidBody.html"><code>RigidBody</code></a>, <a href="../../physics/d2/struct.Collider.html"><code>Collider</code></a>, <a href="../../physics/d2/enum.Shape.html"><code>Shape</code></a>, <a href="../../physics/d2/struct.Joint.html"><code>Joint</code></a>, spatial queries
+(<a href="../../physics/d2/struct.RayHit.html"><code>RayHit</code></a>, <a href="../../physics/d2/struct.ShapeCastHit.html"><code>ShapeCastHit</code></a>), and a kinematic <a href="../../physics/d2/struct.CharacterController.html"><code>CharacterController</code></a>.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> math::<span class="type">Vec2</span>;
+<span class="kw">use</span> physics::d2::{<span class="type">Collider</span>, <span class="type">RigidBody</span>, <span class="type">Shape</span>, <span class="type">World</span>};
+
+<span class="kw">let</span> <span class="kw">mut</span> world = <span class="type">World</span>::<span class="fn">new</span>();
+<span class="kw">let</span> ground = world.<span class="fn">add_body</span>(<span class="type">RigidBody</span>::<span class="fn">static_body</span>().<span class="fn">with_position</span>(<span class="type">Vec2</span>::<span class="fn">new</span>(<span class="number">0.0</span>, -<span class="number">1.0</span>)));
+world
+    .<span class="fn">add_collider</span>(ground, <span class="type">Collider</span>::<span class="fn">new</span>(<span class="type">Shape</span>::<span class="fn">cuboid</span>(<span class="number">10.0</span>, <span class="number">1.0</span>).<span class="fn">unwrap</span>()))
+    .<span class="fn">unwrap</span>();
+
+<span class="kw">let</span> box_body = world.<span class="fn">add_body</span>(<span class="type">RigidBody</span>::<span class="fn">dynamic</span>().<span class="fn">with_position</span>(<span class="type">Vec2</span>::<span class="fn">new</span>(<span class="number">0.0</span>, <span class="number">2.0</span>)));
+world
+    .<span class="fn">add_collider</span>(box_body, <span class="type">Collider</span>::<span class="fn">new</span>(<span class="type">Shape</span>::<span class="fn">cuboid</span>(<span class="number">0.5</span>, <span class="number">0.5</span>).<span class="fn">unwrap</span>()))
+    .<span class="fn">unwrap</span>();
+
+<span class="kw-2">for</span> _ <span class="kw-2">in</span> <span class="number">0</span>..<span class="number">90</span> {
+    world.<span class="fn">step</span>(<span class="number">1.0</span> / <span class="number">60.0</span>);
+}
+<span class="macro">assert!</span>(world.<span class="fn">body</span>(box_body).<span class="fn">unwrap</span>().<span class="fn">position</span>().y &gt; <span class="number">0.4</span>);</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Aabb.html">Aabb</a></dt><dd>A 2D axis-aligned bounding box (<code>[min, max]</code>).</dd>
+<dt><a class="struct" href="struct.CharacterCollision.html">CharacterCollision</a></dt><dd>A single collision encountered while resolving character movement.</dd>
+<dt><a class="struct" href="struct.CharacterController.html">CharacterController</a></dt><dd>Kinematic 2D character controller supporting sloped terrain, stairs/steps, and wall sliding.</dd>
+<dt><a class="struct" href="struct.CharacterMovement.html">CharacterMovement</a></dt><dd>Output of <a href="../../physics/d2/struct.CharacterController.html#method.move_shape"><code>CharacterController::move_shape</code></a>.</dd>
+<dt><a class="struct" href="struct.Collider.html">Collider</a></dt><dd>A 2D collision fixture attached to a <a href="../../physics/d2/struct.RigidBody.html"><code>RigidBody</code></a>.</dd>
+<dt><a class="struct" href="struct.Isometry.html">Isometry</a></dt><dd>A 2D rigid-body transform consisting of a translation and a counter-clockwise rotation angle
+in radians.</dd>
+<dt><a class="struct" href="struct.Joint.html">Joint</a></dt><dd>A 2D joint constraint connecting two rigid bodies in a <a href="../../physics/d2/struct.World.html"><code>World</code></a>.</dd>
+<dt><a class="struct" href="struct.MassProperties.html">MassProperties</a></dt><dd>Computed mass, moment of inertia, and local center of mass of a 2D shape or rigid body.</dd>
+<dt><a class="struct" href="struct.RayHit.html">RayHit</a></dt><dd>Hit record returned by 2D raycast queries.</dd>
+<dt><a class="struct" href="struct.RigidBody.html">RigidBody</a></dt><dd>A 2D rigid body simulated inside a <a href="../../physics/d2/struct.World.html"><code>World</code></a>.</dd>
+<dt><a class="struct" href="struct.ShapeCastHit.html">ShapeCastHit</a></dt><dd>Hit record returned by 2D shape-cast (sweep) queries.</dd>
+<dt><a class="struct" href="struct.World.html">World</a></dt><dd>The 2D rigid-body simulation world.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.JointKind.html">JointKind</a></dt><dd>Constraint type and parameters for a 2D <a href="../../physics/d2/struct.Joint.html"><code>Joint</code></a>.</dd>
+<dt><a class="enum" href="enum.Shape.html">Shape</a></dt><dd>A 2D collision geometry attached to a <a href="../../physics/d2/struct.Collider.html"><code>Collider</code></a>.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="physics" data-fero-registry-vers="0.1.0" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body>
+</html>

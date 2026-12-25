@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>physics - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../physics/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">physics</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../physics/index.html">physics</a></h2>
+<ul class="block">
+<li><a href="#features">Features</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">physics</span></h1><a class="src" href="../src/physics/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="physics"><a class="anchor" href="#physics">§</a>physics</h2>
+<p>2D and 3D rigid-body physics engine for Fero.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Unified 2D &amp; 3D architecture</strong>: <code>physics::d2</code> and <code>physics::d3</code> share core types (<code>BodyType</code>, <code>Material</code>, <code>CombineRule</code>, <code>CollisionGroups</code>, <code>SolverConfig</code>, <code>CollisionEvent</code>, <code>QueryFilter</code>, generational handles) while staying strictly additive via features.</li>
+<li><strong>Rigid bodies</strong>: dynamic, kinematic, and static bodies with forces, torques, impulses, damping, gravity scaling, rotation locking, automatic sleeping, and continuous collision detection (CCD).</li>
+<li><strong>Shapes</strong>:
+<ul>
+<li>2D: <code>Circle</code>, <code>Box</code>, <code>Capsule</code>, <code>Segment</code>, <code>ConvexPolygon</code>, <code>Compound</code>.</li>
+<li>3D: <code>Sphere</code>, <code>Box</code>, <code>Capsule</code>, <code>ConvexHull</code>, <code>TriangleMesh</code>, <code>Compound</code>.</li>
+</ul></li>
+<li><strong>Collision pipeline</strong>: dynamic BVH broadphase, analytic fast paths + SAT/clipping + GJK/EPA narrowphase, sensors (triggers), and <code>Started</code> / <code>Persisting</code> / <code>Ended</code> collision events.</li>
+<li><strong>Solver &amp; joints</strong>: sequential-impulse (PGS) solver with warm-starting and position correction, plus <code>Distance</code>, <code>Revolute</code> (with limits &amp; motor), <code>Fixed</code>, <code>Prismatic</code> (with limits &amp; motor), <code>Spherical</code> (3D), and <code>Spring</code> joints.</li>
+<li><strong>Spatial queries &amp; character controllers</strong>: raycasts, shape-casts, point/AABB/shape overlap queries, and 2D/3D <code>CharacterController</code> with slope limits, automatic step-up, and ground snapping.</li>
+</ul>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">physics</span> = <span class="string">&quot;0.1&quot;</span></code></pre>
+<p>To compile only 2D or only 3D with zero overhead for the unused dimension:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">physics</span> = { <span class="prop">version</span> = <span class="string">&quot;0.1&quot;</span>, <span class="prop">default-features</span> = <span class="constant">false</span>, <span class="prop">features</span> = [<span class="string">&quot;2d&quot;</span>] }</code></pre>
+<p>Optional features:</p>
+<ul>
+<li><code>2d</code> <em>(default)</em>: enables <code>physics::d2</code>.</li>
+<li><code>3d</code> <em>(default)</em>: enables <code>physics::d3</code>.</li>
+<li><code>serde</code>: enables <code>serde::Serialize</code> and <code>serde::Deserialize</code> for world snapshots and core types.</li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick start</h3>
+<pre class="fero"><code><span class="kw">use</span> math::{<span class="type">Vec2</span>, <span class="type">Vec3</span>};
+<span class="kw">use</span> physics::{d2, d3, <span class="type">Material</span>};
+
+<span class="comment">// 2D simulation</span>
+<span class="kw">let</span> <span class="kw">mut</span> world2 = d2::<span class="type">World</span>::<span class="fn">new</span>();
+<span class="kw">let</span> floor = world2.<span class="fn">add_body</span>(d2::<span class="type">RigidBody</span>::<span class="fn">static_body</span>().<span class="fn">with_position</span>(<span class="type">Vec2</span>::<span class="fn">new</span>(<span class="number">0.0</span>, -<span class="number">1.0</span>)));
+world2.<span class="fn">add_collider</span>(floor, d2::<span class="type">Collider</span>::<span class="fn">new</span>(d2::<span class="type">Shape</span>::<span class="fn">cuboid</span>(<span class="number">10.0</span>, <span class="number">1.0</span>).<span class="fn">unwrap</span>())).<span class="fn">unwrap</span>();
+
+<span class="kw">let</span> ball = world2.<span class="fn">add_body</span>(d2::<span class="type">RigidBody</span>::<span class="fn">dynamic</span>().<span class="fn">with_position</span>(<span class="type">Vec2</span>::<span class="fn">new</span>(<span class="number">0.0</span>, <span class="number">3.0</span>)));
+world2
+    .<span class="fn">add_collider</span>(
+        ball,
+        d2::<span class="type">Collider</span>::<span class="fn">new</span>(d2::<span class="type">Shape</span>::<span class="fn">circle</span>(<span class="number">0.5</span>).<span class="fn">unwrap</span>())
+            .<span class="fn">with_material</span>(<span class="type">Material</span>::<span class="fn">new</span>(<span class="number">0.4</span>, <span class="number">0.5</span>, <span class="number">1.0</span>)),
+    )
+    .<span class="fn">unwrap</span>();
+
+<span class="kw-2">for</span> _ <span class="kw-2">in</span> <span class="number">0</span>..<span class="number">120</span> {
+    world2.<span class="fn">step</span>(<span class="number">1.0</span> / <span class="number">60.0</span>);
+}
+
+<span class="comment">// 3D simulation</span>
+<span class="kw">let</span> <span class="kw">mut</span> world3 = d3::<span class="type">World</span>::<span class="fn">new</span>();
+<span class="kw">let</span> ground = world3.<span class="fn">add_body</span>(d3::<span class="type">RigidBody</span>::<span class="fn">static_body</span>().<span class="fn">with_position</span>(<span class="type">Vec3</span>::<span class="fn">new</span>(<span class="number">0.0</span>, -<span class="number">1.0</span>, <span class="number">0.0</span>)));
+world3.<span class="fn">add_collider</span>(ground, d3::<span class="type">Collider</span>::<span class="fn">new</span>(d3::<span class="type">Shape</span>::<span class="fn">cuboid</span>(<span class="number">10.0</span>, <span class="number">1.0</span>, <span class="number">10.0</span>).<span class="fn">unwrap</span>())).<span class="fn">unwrap</span>();
+
+<span class="kw">let</span> cube = world3.<span class="fn">add_body</span>(d3::<span class="type">RigidBody</span>::<span class="fn">dynamic</span>().<span class="fn">with_position</span>(<span class="type">Vec3</span>::<span class="fn">new</span>(<span class="number">0.0</span>, <span class="number">3.0</span>, <span class="number">0.0</span>)));
+world3.<span class="fn">add_collider</span>(cube, d3::<span class="type">Collider</span>::<span class="fn">new</span>(d3::<span class="type">Shape</span>::<span class="fn">cuboid</span>(<span class="number">0.5</span>, <span class="number">0.5</span>, <span class="number">0.5</span>).<span class="fn">unwrap</span>())).<span class="fn">unwrap</span>();
+
+<span class="kw-2">for</span> _ <span class="kw-2">in</span> <span class="number">0</span>..<span class="number">120</span> {
+    world3.<span class="fn">step</span>(<span class="number">1.0</span> / <span class="number">60.0</span>);
+}</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="features" class="section">Features</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><code>default</code></dt><dd>Enables <code>2d</code>, <code>3d</code></dd>
+<dt><code>2d</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>3d</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>serde</code></dt><dd>Enables <code>dep:serde</code>, <code>math/serde</code>, <code>slotmap/serde</code></dd>
+</dl>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="d2/index.html">d2</a> <span class="cfg-badge">2d</span></dt><dd>2D rigid-body physics engine.</dd>
+<dt><a class="mod" href="d3/index.html">d3</a> <span class="cfg-badge">3d</span></dt><dd>3D rigid-body physics engine.</dd>
+<dt><a class="mod" href="prelude/index.html">prelude</a></dt><dd>Curated re-exports of the most frequently used physics types.</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.BodyHandle.html">BodyHandle</a></dt><dd>Generational handle identifying a rigid body in a physics world.</dd>
+<dt><a class="struct" href="struct.ColliderHandle.html">ColliderHandle</a></dt><dd>Generational handle identifying a collider attached to a rigid body.</dd>
+<dt><a class="struct" href="struct.CollisionEvent.html">CollisionEvent</a></dt><dd>Contact or trigger overlap event emitted during <code>World::step</code>.</dd>
+<dt><a class="struct" href="struct.CollisionGroups.html">CollisionGroups</a></dt><dd>Bitmask-based collision filtering using 32 membership layers and a 32-bit interaction mask.</dd>
+<dt><a class="struct" href="struct.JointHandle.html">JointHandle</a></dt><dd>Generational handle identifying a joint connecting two rigid bodies.</dd>
+<dt><a class="struct" href="struct.JointMotor.html">JointMotor</a></dt><dd>Motor drive parameters for revolute (hinge) and prismatic (slider) joints.</dd>
+<dt><a class="struct" href="struct.Material.html">Material</a></dt><dd>Physical surface and mass properties of a collider.</dd>
+<dt><a class="struct" href="struct.QueryFilter.html">QueryFilter</a></dt><dd>Filter controlling which colliders participate in spatial queries and character movement.</dd>
+<dt><a class="struct" href="struct.SolverConfig.html">SolverConfig</a></dt><dd>Configuration parameters for the physics solver, sleeping, and continuous collision detection.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.BodyType.html">BodyType</a></dt><dd>Motion behavior of a rigid body.</dd>
+<dt><a class="enum" href="enum.CollisionEventKind.html">CollisionEventKind</a></dt><dd>Lifecycle phase of a <a href="../physics/struct.CollisionEvent.html"><code>CollisionEvent</code></a>.</dd>
+<dt><a class="enum" href="enum.CombineRule.html">CombineRule</a></dt><dd>Rule controlling how friction or restitution values of two colliding materials are combined.</dd>
+<dt><a class="enum" href="enum.PhysicsError.html">PhysicsError</a></dt><dd>Errors returned by fallible physics construction and world mutation APIs.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="physics" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>
