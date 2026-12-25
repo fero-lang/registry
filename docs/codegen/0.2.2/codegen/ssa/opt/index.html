@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>codegen::ssa::opt - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../../..";</script>
+<script defer src="../../../search-index.js"></script>
+<script defer src="../../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../../codegen/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">codegen</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../../codegen/index.html">codegen</a></h2>
+<h3 class="location">Module opt</h3>
+<ul class="block">
+<li><a href="#functions">Functions</a></li>
+</ul>
+<h3><a href="../../../codegen/ssa/index.html">In codegen::ssa</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Module </span><a href="../../../codegen/index.html">codegen</a>::<a href="../../../codegen/ssa/index.html">ssa</a>::<span class="mod">opt</span> <span class="cfg-badge">ssa</span></h1><a class="src" href="../../../src/codegen/ssa/opt.fr.html#1">source</a></div>
+<div class="docblock"><p>Machine-independent optimizations: common subexpression elimination by
+value numbering over the dominator tree (Go's cse: loads take part with
+their memory, so two loads of one address with no store between are
+one), and branch facts (a small part of Go's prove: below the edge of a
+branch its condition is known; a branch on a known condition becomes a
+jump, which removes repeated bounds checks).</p>
+</div>
+<h2 id="functions" class="section">Functions</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="fn" href="fn.cse.html">cse</a></dt><dd>Replaces values equal to one that dominates them with copies of it.</dd>
+<dt><a class="fn" href="fn.dead_stores.html">dead_stores</a></dt><dd>Stores to locals nothing reads (Go's deadstore, for whole locals):
+first a Move between locals from one its memory has just zeroed (the
+Zero of the same size right before) becomes a Zero of the destination;
+then the
+Zero, Store and Move into a local of quiet (no pointers to keep set for
+the collector) whose every LocalAddr is only such a destination go,
+their memory passed on. An inlined constructor's temporary is then
+neither filled nor copied.</dd>
+<dt><a class="fn" href="fn.fold.html">fold</a></dt><dd>Branch facts: below an edge of a branch on c, c is known; branches on a
+known value become jumps.
+Constant folding (a part of Go's generic rewrite rules): integer
+operations whose arguments are constants become constants, checked
+arithmetic and shifts only when they do not overflow (else they panic
+as written), and a branch on a constant becomes a jump. Constant indexes
+into fixed-size arrays lose their bounds checks this way.
+(magic: integer division by a constant may become a multiplication;
+not where the high word of a product is slow, wasm.)</dd>
+<dt><a class="fn" href="fn.fuse.html">fuse</a></dt><dd>Merges each block with its only successor when that has no other
+predecessor (Go's fuse): chains that folded or proved checks left are
+one block again (no jumps between them, longer straight code for the
+register allocator).</dd>
+<dt><a class="fn" href="fn.if_convert.html">if_convert</a></dt><dd>Converts simple branch diamonds and triangles whose side blocks contain only
+cheap, side-effect-free scalar ops into branchless <code>OP_CONDSEL</code>
+(cmov/csel/select).</dd>
+<dt><a class="fn" href="fn.licm.html">licm</a></dt><dd>Loop-invariant code motion (Go's tighten in reverse; a part of LLVM's
+LICM): values of a natural loop whose arguments come from outside it
+move to the loop's preheader. All of the header's pure values may move
+(the header runs whenever the loop is entered), loads included when
+their memory is from outside; elsewhere only values that cannot panic
+or read memory, plus loads from non-escaping stack locals that the loop
+never writes (such as a Vec's ptr/len header while indexing elements).
+Comparisons stay (they are fused into branches).</dd>
+<dt><a class="fn" href="fn.mem_forward.html">mem_forward</a></dt><dd>Intra-block same-base constant-offset store-to-load forwarding, redundant
+load elimination, and overwritten dead-store elimination.</dd>
+<dt><a class="fn" href="fn.prove.html">prove</a></dt><dd></dd>
+<dt><a class="fn" href="fn.prune.html">prune</a></dt><dd>Drops blocks no longer reachable from the entry and renumbers.</dd>
+<dt><a class="fn" href="fn.shortcircuit.html">shortcircuit</a></dt><dd>Go's shortcircuit: a phi's argument that is the branch condition of the
+block it comes from is known on that edge (true on the first, false on
+the second); and a block that only branches on a phi of constants
+passes those edges straight to the successor they pick. <code>a &amp;&amp; b</code> and
+<code>a || b</code> so branch on a and b themselves (each compare then fuses with
+its branch) instead of on a bool merged from them.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="codegen" data-fero-registry-vers="0.2.2" data-fero-registry-depth="3" src="../../../../../versions.js"></script>
+</body>
+</html>
