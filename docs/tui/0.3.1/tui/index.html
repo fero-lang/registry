@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tui - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../tui/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">tui</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../tui/index.html">tui</a></h2>
+<ul class="block">
+<li><a href="#features">Features</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">tui</span></h1><a class="src" href="../src/tui/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="tui"><a class="anchor" href="#tui">§</a>tui</h2>
+<p>A fast, cell-grid terminal UI framework for Fero aligned with Rust's <code>ratatui</code>.</p>
+<p><code>tui</code> separates layout and widget rendering into a frontend-agnostic <code>Buffer</code>
+cell grid so ANSI terminal frontends (<code>TermBackend</code>), deterministic snapshot
+tests (<code>TestBackend</code>), and GPU/window frontends can share the exact same cell
+grid and assertions.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Geometry &amp; Layout (<code>tui::layout</code>)</strong>: <code>Rect</code>, <code>Margin</code>, <code>Direction</code>,
+<code>Alignment</code>, <code>Constraint</code> (<code>Length</code>, <code>Min</code>, <code>Max</code>, <code>Percentage</code>, <code>Ratio</code>,
+<code>Fill</code>), and <code>Layout</code> with margins and inter-pane spacing.</li>
+<li><strong>Styling &amp; Rich Text (<code>tui::style</code>, <code>tui::text</code>)</strong>: ANSI 16, 256-color
+indexed, and 24-bit RGB <code>Color</code>; bitflag <code>Modifier</code>; composable <code>Style</code>
+patches; and Unicode-width-aware <code>Span</code>, <code>Line</code>, and <code>Text</code>.</li>
+<li><strong>Unicode Cell Grid (<code>tui::buffer</code>)</strong>: Grapheme- and wide-character-aware
+<code>Cell</code> / <code>Buffer</code> powered by <code>unicode</code> (<code>str_width</code>, <code>graphemes</code>), automatic
+broken-half cleanup on partial CJK/Emoji overwrites, and minimal frame
+<code>Buffer::diff</code> with wide-character invalidation.</li>
+<li><strong>Backends &amp; Double-Buffered Terminal (<code>tui::backend</code>, <code>tui::Terminal</code>, <code>tui::Frame</code>)</strong>:
+<code>Backend</code> trait, minimal-ANSI <code>TermBackend</code> (skips redundant cursor moves and
+SGR transitions, wraps frames in <code>term::control::SYNC_UPDATE_BEGIN</code> /
+<code>term::control::SYNC_UPDATE_END</code>), deterministic <code>TestBackend</code> with
+<code>assert_buffer_lines</code>, and double-buffered <code>Terminal</code> + <code>Frame</code>.</li>
+<li><strong>Core Widgets (<code>tui::widgets</code>)</strong>: <code>Widget</code>, <code>StatefulWidget</code>, <code>Block</code>
+(<code>Plain</code>, <code>Rounded</code>, <code>Double</code>, <code>Thick</code>), <code>Paragraph</code> (UAX #14 word &amp; CJK
+wrapping, scroll, alignment), <code>List</code> + <code>ListState</code>, <code>Scrollbar</code> +
+<code>ScrollbarState</code>, and <code>Clear</code>.</li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<p>Add <code>tui</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">tui</span> = <span class="string">&quot;0.3&quot;</span></code></pre>
+<p>Render to a real ANSI terminal using <code>Terminal</code> and <code>TermBackend</code> (see
+<code>examples/dashboard.fr</code> for a full interactive app):</p>
+<pre class="fero"><code><span class="kw">use</span> std::io;
+<span class="kw">use</span> tui::prelude::*;
+
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> <span class="kw">mut</span> terminal = <span class="type">Terminal</span>::<span class="fn">new</span>(<span class="type">TermBackend</span>::<span class="fn">new</span>(io::<span class="fn">stdout</span>()))?;
+    terminal.<span class="fn">draw</span>(|frame| {
+        <span class="kw">let</span> chunks = <span class="type">Layout</span>::<span class="fn">vertical</span>(&amp;[<span class="type">Constraint</span>::<span class="type">Length</span>(<span class="number">3</span>), <span class="type">Constraint</span>::<span class="type">Fill</span>(<span class="number">1</span>)])
+            .<span class="fn">split</span>(frame.<span class="fn">area</span>());
+        <span class="kw">let</span> widget = <span class="type">Paragraph</span>::<span class="fn">new</span>(<span class="string">&quot;Hello, Fero!&quot;</span>)
+            .<span class="fn">style</span>(<span class="type">Style</span>::<span class="fn">new</span>().<span class="fn">fg</span>(<span class="type">Color</span>::<span class="type">Cyan</span>).<span class="fn">bold</span>())
+            .<span class="fn">block</span>(<span class="type">Block</span>::<span class="fn">bordered</span>().<span class="fn">border_type</span>(<span class="type">BorderType</span>::<span class="type">Rounded</span>).<span class="fn">title</span>(<span class="string">&quot;tui&quot;</span>));
+        frame.<span class="fn">render_widget</span>(widget, chunks[<span class="number">0</span>]);
+    })?;
+    <span class="type">Ok</span>(())
+}</code></pre>
+<p>Or run deterministic snapshot assertions with <code>TestBackend</code>:</p>
+<pre class="fero"><code><span class="kw">use</span> tui::prelude::*;
+
+<span class="kw">let</span> <span class="kw">mut</span> terminal = <span class="type">Terminal</span>::<span class="fn">new</span>(<span class="type">TestBackend</span>::<span class="fn">new</span>(<span class="number">20</span>, <span class="number">4</span>)).<span class="fn">unwrap</span>();
+terminal
+    .<span class="fn">draw</span>(|frame| {
+        <span class="kw">let</span> chunks = <span class="type">Layout</span>::<span class="fn">vertical</span>(&amp;[<span class="type">Constraint</span>::<span class="type">Length</span>(<span class="number">3</span>), <span class="type">Constraint</span>::<span class="type">Fill</span>(<span class="number">1</span>)])
+            .<span class="fn">split</span>(frame.<span class="fn">area</span>());
+        <span class="kw">let</span> widget = <span class="type">Paragraph</span>::<span class="fn">new</span>(<span class="string">&quot;Hello, Fero!&quot;</span>)
+            .<span class="fn">style</span>(<span class="type">Style</span>::<span class="fn">new</span>().<span class="fn">fg</span>(<span class="type">Color</span>::<span class="type">Cyan</span>).<span class="fn">bold</span>())
+            .<span class="fn">block</span>(<span class="type">Block</span>::<span class="fn">bordered</span>().<span class="fn">border_type</span>(<span class="type">BorderType</span>::<span class="type">Rounded</span>).<span class="fn">title</span>(<span class="string">&quot;tui&quot;</span>));
+        frame.<span class="fn">render_widget</span>(widget, chunks[<span class="number">0</span>]);
+    })
+    .<span class="fn">unwrap</span>();
+
+terminal.<span class="fn">backend</span>().<span class="fn">assert_buffer_lines</span>(&amp;[
+    <span class="string">&quot;╭tui───────────────╮&quot;</span>,
+    <span class="string">&quot;│Hello, Fero!      │&quot;</span>,
+    <span class="string">&quot;╰──────────────────╯&quot;</span>,
+    <span class="string">&quot;                    &quot;</span>,
+]);</code></pre>
+<h3 id="example"><a class="anchor" href="#example">§</a>Example</h3>
+<p>Run the included dashboard example (interactively or as a headless snapshot):</p>
+<pre class="lang-sh"><code>fero run --example dashboard
+fero run --example dashboard -- --snapshot</code></pre>
+<h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
+<table>
+<thead><tr><th style="text-align:left">Feature</th><th style="text-align:center">Default</th><th style="text-align:left">Description</th></tr></thead>
+<tbody>
+<tr><td style="text-align:left"><code>term</code></td><td style="text-align:center">Yes</td><td style="text-align:left">Enables <code>TermBackend</code> backed by the <code>term</code> crate. Disable with <code>default-features = false</code> for headless, GPU, or <code>js-wasm32</code> frontends.</td></tr>
+</tbody></table>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT — see LICENSE.</p>
+</div>
+<h2 id="features" class="section">Features</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><code>default</code></dt><dd>Enables <code>term</code></dd>
+<dt><code>term</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>dep:term</code></dd>
+</dl>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="backend/index.html">backend</a></dt><dd>Rendering backends: the <a href="../tui/backend/trait.Backend.html"><code>Backend</code></a> trait, minimal-ANSI <code>TermBackend</code>
+(enabled by the default <code>term</code> feature), and deterministic in-memory
+<a href="../tui/backend/struct.TestBackend.html"><code>TestBackend</code></a> for snapshot testing.</dd>
+<dt><a class="mod" href="buffer/index.html">buffer</a></dt><dd>Shared cell-grid <a href="../tui/buffer/struct.Buffer.html"><code>Buffer</code></a> and <a href="../tui/buffer/struct.Cell.html"><code>Cell</code></a> types.</dd>
+<dt><a class="mod" href="layout/index.html">layout</a></dt><dd>Geometry primitives (<code>Rect</code>, <code>Margin</code>) and a constraint-based <a href="../tui/layout/struct.Layout.html"><code>Layout</code></a>
+solver for splitting terminal areas into nested panes.</dd>
+<dt><a class="mod" href="prelude/index.html">prelude</a></dt><dd>Commonly used types re-exported for convenient glob imports.</dd>
+<dt><a class="mod" href="style/index.html">style</a></dt><dd>Colors, text attribute modifiers, and composable <a href="../tui/style/struct.Style.html"><code>Style</code></a> values.</dd>
+<dt><a class="mod" href="text/index.html">text</a></dt><dd>Rich styled text primitives: <a href="../tui/text/struct.Span.html"><code>Span</code></a>, <a href="../tui/text/struct.Line.html"><code>Line</code></a>, and <a href="../tui/text/struct.Text.html"><code>Text</code></a>.</dd>
+<dt><a class="mod" href="widgets/index.html">widgets</a></dt><dd>Core widget traits (<a href="../tui/widgets/trait.Widget.html"><code>Widget</code></a>, <a href="../tui/widgets/trait.StatefulWidget.html"><code>StatefulWidget</code></a>) and practical built-in
+widgets: <a href="../tui/widgets/struct.Block.html"><code>Block</code></a>, <a href="../tui/widgets/struct.Paragraph.html"><code>Paragraph</code></a>, <a href="../tui/widgets/struct.List.html"><code>List</code></a>, <a href="../tui/widgets/struct.Scrollbar.html"><code>Scrollbar</code></a>, and <a href="../tui/widgets/struct.Clear.html"><code>Clear</code></a>.</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Frame.html">Frame</a></dt><dd>Mutable view into the current frame's <a href="../tui/buffer/struct.Buffer.html"><code>Buffer</code></a> passed to the callback of
+<a href="../tui/struct.Terminal.html#method.draw"><code>Terminal::draw</code></a>.</dd>
+<dt><a class="struct" href="struct.Terminal.html">Terminal</a></dt><dd>Double-buffered TUI terminal controller generic over any <a href="../tui/backend/trait.Backend.html"><code>Backend</code></a>.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="tui" data-fero-registry-vers="0.3.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

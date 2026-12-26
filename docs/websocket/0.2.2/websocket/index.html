@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>websocket - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../websocket/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">websocket</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../websocket/index.html">websocket</a></h2>
+<ul class="block">
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">websocket</span></h1><a class="src" href="../src/websocket/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="websocket"><a class="anchor" href="#websocket">§</a>websocket</h2>
+<p>Async RFC 6455 WebSocket client and server over TCP and TLS.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li>Full RFC 6455 client and server opening handshakes over <code>ws://</code> (TCP) and <code>wss://</code> (TLS)</li>
+<li>Generic <code>WebSocket&lt;S&gt;</code> over any <code>AsyncRead + AsyncWrite + Unpin</code> transport</li>
+<li>Automatic message fragmentation reassembly and interleaved control frame handling</li>
+<li>Automatic Pong replies to Ping frames (configurable) and Close handshake support</li>
+<li>Strict protocol validation (masking rules, reserved bits, control frame limits, UTF-8)</li>
+<li>Configurable frame and message size limits</li>
+<li>Server header inspection, subprotocol negotiation, and handshake rejection via <code>WebSocket::accept_hdr</code></li>
+</ul>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>websocket</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">websocket</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<h4 id="client"><a class="anchor" href="#client">§</a>Client</h4>
+<pre class="fero"><code><span class="kw">use</span> websocket::{<span class="type">Message</span>, connect};
+
+<span class="kw">async</span> <span class="kw">fn</span> <span class="fn">main</span>() -&gt; <span class="type">Result</span>&lt;(), websocket::<span class="type">Error</span>&gt; {
+    <span class="kw">let</span> (<span class="kw">mut</span> ws, _resp) = <span class="fn">connect</span>(<span class="string">&quot;wss://echo.example.com/ws&quot;</span>).<span class="kw-2">await</span>?;
+    ws.<span class="fn">send_text</span>(<span class="string">&quot;hello&quot;</span>).<span class="kw-2">await</span>?;
+    <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(<span class="type">Message</span>::<span class="type">Text</span>(reply)) = ws.<span class="fn">read</span>().<span class="kw-2">await</span>? {
+        <span class="macro">println!</span>(<span class="string">&quot;received: {}&quot;</span>, reply);
+    }
+    ws.<span class="fn">close</span>(<span class="type">None</span>).<span class="kw-2">await</span>?;
+    <span class="type">Ok</span>(())
+}</code></pre>
+<h4 id="server"><a class="anchor" href="#server">§</a>Server</h4>
+<pre class="fero"><code><span class="kw">use</span> std::net::<span class="type">TcpListener</span>;
+<span class="kw">use</span> websocket::{<span class="type">Message</span>, accept};
+
+<span class="kw">async</span> <span class="kw">fn</span> <span class="fn">main</span>() -&gt; <span class="type">Result</span>&lt;(), websocket::<span class="type">Error</span>&gt; {
+    <span class="kw">let</span> listener = <span class="type">TcpListener</span>::<span class="fn">bind</span>(<span class="string">&quot;127.0.0.1:8080&quot;</span>).<span class="kw-2">await</span>?;
+    <span class="kw-2">loop</span> {
+        <span class="kw">let</span> (stream, _) = listener.<span class="fn">accept</span>().<span class="kw-2">await</span>?;
+        std::task::<span class="fn">spawn</span>(<span class="kw">async</span> <span class="kw">move</span> {
+            <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Ok</span>(<span class="kw">mut</span> ws) = <span class="fn">accept</span>(stream).<span class="kw-2">await</span> {
+                <span class="kw-2">while</span> <span class="kw">let</span> <span class="type">Ok</span>(<span class="type">Some</span>(msg)) = ws.<span class="fn">read</span>().<span class="kw-2">await</span> {
+                    <span class="kw-2">match</span> msg {
+                        <span class="type">Message</span>::<span class="type">Text</span>(text) =&gt; {
+                            <span class="kw">let</span> _ = ws.<span class="fn">send_text</span>(text.<span class="fn">as_str</span>()).<span class="kw-2">await</span>;
+                        }
+                        <span class="type">Message</span>::<span class="type">Binary</span>(data) =&gt; {
+                            <span class="kw">let</span> _ = ws.<span class="fn">send_binary</span>(data.<span class="fn">as_slice</span>()).<span class="kw-2">await</span>;
+                        }
+                        <span class="type">Message</span>::<span class="type">Close</span>(_) =&gt; <span class="kw-2">break</span>,
+                        _ =&gt; {}
+                    }
+                }
+            }
+        });
+    }
+}</code></pre>
+<h4 id="custom-handshakes-configuration"><a class="anchor" href="#custom-handshakes-configuration">§</a>Custom Handshakes &amp; Configuration</h4>
+<p>For custom request headers, subprotocols, TLS connectors, size limits, or
+inspecting incoming server upgrade requests, use the associated constructors on
+<code>WebSocket</code>:</p>
+<ul>
+<li><code>WebSocket::connect_with_config(req, config)</code> — client connection with <code>ClientRequest</code> and <code>Config</code></li>
+<li><code>WebSocket::connect_with_tls(req, config, connector)</code> — client connection with a custom <code>TlsConnector</code> (custom root CAs, mTLS, TLS version bounds)</li>
+<li><code>WebSocket::client_async(req, stream, config)</code> — client handshake over any <code>AsyncRead + AsyncWrite + Unpin</code> stream</li>
+<li><code>WebSocket::accept_with_config(stream, config)</code> — server handshake with custom <code>Config</code></li>
+<li><code>WebSocket::accept_hdr(stream, config, on_request)</code> — server handshake with header inspection, subprotocol negotiation, or rejection</li>
+</ul>
+<h3 id="examples"><a class="anchor" href="#examples">§</a>Examples</h3>
+<p>Runnable examples live under <code>examples/</code>:</p>
+<pre class="lang-sh"><code>fero run --example echo_server
+fero run --example echo_client
+fero run --example subprotocol</code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/websocket.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="close_code/index.html">close_code</a></dt><dd>Standard RFC 6455 WebSocket close status codes.</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.ClientRequest.html">ClientRequest</a></dt><dd>Configuration for a client WebSocket opening handshake.</dd>
+<dt><a class="struct" href="struct.CloseFrame.html">CloseFrame</a></dt><dd>The status code and UTF-8 reason payload of a WebSocket Close frame.</dd>
+<dt><a class="struct" href="struct.Config.html">Config</a></dt><dd>Configuration for a <a href="../websocket/struct.WebSocket.html"><code>WebSocket</code></a> connection.</dd>
+<dt><a class="struct" href="struct.HandshakeResponse.html">HandshakeResponse</a></dt><dd>The server's HTTP <code>101 Switching Protocols</code> response to a client handshake.</dd>
+<dt><a class="struct" href="struct.ServerRequest.html">ServerRequest</a></dt><dd>A client's HTTP Upgrade request inspected by a server during
+<a href="../websocket/struct.WebSocket.html#method.accept_hdr"><code>WebSocket::accept_hdr</code></a>.</dd>
+<dt><a class="struct" href="struct.TlsConnector.html">TlsConnector</a></dt><dd>Connects TLS clients (native-tls's <code>TlsConnector</code>): it runs the
+client's async handshake over a connected stream.</dd>
+<dt><a class="struct" href="struct.WebSocket.html">WebSocket</a></dt><dd>An asynchronous RFC 6455 WebSocket connection over an arbitrary async
+stream.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.Error.html">Error</a></dt><dd>Errors that can occur during a WebSocket handshake or connection.</dd>
+<dt><a class="enum" href="enum.Message.html">Message</a></dt><dd>A WebSocket message exchanged over a connection.</dd>
+<dt><a class="enum" href="enum.Role.html">Role</a></dt><dd>The endpoint role of a WebSocket connection, controlling frame masking.</dd>
+<dt><a class="enum" href="enum.Stream.html">Stream</a></dt><dd>Transport stream returned by <a href="../websocket/fn.connect.html"><code>connect</code></a> and <a href="../websocket/struct.WebSocket.html#method.connect_with_config"><code>WebSocket::connect_with_config</code></a>:
+either a plain TCP socket (<code>ws://</code>) or a TLS-encrypted TCP socket
+(<code>wss://</code>).</dd>
+</dl>
+</div>
+<h2 id="functions" class="section">Functions</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="fn" href="fn.accept.html">accept</a></dt><dd>Accepts an incoming server-side WebSocket connection with default
+<a href="../websocket/struct.Config.html"><code>Config</code></a>.</dd>
+<dt><a class="fn" href="fn.connect.html">connect</a></dt><dd>Connects to a <code>ws://</code> or <code>wss://</code> WebSocket URL using default <a href="../websocket/struct.Config.html"><code>Config</code></a>.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="websocket" data-fero-registry-vers="0.2.2" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

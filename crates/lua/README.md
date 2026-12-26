@@ -1,6 +1,6 @@
 # lua
 
-A pure-Fero, sandboxed **Lua 5.4** bytecode virtual machine with zero default dependencies, optional native JIT compilation, generic host bindings, declarative `UserData` traits, stackful coroutines, and optional `serde` support (Linux, macOS, Windows, and `js-wasm32`).
+A pure-Fero, sandboxed **Lua 5.4** bytecode virtual machine with optional native JIT compilation, generic host bindings, declarative `UserData` traits, stackful coroutines, and optional `serde` support (Linux, macOS, Windows, and `js-wasm32`).
 
 ## Features
 
