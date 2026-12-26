@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IndexSet in indexmap::set - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../indexmap/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">indexmap</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../indexmap/index.html">indexmap</a></h2>
+<h3><a href="#implementations">Methods</a></h3>
+<ul class="block"><li><a href="#method.append" title="append">append</a></li><li><a href="#method.binary_search" title="binary_search">binary_search</a></li><li><a href="#method.binary_search_by" title="binary_search_by">binary_search_by</a></li><li><a href="#method.capacity" title="capacity">capacity</a></li><li><a href="#method.clear" title="clear">clear</a></li><li><a href="#method.contains" title="contains">contains</a></li><li><a href="#method.difference" title="difference">difference</a></li><li><a href="#method.drain" title="drain">drain</a></li><li><a href="#method.first" title="first">first</a></li><li><a href="#method.get" title="get">get</a></li><li><a href="#method.get_full" title="get_full">get_full</a></li><li><a href="#method.get_index" title="get_index">get_index</a></li><li><a href="#method.get_index_of" title="get_index_of">get_index_of</a></li><li><a href="#method.hasher" title="hasher">hasher</a></li><li><a href="#method.insert" title="insert">insert</a></li><li><a href="#method.insert_before" title="insert_before">insert_before</a></li><li><a href="#method.insert_full" title="insert_full">insert_full</a></li><li><a href="#method.intersection" title="intersection">intersection</a></li><li><a href="#method.is_disjoint" title="is_disjoint">is_disjoint</a></li><li><a href="#method.is_empty" title="is_empty">is_empty</a></li><li><a href="#method.is_subset" title="is_subset">is_subset</a></li><li><a href="#method.is_superset" title="is_superset">is_superset</a></li><li><a href="#method.iter" title="iter">iter</a></li><li><a href="#method.last" title="last">last</a></li><li><a href="#method.len" title="len">len</a></li><li><a href="#method.move_index" title="move_index">move_index</a></li><li><a href="#method.new" title="new">new</a></li><li><a href="#method.pop" title="pop">pop</a></li><li><a href="#method.replace" title="replace">replace</a></li><li><a href="#method.replace_full" title="replace_full">replace_full</a></li><li><a href="#method.reserve" title="reserve">reserve</a></li><li><a href="#method.retain" title="retain">retain</a></li><li><a href="#method.reverse" title="reverse">reverse</a></li><li><a href="#method.shift_insert" title="shift_insert">shift_insert</a></li><li><a href="#method.shift_remove" title="shift_remove">shift_remove</a></li><li><a href="#method.shift_remove_full" title="shift_remove_full">shift_remove_full</a></li><li><a href="#method.shift_remove_index" title="shift_remove_index">shift_remove_index</a></li><li><a href="#method.shrink_to" title="shrink_to">shrink_to</a></li><li><a href="#method.shrink_to_fit" title="shrink_to_fit">shrink_to_fit</a></li><li><a href="#method.sort" title="sort">sort</a></li><li><a href="#method.sort_by" title="sort_by">sort_by</a></li><li><a href="#method.sort_unstable" title="sort_unstable">sort_unstable</a></li><li><a href="#method.sort_unstable_by" title="sort_unstable_by">sort_unstable_by</a></li><li><a href="#method.split_off" title="split_off">split_off</a></li><li><a href="#method.swap_indices" title="swap_indices">swap_indices</a></li><li><a href="#method.swap_remove" title="swap_remove">swap_remove</a></li><li><a href="#method.swap_remove_full" title="swap_remove_full">swap_remove_full</a></li><li><a href="#method.swap_remove_index" title="swap_remove_index">swap_remove_index</a></li><li><a href="#method.symmetric_difference" title="symmetric_difference">symmetric_difference</a></li><li><a href="#method.truncate" title="truncate">truncate</a></li><li><a href="#method.union" title="union">union</a></li><li><a href="#method.with_capacity" title="with_capacity">with_capacity</a></li><li><a href="#method.with_capacity_and_hasher" title="with_capacity_and_hasher">with_capacity_and_hasher</a></li><li><a href="#method.with_hasher" title="with_hasher">with_hasher</a></li></ul>
+<h3><a href="#trait-implementations">Trait Implementations</a></h3>
+<ul class="block"><li><a href="#impl-T-Clone-S-Clone-Clone-for-IndexSet-T-S" title="Clone">Clone</a></li><li><a href="#impl-T-Debug-S-Debug-for-IndexSet-T-S" title="Debug">Debug</a></li><li><a href="#impl-T-S-Default-Default-for-IndexSet-T-S" title="Default">Default</a></li><li><a href="#impl-de-T-S-Deserialize-de-for-IndexSet-T-S-where-T-Deserialize-de-Hash-Eq-S-BuildHasher-Default" title="Deserialize&lt;&#39;de&gt;">Deserialize&lt;&#39;de&gt;</a></li><li><a href="#impl-T-Hash-Eq-S-BuildHasher-Eq-for-IndexSet-T-S" title="Eq">Eq</a></li><li><a href="#impl-T-Hash-Eq-S-BuildHasher-Extend-T-for-IndexSet-T-S" title="Extend&lt;T&gt;">Extend&lt;T&gt;</a></li><li><a href="#impl-T-Hash-Eq-const-N-usize-From-T-N-for-IndexSet-T-RandomState" title="From&lt;[T; N]&gt;">From&lt;[T; N]&gt;</a></li><li><a href="#impl-T-Hash-Eq-S-BuildHasher-Default-FromIterator-T-for-IndexSet-T-S" title="FromIterator&lt;T&gt;">FromIterator&lt;T&gt;</a></li><li><a href="#impl-T-S-Index-usize-for-IndexSet-T-S" title="Index&lt;usize&gt;">Index&lt;usize&gt;</a></li><li><a href="#impl-T-S-IntoIterator-for-IndexSet-T-S" title="IntoIterator">IntoIterator</a></li><li><a href="#impl-T-Hash-Eq-S1-BuildHasher-S2-BuildHasher-PartialEq-IndexSet-T-S2-for-IndexSet-T-S1" title="PartialEq&lt;IndexSet&lt;T, S2&gt;&gt;">PartialEq&lt;IndexSet&lt;T, S2&gt;&gt;</a></li><li><a href="#impl-T-S-Serialize-for-IndexSet-T-S-where-T-Serialize" title="Serialize">Serialize</a></li></ul>
+<h3><a href="../../indexmap/set/index.html">In indexmap::set</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Struct </span><a href="../../indexmap/index.html">indexmap</a>::<a href="../../indexmap/set/index.html">set</a>::<span class="struct">IndexSet</span></h1><a class="src" href="../../src/indexmap/set.fr.html#21">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">struct</span> <span class="struct">IndexSet</span>&lt;T, S = <a class="struct" href="../../../../std/std/hash/struct.RandomState.html" title="struct std::std::hash::RandomState">RandomState</a>&gt; {
+    <span class="comment">/* private fields */</span>
+}</code></pre>
+<div class="docblock"><p>A hash set where the iteration order of values is independent of their hash values.</p>
+<p>Backed directly by [<code>IndexMap&lt;T, (), S&gt;</code>], <code>IndexSet</code> preserves insertion order, supports O(1)
+positional indexing (<code>get_index</code>, <code>set[i]</code>), O(1) <code>swap_remove</code>, order-preserving
+<code>shift_remove</code>, sorting, and ordered set algebra iterators.</p>
+</div>
+<h2 id="implementations" class="section">Implementations</h2>
+<details class="impl" open><summary><a class="src" href="../../src/indexmap/set.fr.html#25">source</a><h3 class="code-header"><span class="kw">impl</span>&lt;T&gt; <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, <a class="struct" href="../../../../std/std/hash/struct.RandomState.html" title="struct std::std::hash::RandomState">RandomState</a>&gt;</h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section id="method.new" class="method"><a href="#method.new" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.new">new</a>() -&gt; <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, <a class="struct" href="../../../../std/std/hash/struct.RandomState.html" title="struct std::std::hash::RandomState">RandomState</a>&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#28">source</a></section>
+<div class="docblock"><p>Creates an empty <code>IndexSet</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.with_capacity" class="method"><a href="#method.with_capacity" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.with_capacity">with_capacity</a>(capacity: <span class="primitive">usize</span>) -&gt; <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, <a class="struct" href="../../../../std/std/hash/struct.RandomState.html" title="struct std::std::hash::RandomState">RandomState</a>&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#34">source</a></section>
+<div class="docblock"><p>Creates an empty <code>IndexSet</code> with preallocated space for at least <code>capacity</code> elements.</p>
+</div>
+</div>
+</div></details>
+<details class="impl" open><summary><a class="src" href="../../src/indexmap/set.fr.html#39">source</a><h3 class="code-header"><span class="kw">impl</span>&lt;T, S&gt; <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S&gt;</h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section id="method.with_hasher" class="method"><a href="#method.with_hasher" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.with_hasher">with_hasher</a>(hash_builder: S) -&gt; <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#42">source</a></section>
+<div class="docblock"><p>Creates an empty <code>IndexSet</code> using <code>hash_builder</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.with_capacity_and_hasher" class="method"><a href="#method.with_capacity_and_hasher" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.with_capacity_and_hasher">with_capacity_and_hasher</a>(capacity: <span class="primitive">usize</span>, hash_builder: S) -&gt; <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#50">source</a></section>
+<div class="docblock"><p>Creates an empty <code>IndexSet</code> with space for <code>capacity</code> elements using <code>hash_builder</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.capacity" class="method"><a href="#method.capacity" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.capacity">capacity</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">usize</span></h4><a class="src" href="../../src/indexmap/set.fr.html#58">source</a></section>
+<div class="docblock"><p>Returns the number of elements the set can hold without reallocating.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.len" class="method"><a href="#method.len" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.len">len</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">usize</span></h4><a class="src" href="../../src/indexmap/set.fr.html#64">source</a></section>
+<div class="docblock"><p>Returns the number of elements in the set.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.is_empty" class="method"><a href="#method.is_empty" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.is_empty">is_empty</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../../src/indexmap/set.fr.html#70">source</a></section>
+<div class="docblock"><p>Returns <code>true</code> if the set contains no elements.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.hasher" class="method"><a href="#method.hasher" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.hasher">hasher</a>(&amp;<span class="kw">self</span>) -&gt; &amp;S</h4><a class="src" href="../../src/indexmap/set.fr.html#76">source</a></section>
+<div class="docblock"><p>Returns a reference to the set's <code>BuildHasher</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.reserve" class="method"><a href="#method.reserve" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.reserve">reserve</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, additional: <span class="primitive">usize</span>)</h4><a class="src" href="../../src/indexmap/set.fr.html#81">source</a></section>
+<div class="docblock"><p>Reserves capacity for at least <code>additional</code> more elements.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.shrink_to_fit" class="method"><a href="#method.shrink_to_fit" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.shrink_to_fit">shrink_to_fit</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>)</h4><a class="src" href="../../src/indexmap/set.fr.html#86">source</a></section>
+<div class="docblock"><p>Shrinks the capacity of the set as much as possible.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.shrink_to" class="method"><a href="#method.shrink_to" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.shrink_to">shrink_to</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, min_capacity: <span class="primitive">usize</span>)</h4><a class="src" href="../../src/indexmap/set.fr.html#91">source</a></section>
+<div class="docblock"><p>Shrinks the capacity of the set with a lower bound of <code>min_capacity</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.clear" class="method"><a href="#method.clear" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.clear">clear</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>)</h4><a class="src" href="../../src/indexmap/set.fr.html#96">source</a></section>
+<div class="docblock"><p>Removes all elements while keeping allocated capacity.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.truncate" class="method"><a href="#method.truncate" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.truncate">truncate</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, len: <span class="primitive">usize</span>)</h4><a class="src" href="../../src/indexmap/set.fr.html#101">source</a></section>
+<div class="docblock"><p>Shortens the set, keeping the first <code>len</code> elements and dropping the rest.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.get_index" class="method"><a href="#method.get_index" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_index">get_index</a>(&amp;<span class="kw">self</span>, index: <span class="primitive">usize</span>) -&gt; <a class="enum" href="../../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;&amp;T&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#107">source</a></section>
+<div class="docblock"><p>Returns a reference to the element at positional <code>index</code>, if present.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.first" class="method"><a href="#method.first" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.first">first</a>(&amp;<span class="kw">self</span>) -&gt; <a class="enum" href="../../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;&amp;T&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#113">source</a></section>
+<div class="docblock"><p>Returns a reference to the first element, or <code>None</code> if empty.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.last" class="method"><a href="#method.last" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.last">last</a>(&amp;<span class="kw">self</span>) -&gt; <a class="enum" href="../../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;&amp;T&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#119">source</a></section>
+<div class="docblock"><p>Returns a reference to the last element, or <code>None</code> if empty.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.pop" class="method"><a href="#method.pop" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.pop">pop</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="enum" href="../../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;T&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#124">source</a></section>
+<div class="docblock"><p>Removes and returns the last element in O(1).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.swap_remove_index" class="method"><a href="#method.swap_remove_index" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.swap_remove_index">swap_remove_index</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, index: <span class="primitive">usize</span>) -&gt; <a class="enum" href="../../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;T&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#129">source</a></section>
+<div class="docblock"><p>Removes and returns the element at <code>index</code> in O(1) by swapping with the last element.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.shift_remove_index" class="method"><a href="#method.shift_remove_index" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.shift_remove_index">shift_remove_index</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, index: <span class="primitive">usize</span>) -&gt; <a class="enum" href="../../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;T&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#134">source</a></section>
+<div class="docblock"><p>Removes and returns the element at <code>index</code>, shifting subsequent elements left.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.swap_indices" class="method"><a href="#method.swap_indices" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.swap_indices">swap_indices</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, a: <span class="primitive">usize</span>, b: <span class="primitive">usize</span>)</h4><a class="src" href="../../src/indexmap/set.fr.html#143">source</a></section>
+<div class="docblock"><p>Swaps the positions of elements <code>a</code> and <code>b</code> in O(1).</p>
+<h2 id="panics"><a class="anchor" href="#panics">§</a>Panics</h2>
+<p>Panics if <code>a</code> or <code>b</code> is out of bounds.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.move_index" class="method"><a href="#method.move_index" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.move_index">move_index</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, from: <span class="primitive">usize</span>, to: <span class="primitive">usize</span>)</h4><a class="src" href="../../src/indexmap/set.fr.html#152">source</a></section>
+<div class="docblock"><p>Moves the element at <code>from</code> to <code>to</code>, shifting intervening elements.</p>
+<h2 id="panics"><a class="anchor" href="#panics">§</a>Panics</h2>
+<p>Panics if <code>from</code> or <code>to</code> is out of bounds.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.reverse" class="method"><a href="#method.reverse" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.reverse">reverse</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>)</h4><a class="src" href="../../src/indexmap/set.fr.html#157">source</a></section>
+<div class="docblock"><p>Reverses the order of all elements in place.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.retain" class="method"><a href="#method.retain" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.retain">retain</a>&lt;F: <a class="trait" href="../../../../std/std/ops/trait.FnMut.html" title="trait std::std::ops::FnMut">FnMut</a>&lt;(&amp;T,), Output = <span class="primitive">bool</span>&gt;&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, <span class="kw">mut</span> keep: F)</h4><a class="src" href="../../src/indexmap/set.fr.html#162">source</a></section>
+<div class="docblock"><p>Retains only elements satisfying <code>keep</code>, preserving relative order.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.drain" class="method"><a href="#method.drain" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.drain">drain</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="struct" href="../../indexmap/set/struct.Drain.html" title="struct indexmap::indexmap::set::Drain">Drain</a>&lt;'_, T&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#168">source</a></section>
+<div class="docblock"><p>Clears the set and returns all elements as a draining iterator in insertion order,
+keeping allocated capacity for reuse.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.split_off" class="method"><a href="#method.split_off" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.split_off">split_off</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, at: <span class="primitive">usize</span>) -&gt; <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S&gt;
+<span class="where">where
+    S: <a class="trait" href="../../../../std/std/clone/trait.Clone.html" title="trait std::std::clone::Clone">Clone</a></span></h4><a class="src" href="../../src/indexmap/set.fr.html#182">source</a></section>
+<div class="docblock"><p>Splits the set into two at positional index <code>at</code>.</p>
+<p>Returns a newly allocated set containing the elements in <code>[at, len)</code>. After the call,
+<code>self</code> contains the elements in <code>[0, at)</code>.</p>
+<h2 id="panics"><a class="anchor" href="#panics">§</a>Panics</h2>
+<p>Panics if <code>at &gt; self.len()</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.sort" class="method"><a href="#method.sort" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.sort">sort</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>)
+<span class="where">where
+    T: <a class="trait" href="../../../../std/std/cmp/trait.Ord.html" title="trait std::std::cmp::Ord">Ord</a></span></h4><a class="src" href="../../src/indexmap/set.fr.html#192">source</a></section>
+<div class="docblock"><p>Sorts the set's elements in place using a stable sort.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.sort_unstable" class="method"><a href="#method.sort_unstable" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.sort_unstable">sort_unstable</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>)
+<span class="where">where
+    T: <a class="trait" href="../../../../std/std/cmp/trait.Ord.html" title="trait std::std::cmp::Ord">Ord</a></span></h4><a class="src" href="../../src/indexmap/set.fr.html#200">source</a></section>
+<div class="docblock"><p>Sorts the set's elements in place using an unstable sort.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.sort_by" class="method"><a href="#method.sort_by" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.sort_by">sort_by</a>&lt;F: <a class="trait" href="../../../../std/std/ops/trait.FnMut.html" title="trait std::std::ops::FnMut">FnMut</a>&lt;(&amp;T, &amp;T), Output = <a class="enum" href="../../../../std/std/cmp/enum.Ordering.html" title="enum std::std::cmp::Ordering">Ordering</a>&gt;&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, <span class="kw">mut</span> cmp: F)</h4><a class="src" href="../../src/indexmap/set.fr.html#208">source</a></section>
+<div class="docblock"><p>Sorts the set's elements in place using a stable comparator.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.sort_unstable_by" class="method"><a href="#method.sort_unstable_by" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.sort_unstable_by">sort_unstable_by</a>&lt;F: <a class="trait" href="../../../../std/std/ops/trait.FnMut.html" title="trait std::std::ops::FnMut">FnMut</a>&lt;(&amp;T, &amp;T), Output = <a class="enum" href="../../../../std/std/cmp/enum.Ordering.html" title="enum std::std::cmp::Ordering">Ordering</a>&gt;&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, <span class="kw">mut</span> cmp: F)</h4><a class="src" href="../../src/indexmap/set.fr.html#213">source</a></section>
+<div class="docblock"><p>Sorts the set's elements in place using an unstable comparator.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.binary_search" class="method"><a href="#method.binary_search" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.binary_search">binary_search</a>(&amp;<span class="kw">self</span>, value: &amp;T) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<span class="primitive">usize</span>, <span class="primitive">usize</span>&gt;
+<span class="where">where
+    T: <a class="trait" href="../../../../std/std/cmp/trait.Ord.html" title="trait std::std::cmp::Ord">Ord</a></span></h4><a class="src" href="../../src/indexmap/set.fr.html#218">source</a></section>
+<div class="docblock"><p>Binary searches this sorted set for <code>value</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.binary_search_by" class="method"><a href="#method.binary_search_by" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.binary_search_by">binary_search_by</a>&lt;F: <a class="trait" href="../../../../std/std/ops/trait.FnMut.html" title="trait std::std::ops::FnMut">FnMut</a>&lt;(&amp;T,), Output = <a class="enum" href="../../../../std/std/cmp/enum.Ordering.html" title="enum std::std::cmp::Ordering">Ordering</a>&gt;&gt;(&amp;<span class="kw">self</span>, <span class="kw">mut</span> f: F) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<span class="primitive">usize</span>, <span class="primitive">usize</span>&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#226">source</a></section>
+<div class="docblock"><p>Binary searches this set using comparator <code>f</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.iter" class="method"><a href="#method.iter" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.iter">iter</a>(&amp;<span class="kw">self</span>) -&gt; <a class="struct" href="../../indexmap/set/struct.Iter.html" title="struct indexmap::indexmap::set::Iter">Iter</a>&lt;'_, T&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#232">source</a></section>
+<div class="docblock"><p>Returns an iterator over elements in insertion order.</p>
+</div>
+</div>
+</div></details>
+<details class="impl" open><summary><a class="src" href="../../src/indexmap/set.fr.html#239">source</a><h3 class="code-header"><span class="kw">impl</span>&lt;T: <a class="trait" href="../../../../std/std/hash/trait.Hash.html" title="trait std::std::hash::Hash">Hash</a> + <a class="trait" href="../../../../std/std/cmp/trait.Eq.html" title="trait std::std::cmp::Eq">Eq</a>, S: <a class="trait" href="../../../../std/std/hash/trait.BuildHasher.html" title="trait std::std::hash::BuildHasher">BuildHasher</a>&gt; <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S&gt;</h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section id="method.get_index_of" class="method"><a href="#method.get_index_of" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_index_of">get_index_of</a>&lt;Q: ?<a class="trait" href="../../../../std/std/marker/trait.Sized.html" title="trait std::std::marker::Sized">Sized</a> + <a class="trait" href="../../../../std/std/hash/trait.Hash.html" title="trait std::std::hash::Hash">Hash</a> + <a class="trait" href="../../indexmap/trait.Equivalent.html" title="trait indexmap::indexmap::equivalent::Equivalent">Equivalent</a>&lt;T&gt;&gt;(&amp;<span class="kw">self</span>, value: &amp;Q) -&gt; <a class="enum" href="../../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<span class="primitive">usize</span>&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#242">source</a></section>
+<div class="docblock"><p>Returns the index of <code>value</code> if it is present in the set.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.contains" class="method"><a href="#method.contains" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.contains">contains</a>&lt;Q: ?<a class="trait" href="../../../../std/std/marker/trait.Sized.html" title="trait std::std::marker::Sized">Sized</a> + <a class="trait" href="../../../../std/std/hash/trait.Hash.html" title="trait std::std::hash::Hash">Hash</a> + <a class="trait" href="../../indexmap/trait.Equivalent.html" title="trait indexmap::indexmap::equivalent::Equivalent">Equivalent</a>&lt;T&gt;&gt;(&amp;<span class="kw">self</span>, value: &amp;Q) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../../src/indexmap/set.fr.html#248">source</a></section>
+<div class="docblock"><p>Returns <code>true</code> if <code>value</code> is in the set.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.get" class="method"><a href="#method.get" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get">get</a>&lt;Q: ?<a class="trait" href="../../../../std/std/marker/trait.Sized.html" title="trait std::std::marker::Sized">Sized</a> + <a class="trait" href="../../../../std/std/hash/trait.Hash.html" title="trait std::std::hash::Hash">Hash</a> + <a class="trait" href="../../indexmap/trait.Equivalent.html" title="trait indexmap::indexmap::equivalent::Equivalent">Equivalent</a>&lt;T&gt;&gt;(&amp;<span class="kw">self</span>, value: &amp;Q) -&gt; <a class="enum" href="../../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;&amp;T&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#254">source</a></section>
+<div class="docblock"><p>Returns a reference to the stored element equivalent to <code>value</code>, if present.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.get_full" class="method"><a href="#method.get_full" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_full">get_full</a>&lt;Q: ?<a class="trait" href="../../../../std/std/marker/trait.Sized.html" title="trait std::std::marker::Sized">Sized</a> + <a class="trait" href="../../../../std/std/hash/trait.Hash.html" title="trait std::std::hash::Hash">Hash</a> + <a class="trait" href="../../indexmap/trait.Equivalent.html" title="trait indexmap::indexmap::equivalent::Equivalent">Equivalent</a>&lt;T&gt;&gt;(&amp;<span class="kw">self</span>, value: &amp;Q) -&gt; <a class="enum" href="../../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;(<span class="primitive">usize</span>, &amp;T)&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#260">source</a></section>
+<div class="docblock"><p>Returns <code>(index, &amp;element)</code> for <code>value</code>, if present.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.insert" class="method"><a href="#method.insert" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.insert">insert</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, value: T) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../../src/indexmap/set.fr.html#268">source</a></section>
+<div class="docblock"><p>Inserts <code>value</code> into the set.</p>
+<p>Returns <code>true</code> if the value was newly inserted, or <code>false</code> if an equivalent value was
+already present.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.insert_full" class="method"><a href="#method.insert_full" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.insert_full">insert_full</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, value: T) -&gt; (<span class="primitive">usize</span>, <span class="primitive">bool</span>)</h4><a class="src" href="../../src/indexmap/set.fr.html#273">source</a></section>
+<div class="docblock"><p>Inserts <code>value</code> and returns <code>(index, newly_inserted)</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.shift_insert" class="method"><a href="#method.shift_insert" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.shift_insert">shift_insert</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, index: <span class="primitive">usize</span>, value: T) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../../src/indexmap/set.fr.html#286">source</a></section>
+<div class="docblock"><p>Inserts <code>value</code> at positional <code>index</code>, shifting subsequent elements right.</p>
+<p>Returns <code>true</code> if newly inserted, or <code>false</code> if an equivalent element already existed
+(in which case it is moved to <code>index</code>).</p>
+<h2 id="panics"><a class="anchor" href="#panics">§</a>Panics</h2>
+<p>Panics if <code>index &gt; self.len()</code>, or if <code>value</code> already exists and <code>index == self.len()</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.insert_before" class="method"><a href="#method.insert_before" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.insert_before">insert_before</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, index: <span class="primitive">usize</span>, value: T) -&gt; (<span class="primitive">usize</span>, <span class="primitive">bool</span>)</h4><a class="src" href="../../src/indexmap/set.fr.html#295">source</a></section>
+<div class="docblock"><p>Inserts <code>value</code> before positional <code>index</code>, returning <code>(final_index, newly_inserted)</code>.</p>
+<h2 id="panics"><a class="anchor" href="#panics">§</a>Panics</h2>
+<p>Panics if <code>index &gt; self.len()</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.append" class="method"><a href="#method.append" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.append">append</a>&lt;S2&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, other: &amp;mut <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S2&gt;)</h4><a class="src" href="../../src/indexmap/set.fr.html#301">source</a></section>
+<div class="docblock"><p>Moves all elements from <code>other</code> into <code>self</code>, leaving <code>other</code> empty.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.replace" class="method"><a href="#method.replace" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.replace">replace</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, value: T) -&gt; <a class="enum" href="../../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;T&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#306">source</a></section>
+<div class="docblock"><p>Adds <code>value</code> to the set, replacing and returning any existing equivalent element in place.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.replace_full" class="method"><a href="#method.replace_full" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.replace_full">replace_full</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, value: T) -&gt; (<span class="primitive">usize</span>, <a class="enum" href="../../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;T&gt;)</h4><a class="src" href="../../src/indexmap/set.fr.html#312">source</a></section>
+<div class="docblock"><p>Adds <code>value</code> to the set, replacing any existing equivalent element and returning
+<code>(index, previous_element)</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.swap_remove" class="method"><a href="#method.swap_remove" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.swap_remove">swap_remove</a>&lt;Q: ?<a class="trait" href="../../../../std/std/marker/trait.Sized.html" title="trait std::std::marker::Sized">Sized</a> + <a class="trait" href="../../../../std/std/hash/trait.Hash.html" title="trait std::std::hash::Hash">Hash</a> + <a class="trait" href="../../indexmap/trait.Equivalent.html" title="trait indexmap::indexmap::equivalent::Equivalent">Equivalent</a>&lt;T&gt;&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, value: &amp;Q) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../../src/indexmap/set.fr.html#320">source</a></section>
+<div class="docblock"><p>Removes <code>value</code> in O(1) by swapping with the last element, returning <code>true</code> if present.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.swap_remove_full" class="method"><a href="#method.swap_remove_full" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.swap_remove_full">swap_remove_full</a>&lt;Q: ?<a class="trait" href="../../../../std/std/marker/trait.Sized.html" title="trait std::std::marker::Sized">Sized</a> + <a class="trait" href="../../../../std/std/hash/trait.Hash.html" title="trait std::std::hash::Hash">Hash</a> + <a class="trait" href="../../indexmap/trait.Equivalent.html" title="trait indexmap::indexmap::equivalent::Equivalent">Equivalent</a>&lt;T&gt;&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, value: &amp;Q) -&gt; <a class="enum" href="../../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;(<span class="primitive">usize</span>, T)&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#325">source</a></section>
+<div class="docblock"><p>Removes <code>value</code> in O(1) (swap-remove) and returns <code>(old_index, element)</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.shift_remove" class="method"><a href="#method.shift_remove" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.shift_remove">shift_remove</a>&lt;Q: ?<a class="trait" href="../../../../std/std/marker/trait.Sized.html" title="trait std::std::marker::Sized">Sized</a> + <a class="trait" href="../../../../std/std/hash/trait.Hash.html" title="trait std::std::hash::Hash">Hash</a> + <a class="trait" href="../../indexmap/trait.Equivalent.html" title="trait indexmap::indexmap::equivalent::Equivalent">Equivalent</a>&lt;T&gt;&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, value: &amp;Q) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../../src/indexmap/set.fr.html#334">source</a></section>
+<div class="docblock"><p>Removes <code>value</code> while preserving the relative order of remaining elements (O(n)),
+returning <code>true</code> if present.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.shift_remove_full" class="method"><a href="#method.shift_remove_full" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.shift_remove_full">shift_remove_full</a>&lt;Q: ?<a class="trait" href="../../../../std/std/marker/trait.Sized.html" title="trait std::std::marker::Sized">Sized</a> + <a class="trait" href="../../../../std/std/hash/trait.Hash.html" title="trait std::std::hash::Hash">Hash</a> + <a class="trait" href="../../indexmap/trait.Equivalent.html" title="trait indexmap::indexmap::equivalent::Equivalent">Equivalent</a>&lt;T&gt;&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, value: &amp;Q) -&gt; <a class="enum" href="../../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;(<span class="primitive">usize</span>, T)&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#339">source</a></section>
+<div class="docblock"><p>Removes <code>value</code> while preserving order and returns <code>(old_index, element)</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.difference" class="method"><a href="#method.difference" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.difference">difference</a>&lt;'a, S2: <a class="trait" href="../../../../std/std/hash/trait.BuildHasher.html" title="trait std::std::hash::BuildHasher">BuildHasher</a>&gt;(&amp;'a <span class="kw">self</span>, other: &amp;'a <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S2&gt;) -&gt; <a class="struct" href="../../indexmap/set/struct.Difference.html" title="struct indexmap::indexmap::set::Difference">Difference</a>&lt;'a, T, S2&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#347">source</a></section>
+<div class="docblock"><p>Returns an iterator over elements in <code>self</code> that are not in <code>other</code>, in <code>self</code>'s order.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.intersection" class="method"><a href="#method.intersection" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.intersection">intersection</a>&lt;'a, S2: <a class="trait" href="../../../../std/std/hash/trait.BuildHasher.html" title="trait std::std::hash::BuildHasher">BuildHasher</a>&gt;(&amp;'a <span class="kw">self</span>, other: &amp;'a <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S2&gt;) -&gt; <a class="struct" href="../../indexmap/set/struct.Intersection.html" title="struct indexmap::indexmap::set::Intersection">Intersection</a>&lt;'a, T, S2&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#358">source</a></section>
+<div class="docblock"><p>Returns an iterator over elements present in both <code>self</code> and <code>other</code>, in <code>self</code>'s order.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.union" class="method"><a href="#method.union" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.union">union</a>&lt;'a, S2: <a class="trait" href="../../../../std/std/hash/trait.BuildHasher.html" title="trait std::std::hash::BuildHasher">BuildHasher</a>&gt;(&amp;'a <span class="kw">self</span>, other: &amp;'a <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S2&gt;) -&gt; <a class="struct" href="../../indexmap/set/struct.Union.html" title="struct indexmap::indexmap::set::Union">Union</a>&lt;'a, T, S&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#370">source</a></section>
+<div class="docblock"><p>Returns an iterator over elements in either <code>self</code> or <code>other</code> (without duplicates):
+all elements of <code>self</code> in order, followed by elements of <code>other</code> not in <code>self</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.symmetric_difference" class="method"><a href="#method.symmetric_difference" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.symmetric_difference">symmetric_difference</a>&lt;'a, S2: <a class="trait" href="../../../../std/std/hash/trait.BuildHasher.html" title="trait std::std::hash::BuildHasher">BuildHasher</a>&gt;(&amp;'a <span class="kw">self</span>, other: &amp;'a <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S2&gt;) -&gt; <a class="struct" href="../../indexmap/set/struct.SymmetricDifference.html" title="struct indexmap::indexmap::set::SymmetricDifference">SymmetricDifference</a>&lt;'a, T, S, S2&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#378">source</a></section>
+<div class="docblock"><p>Returns an iterator over elements in <code>self</code> or <code>other</code>, but not both.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.is_disjoint" class="method"><a href="#method.is_disjoint" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.is_disjoint">is_disjoint</a>&lt;S2: <a class="trait" href="../../../../std/std/hash/trait.BuildHasher.html" title="trait std::std::hash::BuildHasher">BuildHasher</a>&gt;(&amp;<span class="kw">self</span>, other: &amp;<a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S2&gt;) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../../src/indexmap/set.fr.html#389">source</a></section>
+<div class="docblock"><p>Returns <code>true</code> if <code>self</code> and <code>other</code> have no elements in common.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.is_subset" class="method"><a href="#method.is_subset" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.is_subset">is_subset</a>&lt;S2: <a class="trait" href="../../../../std/std/hash/trait.BuildHasher.html" title="trait std::std::hash::BuildHasher">BuildHasher</a>&gt;(&amp;<span class="kw">self</span>, other: &amp;<a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S2&gt;) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../../src/indexmap/set.fr.html#407">source</a></section>
+<div class="docblock"><p>Returns <code>true</code> if every element of <code>self</code> is contained in <code>other</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.is_superset" class="method"><a href="#method.is_superset" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.is_superset">is_superset</a>&lt;S2: <a class="trait" href="../../../../std/std/hash/trait.BuildHasher.html" title="trait std::std::hash::BuildHasher">BuildHasher</a>&gt;(&amp;<span class="kw">self</span>, other: &amp;<a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S2&gt;) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../../src/indexmap/set.fr.html#420">source</a></section>
+<div class="docblock"><p>Returns <code>true</code> if every element of <code>other</code> is contained in <code>self</code>.</p>
+</div>
+</div>
+</div></details>
+<h2 id="trait-implementations" class="section">Trait Implementations</h2>
+<details id="impl-T-Clone-S-Clone-Clone-for-IndexSet-T-S" class="impl"><summary><a class="src" href="../../src/indexmap/set.fr.html#758">source</a><a href="#impl-T-Clone-S-Clone-Clone-for-IndexSet-T-S" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span>&lt;T: <a class="trait" href="../../../../std/std/clone/trait.Clone.html" title="trait std::std::clone::Clone">Clone</a>, S: <a class="trait" href="../../../../std/std/clone/trait.Clone.html" title="trait std::std::clone::Clone">Clone</a>&gt; <a class="trait" href="../../../../std/std/clone/trait.Clone.html" title="trait std::std::clone::Clone">Clone</a> <span class="kw">for</span> <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S&gt;</h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../../std/std/clone/trait.Clone.html#tymethod.clone">clone</a>(&amp;<span class="kw">self</span>) -&gt; <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#759">source</a></section>
+<div class="docblock">Returns a copy of the value.</div>
+</div>
+</div></details>
+<details id="impl-T-Debug-S-Debug-for-IndexSet-T-S" class="impl"><summary><a class="src" href="../../src/indexmap/set.fr.html#772">source</a><a href="#impl-T-Debug-S-Debug-for-IndexSet-T-S" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span>&lt;T: <a class="trait" href="../../../../std/std/fmt/trait.Debug.html" title="trait std::std::fmt::Debug">Debug</a>, S&gt; <a class="trait" href="../../../../std/std/fmt/trait.Debug.html" title="trait std::std::fmt::Debug">Debug</a> <span class="kw">for</span> <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S&gt;</h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../../std/std/fmt/trait.Debug.html#tymethod.fmt">fmt</a>(&amp;<span class="kw">self</span>, f: &amp;mut <a class="struct" href="../../../../std/std/fmt/struct.Formatter.html" title="struct std::std::fmt::Formatter">Formatter</a>&lt;'_&gt;) -&gt; <a class="type" href="../../../../std/std/fmt/type.Result.html" title="type std::std::fmt::Result">Result</a></h4><a class="src" href="../../src/indexmap/set.fr.html#773">source</a></section>
+</div>
+</div></details>
+<details id="impl-T-S-Default-Default-for-IndexSet-T-S" class="impl"><summary><a class="src" href="../../src/indexmap/set.fr.html#766">source</a><a href="#impl-T-S-Default-Default-for-IndexSet-T-S" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span>&lt;T, S: <a class="trait" href="../../../../std/std/default/trait.Default.html" title="trait std::std::default::Default">Default</a>&gt; <a class="trait" href="../../../../std/std/default/trait.Default.html" title="trait std::std::default::Default">Default</a> <span class="kw">for</span> <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S&gt;</h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../../std/std/default/trait.Default.html#tymethod.default">default</a>() -&gt; <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#767">source</a></section>
+</div>
+</div></details>
+<details id="impl-de-T-S-Deserialize-de-for-IndexSet-T-S-where-T-Deserialize-de-Hash-Eq-S-BuildHasher-Default" class="impl"><summary><a class="src" href="../../src/indexmap/serde_impl.fr.html#108">source</a><a href="#impl-de-T-S-Deserialize-de-for-IndexSet-T-S-where-T-Deserialize-de-Hash-Eq-S-BuildHasher-Default" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span>&lt;'de, T, S&gt; Deserialize&lt;'de&gt; <span class="kw">for</span> <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S&gt;
+<span class="where">where
+    T: Deserialize&lt;'de&gt; + <a class="trait" href="../../../../std/std/hash/trait.Hash.html" title="trait std::std::hash::Hash">Hash</a> + <a class="trait" href="../../../../std/std/cmp/trait.Eq.html" title="trait std::std::cmp::Eq">Eq</a>,
+    S: <a class="trait" href="../../../../std/std/hash/trait.BuildHasher.html" title="trait std::std::hash::BuildHasher">BuildHasher</a> + <a class="trait" href="../../../../std/std/default/trait.Default.html" title="trait std::std::default::Default">Default</a></span> <span class="cfg-badge">serde</span></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <span class="fn">deserialize</span>&lt;D: Deserializer&lt;'de&gt;&gt;(deserializer: D) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;<a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S&gt;, D::Error&gt;</h4><a class="src" href="../../src/indexmap/serde_impl.fr.html#113">source</a></section>
+<div class="docblock">Deserializes a value of this type from the given deserializer.</div>
+</div>
+</div></details>
+<details id="impl-T-Hash-Eq-S-BuildHasher-Eq-for-IndexSet-T-S" class="impl"><summary><a class="src" href="../../src/indexmap/set.fr.html#787">source</a><a href="#impl-T-Hash-Eq-S-BuildHasher-Eq-for-IndexSet-T-S" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span>&lt;T: <a class="trait" href="../../../../std/std/hash/trait.Hash.html" title="trait std::std::hash::Hash">Hash</a> + <a class="trait" href="../../../../std/std/cmp/trait.Eq.html" title="trait std::std::cmp::Eq">Eq</a>, S: <a class="trait" href="../../../../std/std/hash/trait.BuildHasher.html" title="trait std::std::hash::BuildHasher">BuildHasher</a>&gt; <a class="trait" href="../../../../std/std/cmp/trait.Eq.html" title="trait std::std::cmp::Eq">Eq</a> <span class="kw">for</span> <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S&gt;</h3></summary>
+<div class="impl-items">
+</div></details>
+<details id="impl-T-Hash-Eq-S-BuildHasher-Extend-T-for-IndexSet-T-S" class="impl"><summary><a class="src" href="../../src/indexmap/set.fr.html#860">source</a><a href="#impl-T-Hash-Eq-S-BuildHasher-Extend-T-for-IndexSet-T-S" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span>&lt;T: <a class="trait" href="../../../../std/std/hash/trait.Hash.html" title="trait std::std::hash::Hash">Hash</a> + <a class="trait" href="../../../../std/std/cmp/trait.Eq.html" title="trait std::std::cmp::Eq">Eq</a>, S: <a class="trait" href="../../../../std/std/hash/trait.BuildHasher.html" title="trait std::std::hash::BuildHasher">BuildHasher</a>&gt; <a class="trait" href="../../../../std/std/iter/trait.Extend.html" title="trait std::std::iter::Extend">Extend</a>&lt;T&gt; <span class="kw">for</span> <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S&gt;</h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../../std/std/iter/trait.Extend.html#tymethod.extend">extend</a>&lt;I: <a class="trait" href="../../../../std/std/iter/trait.IntoIterator.html" title="trait std::std::iter::IntoIterator">IntoIterator</a>&lt;Item = T&gt;&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, iter: I)</h4><a class="src" href="../../src/indexmap/set.fr.html#861">source</a></section>
+</div>
+</div></details>
+<details id="impl-T-Hash-Eq-const-N-usize-From-T-N-for-IndexSet-T-RandomState" class="impl"><summary><a class="src" href="../../src/indexmap/set.fr.html#798">source</a><a href="#impl-T-Hash-Eq-const-N-usize-From-T-N-for-IndexSet-T-RandomState" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span>&lt;T: <a class="trait" href="../../../../std/std/hash/trait.Hash.html" title="trait std::std::hash::Hash">Hash</a> + <a class="trait" href="../../../../std/std/cmp/trait.Eq.html" title="trait std::std::cmp::Eq">Eq</a>, <span class="kw">const</span> N: <span class="primitive">usize</span>&gt; <a class="trait" href="../../../../std/std/convert/trait.From.html" title="trait std::std::convert::From">From</a>&lt;[T; N]&gt; <span class="kw">for</span> <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, <a class="struct" href="../../../../std/std/hash/struct.RandomState.html" title="struct std::std::hash::RandomState">RandomState</a>&gt;</h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../../std/std/convert/trait.From.html#tymethod.from">from</a>(arr: [T; N]) -&gt; <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, <a class="struct" href="../../../../std/std/hash/struct.RandomState.html" title="struct std::std::hash::RandomState">RandomState</a>&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#799">source</a></section>
+</div>
+</div></details>
+<details id="impl-T-Hash-Eq-S-BuildHasher-Default-FromIterator-T-for-IndexSet-T-S" class="impl"><summary><a class="src" href="../../src/indexmap/set.fr.html#848">source</a><a href="#impl-T-Hash-Eq-S-BuildHasher-Default-FromIterator-T-for-IndexSet-T-S" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span>&lt;T: <a class="trait" href="../../../../std/std/hash/trait.Hash.html" title="trait std::std::hash::Hash">Hash</a> + <a class="trait" href="../../../../std/std/cmp/trait.Eq.html" title="trait std::std::cmp::Eq">Eq</a>, S: <a class="trait" href="../../../../std/std/hash/trait.BuildHasher.html" title="trait std::std::hash::BuildHasher">BuildHasher</a> + <a class="trait" href="../../../../std/std/default/trait.Default.html" title="trait std::std::default::Default">Default</a>&gt; <a class="trait" href="../../../../std/std/iter/trait.FromIterator.html" title="trait std::std::iter::FromIterator">FromIterator</a>&lt;T&gt; <span class="kw">for</span> <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S&gt;</h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../../std/std/iter/trait.FromIterator.html#tymethod.from_iter">from_iter</a>&lt;I: <a class="trait" href="../../../../std/std/iter/trait.IntoIterator.html" title="trait std::std::iter::IntoIterator">IntoIterator</a>&lt;Item = T&gt;&gt;(iter: I) -&gt; <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#849">source</a></section>
+</div>
+</div></details>
+<details id="impl-T-S-Index-usize-for-IndexSet-T-S" class="impl"><summary><a class="src" href="../../src/indexmap/set.fr.html#789">source</a><a href="#impl-T-S-Index-usize-for-IndexSet-T-S" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span>&lt;T, S&gt; <a class="trait" href="../../../../std/std/ops/trait.Index.html" title="trait std::std::ops::Index">Index</a>&lt;<span class="primitive">usize</span>&gt; <span class="kw">for</span> <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S&gt;</h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">type</span> <a class="associatedtype" href="../../../../std/std/ops/trait.Index.html#associatedtype.Output">Output</a> = T</h4><a class="src" href="../../src/indexmap/set.fr.html#790">source</a></section>
+</div>
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../../std/std/ops/trait.Index.html#tymethod.index">index</a>(&amp;<span class="kw">self</span>, index: <span class="primitive">usize</span>) -&gt; &amp;T</h4><a class="src" href="../../src/indexmap/set.fr.html#793">source</a></section>
+</div>
+</div></details>
+<details id="impl-T-S-IntoIterator-for-IndexSet-T-S" class="impl"><summary><a class="src" href="../../src/indexmap/set.fr.html#873">source</a><a href="#impl-T-S-IntoIterator-for-IndexSet-T-S" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span>&lt;T, S&gt; <a class="trait" href="../../../../std/std/iter/trait.IntoIterator.html" title="trait std::std::iter::IntoIterator">IntoIterator</a> <span class="kw">for</span> <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S&gt;</h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">type</span> <a class="associatedtype" href="../../../../std/std/iter/trait.IntoIterator.html#associatedtype.Item">Item</a> = T</h4><a class="src" href="../../src/indexmap/set.fr.html#874">source</a></section>
+</div>
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">type</span> <a class="associatedtype" href="../../../../std/std/iter/trait.IntoIterator.html#associatedtype.IntoIter">IntoIter</a> = <a class="struct" href="../../indexmap/set/struct.IntoIter.html" title="struct indexmap::indexmap::set::IntoIter">IntoIter</a>&lt;T&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#875">source</a></section>
+</div>
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../../std/std/iter/trait.IntoIterator.html#tymethod.into_iter">into_iter</a>(<span class="kw">self</span>) -&gt; <a class="struct" href="../../indexmap/set/struct.IntoIter.html" title="struct indexmap::indexmap::set::IntoIter">IntoIter</a>&lt;T&gt;</h4><a class="src" href="../../src/indexmap/set.fr.html#877">source</a></section>
+</div>
+</div></details>
+<details id="impl-T-Hash-Eq-S1-BuildHasher-S2-BuildHasher-PartialEq-IndexSet-T-S2-for-IndexSet-T-S1" class="impl"><summary><a class="src" href="../../src/indexmap/set.fr.html#779">source</a><a href="#impl-T-Hash-Eq-S1-BuildHasher-S2-BuildHasher-PartialEq-IndexSet-T-S2-for-IndexSet-T-S1" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span>&lt;T: <a class="trait" href="../../../../std/std/hash/trait.Hash.html" title="trait std::std::hash::Hash">Hash</a> + <a class="trait" href="../../../../std/std/cmp/trait.Eq.html" title="trait std::std::cmp::Eq">Eq</a>, S1: <a class="trait" href="../../../../std/std/hash/trait.BuildHasher.html" title="trait std::std::hash::BuildHasher">BuildHasher</a>, S2: <a class="trait" href="../../../../std/std/hash/trait.BuildHasher.html" title="trait std::std::hash::BuildHasher">BuildHasher</a>&gt; <a class="trait" href="../../../../std/std/cmp/trait.PartialEq.html" title="trait std::std::cmp::PartialEq">PartialEq</a>&lt;<a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S2&gt;&gt; <span class="kw">for</span> <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S1&gt;</h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../../std/std/cmp/trait.PartialEq.html#tymethod.eq">eq</a>(&amp;<span class="kw">self</span>, other: &amp;<a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S2&gt;) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../../src/indexmap/set.fr.html#782">source</a></section>
+</div>
+</div></details>
+<details id="impl-T-S-Serialize-for-IndexSet-T-S-where-T-Serialize" class="impl"><summary><a class="src" href="../../src/indexmap/serde_impl.fr.html#70">source</a><a href="#impl-T-S-Serialize-for-IndexSet-T-S-where-T-Serialize" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span>&lt;T, S&gt; Serialize <span class="kw">for</span> <a class="struct" href="../../indexmap/set/struct.IndexSet.html" title="struct indexmap::indexmap::set::IndexSet">IndexSet</a>&lt;T, S&gt;
+<span class="where">where
+    T: Serialize</span> <span class="cfg-badge">serde</span></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <span class="fn">serialize</span>&lt;Ser: Serializer&gt;(&amp;<span class="kw">self</span>, serializer: Ser) -&gt; <a class="enum" href="../../../../std/std/result/enum.Result.html" title="enum std::std::result::Result">Result</a>&lt;Ser::Ok, Ser::Error&gt;</h4><a class="src" href="../../src/indexmap/serde_impl.fr.html#74">source</a></section>
+<div class="docblock">Serializes this value into the given serializer.</div>
+</div>
+</div></details>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="indexmap" data-fero-registry-vers="0.1.1" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body>
+</html>
