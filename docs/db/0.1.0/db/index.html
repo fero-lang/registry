@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>db - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../db/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">db</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../db/index.html">db</a></h2>
+<ul class="block">
+<li><a href="#features">Features</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#traits">Traits</a></li>
+<li><a href="#functions">Functions</a></li>
+<li><a href="#types">Type Aliases</a></li>
+<li><a href="#derives">Derive Macros</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">db</span></h1><a class="src" href="../src/db/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="db"><a class="anchor" href="#db">§</a>db</h2>
+<p>Pure-Fero asynchronous SQL database client, connection pool, query builder, schema migrator, and wire-protocol drivers for <strong>PostgreSQL</strong> and <strong>MySQL</strong>.</p>
+<ul>
+<li><strong>Zero C FFI</strong>: 100% pure-Fero async TCP &amp; TLS wire protocols.</li>
+<li><strong>Strict feature isolation (<code>default = []</code>)</strong>: enable only the drivers and type integrations you need.</li>
+<li><strong>PostgreSQL (<code>postgres</code>)</strong>: Wire Protocol v3, <code>SCRAM-SHA-256</code>, <code>MD5</code>, cleartext auth, TLS (<code>disable</code>, <code>prefer</code>, <code>require</code>, <code>verify-ca</code>, <code>verify-full</code>), Simple &amp; Extended Query with per-connection prepared statement cache.</li>
+<li><strong>MySQL (<code>mysql</code>)</strong>: Protocol 4.1 / 8.x, <code>mysql_native_password</code>, <code>caching_sha2_password</code> (TLS &amp; RSA-OAEP-SHA1 full auth), TLS, <code>COM_QUERY</code> &amp; binary prepared statements (<code>COM_STMT_PREPARE</code> / <code>COM_STMT_EXECUTE</code>) with statement cache.</li>
+<li><strong>Cross-DB Placeholder Handling (<code>?</code> vs <code>$1, $2</code>)</strong>:
+<ul>
+<li>Concrete pools (<code>PgPool</code>, <code>MySqlPool</code>) pass native SQL untouched by default (so PG JSONB <code>?</code> operators and <code>$1 ... $1</code> reuse work natively), or opt in with <code>.rebind()</code>.</li>
+<li><code>AnyPool</code> / <code>AnyTransaction</code> automatically rewrite <code>?</code> ↔ <code>$1, $2</code> using a lexical SQL scanner (skipping string literals, <code>$tag$...$tag$</code> dollar quotes, quoted identifiers, and SQL comments; <code>??</code> emits a literal <code>?</code>; <code>$1 ... $1</code> expands bound args for MySQL).</li>
+<li><code>QueryBuilder</code> dynamically emits <code>$1, $2</code> or <code>?, ?</code> for the target dialect.</li>
+</ul></li>
+<li><strong>Compile-time <code>#[derive(db::FromRow)]</code></strong>: supports <code>#[db(rename = &quot;...&quot;)]</code>, <code>#[db(default)]</code>, <code>#[db(skip)]</code>, <code>#[db(flatten)]</code>, and <code>#[db(json)]</code>.</li>
+</ul>
+<h3 id="installation"><a class="anchor" href="#installation">§</a>Installation</h3>
+<p>Add <code>db</code> to your <code>fero.toml</code> and enable the features you need (no driver is enabled by default):</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">db</span> = { <span class="prop">version</span> = <span class="string">&quot;0.1.0&quot;</span>, <span class="prop">features</span> = [<span class="string">&quot;postgres&quot;</span>] }
+<span class="comment"># Or enable both backends + chrono/json type adapters:</span>
+<span class="comment"># db = { version = &quot;0.1.0&quot;, features = [&quot;postgres&quot;, &quot;mysql&quot;, &quot;chrono&quot;, &quot;json&quot;] }</span></code></pre>
+<h4 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h4>
+<table>
+<thead><tr><th>Feature</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>postgres</code></td><td>Pure-Fero async PostgreSQL Wire Protocol v3 driver (<code>PgPool</code>, <code>PgConnection</code>, <code>PgTransaction</code>)</td></tr>
+<tr><td><code>mysql</code></td><td>Pure-Fero async MySQL 4.1+/8.x driver (<code>MySqlPool</code>, <code>MySqlConnection</code>, <code>MySqlTransaction</code>)</td></tr>
+<tr><td><code>chrono</code></td><td><code>IntoValue</code> / <code>FromValue</code> for <code>chrono::NaiveDate</code>, <code>NaiveTime</code>, <code>NaiveDateTime</code>, <code>DateTime&lt;Utc&gt;</code></td></tr>
+<tr><td><code>json</code></td><td><code>db::Json&lt;T&gt;</code> wrapper, <code>json::Value</code> bindings, and <code>#[db(json)]</code> derive support</td></tr>
+</tbody></table>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> db::prelude::*;
+
+<span class="attr">#[derive(Debug, db::FromRow)]</span>
+<span class="kw">struct</span> <span class="type">User</span> {
+    id: <span class="type">i64</span>,
+    name: <span class="type">String</span>,
+    <span class="attr">#[db(default)]</span>
+    email: <span class="type">String</span>,
+}
+
+<span class="kw">async</span> <span class="kw">fn</span> <span class="fn">run_queries</span>() -&gt; db::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> pool = <span class="type">PgPool</span>::<span class="fn">connect</span>(<span class="string">&quot;postgres://postgres:secret@127.0.0.1:5432/app&quot;</span>).<span class="kw-2">await</span>?;
+
+    <span class="comment">// Transactions roll back automatically if dropped before commit</span>
+    <span class="kw">let</span> <span class="kw">mut</span> tx = pool.<span class="fn">begin</span>().<span class="kw-2">await</span>?;
+    db::<span class="fn">query</span>(<span class="string">&quot;INSERT INTO users (name, email) VALUES ($1, $2)&quot;</span>)
+        .<span class="fn">bind</span>(<span class="string">&quot;alice&quot;</span>)
+        .<span class="fn">bind</span>(<span class="string">&quot;alice@example.com&quot;</span>)
+        .<span class="fn">execute</span>(&amp;<span class="kw">mut</span> tx)
+        .<span class="kw-2">await</span>?;
+    tx.<span class="fn">commit</span>().<span class="kw-2">await</span>?;
+
+    <span class="comment">// Typed row decoding via #[derive(db::FromRow)]</span>
+    <span class="kw">let</span> users: <span class="type">Vec</span>&lt;<span class="type">User</span>&gt; = db::<span class="fn">query_as</span>(<span class="string">&quot;SELECT id, name, email FROM users WHERE name = $1&quot;</span>)
+        .<span class="fn">bind</span>(<span class="string">&quot;alice&quot;</span>)
+        .<span class="fn">fetch_all</span>(&amp;pool)
+        .<span class="kw-2">await</span>?;
+
+    <span class="comment">// Dynamic dialect-aware QueryBuilder</span>
+    <span class="kw">let</span> <span class="kw">mut</span> qb = <span class="type">QueryBuilder</span>::<span class="fn">new</span>(<span class="string">&quot;SELECT id, name, email FROM users WHERE id IN (&quot;</span>);
+    {
+        <span class="kw">let</span> <span class="kw">mut</span> sep = qb.<span class="fn">separated</span>(<span class="string">&quot;, &quot;</span>);
+        <span class="kw-2">for</span> u <span class="kw-2">in</span> users.<span class="fn">iter</span>() {
+            sep.<span class="fn">push_bind</span>(u.id);
+        }
+    }
+    qb.<span class="fn">push</span>(<span class="string">&quot;)&quot;</span>);
+    <span class="kw">let</span> matched: <span class="type">Vec</span>&lt;<span class="type">User</span>&gt; = qb.<span class="fn">fetch_all_as</span>(&amp;pool).<span class="kw-2">await</span>?;
+    <span class="macro">println!</span>(<span class="string">&quot;matched {} row(s)&quot;</span>, matched.<span class="fn">len</span>());
+    <span class="type">Ok</span>(())
+}</code></pre>
+<h4 id="cross-database-anypool"><a class="anchor" href="#cross-database-anypool">§</a>Cross-Database <code>AnyPool</code></h4>
+<pre class="fero"><code><span class="kw">use</span> db::prelude::*;
+
+<span class="kw">async</span> <span class="kw">fn</span> <span class="fn">count_users</span>(database_url: &amp;<span class="type">str</span>) -&gt; db::<span class="type">Result</span>&lt;<span class="type">i64</span>&gt; {
+    <span class="kw">let</span> pool = <span class="type">AnyPool</span>::<span class="fn">connect</span>(database_url).<span class="kw-2">await</span>?;
+    <span class="comment">// Works against both postgres:// and mysql:// via lexical placeholder rebinding</span>
+    db::<span class="fn">query_scalar</span>(<span class="string">&quot;SELECT COUNT(*) FROM users WHERE active = ?&quot;</span>)
+        .<span class="fn">bind</span>(<span class="constant">true</span>)
+        .<span class="fn">fetch_one</span>(&amp;pool)
+        .<span class="kw-2">await</span>
+}</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="features" class="section">Features</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><code>default</code></dt><dd></dd>
+<dt><code>chrono</code></dt><dd>Enables <code>dep:chrono</code></dd>
+<dt><code>json</code></dt><dd>Enables <code>dep:json</code>, <code>dep:serde</code></dd>
+<dt><code>mysql</code></dt><dd>Enables <code>dep:tls</code>, <code>dep:crypto</code>, <code>dep:base64</code>, <code>dep:rand</code></dd>
+<dt><code>postgres</code></dt><dd>Enables <code>dep:tls</code>, <code>dep:crypto</code>, <code>dep:base64</code>, <code>dep:rand</code></dd>
+</dl>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="driver/index.html">driver</a></dt><dd>Low-level driver extension points for building custom [<code>Pool</code>] backends.</dd>
+<dt><a class="mod" href="prelude/index.html">prelude</a></dt><dd>Commonly used types and traits for convenient glob importing (<code>use db::prelude::*;</code>).</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.AnyPool.html">AnyPool</a></dt><dd>A runtime-selected connection pool that connects to either PostgreSQL or
+MySQL based on the URL scheme (<code>postgres://</code>, <code>postgresql://</code>, <code>mysql://</code>,
+<code>mariadb://</code>).</dd>
+<dt><a class="struct" href="struct.AnyTransaction.html">AnyTransaction</a></dt><dd>An active database transaction opened from an <a href="../db/struct.AnyPool.html"><code>AnyPool</code></a>.</dd>
+<dt><a class="struct" href="struct.Column.html">Column</a></dt><dd>Metadata describing a single column in a <a href="../db/struct.Row.html"><code>Row</code></a>.</dd>
+<dt><a class="struct" href="struct.DatabaseError.html">DatabaseError</a></dt><dd>Structured error details returned by a PostgreSQL or MySQL server.</dd>
+<dt><a class="struct" href="struct.Error.html">Error</a></dt><dd>Error returned by all operations in <code>db</code>.</dd>
+<dt><a class="struct" href="struct.ExecuteResult.html">ExecuteResult</a></dt><dd>Result metadata returned by non-row-returning SQL statements (<code>INSERT</code>,
+<code>UPDATE</code>, <code>DELETE</code>, DDL).</dd>
+<dt><a class="struct" href="struct.Json.html">Json</a> <span class="cfg-badge">json</span></dt><dd>Wrapper type for binding and decoding any <code>serde::Serialize</code> /
+<code>serde::DeserializeOwned</code> value as a SQL <code>JSON</code> / <code>JSONB</code> column.</dd>
+<dt><a class="struct" href="struct.Migration.html">Migration</a></dt><dd>A single versioned SQL schema migration.</dd>
+<dt><a class="struct" href="struct.Migrator.html">Migrator</a></dt><dd>Applies ordered <a href="../db/struct.Migration.html"><code>Migration</code></a>s and tracks applied versions in a database
+table (defaults to <code>_fero_migrations</code>).</dd>
+<dt><a class="struct" href="struct.MySqlConnectOptions.html">MySqlConnectOptions</a></dt><dd>Connection parameters for opening a <a href="../db/struct.MySqlConnection.html"><code>MySqlConnection</code></a> or <a href="../db/struct.MySqlPool.html"><code>MySqlPool</code></a>.</dd>
+<dt><a class="struct" href="struct.MySqlConnection.html">MySqlConnection</a></dt><dd>A single asynchronous MySQL connection.</dd>
+<dt><a class="struct" href="struct.MySqlPool.html">MySqlPool</a></dt><dd>Asynchronous connection pool for MySQL / MariaDB.</dd>
+<dt><a class="struct" href="struct.PgConnectOptions.html">PgConnectOptions</a></dt><dd>Connection parameters for opening a <a href="../db/struct.PgConnection.html"><code>PgConnection</code></a> or <a href="../db/struct.PgPool.html"><code>PgPool</code></a>.</dd>
+<dt><a class="struct" href="struct.PgConnection.html">PgConnection</a></dt><dd>A single asynchronous PostgreSQL wire-protocol v3 connection.</dd>
+<dt><a class="struct" href="struct.PgPool.html">PgPool</a></dt><dd>Asynchronous connection pool for PostgreSQL.</dd>
+<dt><a class="struct" href="struct.Pool.html">Pool</a></dt><dd>Asynchronous, cheaply cloneable database connection pool.</dd>
+<dt><a class="struct" href="struct.PoolConn.html">PoolConn</a></dt><dd>A connection checked out from a <a href="../db/struct.Pool.html"><code>Pool</code></a>. Automatically returns to the pool
+when dropped (or is discarded if marked dirty or past <code>max_lifetime</code>).</dd>
+<dt><a class="struct" href="struct.PoolOptions.html">PoolOptions</a></dt><dd>Configuration for creating a connection <a href="../db/struct.Pool.html"><code>Pool</code></a>.</dd>
+<dt><a class="struct" href="struct.PoolStats.html">PoolStats</a></dt><dd>Point-in-time snapshot of <a href="../db/struct.Pool.html"><code>Pool</code></a> utilization.</dd>
+<dt><a class="struct" href="struct.Query.html">Query</a></dt><dd>A parameterized SQL query returning untyped <a href="../db/struct.Row.html"><code>Row</code></a>s or an <a href="../db/struct.ExecuteResult.html"><code>ExecuteResult</code></a>.</dd>
+<dt><a class="struct" href="struct.QueryAs.html">QueryAs</a></dt><dd>A parameterized SQL query that decodes each returned <a href="../db/struct.Row.html"><code>Row</code></a> into <code>T</code> via
+<a href="../db/trait.FromRow.html"><code>FromRow</code></a>.</dd>
+<dt><a class="struct" href="struct.QueryBuilder.html">QueryBuilder</a></dt><dd>Dynamic SQL builder that generates dialect-appropriate placeholders
+(<code>$1, $2, ...</code> for PostgreSQL or <code>?, ?, ...</code> for MySQL) automatically.</dd>
+<dt><a class="struct" href="struct.QueryScalar.html">QueryScalar</a></dt><dd>A parameterized SQL query that decodes the first column of each row into <code>T</code>
+via <a href="../db/trait.FromValue.html"><code>FromValue</code></a>.</dd>
+<dt><a class="struct" href="struct.Row.html">Row</a></dt><dd>A single row returned by a SQL query.</dd>
+<dt><a class="struct" href="struct.Separated.html">Separated</a></dt><dd>Helper returned by <a href="../db/struct.QueryBuilder.html#method.separated"><code>QueryBuilder::separated</code></a> that inserts a separator
+before every item after the first.</dd>
+<dt><a class="struct" href="struct.Transaction.html">Transaction</a></dt><dd>An active SQL transaction backed by a pooled connection.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.Dialect.html">Dialect</a></dt><dd>Target SQL dialect controlling parameter placeholder syntax and wire behavior.</dd>
+<dt><a class="enum" href="enum.ErrorKind.html">ErrorKind</a></dt><dd>Coarse classification of a <a href="../db/struct.Error.html"><code>Error</code></a>.</dd>
+<dt><a class="enum" href="enum.MySqlTlsMode.html">MySqlTlsMode</a></dt><dd>TLS negotiation and certificate verification mode for MySQL connections.</dd>
+<dt><a class="enum" href="enum.PgTlsMode.html">PgTlsMode</a></dt><dd>TLS negotiation and certificate verification mode for PostgreSQL connections.</dd>
+<dt><a class="enum" href="enum.Value.html">Value</a></dt><dd>A dynamically typed SQL parameter or column value shared across all drivers.</dd>
+</dl>
+</div>
+<h2 id="traits" class="section">Traits</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="trait" href="trait.ColumnIndex.html">ColumnIndex</a></dt><dd>Indexes a column in a <a href="../db/struct.Row.html"><code>Row</code></a> either by zero-based <code>usize</code> ordinal or by
+<code>&amp;str</code> column name.</dd>
+<dt><a class="trait" href="trait.Executor.html">Executor</a></dt><dd>Anything capable of executing SQL statements and queries (a connection pool,
+a checked-out connection, or an active transaction).</dd>
+<dt><a class="trait" href="trait.FromRow.html">FromRow</a></dt><dd>Maps a database <a href="../db/struct.Row.html"><code>Row</code></a> into a typed Fero struct or tuple.</dd>
+<dt><a class="trait" href="trait.FromValue.html">FromValue</a></dt><dd>Decodes a SQL <a href="../db/enum.Value.html"><code>Value</code></a> into a typed Fero value.</dd>
+<dt><a class="trait" href="trait.IntoValue.html">IntoValue</a></dt><dd>Converts a Fero value into a SQL bind <a href="../db/enum.Value.html"><code>Value</code></a>.</dd>
+</dl>
+</div>
+<h2 id="functions" class="section">Functions</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="fn" href="fn.query.html">query</a></dt><dd>Creates a parameterized <a href="../db/struct.Query.html"><code>Query</code></a>.</dd>
+<dt><a class="fn" href="fn.query_as.html">query_as</a></dt><dd>Creates a parameterized <a href="../db/struct.QueryAs.html"><code>QueryAs</code></a> mapping rows into <code>T: FromRow</code>.</dd>
+<dt><a class="fn" href="fn.query_scalar.html">query_scalar</a></dt><dd>Creates a parameterized <a href="../db/struct.QueryScalar.html"><code>QueryScalar</code></a> decoding the first column of each
+row into <code>T: FromValue</code>.</dd>
+<dt><a class="fn" href="fn.rebind_sql.html">rebind_sql</a></dt><dd>Rewrites SQL parameter placeholders (<code>?</code> or <code>$1, $2, ...</code>) and adjusts the
+bound <a href="../db/enum.Value.html"><code>Value</code></a> list for <code>target</code> <a href="../db/enum.Dialect.html"><code>Dialect</code></a>.</dd>
+</dl>
+</div>
+<h2 id="types" class="section">Type Aliases</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="type" href="type.BoxFuture.html">BoxFuture</a></dt><dd>A heap-allocated, pinned, <code>Send</code> future returned by trait-based database
+operations.</dd>
+<dt><a class="type" href="type.MySqlPoolConn.html">MySqlPoolConn</a></dt><dd>Checked-out MySQL connection handle.</dd>
+<dt><a class="type" href="type.MySqlTransaction.html">MySqlTransaction</a></dt><dd>Active MySQL transaction.</dd>
+<dt><a class="type" href="type.PgPoolConn.html">PgPoolConn</a></dt><dd>Checked-out PostgreSQL connection handle.</dd>
+<dt><a class="type" href="type.PgTransaction.html">PgTransaction</a></dt><dd>Active PostgreSQL transaction.</dd>
+<dt><a class="type" href="type.Result.html">Result</a></dt><dd>Result alias using <a href="../db/struct.Error.html"><code>Error</code></a>.</dd>
+</dl>
+</div>
+<h2 id="derives" class="section">Derive Macros</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="derive" href="derive.FromRow.html">FromRow</a></dt><dd>Derives <code>db::FromRow</code> for a struct with named fields.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="db" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>
