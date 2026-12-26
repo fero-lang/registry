@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>protobuf - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../protobuf/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">protobuf</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../protobuf/index.html">protobuf</a></h2>
+<ul class="block">
+<li><a href="#binaries">Binaries</a></li>
+<li><a href="#features">Features</a></li>
+<li><a href="#reexports">Re-exports</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#traits">Traits</a></li>
+<li><a href="#types">Type Aliases</a></li>
+<li><a href="#derives">Derive Macros</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">protobuf</span></h1><a class="src" href="../src/protobuf/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="protobuf"><a class="anchor" href="#protobuf">§</a>protobuf</h2>
+<p>Pure-Fero Protocol Buffers (<code>proto2</code> and <code>proto3</code>) library with zero external <code>protoc</code> dependency.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Wire Codec (<code>wire</code>)</strong>: Base-128 varints, ZigZag (<code>sint32</code>/<code>sint64</code>), fixed-width little-endian, length-delimited framing, legacy group skipping, configurable recursion limits, and <code>UnknownFields</code> preservation.</li>
+<li><strong>Code-First Derive Macros</strong>: Built-in <code>#[derive(Message)]</code>, <code>#[derive(Oneof)]</code>, and <code>#[derive(Enumeration)]</code> with compile-time tag collision and reserved-range checks.</li>
+<li><strong>Well-Known Types (<code>wkt</code>)</strong>: <code>Timestamp</code> (with RFC 3339), <code>Duration</code>, <code>Any</code>, <code>Empty</code>, <code>FieldMask</code>, <code>Struct</code>/<code>Value</code>/<code>ListValue</code>, and scalar wrappers.</li>
+<li><strong>Pure-Fero <code>.proto</code> Parser &amp; Runtime Reflection (<code>schema</code>, default)</strong>: Parses <code>.proto</code> files (and transitive <code>import</code>s) directly into <code>FileDescriptorSet</code> without <code>protoc</code> — and also decodes binary <code>FileDescriptorSet</code> blobs from <code>protoc</code> / <code>buf</code>. Includes <code>DynamicMessage</code> for schema-driven runtime encoding/decoding.</li>
+<li><strong>Build-Time Codegen (<code>codegen</code>, default)</strong>: Call <code>protobuf::codegen::Config</code> inside <code>build.fr</code> to generate <code>.fr</code> modules into <code>$OUT_DIR</code> (loaded via <code>#[path = &quot;$OUT_DIR/&lt;package&gt;.fr&quot;] mod ...;</code>).</li>
+<li><strong>Optional Features</strong>: <code>json</code> (Proto3 canonical JSON / ProtoJSON), <code>serde</code> (WKT serialization), and <code>chrono</code> (<code>Timestamp</code> &lt;-&gt; <code>chrono::DateTime&lt;chrono::Utc&gt;</code>).</li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> protobuf::prelude::*;
+
+<span class="attr">#[derive(Message, Default, Debug, PartialEq)]</span>
+<span class="kw">struct</span> <span class="type">Person</span> {
+    <span class="attr">#[proto(tag = 1)]</span>
+    name: <span class="type">String</span>,
+    <span class="attr">#[proto(tag = 2, sint32)]</span>
+    age: <span class="type">i32</span>,
+    <span class="attr">#[proto(tag = 3)]</span>
+    emails: <span class="type">Vec</span>&lt;<span class="type">String</span>&gt;,
+}
+
+<span class="kw">let</span> p = <span class="type">Person</span> {
+    name: <span class="string">&quot;Alice&quot;</span>.<span class="fn">to_string</span>(),
+    age: <span class="number">30</span>,
+    emails: <span class="macro">vec!</span>[<span class="string">&quot;alice@example.com&quot;</span>.<span class="fn">to_string</span>()],
+};
+<span class="kw">let</span> bytes = p.<span class="fn">encode_to_vec</span>();
+<span class="kw">let</span> decoded = <span class="type">Person</span>::<span class="fn">decode</span>(bytes.<span class="fn">as_slice</span>()).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(decoded, p);</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="binaries" class="section">Binaries</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="bin" href="bin.protobuf-gen.html">protobuf-gen</a></dt><dd>Command-line <code>.proto</code> to <code>.fr</code> code generator (<code>protobuf-gen</code>).</dd>
+</dl>
+</div>
+<h2 id="features" class="section">Features</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><code>default</code></dt><dd>Enables <code>schema</code>, <code>codegen</code></dd>
+<dt><code>chrono</code></dt><dd>Enables <code>dep:chrono</code></dd>
+<dt><code>codegen</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>schema</code></dd>
+<dt><code>json</code></dt><dd>Enables <code>schema</code>, <code>dep:json</code>, <code>dep:base64</code></dd>
+<dt><code>schema</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>serde</code></dt><dd>Enables <code>dep:serde</code></dd>
+</dl>
+</div>
+<h2 id="reexports" class="section">Re-exports</h2>
+<div class="surface-card list-card">
+<ul class="reexports">
+<li><code><span class="kw">pub use</span> self::wire::<a class="struct" href="../protobuf/wire/struct.DecodeContext.html" title="struct protobuf::protobuf::wire::DecodeContext">DecodeContext</a>;</code></li>
+<li><code><span class="kw">pub use</span> self::wire::<a class="struct" href="../protobuf/wire/struct.UnknownField.html" title="struct protobuf::protobuf::wire::UnknownField">UnknownField</a>;</code></li>
+<li><code><span class="kw">pub use</span> self::wire::<a class="struct" href="../protobuf/wire/struct.UnknownFields.html" title="struct protobuf::protobuf::wire::UnknownFields">UnknownFields</a>;</code></li>
+<li><code><span class="kw">pub use</span> self::wire::<a class="enum" href="../protobuf/wire/enum.UnknownValue.html" title="enum protobuf::protobuf::wire::UnknownValue">UnknownValue</a>;</code></li>
+<li><code><span class="kw">pub use</span> self::wire::<a class="enum" href="../protobuf/wire/enum.WireType.html" title="enum protobuf::protobuf::wire::WireType">WireType</a>;</code></li>
+</ul>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="codegen/index.html">codegen</a> <span class="cfg-badge">codegen</span></dt><dd>Pure-Fero <code>.proto</code> to <code>.fr</code> source code generator.</dd>
+<dt><a class="mod" href="dynamic/index.html">dynamic</a> <span class="cfg-badge">schema</span></dt><dd>Schema-driven runtime reflection: <a href="../protobuf/dynamic/struct.DynamicMessage.html"><code>DynamicMessage</code></a>, <a href="../protobuf/dynamic/enum.DynamicValue.html"><code>DynamicValue</code></a>, and
+<a href="../protobuf/dynamic/enum.MapKey.html"><code>MapKey</code></a>.</dd>
+<dt><a class="mod" href="encoding/index.html">encoding</a></dt><dd>Field-level Protocol Buffers wire encoding and decoding helpers.</dd>
+<dt><a class="mod" href="prelude/index.html">prelude</a></dt><dd>Curated imports for everyday Protocol Buffers usage.</dd>
+<dt><a class="mod" href="proto_json/index.html">proto_json</a> <span class="cfg-badge">schema and json</span></dt><dd>Proto3 Canonical JSON (ProtoJSON) serialization and deserialization for
+<a href="../protobuf/dynamic/struct.DynamicMessage.html"><code>DynamicMessage</code></a> and Well-Known Types.</dd>
+<dt><a class="mod" href="schema/index.html">schema</a> <span class="cfg-badge">schema</span></dt><dd>Pure-Fero <code>.proto</code> (proto2 &amp; proto3) schema parser, symbol resolver, and
+<code>FileDescriptorSet</code> model.</dd>
+<dt><a class="mod" href="wire/index.html">wire</a></dt><dd>Low-level Protocol Buffers binary wire-format primitives.</dd>
+<dt><a class="mod" href="wkt/index.html">wkt</a></dt><dd>Standard Google Protocol Buffers Well-Known Types (<code>google.protobuf.*</code>).</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Error.html">Error</a></dt><dd>An error produced by Protocol Buffers operations.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.ErrorKind.html">ErrorKind</a></dt><dd>Categories of <a href="../protobuf/struct.Error.html"><code>Error</code></a>.</dd>
+</dl>
+</div>
+<h2 id="traits" class="section">Traits</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="trait" href="trait.Enumeration.html">Enumeration</a></dt><dd>A Protocol Buffers <code>enum</code> type mapping between variants, <code>i32</code> wire values,
+and canonical Protobuf names.</dd>
+<dt><a class="trait" href="trait.Message.html">Message</a></dt><dd>A Protocol Buffers message capable of binary wire encoding and decoding.</dd>
+<dt><a class="trait" href="trait.Oneof.html">Oneof</a></dt><dd>A Protocol Buffers <code>oneof</code> union enum.</dd>
+</dl>
+</div>
+<h2 id="types" class="section">Type Aliases</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="type" href="type.Result.html">Result</a></dt><dd>Alias for a <code>Result</code> with the error type <a href="../protobuf/struct.Error.html"><code>Error</code></a>.</dd>
+</dl>
+</div>
+<h2 id="derives" class="section">Derive Macros</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="derive" href="derive.Enumeration.html">Enumeration</a></dt><dd>Derives <a href="../protobuf/trait.Enumeration.html"><code>Enumeration</code></a> for a unit-variant enum.</dd>
+<dt><a class="derive" href="derive.Message.html">Message</a></dt><dd>Derives <a href="../protobuf/trait.Message.html"><code>Message</code></a> for a struct.</dd>
+<dt><a class="derive" href="derive.Oneof.html">Oneof</a></dt><dd>Derives <a href="../protobuf/trait.Oneof.html"><code>Oneof</code></a> for an enum whose variants each wrap one
+field annotated with <code>#[proto(tag = N, ...)]</code>.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="protobuf" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>
