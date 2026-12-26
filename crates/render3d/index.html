@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">render3d</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.1.2</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.1.3</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Reusable AAA top-down &amp; 3/4 PBR &amp; stylized cel-shaded 3D renderer with 4096x4096 rotated-Poisson PCF shadows, depth-based SSAO, screen-space cel-ink outlines, alpha-cutout foliage, hardware instancing, skeletal skinning, selective HDR bloom, ACES tonemapping, and FXAA 3.11 fullscreen anti-aliasing</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/render3d/0.1.2/render3d/index.html">
+<sl-button variant="primary" size="small" href="../../docs/render3d/0.1.3/render3d/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">render3d</span> = <span class="string">&quot;0.1.2&quot;</span></code></pre>
+<span class="prop">render3d</span> = <span class="string">&quot;0.1.3&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-render3d = &quot;0.1.2&quot;"></sl-copy-button>
+render3d = &quot;0.1.3&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ render3d = &quot;0.1.2&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/render3d/0.1.2/render3d/index.html">docs/render3d/0.1.2</a></dd>
+<dd><a href="../../docs/render3d/0.1.3/render3d/index.html">docs/render3d/0.1.3</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/render3d" target="_blank" rel="noopener">https://github.com/fero-crates/render3d</a></dd>
 <dt>License</dt>
@@ -164,13 +164,14 @@ render3d = &quot;0.1.2&quot;"></sl-copy-button>
 <p>Reusable AAA top-down &amp; 3/4 PBR 3D renderer for Fero built on top of <code>gpu</code>, <code>gltf</code>, <code>anim3d</code>, <code>math</code>, and <code>image</code>.</p>
 <h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
 <ul>
-<li><strong>Crisp 4096×4096 Directional Shadow Mapping (<code>Depth32Float</code>)</strong>: Texel-snapped orthographic shadow frustum centered on <code>scene.camera.target</code>, 16-tap rotated Poisson PCF soft shadow filtering, slope-scaled normal and depth bias, and full support for static-instanced, skeletal-skinned, double-sided, and alpha-cutout foliage shadow casters.</li>
+<li><strong>Configurable Directional Shadow Mapping (<code>Depth32Float</code>, default 4096×4096)</strong>: Texel-snapped orthographic shadow frustum centered on <code>scene.camera.target</code>, 16-tap rotated Poisson PCF soft shadow filtering, slope-scaled normal and depth bias, full support for static-instanced, skeletal-skinned, double-sided, and alpha-cutout foliage shadow casters, and configurable shadow resolution (<code>Render3d::with_config</code> + <code>Render3dConfig::with_shadow_map_size</code>) for lighter <code>1024</code>/<code>2048</code> browser WebGPU/WebGL2 and integrated-GPU budgets.</li>
 <li><strong>Depth-Based SSAO Contact &amp; Crevice Occlusion</strong>: Full-resolution view-space dual-ring horizon AO pass reading the <code>Depth32Float</code> scene depth buffer (<code>Scene3d::ao_strength</code>, default <code>0.65</code>) to ground every wall, turret base, pipe, pebble mound, and bush onto the terrain while preserving bright HDR emissives.</li>
-<li><strong>High-Contrast Wet/Metallic Cook-Torrance GGX PBR</strong>:
+<li><strong>High-Contrast Wet/Metallic Cook-Torrance GGX PBR + Optional Studio IBL</strong>:
 <ul>
 <li>Hardware-instanced rigid meshes (<code>anim3d::Vertex3d</code> + per-instance transform, tint, and HDR emissive) and skeletal-skinned meshes (<code>anim3d::SkinnedVertex3d</code>, up to 64 bones per draw).</li>
 <li>Gram-Schmidt tangent-space normal mapping with mipmaps (<code>gpu::Queue::write_texture_with_mips</code>) and 16× anisotropic filtering.</li>
 <li>glTF ORM <code>mr_tex</code> convention (<code>R = baked AO</code>, <code>G = roughness</code>, <code>B = metallic</code>) for glistening wet mud alongside matte dry sand.</li>
+<li>Optional procedural HDR Studio IBL (<code>Scene3d::studio_ibl_strength</code>) with multi-softbox key/fill strips, horizon band, and negative-fill contrast for crisp polished metals.</li>
 <li>Alpha-cutout (<code>Material3d::alpha_cutoff</code>) and two-sided (<code>Material3d::double_sided</code>) foliage support with automatic back-face normal flipping.</li>
 <li>Up to 32 dynamic point and spotlight cones with crisp smoothstep penumbras and strong wet/metallic GGX specular response for dramatic night headlamps.</li>
 </ul></li>
@@ -184,12 +185,18 @@ render3d = &quot;0.1.2&quot;"></sl-copy-button>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">3 releases</span>
+<span class="panel-sub">4 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.1.3</code></td>
+<td><a class="table-link" href="../../docs/render3d/0.1.3/render3d/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/render3d-0.1.3/render3d-0.1.3.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-26T03:10:20Z" title="2026-12-26T03:10:20Z">2026-12-26 03:10 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.1.2</code></td>
 <td><a class="table-link" href="../../docs/render3d/0.1.2/render3d/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

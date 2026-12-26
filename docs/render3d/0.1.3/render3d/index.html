@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>render3d - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../render3d/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">render3d</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../render3d/index.html">render3d</a></h2>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#constants">Constants</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">render3d</span></h1><a class="src" href="../src/render3d/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="render3d"><a class="anchor" href="#render3d">§</a>render3d</h2>
+<p>Reusable AAA top-down &amp; 3/4 PBR 3D renderer for Fero built on top of <code>gpu</code>, <code>gltf</code>, <code>anim3d</code>, <code>math</code>, and <code>image</code>.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Configurable Directional Shadow Mapping (<code>Depth32Float</code>, default 4096×4096)</strong>: Texel-snapped orthographic shadow frustum centered on <code>scene.camera.target</code>, 16-tap rotated Poisson PCF soft shadow filtering, slope-scaled normal and depth bias, full support for static-instanced, skeletal-skinned, double-sided, and alpha-cutout foliage shadow casters, and configurable shadow resolution (<code>Render3d::with_config</code> + <code>Render3dConfig::with_shadow_map_size</code>) for lighter <code>1024</code>/<code>2048</code> browser WebGPU/WebGL2 and integrated-GPU budgets.</li>
+<li><strong>Depth-Based SSAO Contact &amp; Crevice Occlusion</strong>: Full-resolution view-space dual-ring horizon AO pass reading the <code>Depth32Float</code> scene depth buffer (<code>Scene3d::ao_strength</code>, default <code>0.65</code>) to ground every wall, turret base, pipe, pebble mound, and bush onto the terrain while preserving bright HDR emissives.</li>
+<li><strong>High-Contrast Wet/Metallic Cook-Torrance GGX PBR + Optional Studio IBL</strong>:
+<ul>
+<li>Hardware-instanced rigid meshes (<code>anim3d::Vertex3d</code> + per-instance transform, tint, and HDR emissive) and skeletal-skinned meshes (<code>anim3d::SkinnedVertex3d</code>, up to 64 bones per draw).</li>
+<li>Gram-Schmidt tangent-space normal mapping with mipmaps (<code>gpu::Queue::write_texture_with_mips</code>) and 16× anisotropic filtering.</li>
+<li>glTF ORM <code>mr_tex</code> convention (<code>R = baked AO</code>, <code>G = roughness</code>, <code>B = metallic</code>) for glistening wet mud alongside matte dry sand.</li>
+<li>Optional procedural HDR Studio IBL (<code>Scene3d::studio_ibl_strength</code>) with multi-softbox key/fill strips, horizon band, and negative-fill contrast for crisp polished metals.</li>
+<li>Alpha-cutout (<code>Material3d::alpha_cutoff</code>) and two-sided (<code>Material3d::double_sided</code>) foliage support with automatic back-face normal flipping.</li>
+<li>Up to 32 dynamic point and spotlight cones with crisp smoothstep penumbras and strong wet/metallic GGX specular response for dramatic night headlamps.</li>
+</ul></li>
+<li><strong>Selective HDR Bloom &amp; ACES Filmic Tonemapping</strong>: Renders into <code>Rgba16Float</code>, extracts HDR emissives (<code>bloom_threshold = 1.35</code>, <code>bloom_intensity = 0.32</code>) into a quarter-resolution target with separable 9-tap Gaussian blur X/Y, and tonemaps directly into the caller's <code>TextureFormat</code> (<code>Rgba8Unorm</code>, <code>Bgra8Unorm</code>, <code>Rgba8UnormSrgb</code>, or <code>Bgra8UnormSrgb</code>).</li>
+<li><strong>Direct glTF 2.0 / <code>.glb</code> Asset Upload</strong>: <code>Render3d::upload_gltf_doc(&amp;GltfDocument) -&gt; LoadedGltf</code> (including <code>AlphaMode::Mask</code> cutoff preservation).</li>
+</ul>
+<h3 id="example"><a class="anchor" href="#example">§</a>Example</h3>
+<pre class="lang-sh"><code>fero check --example basic_pbr</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Instance3d.html">Instance3d</a></dt><dd>A single static rigid mesh instance submitted for hardware-instanced rendering.</dd>
+<dt><a class="struct" href="struct.Light3d.html">Light3d</a></dt><dd>Dynamic 3D point or spot light evaluated in the PBR forward pass (up to 32 per frame).</dd>
+<dt><a class="struct" href="struct.LoadedGltf.html">LoadedGltf</a></dt><dd>Collection of GPU handles produced by <a href="../render3d/struct.Render3d.html#method.upload_gltf_doc"><code>crate::Render3d::upload_gltf_doc</code></a>.</dd>
+<dt><a class="struct" href="struct.LoadedGltfPart.html">LoadedGltfPart</a></dt><dd>A single rigid mesh primitive uploaded from a glTF document.</dd>
+<dt><a class="struct" href="struct.LoadedGltfSkinnedPart.html">LoadedGltfSkinnedPart</a></dt><dd>A single skeletal-skinned mesh primitive uploaded from a glTF document.</dd>
+<dt><a class="struct" href="struct.Material3d.html">Material3d</a></dt><dd>Metallic-roughness PBR material descriptor.</dd>
+<dt><a class="struct" href="struct.MaterialHandle.html">MaterialHandle</a></dt><dd>Opaque handle to a GPU-uploaded PBR material (<a href="../render3d/struct.Material3d.html"><code>Material3d</code></a>).</dd>
+<dt><a class="struct" href="struct.MeshHandle.html">MeshHandle</a></dt><dd>Opaque handle to a GPU-uploaded rigid 3D mesh (<code>anim3d::Vertex3d</code>).</dd>
+<dt><a class="struct" href="struct.Render3d.html">Render3d</a></dt><dd>High-craft PBR 3D renderer managing GPU pipelines, shadow map, HDR/bloom targets,
+and uploaded 3D meshes, materials, and textures.</dd>
+<dt><a class="struct" href="struct.Render3dConfig.html">Render3dConfig</a></dt><dd>Configuration options for creating a <a href="../render3d/struct.Render3d.html"><code>crate::Render3d</code></a> instance via
+<a href="../render3d/struct.Render3d.html#method.with_config"><code>crate::Render3d::with_config</code></a>.</dd>
+<dt><a class="struct" href="struct.Scene3d.html">Scene3d</a></dt><dd>Complete per-frame 3D scene submission consumed by <a href="../render3d/struct.Render3d.html#method.render"><code>crate::Render3d::render</code></a>.</dd>
+<dt><a class="struct" href="struct.SkinnedDraw3d.html">SkinnedDraw3d</a></dt><dd>A skeletal-skinned draw call with up to 64 bone skinning matrices (<code>world_joint * inverse_bind</code>).</dd>
+<dt><a class="struct" href="struct.SkinnedMeshHandle.html">SkinnedMeshHandle</a></dt><dd>Opaque handle to a GPU-uploaded skeletal-skinned 3D mesh (<code>anim3d::SkinnedVertex3d</code>).</dd>
+<dt><a class="struct" href="struct.TextureHandle.html">TextureHandle</a></dt><dd>Opaque handle to a GPU-uploaded 2D texture with mipmaps.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.LightKind.html">LightKind</a></dt><dd>Geometry and cone shape of a dynamic <a href="../render3d/struct.Light3d.html"><code>Light3d</code></a>.</dd>
+</dl>
+</div>
+<h2 id="constants" class="section">Constants</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="constant" href="constant.MAX_BONES.html">MAX_BONES</a></dt><dd>Maximum number of skeleton joints supported per skinned draw call.</dd>
+<dt><a class="constant" href="constant.MAX_LIGHTS.html">MAX_LIGHTS</a></dt><dd>Maximum number of dynamic point/spot lights evaluated per frame.</dd>
+<dt><a class="constant" href="constant.SHADOW_MAP_SIZE.html">SHADOW_MAP_SIZE</a></dt><dd>Resolution (width and height in texels) of the directional shadow map.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="render3d" data-fero-registry-vers="0.1.3" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>
