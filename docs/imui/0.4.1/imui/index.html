@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>imui - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../imui/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">imui</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../imui/index.html">imui</a></h2>
+<ul class="block">
+<li><a href="#features">Features</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#traits">Traits</a></li>
+<li><a href="#types">Type Aliases</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">imui</span></h1><a class="src" href="../src/imui/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="imui"><a class="anchor" href="#imui">§</a>imui</h2>
+<p>Modern, deeply customizable immediate-mode UI library for Fero games and tools — powered by <a href="https://github.com/fero-crates/layout"><code>layout</code></a> (CSS Flexbox, Grid, and Block in a single-frame build → solve → paint pipeline) and <a href="https://github.com/fero-crates/canvas"><code>canvas</code></a>, with cross-frame persistent memory, smooth animations, and a pluggable <code>StylePainter</code> trait.</p>
+<h3 id="three-tier-customization"><a class="anchor" href="#three-tier-customization">§</a>Three-Tier Customization</h3>
+<ol>
+<li><strong>Declarative <code>Theme</code> Tokens</strong>: Customize <code>Palette</code> and <code>Metrics</code> (including <code>anim_speed</code> &amp; <code>popup_anim_speed</code>), switch minimalist built-in presets (<code>Theme::dark()</code>, <code>Theme::light()</code>), or override styles locally with <code>ui.with_theme(...)</code> / <code>ui.with_accent(...)</code>.</li>
+<li><strong>Pluggable <code>StylePainter</code> Trait</strong>: Implement <code>StylePainter</code> (including <code>paint_combo_popup</code> and the built-in <code>self.draw_nine_slice(...)</code> helper for seamless 9-slice RPG textures) and install it via <code>ctx.set_painter(MySkin)</code> to transform visual craft (e.g. Minimalist → Refined Glass → Gilded Luxury) without touching layout or interaction logic.</li>
+<li><strong>Zero-Core-Touch Custom Widgets &amp; Overlays</strong>: Use <code>ui.custom_deferred</code>, <code>ui.custom_measured</code>, <code>ui.use_state</code>, and <code>ui.overlay</code> — or the immediate <code>ui.custom</code> escape hatch — to build custom widgets, embed live <code>canvas::chart::*</code> charts, minimaps, or offscreen 3D <code>gpu::Texture</code> renders (<code>ui.image(...)</code>) inside any layout.</li>
+</ol>
+<h3 id="built-in-widgets"><a class="anchor" href="#built-in-widgets">§</a>Built-in Widgets</h3>
+<ul>
+<li><strong>Flexbox, CSS Grid &amp; Containers</strong>: <code>flex</code> (full <code>LayoutStyle</code>), <code>with_item_style</code> / <code>item_grow</code> (zero-wrapper per-item overrides), <code>row</code>, <code>row_spaced</code>, <code>row_align</code>, <code>column</code>, <code>column_align</code>, <code>flex_wrap</code>, <code>grid</code>, <code>grid_template</code>, <code>spacer</code>, <code>grow</code>, <code>panel</code>, click-to-front Z-ordered draggable/collapsible/resizable <code>window</code> &amp; <code>window_closable</code>, animated <code>modal</code>, <code>group</code> (0-frame auto-size), <code>indent</code>, <code>scroll_area</code>, <code>virtual_list</code> (100k+ rows in <code>O(visible)</code>), virtualized <code>table</code> (<code>TableColumn</code>), <code>split_horizontal</code> / <code>split_vertical</code>, <code>collapsing</code>, <code>tabs</code>, <code>separator</code></li>
+<li><strong>Controls &amp; Text</strong>: <code>button</code>, <code>primary_button</code>, <code>ghost_button</code>, <code>danger_button</code>, <code>checkbox</code>, <code>toggle</code>, <code>radio</code>, <code>selectable</code>, <code>slider</code>, <code>slider_int</code>, <code>drag_value</code>, <code>color_edit</code>, <code>combo_box</code> (animated overlay popup), <code>context_menu</code> (right-click overlay), <code>text_input</code> &amp; <code>text_area</code> (drag selection, <code>Shift+Arrow</code>, <code>Tab</code> focus cycling, clipboard, live IME preedit), <code>tooltip</code></li>
+<li><strong>Display &amp; Animation</strong>: <code>heading</code>, <code>label</code>, <code>label_wrapped</code> (word &amp; CJK line wrap), <code>muted</code>, <code>badge</code>, <code>progress_bar</code>, <code>image</code>, <code>custom</code>, <code>animate</code> / <code>animate_bool</code> / <code>animate_eased</code> (<code>Easing</code>)</li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> imui::prelude::*;
+
+<span class="kw">let</span> <span class="kw">mut</span> ui_ctx = <span class="type">Context</span>::<span class="fn">new</span>();
+<span class="kw">let</span> <span class="kw">mut</span> volume = <span class="number">0.75f32</span>;
+<span class="kw">let</span> <span class="kw">mut</span> vsync = <span class="constant">true</span>;
+<span class="kw">let</span> <span class="kw">mut</span> name = <span class="string">&quot;Hero&quot;</span>.<span class="fn">to_string</span>();
+
+<span class="kw">let</span> canvas = ui_ctx.<span class="fn">run</span>(<span class="number">800.0</span>, <span class="number">600.0</span>, <span class="number">1.0</span> / <span class="number">60.0</span>, |ui| {
+    ui.<span class="fn">panel</span>(<span class="string">&quot;settings&quot;</span>, <span class="type">Rect</span>::<span class="fn">new</span>(<span class="number">24.0</span>, <span class="number">24.0</span>, <span class="number">300.0</span>, <span class="number">260.0</span>), <span class="type">Some</span>(<span class="string">&quot;SETTINGS&quot;</span>), |ui| {
+        ui.<span class="fn">slider</span>(<span class="string">&quot;Master Volume&quot;</span>, &amp;<span class="kw">mut</span> volume, <span class="number">0.0</span>, <span class="number">1.0</span>);
+        ui.<span class="fn">toggle</span>(<span class="string">&quot;VSync&quot;</span>, &amp;<span class="kw">mut</span> vsync);
+        ui.<span class="fn">text_input</span>(<span class="string">&quot;player_name&quot;</span>, <span class="string">&quot;Enter name...&quot;</span>, &amp;<span class="kw">mut</span> name);
+        <span class="kw-2">if</span> ui.<span class="fn">primary_button</span>(<span class="string">&quot;Apply&quot;</span>).clicked {
+            <span class="comment">// apply settings</span>
+        }
+    });
+});
+<span class="comment">// Render `canvas` via `canvas::CanvasRenderer` (GPU) or `canvas::SoftwareRenderer` (CPU)</span></code></pre>
+<h3 id="interactive-example"><a class="anchor" href="#interactive-example">§</a>Interactive Example</h3>
+<p>Run the live Fero IMUI Studio (switch live between <strong>Minimal Dark</strong>, <strong>Minimal Light</strong>, <strong>Refined</strong> frosted glass, and <strong>Luxury</strong> gilded Art Deco <code>StylePainter</code> skins):</p>
+<pre class="lang-sh"><code>fero run --example studio</code></pre>
+<h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
+<table>
+<thead><tr><th style="text-align:left">Feature</th><th style="text-align:center">Default</th><th style="text-align:left">Description</th></tr></thead>
+<tbody>
+<tr><td style="text-align:left"><code>window</code></td><td style="text-align:center">Yes</td><td style="text-align:left">Enables <code>InputState::handle_window_event</code> for <code>window::Event</code>.</td></tr>
+<tr><td style="text-align:left"><code>gpu</code></td><td style="text-align:center">Yes</td><td style="text-align:left">Enables <code>canvas/gpu</code>, <code>canvas/text</code>, and <code>font</code> measurement.</td></tr>
+<tr><td style="text-align:left"><code>software</code></td><td style="text-align:center">No</td><td style="text-align:left">Enables pure-CPU <code>canvas/software</code> + <code>font</code> rendering with zero GPU dependency.</td></tr>
+<tr><td style="text-align:left"><code>font</code></td><td style="text-align:center">No</td><td style="text-align:left">Enables <code>Context::run_with_fonts</code> for exact TrueType text measurement.</td></tr>
+</tbody></table>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="features" class="section">Features</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><code>default</code></dt><dd>Enables <code>window</code>, <code>gpu</code></dd>
+<dt><code>font</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>dep:font</code>, <code>canvas/font</code></dd>
+<dt><code>gpu</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>canvas/gpu</code>, <code>canvas/text</code>, <code>font</code></dd>
+<dt><code>software</code></dt><dd>Enables <code>canvas/software</code>, <code>font</code></dd>
+<dt><code>window</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>dep:window</code></dd>
+</dl>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="layout/index.html">layout</a></dt><dd>Re-exported <code>layout</code> crate types and helpers for CSS Flexbox, Grid, and Block layout styling.</dd>
+<dt><a class="mod" href="prelude/index.html">prelude</a></dt><dd>Curated imports for immediate-mode UI construction, theming, and input handling.</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Color.html">Color</a></dt><dd>Normalized RGBA color (<code>0.0..=1.0</code> per channel) for 2D vector fills, strokes, and text.</dd>
+<dt><a class="struct" href="struct.Context.html">Context</a></dt><dd>Top-level immediate-mode UI context holding persistent cross-frame state, reusable per-frame
+<code>layout::LayoutTree</code>, active <a href="../imui/struct.Theme.html"><code>Theme</code></a>, pluggable <a href="../imui/trait.StylePainter.html"><code>StylePainter</code></a>, <a href="../imui/struct.InputState.html"><code>InputState</code></a>, and
+output <code>canvas::Canvas</code>.</dd>
+<dt><a class="struct" href="struct.DefaultPainter.html">DefaultPainter</a></dt><dd>Built-in default <a href="../imui/trait.StylePainter.html"><code>StylePainter</code></a> using <code>canvas</code> analytic SDF cards, gradients, and shadows.</dd>
+<dt><a class="struct" href="struct.ImageId.html">ImageId</a></dt><dd>Opaque handle to a GPU texture uploaded via [<code>crate::CanvasRenderer::register_image</code>].</dd>
+<dt><a class="struct" href="struct.InputState.html">InputState</a></dt><dd>Per-frame pointer, scroll, keyboard, text, and clipboard input snapshot consumed by
+<a href="../imui/struct.Context.html"><code>crate::Context</code></a>.</dd>
+<dt><a class="struct" href="struct.LayoutStyle.html">LayoutStyle</a></dt><dd>Complete CSS layout style for a node, covering all properties supported by Flexbox, CSS Grid,
+Block, and Absolute layout.</dd>
+<dt><a class="struct" href="struct.Metrics.html">Metrics</a></dt><dd>Layout spacing, corner radii, border widths, and typography metrics for <a href="../imui/struct.Theme.html"><code>Theme</code></a>.</dd>
+<dt><a class="struct" href="struct.Modifiers.html">Modifiers</a></dt><dd>Keyboard modifier flags held during the current frame.</dd>
+<dt><a class="struct" href="struct.Padding.html">Padding</a></dt><dd>Padding insets <code>(top, right, bottom, left)</code> in logical pixels.</dd>
+<dt><a class="struct" href="struct.Palette.html">Palette</a></dt><dd>Semantic color palette powering every widget in <a href="../imui/struct.Theme.html"><code>Theme</code></a>.</dd>
+<dt><a class="struct" href="struct.Rect.html">Rect</a></dt><dd>Axis-aligned 2D rectangle in logical canvas pixels.</dd>
+<dt><a class="struct" href="struct.Response.html">Response</a></dt><dd>Interaction result returned by every widget call on <a href="../imui/struct.Ui.html"><code>Ui</code></a>.</dd>
+<dt><a class="struct" href="struct.TableColumn.html">TableColumn</a></dt><dd>Column definition for <a href="../imui/struct.Ui.html#method.table"><code>Ui::table</code></a>.</dd>
+<dt><a class="struct" href="struct.TextInputView.html">TextInputView</a></dt><dd>Visual snapshot of a single-line text input passed to <a href="../imui/trait.StylePainter.html#method.paint_text_input"><code>StylePainter::paint_text_input</code></a>.</dd>
+<dt><a class="struct" href="struct.Theme.html">Theme</a></dt><dd>Complete declarative visual theme combining <a href="../imui/struct.Palette.html"><code>Palette</code></a> and <a href="../imui/struct.Metrics.html"><code>Metrics</code></a>.</dd>
+<dt><a class="struct" href="struct.Ui.html">Ui</a></dt><dd>Per-frame immediate-mode UI builder passed into <a href="../imui/struct.Context.html#method.run"><code>crate::Context::run</code></a>.</dd>
+<dt><a class="struct" href="struct.WidgetId.html">WidgetId</a></dt><dd>Stable 64-bit identifier uniquely addressing an immediate-mode widget across frames.</dd>
+<dt><a class="struct" href="struct.WidgetState.html">WidgetState</a></dt><dd>Live interaction and animation state of a widget passed to <a href="../imui/trait.StylePainter.html"><code>crate::StylePainter</code></a>.</dd>
+<dt><a class="struct" href="struct.WindowOptions.html">WindowOptions</a></dt><dd>Configuration options for floating windows opened via <a href="../imui/struct.Ui.html#method.window_with"><code>Ui::window_with</code></a> and
+<a href="../imui/struct.Ui.html#method.window_with_open"><code>Ui::window_with_open</code></a>.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.AlignItems.html">AlignItems</a></dt><dd>Cross-axis item alignment (<code>align-items</code>, <code>align-self</code>, <code>justify-items</code>, <code>justify-self</code>).</dd>
+<dt><a class="enum" href="enum.ButtonKind.html">ButtonKind</a></dt><dd>Semantic button style variant.</dd>
+<dt><a class="enum" href="enum.CursorIcon.html">CursorIcon</a></dt><dd>Recommended OS mouse cursor icon reported by <a href="../imui/struct.Context.html#method.cursor_icon"><code>crate::Context::cursor_icon</code></a>.</dd>
+<dt><a class="enum" href="enum.Dimension.html">Dimension</a></dt><dd>A CSS dimension (<code>Px</code>, <code>Percent</code>, or <code>Auto</code>) used for <code>size</code>, <code>min_size</code>, <code>max_size</code>, and
+<code>flex_basis</code>.</dd>
+<dt><a class="enum" href="enum.Easing.html">Easing</a></dt><dd>Easing curve for duration-based animations via <a href="../imui/struct.Ui.html#method.animate_eased"><code>crate::Ui::animate_eased</code></a>.</dd>
+<dt><a class="enum" href="enum.GridTrack.html">GridTrack</a></dt><dd>A single entry in <code>grid_template_rows</code> or <code>grid_template_columns</code>.</dd>
+<dt><a class="enum" href="enum.Key.html">Key</a></dt><dd>Platform-independent navigation &amp; editing keys recognized by <code>imui</code> widgets.</dd>
+<dt><a class="enum" href="enum.MouseButton.html">MouseButton</a></dt><dd>Mouse button identifier used by <a href="../imui/struct.InputState.html"><code>InputState</code></a>.</dd>
+</dl>
+</div>
+<h2 id="traits" class="section">Traits</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="trait" href="trait.StylePainter.html">StylePainter</a></dt><dd>Pluggable visual renderer for <code>imui</code> widgets.</dd>
+</dl>
+</div>
+<h2 id="types" class="section">Type Aliases</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="type" href="type.JustifyContent.html">JustifyContent</a></dt><dd>Alias for <a href="../imui/layout/enum.AlignContent.html"><code>AlignContent</code></a> when used for <code>justify-content</code>.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="imui" data-fero-registry-vers="0.4.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>
