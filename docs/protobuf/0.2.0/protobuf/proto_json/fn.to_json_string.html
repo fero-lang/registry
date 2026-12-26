@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>to_json_string in protobuf::proto_json - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../protobuf/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">protobuf</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../protobuf/index.html">protobuf</a></h2>
+<h3><a href="../../protobuf/proto_json/index.html">In protobuf::proto_json</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Function </span><a href="../../protobuf/index.html">protobuf</a>::<a href="../../protobuf/proto_json/index.html">proto_json</a>::<span class="fn">to_json_string</span> <span class="cfg-badge">schema and json</span></h1><a class="src" href="../../src/protobuf/proto_json.fr.html#56">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">to_json_string</span>(set: &amp;<a class="struct" href="../../protobuf/schema/struct.FileDescriptorSet.html" title="struct protobuf::protobuf::schema::FileDescriptorSet">FileDescriptorSet</a>, message_name: &amp;<span class="primitive">str</span>, msg: &amp;<a class="struct" href="../../protobuf/dynamic/struct.DynamicMessage.html" title="struct protobuf::protobuf::dynamic::DynamicMessage">DynamicMessage</a>) -&gt; <a class="type" href="../../protobuf/type.Result.html" title="type protobuf::protobuf::error::Result">Result</a>&lt;<a class="struct" href="../../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>&gt;</code></pre>
+<div class="docblock"><p>Encodes a <a href="../../protobuf/dynamic/struct.DynamicMessage.html"><code>DynamicMessage</code></a> to a Proto3 canonical JSON string.</p>
+<p>Follows the official Proto3 JSON mapping:</p>
+<ul>
+<li>Field names are emitted in <code>camelCase</code> (<code>json_name</code>);</li>
+<li>64-bit integers (<code>int64</code>, <code>uint64</code>, <code>sint64</code>, <code>fixed64</code>, <code>sfixed64</code>) are encoded as decimal
+strings to preserve full 64-bit precision in JavaScript;</li>
+<li>Non-finite floats are encoded as <code>&quot;NaN&quot;</code>, <code>&quot;Infinity&quot;</code>, and <code>&quot;-Infinity&quot;</code>;</li>
+<li><code>bytes</code> fields are encoded as standard Base64 strings;</li>
+<li>Enum values are emitted as their symbolic names when known;</li>
+<li>Well-Known Types (<code>Timestamp</code>, <code>Duration</code>, <code>FieldMask</code>, <code>Struct</code>, <code>Value</code>, <code>ListValue</code>, <code>Any</code>,
+<code>NullValue</code>, and all scalar wrappers) use their canonical Proto3 JSON forms.</li>
+</ul>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> protobuf::{
+    dynamic::{<span class="type">DynamicMessage</span>, <span class="type">DynamicValue</span>},
+    proto_json::{from_json_str, to_json_string},
+    schema::<span class="type">FileDescriptorSet</span>,
+};
+
+<span class="kw">let</span> set = <span class="type">FileDescriptorSet</span>::<span class="fn">parse_proto</span>(
+    <span class="string">&quot;m.proto&quot;</span>,
+    <span class="string">r#&quot;syntax = &quot;proto3&quot;; package p; message Item { int64 item_id = 1; }&quot;#</span>,
+)
+.<span class="fn">unwrap</span>();
+<span class="kw">let</span> <span class="kw">mut</span> msg = <span class="type">DynamicMessage</span>::<span class="fn">new</span>();
+msg.<span class="fn">set_by_tag</span>(<span class="number">1</span>, <span class="type">DynamicValue</span>::<span class="constant">I64</span>(<span class="number">42</span>));
+<span class="kw">let</span> text = <span class="fn">to_json_string</span>(&amp;set, <span class="string">&quot;.p.Item&quot;</span>, &amp;msg).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(text, <span class="string">&quot;{</span><span class="escape">\&quot;</span><span class="string">itemId</span><span class="escape">\&quot;</span><span class="string">:</span><span class="escape">\&quot;</span><span class="string">42</span><span class="escape">\&quot;</span><span class="string">}&quot;</span>);
+<span class="macro">assert_eq!</span>(<span class="fn">from_json_str</span>(&amp;set, <span class="string">&quot;.p.Item&quot;</span>, text.<span class="fn">as_str</span>()).<span class="fn">unwrap</span>(), msg);</code></pre>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="protobuf" data-fero-registry-vers="0.2.0" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body>
+</html>
