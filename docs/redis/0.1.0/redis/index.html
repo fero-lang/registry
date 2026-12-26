@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>redis - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../redis/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">redis</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../redis/index.html">redis</a></h2>
+<ul class="block">
+<li><a href="#features">Features</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#traits">Traits</a></li>
+<li><a href="#functions">Functions</a></li>
+<li><a href="#types">Type Aliases</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">redis</span></h1><a class="src" href="../src/redis/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="redis"><a class="anchor" href="#redis">§</a>redis</h2>
+<p>An async-first Redis and Valkey client for Fero built natively on Fero's async <code>std::net</code> runtime.</p>
+<h3 id="highlights"><a class="anchor" href="#highlights">§</a>Highlights</h3>
+<ul>
+<li><strong>RESP2 &amp; RESP3</strong>: Full streaming encoder/decoder supporting <code>HELLO 3</code>, booleans, doubles, maps, sets, verbatim strings, big numbers, attributes, and out-of-band push frames.</li>
+<li><strong>Three connection modes</strong>:
+<ul>
+<li><code>Connection</code> — dedicated async connection for blocking commands (<code>BLPOP</code>/<code>BRPOP</code>) and <code>WATCH</code>/<code>MULTI</code>/<code>EXEC</code>.</li>
+<li><code>MultiplexedConnection</code> — cheap-to-clone concurrent connection multiplexing many callers onto one TCP/TLS socket.</li>
+<li><code>Pool</code> / <code>PooledConnection</code> — built-in bounded async connection pool with RAII auto-return and optional health checks.</li>
+</ul></li>
+<li><strong>Redis Cluster</strong>: <code>ClusterClient</code> / <code>ClusterConnection</code> with CRC16-CCITT hash slots (<code>0..16384</code>), <code>{hash_tag}</code> support, <code>CLUSTER SLOTS</code> topology discovery, and automatic <code>MOVED</code> / <code>ASK</code> / <code>TRYAGAIN</code> recovery.</li>
+<li><strong>Rich command &amp; workflow support</strong>: Typed <code>Commands</code> trait (Strings, Keys, Hashes, Lists, Sets, Sorted Sets, Streams, Server), generic <code>cmd()</code> builder, <code>Pipeline</code> + <code>.atomic()</code> (<code>MULTI</code>/<code>EXEC</code>), <code>Script</code> (<code>EVALSHA</code> with automatic <code>NOSCRIPT</code> fallback to <code>EVAL</code>), and <code>PubSub</code>.</li>
+<li><strong>TLS &amp; optional JSON</strong>: <code>rediss://</code> TLS enabled by default (<code>tls</code> feature); opt-in <code>json</code> feature provides <code>Json&lt;T&gt;</code> for direct <code>serde</code> struct storage.</li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<p>Add <code>redis</code> to <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">redis</span> = <span class="string">&quot;0.1&quot;</span></code></pre>
+<p>Standalone example:</p>
+<pre class="fero"><code><span class="kw">use</span> redis::prelude::*;
+
+<span class="kw">async</span> <span class="kw">fn</span> <span class="fn">main</span>() -&gt; <span class="type">RedisResult</span>&lt;()&gt; {
+    <span class="kw">let</span> client = <span class="type">Client</span>::<span class="fn">open</span>(<span class="string">&quot;redis://127.0.0.1:6379/&quot;</span>)?;
+    <span class="kw">let</span> <span class="kw">mut</span> conn = client.<span class="fn">get_connection</span>().<span class="kw-2">await</span>?;
+
+    conn.<span class="fn">set_ex</span>(<span class="string">&quot;greeting&quot;</span>, <span class="string">&quot;hello fero&quot;</span>, <span class="number">60</span>).<span class="kw-2">await</span>?;
+    <span class="kw">let</span> val: <span class="type">String</span> = conn.<span class="fn">get</span>(<span class="string">&quot;greeting&quot;</span>).<span class="kw-2">await</span>?;
+    <span class="macro">println!</span>(<span class="string">&quot;{}&quot;</span>, val);
+
+    <span class="kw">let</span> replies = <span class="fn">pipe</span>()
+        .<span class="fn">atomic</span>()
+        .<span class="fn">set</span>(<span class="string">&quot;counter&quot;</span>, <span class="number">10</span>)
+        .<span class="fn">incr</span>(<span class="string">&quot;counter&quot;</span>, <span class="number">5</span>)
+        .<span class="fn">get</span>(<span class="string">&quot;counter&quot;</span>)
+        .<span class="fn">query</span>(&amp;<span class="kw">mut</span> conn)
+        .<span class="kw-2">await</span>?;
+    <span class="macro">println!</span>(<span class="string">&quot;{:?}&quot;</span>, replies);
+    <span class="type">Ok</span>(())
+}</code></pre>
+<p>Cluster example:</p>
+<pre class="fero"><code><span class="kw">use</span> redis::{<span class="type">Commands</span>, <span class="type">RedisResult</span>, cluster::<span class="type">ClusterClient</span>};
+
+<span class="kw">async</span> <span class="kw">fn</span> <span class="fn">main</span>() -&gt; <span class="type">RedisResult</span>&lt;()&gt; {
+    <span class="kw">let</span> cluster = <span class="type">ClusterClient</span>::<span class="fn">open</span>(&amp;[
+        <span class="string">&quot;redis://127.0.0.1:7000/&quot;</span>,
+        <span class="string">&quot;redis://127.0.0.1:7001/&quot;</span>,
+    ])?;
+    <span class="kw">let</span> <span class="kw">mut</span> conn = cluster.<span class="fn">get_connection</span>().<span class="kw-2">await</span>?;
+    conn.<span class="fn">set</span>(<span class="string">&quot;{user:42}:name&quot;</span>, <span class="string">&quot;alice&quot;</span>).<span class="kw-2">await</span>?;
+    <span class="kw">let</span> name: <span class="type">String</span> = conn.<span class="fn">get</span>(<span class="string">&quot;{user:42}:name&quot;</span>).<span class="kw-2">await</span>?;
+    <span class="macro">println!</span>(<span class="string">&quot;{}&quot;</span>, name);
+    <span class="type">Ok</span>(())
+}</code></pre>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<table>
+<thead><tr><th style="text-align:left">Feature</th><th style="text-align:center">Default</th><th style="text-align:left">Description</th></tr></thead>
+<tbody>
+<tr><td style="text-align:left"><code>tls</code></td><td style="text-align:center">Yes</td><td style="text-align:left">Enables <code>rediss://</code> TLS connections via the <code>tls</code> crate</td></tr>
+<tr><td style="text-align:left"><code>json</code></td><td style="text-align:center">No</td><td style="text-align:left">Enables <code>Json&lt;T&gt;</code> wrapper using <code>serde</code> and <code>json</code></td></tr>
+</tbody></table>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="features" class="section">Features</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><code>default</code></dt><dd>Enables <code>tls</code></dd>
+<dt><code>json</code></dt><dd>Enables <code>dep:serde</code>, <code>dep:json</code></dd>
+<dt><code>tls</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>dep:tls</code></dd>
+</dl>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="cluster/index.html">cluster</a></dt><dd>Async Redis Cluster client (<a href="../redis/cluster/struct.ClusterClient.html"><code>ClusterClient</code></a>, <a href="../redis/cluster/struct.ClusterConnection.html"><code>ClusterConnection</code></a>) with CRC16 hash-slot
+routing, <code>CLUSTER SLOTS</code> topology discovery, and automatic <code>MOVED</code> / <code>ASK</code> / <code>TRYAGAIN</code>
+handling.</dd>
+<dt><a class="mod" href="prelude/index.html">prelude</a></dt><dd>Curated imports for working with the Redis client.</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Client.html">Client</a></dt><dd>Entry point for opening standalone, multiplexed, pooled, or Pub/Sub connections to a Redis
+server.</dd>
+<dt><a class="struct" href="struct.ClusterConfig.html">ClusterConfig</a></dt><dd>Configuration for <a href="../redis/cluster/struct.ClusterClient.html"><code>crate::cluster::ClusterClient</code></a>.</dd>
+<dt><a class="struct" href="struct.Cmd.html">Cmd</a></dt><dd>A generic Redis command with binary-safe arguments.</dd>
+<dt><a class="struct" href="struct.Connection.html">Connection</a></dt><dd>A single dedicated async Redis connection.</dd>
+<dt><a class="struct" href="struct.ConnectionInfo.html">ConnectionInfo</a></dt><dd>Parsed connection parameters for a standalone Redis node or cluster seed node.</dd>
+<dt><a class="struct" href="struct.Json.html">Json</a> <span class="cfg-badge">json</span></dt><dd>JSON wrapper enabling direct serialization/deserialization of <code>serde</code> structs as Redis strings
+(requires the <code>json</code> feature).</dd>
+<dt><a class="struct" href="struct.MultiplexedConnection.html">MultiplexedConnection</a></dt><dd>A cheap-to-clone, concurrency-safe async Redis connection that pipelines concurrent requests
+over a single underlying TCP/TLS socket.</dd>
+<dt><a class="struct" href="struct.Pipeline.html">Pipeline</a></dt><dd>Batches multiple Redis commands into a single network round trip, optionally wrapped in an
+atomic <code>MULTI</code> / <code>EXEC</code> transaction.</dd>
+<dt><a class="struct" href="struct.Pool.html">Pool</a></dt><dd>Built-in async Redis connection pool with bounded concurrency and automatic RAII return.</dd>
+<dt><a class="struct" href="struct.PoolConfig.html">PoolConfig</a></dt><dd>Configuration for <a href="../redis/struct.Pool.html"><code>crate::Pool</code></a>.</dd>
+<dt><a class="struct" href="struct.PooledConnection.html">PooledConnection</a></dt><dd>An active connection checked out from a <a href="../redis/struct.Pool.html"><code>Pool</code></a>.</dd>
+<dt><a class="struct" href="struct.PubSub.html">PubSub</a></dt><dd>Dedicated async Redis Pub/Sub subscriber connection.</dd>
+<dt><a class="struct" href="struct.PubSubMessage.html">PubSubMessage</a></dt><dd>A message delivered on a subscribed Redis Pub/Sub channel or pattern.</dd>
+<dt><a class="struct" href="struct.ScanPage.html">ScanPage</a></dt><dd>Result of a single <code>SCAN</code> / <code>HSCAN</code> / <code>SSCAN</code> iteration.</dd>
+<dt><a class="struct" href="struct.Script.html">Script</a></dt><dd>A reusable Redis Lua script with cached SHA-1 digest.</dd>
+<dt><a class="struct" href="struct.ScriptInvocation.html">ScriptInvocation</a></dt><dd>Prepared invocation of a <a href="../redis/struct.Script.html"><code>Script</code></a> with bound <code>KEYS</code> and <code>ARGV</code> arguments.</dd>
+<dt><a class="struct" href="struct.SetOptions.html">SetOptions</a></dt><dd>Options for the Redis <code>SET</code> command (<code>EX</code>, <code>PX</code>, <code>NX</code>, <code>XX</code>, <code>GET</code>, <code>KEEPTTL</code>).</dd>
+<dt><a class="struct" href="struct.StreamEntry.html">StreamEntry</a></dt><dd>A single Redis Stream entry returned by <code>XRANGE</code> or <code>XREAD</code>.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.ExistenceCheck.html">ExistenceCheck</a></dt><dd>Conditional write guard for <a href="../redis/struct.SetOptions.html"><code>SetOptions</code></a>.</dd>
+<dt><a class="enum" href="enum.Protocol.html">Protocol</a></dt><dd>Wire protocol version negotiated with the Redis server.</dd>
+<dt><a class="enum" href="enum.RedisError.html">RedisError</a></dt><dd>Errors produced by Redis client configuration, networking, RESP decoding, server replies,
+type conversion, connection pooling, or cluster routing.</dd>
+<dt><a class="enum" href="enum.ServerErrorKind.html">ServerErrorKind</a></dt><dd>Classification of a Redis server error reply (e.g. <code>ERR</code>, <code>WRONGTYPE</code>, <code>MOVED</code>, <code>ASK</code>).</dd>
+<dt><a class="enum" href="enum.SetExpiry.html">SetExpiry</a></dt><dd>Optional expiration mode for <a href="../redis/struct.SetOptions.html"><code>SetOptions</code></a>.</dd>
+<dt><a class="enum" href="enum.Value.html">Value</a></dt><dd>A dynamically typed Redis RESP2/RESP3 protocol value.</dd>
+</dl>
+</div>
+<h2 id="traits" class="section">Traits</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="trait" href="trait.Commands.html">Commands</a></dt><dd>High-level async Redis commands automatically implemented for every <a href="../redis/trait.RedisConn.html"><code>RedisConn</code></a>
+(<a href="../redis/struct.Connection.html"><code>crate::Connection</code></a>, <a href="../redis/struct.MultiplexedConnection.html"><code>crate::MultiplexedConnection</code></a>, <a href="../redis/struct.PooledConnection.html"><code>crate::PooledConnection</code></a>,
+and <a href="../redis/cluster/struct.ClusterConnection.html"><code>crate::cluster::ClusterConnection</code></a>).</dd>
+<dt><a class="trait" href="trait.FromRedisValue.html">FromRedisValue</a></dt><dd>Converts a Redis <a href="../redis/enum.Value.html"><code>Value</code></a> reply into a strongly typed Fero value.</dd>
+<dt><a class="trait" href="trait.RedisConn.html">RedisConn</a></dt><dd>Core async execution trait implemented by all Redis connection types
+(<a href="../redis/struct.Connection.html"><code>crate::Connection</code></a>, <a href="../redis/struct.MultiplexedConnection.html"><code>crate::MultiplexedConnection</code></a>, <a href="../redis/struct.PooledConnection.html"><code>crate::PooledConnection</code></a>,
+and <a href="../redis/cluster/struct.ClusterConnection.html"><code>crate::cluster::ClusterConnection</code></a>).</dd>
+<dt><a class="trait" href="trait.ToRedisArgs.html">ToRedisArgs</a></dt><dd>Converts Fero values into one or more binary-safe Redis command arguments.</dd>
+</dl>
+</div>
+<h2 id="functions" class="section">Functions</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="fn" href="fn.cmd.html">cmd</a></dt><dd>Creates a new <a href="../redis/struct.Cmd.html"><code>Cmd</code></a> with the given Redis command name (e.g. <code>&quot;GET&quot;</code>, <code>&quot;SET&quot;</code>, <code>&quot;HSET&quot;</code>).</dd>
+<dt><a class="fn" href="fn.encode_value_into.html">encode_value_into</a></dt><dd>Encodes a single <a href="../redis/enum.Value.html"><code>Value</code></a> in RESP2/RESP3 wire format (primarily used for testing and mock
+servers).</dd>
+<dt><a class="fn" href="fn.pipe.html">pipe</a></dt><dd>Creates a new empty <a href="../redis/struct.Pipeline.html"><code>Pipeline</code></a>.</dd>
+</dl>
+</div>
+<h2 id="types" class="section">Type Aliases</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="type" href="type.RedisResult.html">RedisResult</a></dt><dd>Convenience result alias for fallible Redis operations.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="redis" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

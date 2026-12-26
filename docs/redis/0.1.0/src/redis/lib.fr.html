@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lib.fr - source - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../redis/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">redis</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../redis/index.html">redis</a></h2>
+<h3>Source Files</h3>
+<ul class="block">
+<li><a href="../../src/redis/cluster.fr.html">cluster.fr</a></li>
+<li><a href="../../src/redis/cmd.fr.html">cmd.fr</a></li>
+<li><a href="../../src/redis/commands.fr.html">commands.fr</a></li>
+<li><a href="../../src/redis/config.fr.html">config.fr</a></li>
+<li><a href="../../src/redis/connection.fr.html">connection.fr</a></li>
+<li><a href="../../src/redis/error.fr.html">error.fr</a></li>
+<li><a href="../../src/redis/hash_util.fr.html">hash_util.fr</a></li>
+<li><a class="current" href="../../src/redis/lib.fr.html">lib.fr</a></li>
+<li><a href="../../src/redis/pubsub.fr.html">pubsub.fr</a></li>
+<li><a href="../../src/redis/resp.fr.html">resp.fr</a></li>
+<li><a href="../../src/redis/types.fr.html">types.fr</a></li>
+</ul>
+
+</nav>
+<main class="src-main">
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Source </span><a class="mod" href="../../redis/index.html">redis</a><span class="crumb-sep">/</span><a class="mod" href="../../redis/index.html" title="View module documentation">lib.fr</a></h1><a class="src" href="../../redis/index.html">docs</a></div>
+<div class="src-view surface-card">
+<div class="src-line" id="1"><a class="line-no" href="#1">1</a><span class="line-code"><span class="doccomment">//! Async Redis and Valkey client for Fero with RESP2/RESP3, TLS, pipelining, atomic</span></span></div>
+<div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"><span class="doccomment">//! transactions, Lua scripting, Pub/Sub, connection multiplexing, built-in connection pooling,</span></span></div>
+<div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"><span class="doccomment">//! and Redis Cluster support.</span></span></div>
+<div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code"><span class="doccomment">//! # Quick Start</span></span></div>
+<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code"><span class="doccomment">//! ```fero,no_run</span></span></div>
+<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code"><span class="doccomment">//! use redis::prelude::*;</span></span></div>
+<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code"><span class="doccomment">//! async fn main() -&gt; RedisResult&lt;()&gt; {</span></span></div>
+<div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code"><span class="doccomment">//!     let client = Client::open(&quot;redis://127.0.0.1:6379/&quot;)?;</span></span></div>
+<div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code"><span class="doccomment">//!     let mut conn = client.get_connection().await?;</span></span></div>
+<div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code"><span class="doccomment">//!     conn.set_ex(&quot;greeting&quot;, &quot;hello fero&quot;, 60).await?;</span></span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code"><span class="doccomment">//!     let value: String = conn.get(&quot;greeting&quot;).await?;</span></span></div>
+<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code"><span class="doccomment">//!     println!(&quot;{}&quot;, value);</span></span></div>
+<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code"><span class="doccomment">//!     // Atomic MULTI/EXEC pipeline in a single round trip</span></span></div>
+<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code"><span class="doccomment">//!     let replies = pipe()</span></span></div>
+<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code"><span class="doccomment">//!         .atomic()</span></span></div>
+<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code"><span class="doccomment">//!         .set(&quot;counter&quot;, 10)</span></span></div>
+<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code"><span class="doccomment">//!         .incr(&quot;counter&quot;, 5)</span></span></div>
+<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code"><span class="doccomment">//!         .get(&quot;counter&quot;)</span></span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code"><span class="doccomment">//!         .query(&amp;mut conn)</span></span></div>
+<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code"><span class="doccomment">//!         .await?;</span></span></div>
+<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code"><span class="doccomment">//!     println!(&quot;{:?}&quot;, replies);</span></span></div>
+<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code"><span class="doccomment">//!     Ok(())</span></span></div>
+<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code"><span class="doccomment">//! }</span></span></div>
+<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code"><span class="doccomment">//! ```</span></span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code"><span class="doccomment">//! # Redis Cluster</span></span></div>
+<div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code"><span class="doccomment">//! ```fero,no_run</span></span></div>
+<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code"><span class="doccomment">//! use redis::{Commands, RedisResult, cluster::ClusterClient};</span></span></div>
+<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code"><span class="doccomment">//! async fn main() -&gt; RedisResult&lt;()&gt; {</span></span></div>
+<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code"><span class="doccomment">//!     let cluster = ClusterClient::open(&amp;[&quot;redis://127.0.0.1:7000/&quot;, &quot;redis://127.0.0.1:7001/&quot;])?;</span></span></div>
+<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code"><span class="doccomment">//!     let mut conn = cluster.get_connection().await?;</span></span></div>
+<div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code"><span class="doccomment">//!     conn.set(&quot;{user:42}:name&quot;, &quot;alice&quot;).await?;</span></span></div>
+<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code"><span class="doccomment">//!     let name: String = conn.get(&quot;{user:42}:name&quot;).await?;</span></span></div>
+<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code"><span class="doccomment">//!     println!(&quot;{}&quot;, name);</span></span></div>
+<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code"><span class="doccomment">//!     Ok(())</span></span></div>
+<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code"><span class="doccomment">//! }</span></span></div>
+<div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code"><span class="doccomment">//! ```</span></span></div>
+<div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code"><span class="doccomment">//! # Features</span></span></div>
+<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code"><span class="doccomment">//! - `tls` *(enabled by default)*: Enables `rediss://` TLS connections via the `tls` crate. Disable</span></span></div>
+<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code"><span class="doccomment">//!   default features (`default-features = false`) for a lean plaintext-only build.</span></span></div>
+<div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code"><span class="doccomment">//! - `json` *(optional)*: Provides the `Json&lt;T&gt;` wrapper implementing [`ToRedisArgs`] and</span></span></div>
+<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code"><span class="doccomment">//!   [`FromRedisValue`] for any `serde::Serialize` / `serde::DeserializeOwned` type.</span></span></div>
+<div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code"></span></div>
+<div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code"><span class="attr">#![deny(missing_docs)]</span></span></div>
+<div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code"></span></div>
+<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code"><span class="kw">pub</span> <span class="kw">mod</span> <span class="mod">cluster</span>;</span></div>
+<div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code"><span class="kw">mod</span> <span class="mod">cmd</span>;</span></div>
+<div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code"><span class="kw">mod</span> <span class="mod">commands</span>;</span></div>
+<div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code"><span class="kw">mod</span> <span class="mod">config</span>;</span></div>
+<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code"><span class="kw">mod</span> <span class="mod">connection</span>;</span></div>
+<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code"><span class="kw">mod</span> <span class="mod">error</span>;</span></div>
+<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code"><span class="kw">mod</span> <span class="mod">hash_util</span>;</span></div>
+<div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code"><span class="kw">mod</span> <span class="mod">pubsub</span>;</span></div>
+<div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code"><span class="kw">mod</span> <span class="mod">resp</span>;</span></div>
+<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code"><span class="kw">mod</span> <span class="mod">types</span>;</span></div>
+<div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code"></span></div>
+<div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code"><span class="attr">#[cfg(feature = &quot;json&quot;)]</span></span></div>
+<div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code"><span class="kw">pub</span> <span class="kw">use</span> <span class="kw">crate</span>::types::<span class="type">Json</span>;</span></div>
+<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code"><span class="kw">pub</span> <span class="kw">use</span> <span class="kw">crate</span>::{</span></div>
+<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code">    cmd::{<span class="type">Cmd</span>, <span class="type">Pipeline</span>, <span class="type">RedisConn</span>, <span class="type">Script</span>, <span class="type">ScriptInvocation</span>, cmd, pipe},</span></div>
+<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code">    commands::<span class="type">Commands</span>,</span></div>
+<div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code">    config::{<span class="type">ClusterConfig</span>, <span class="type">ConnectionInfo</span>, <span class="type">PoolConfig</span>, <span class="type">Protocol</span>},</span></div>
+<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code">    connection::{<span class="type">Client</span>, <span class="type">Connection</span>, <span class="type">MultiplexedConnection</span>, <span class="type">Pool</span>, <span class="type">PooledConnection</span>},</span></div>
+<div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code">    error::{<span class="type">RedisError</span>, <span class="type">RedisResult</span>, <span class="type">ServerErrorKind</span>},</span></div>
+<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code">    pubsub::{<span class="type">PubSub</span>, <span class="type">PubSubMessage</span>},</span></div>
+<div class="src-line" id="75"><a class="line-no" href="#75">75</a><span class="line-code">    resp::{<span class="type">Value</span>, encode_value_into},</span></div>
+<div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code">    types::{</span></div>
+<div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code">        <span class="type">ExistenceCheck</span>, <span class="type">FromRedisValue</span>, <span class="type">ScanPage</span>, <span class="type">SetExpiry</span>, <span class="type">SetOptions</span>, <span class="type">StreamEntry</span>, <span class="type">ToRedisArgs</span>,</span></div>
+<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code">    },</span></div>
+<div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code">};</span></div>
+<div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code"></span></div>
+<div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code"><span class="doccomment">/// Curated imports for working with the Redis client.</span></span></div>
+<div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code"><span class="kw">pub</span> <span class="kw">mod</span> <span class="mod">prelude</span> {</span></div>
+<div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code">    <span class="attr">#[cfg(feature = &quot;json&quot;)]</span></span></div>
+<div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">use</span> <span class="kw">crate</span>::<span class="type">Json</span>;</span></div>
+<div class="src-line" id="85"><a class="line-no" href="#85">85</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">use</span> <span class="kw">crate</span>::{</span></div>
+<div class="src-line" id="86"><a class="line-no" href="#86">86</a><span class="line-code">        <span class="type">Client</span>, <span class="type">ClusterConfig</span>, <span class="type">Cmd</span>, <span class="type">Commands</span>, <span class="type">Connection</span>, <span class="type">ConnectionInfo</span>, <span class="type">FromRedisValue</span>,</span></div>
+<div class="src-line" id="87"><a class="line-no" href="#87">87</a><span class="line-code">        <span class="type">MultiplexedConnection</span>, <span class="type">Pipeline</span>, <span class="type">Pool</span>, <span class="type">PoolConfig</span>, <span class="type">PooledConnection</span>, <span class="type">Protocol</span>, <span class="type">PubSub</span>,</span></div>
+<div class="src-line" id="88"><a class="line-no" href="#88">88</a><span class="line-code">        <span class="type">PubSubMessage</span>, <span class="type">RedisConn</span>, <span class="type">RedisError</span>, <span class="type">RedisResult</span>, <span class="type">Script</span>, <span class="type">SetOptions</span>, <span class="type">ToRedisArgs</span>, <span class="type">Value</span>,</span></div>
+<div class="src-line" id="89"><a class="line-no" href="#89">89</a><span class="line-code">        cluster::{<span class="type">ClusterClient</span>, <span class="type">ClusterConnection</span>},</span></div>
+<div class="src-line" id="90"><a class="line-no" href="#90">90</a><span class="line-code">        cmd, pipe,</span></div>
+<div class="src-line" id="91"><a class="line-no" href="#91">91</a><span class="line-code">    };</span></div>
+<div class="src-line" id="92"><a class="line-no" href="#92">92</a><span class="line-code">}</span></div>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="redis" data-fero-registry-vers="0.1.0" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body>
+</html>
