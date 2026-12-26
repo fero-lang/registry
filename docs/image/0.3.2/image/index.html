@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>image - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../image/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">image</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../image/index.html">image</a></h2>
+<ul class="block">
+<li><a href="#features">Features</a></li>
+<li><a href="#reexports">Re-exports</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#functions">Functions</a></li>
+<li><a href="#types">Type Aliases</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">image</span></h1><a class="src" href="../src/image/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="image"><a class="anchor" href="#image">§</a>image</h2>
+<p>Pure-Fero image decoding, encoding, pixel manipulation, color conversion, and resizing library with zero C dependencies.</p>
+<h3 id="supported-formats"><a class="anchor" href="#supported-formats">§</a>Supported Formats</h3>
+<table>
+<thead><tr><th>Format</th><th>Decode</th><th>Encode</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><strong>PNG</strong></td><td>Yes</td><td>Yes</td><td>1/2/4/8/16-bit, Gray, GrayAlpha, RGB, RGBA, Indexed (<code>PLTE</code> + <code>tRNS</code>), all 5 filters, Adam7 interlacing, CRC-32 validation</td></tr>
+<tr><td><strong>JPEG</strong></td><td>Yes</td><td>Yes</td><td>Baseline (<code>SOF0</code>) &amp; Progressive (<code>SOF2</code>) decoding; Baseline DCT encoding with configurable quality</td></tr>
+<tr><td><strong>HDR</strong></td><td>Yes</td><td>Yes</td><td>Radiance RGBE (<code>.hdr</code>) floating-point decoding &amp; encoding</td></tr>
+<tr><td><strong>OpenEXR</strong></td><td>Yes</td><td>Yes</td><td>Scanline <code>NO_COMPRESSION</code> / <code>RLE</code> / <code>ZIPS</code> / <code>ZIP</code>, <code>HALF</code> (<code>f16</code>) / <code>FLOAT</code> / <code>UINT</code></td></tr>
+<tr><td><strong>WebP</strong></td><td>Yes</td><td>Yes</td><td>Lossless <code>VP8L</code> (RFC 9649) decoding (all 4 transforms, color cache &amp; LZ77) and uncompressed lossless encoding</td></tr>
+<tr><td><strong>QOI</strong></td><td>Yes</td><td>Yes</td><td>Fast lossless RGB &amp; RGBA (Quite OK Image Format)</td></tr>
+<tr><td><strong>BMP</strong></td><td>Yes</td><td>Yes</td><td>24-bit RGB &amp; 32-bit BGRA, top-down &amp; bottom-up</td></tr>
+<tr><td><strong>TGA</strong></td><td>Yes</td><td>Yes</td><td>Uncompressed &amp; RLE, 8/24/32-bit</td></tr>
+<tr><td><strong>PPM / PGM</strong></td><td>Yes</td><td>Yes</td><td>Binary P5 (grayscale) &amp; P6 (RGB)</td></tr>
+</tbody></table>
+<p>Also includes sRGB/linear color conversion (<code>Color::srgb_to_linear</code>, <code>Color::linear_to_srgb</code>), resizing (<code>Nearest</code>, <code>Triangle</code>, <code>CatmullRom</code>), mipmap chain generation, crop/flip/rotate, and alpha compositing.</p>
+<h3 id="quick-example"><a class="anchor" href="#quick-example">§</a>Quick Example</h3>
+<pre class="fero"><code><span class="kw">use</span> image::{<span class="type">ColorType</span>, <span class="type">FilterType</span>, <span class="type">Image</span>, <span class="type">ImageFormat</span>};
+
+<span class="kw">let</span> <span class="kw">mut</span> img = <span class="type">Image</span>::<span class="fn">new</span>(<span class="number">64</span>, <span class="number">64</span>, <span class="type">ColorType</span>::<span class="type">Rgba8</span>);
+img.<span class="fn">put_pixel_rgba</span>(<span class="number">10</span>, <span class="number">20</span>, [<span class="number">255</span>, <span class="number">128</span>, <span class="number">0</span>, <span class="number">255</span>]);
+<span class="kw">let</span> resized = img.<span class="fn">resize</span>(<span class="number">32</span>, <span class="number">32</span>, <span class="type">FilterType</span>::<span class="type">Triangle</span>);
+<span class="kw">let</span> png_bytes = resized.<span class="fn">encode</span>(<span class="type">ImageFormat</span>::<span class="type">Png</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> decoded = <span class="type">Image</span>::<span class="fn">from_memory</span>(&amp;png_bytes).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(decoded.<span class="fn">dimensions</span>(), (<span class="number">32</span>, <span class="number">32</span>));</code></pre>
+<h3 id="examples"><a class="anchor" href="#examples">§</a>Examples</h3>
+<p>Run the included format conversion and HDR tone-mapping examples:</p>
+<pre class="lang-sh"><code>fero run --example convert_and_resize
+fero run --example hdr_tonemap</code></pre>
+<h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
+<p>All codecs are enabled by default (<code>default = [&quot;png&quot;, &quot;jpeg&quot;, &quot;webp&quot;, &quot;exr&quot;, &quot;hdr&quot;, &quot;qoi&quot;, &quot;bmp&quot;, &quot;tga&quot;, &quot;ppm&quot;]</code>). Enabling <code>exr</code> automatically enables <code>hdr</code> for <code>ExrImage::to_hdr_image</code>. Disabling <code>png</code> and <code>exr</code> drops the optional <code>compress</code> and <code>crc32</code> dependencies completely:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">image</span> = { <span class="prop">version</span> = <span class="string">&quot;0.3.0&quot;</span>, <span class="prop">default-features</span> = <span class="constant">false</span>, <span class="prop">features</span> = [<span class="string">&quot;qoi&quot;</span>, <span class="string">&quot;jpeg&quot;</span>, <span class="string">&quot;webp&quot;</span>] }</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="features" class="section">Features</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><code>default</code></dt><dd>Enables <code>png</code>, <code>jpeg</code>, <code>webp</code>, <code>exr</code>, <code>hdr</code>, <code>qoi</code>, <code>bmp</code>, <code>tga</code>, <code>ppm</code></dd>
+<dt><code>bmp</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>exr</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>dep:compress</code>, <code>hdr</code></dd>
+<dt><code>hdr</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>jpeg</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>png</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>dep:compress</code>, <code>dep:crc32</code></dd>
+<dt><code>ppm</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>qoi</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>tga</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>webp</code> <span class="cfg-badge">default</span></dt><dd></dd>
+</dl>
+</div>
+<h2 id="reexports" class="section">Re-exports</h2>
+<div class="surface-card list-card">
+<ul class="reexports">
+<li><code><span class="kw">pub use</span> exr::<a class="struct" href="../image/exr/struct.ExrImage.html" title="struct image::image::exr::ExrImage">ExrImage</a>;</code> <span class="cfg-badge">exr</span></li>
+<li><code><span class="kw">pub use</span> hdr::<a class="struct" href="../image/hdr/struct.HdrImage.html" title="struct image::image::hdr::HdrImage">HdrImage</a>;</code> <span class="cfg-badge">hdr</span></li>
+</ul>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="bmp/index.html">bmp</a> <span class="cfg-badge">bmp</span></dt><dd>Uncompressed 24-bit and 32-bit Windows BMP decoder and encoder.</dd>
+<dt><a class="mod" href="exr/index.html">exr</a> <span class="cfg-badge">exr</span></dt><dd>OpenEXR (<code>.exr</code>) single-part scanline decoder and encoder.</dd>
+<dt><a class="mod" href="hdr/index.html">hdr</a> <span class="cfg-badge">hdr</span></dt><dd>Radiance HDR (<code>.hdr</code> / RGBE) decoder and encoder for high-dynamic-range textures and IBL.</dd>
+<dt><a class="mod" href="jpeg/index.html">jpeg</a> <span class="cfg-badge">jpeg</span></dt><dd>Pure-Fero Baseline (<code>SOF0</code>) and Progressive (<code>SOF2</code>) JPEG (ITU-T T.81 / JFIF) decoder and
+encoder.</dd>
+<dt><a class="mod" href="png/index.html">png</a> <span class="cfg-badge">png</span></dt><dd>PNG (RFC 2083) decoder and encoder built on <code>compress</code> (zlib) and <code>crc32</code>.</dd>
+<dt><a class="mod" href="ppm/index.html">ppm</a> <span class="cfg-badge">ppm</span></dt><dd>Netpbm binary PGM (<code>P5</code>) and PPM (<code>P6</code>) decoder and encoder.</dd>
+<dt><a class="mod" href="qoi/index.html">qoi</a> <span class="cfg-badge">qoi</span></dt><dd>QOI (Quite OK Image Format) lossless RGB/RGBA decoder and encoder.</dd>
+<dt><a class="mod" href="tga/index.html">tga</a> <span class="cfg-badge">tga</span></dt><dd>Truevision TGA decoder and encoder (uncompressed and RLE, 8/24/32-bit).</dd>
+<dt><a class="mod" href="webp/index.html">webp</a> <span class="cfg-badge">webp</span></dt><dd>Pure-Fero WebP (<code>.webp</code>) lossless (<code>VP8L</code> / RFC 9649) decoder and encoder.</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Color.html">Color</a></dt><dd>A 4-channel floating-point RGBA color (<code>#[repr(C)]</code>, 16 bytes).</dd>
+<dt><a class="struct" href="struct.Image.html">Image</a></dt><dd>An owned 2D raster image stored in row-major order, top-to-bottom.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.ColorType.html">ColorType</a></dt><dd>Pixel channel layout stored in an <a href="../image/struct.Image.html"><code>crate::Image</code></a>.</dd>
+<dt><a class="enum" href="enum.FilterType.html">FilterType</a></dt><dd>Sampling filter used when resizing an <a href="../image/struct.Image.html"><code>Image</code></a>.</dd>
+<dt><a class="enum" href="enum.ImageError.html">ImageError</a></dt><dd>Errors returned while decoding, encoding, or processing images.</dd>
+<dt><a class="enum" href="enum.ImageFormat.html">ImageFormat</a></dt><dd>Image file formats supported by this crate.</dd>
+</dl>
+</div>
+<h2 id="functions" class="section">Functions</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="fn" href="fn.open.html">open</a></dt><dd>Reads and decodes an image from <code>path</code>, detecting the format by magic bytes
+(falling back to the file extension for headerless formats like TGA).</dd>
+</dl>
+</div>
+<h2 id="types" class="section">Type Aliases</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="type" href="type.ImageResult.html">ImageResult</a></dt><dd>Result alias for image operations.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="image" data-fero-registry-vers="0.3.2" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>
