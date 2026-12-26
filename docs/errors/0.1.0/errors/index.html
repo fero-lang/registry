@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>errors - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../errors/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">errors</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../errors/index.html">errors</a></h2>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#traits">Traits</a></li>
+<li><a href="#types">Type Aliases</a></li>
+<li><a href="#macros">Macros</a></li>
+<li><a href="#derives">Derive Macros</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">errors</span></h1><a class="src" href="../src/errors/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="errors"><a class="anchor" href="#errors">§</a>errors</h2>
+<p>Ergonomic, zero-dependency error handling for Fero — combining library-level <code>#[derive(Error)]</code> (modeled after Rust's <code>thiserror</code>) and application-level <code>Report</code> / <code>Context</code> chains (modeled after <code>anyhow</code>) in one official crate.</p>
+<h3 id="installation"><a class="anchor" href="#installation">§</a>Installation</h3>
+<p>Add <code>errors</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">errors</span> = <span class="string">&quot;0.1&quot;</span></code></pre>
+<h3 id="library-errors-derive-error"><a class="anchor" href="#library-errors-derive-error">§</a>Library Errors: <code>#[derive(Error)]</code></h3>
+<pre class="fero"><code><span class="kw">use</span> errors::<span class="type">Error</span>;
+
+<span class="attr">#[derive(Debug, Error)]</span>
+<span class="kw">pub</span> <span class="kw">enum</span> <span class="type">ConfigError</span> {
+    <span class="attr">#[error(&quot;failed to read config: {0}&quot;)]</span>
+    <span class="type">Io</span>(<span class="attr">#[from]</span> std::io::<span class="type">Error</span>),
+
+    <span class="attr">#[error(&quot;invalid port `{port}` (expected 1..=65535)&quot;)]</span>
+    <span class="type">InvalidPort</span> { port: <span class="type">i32</span> },
+
+    <span class="attr">#[error(transparent)]</span>
+    <span class="type">Other</span>(<span class="attr">#[from]</span> errors::<span class="type">Report</span>),
+}</code></pre>
+<p>Supported attributes:</p>
+<ul>
+<li><code>#[error(&quot;message {0} {field:?}&quot;)]</code> — generates <code>Display</code> with positional, named, and formatting specifiers (<code>{:?}</code>, <code>{:#?}</code>, <code>{:x}</code>, <code>{{</code>, <code>}}</code>) plus optional extra arguments (<code>#[error(&quot;len {}&quot;, .0.len())]</code>).</li>
+<li><code>#[error(transparent)]</code> — delegates both <code>Display</code> and <code>std::error::Error::source()</code> to a single inner error field.</li>
+<li><code>#[from]</code> — implies <code>#[source]</code> and generates <code>impl From&lt;Field&gt; for ErrorType</code>.</li>
+<li><code>#[source]</code> (or a field named <code>source</code>) — wires <code>std::error::Error::source()</code>.</li>
+</ul>
+<h3 id="application-errors-report-context-bail-ensure"><a class="anchor" href="#application-errors-report-context-bail-ensure">§</a>Application Errors: <code>Report</code>, <code>Context</code>, <code>bail!</code>, <code>ensure!</code></h3>
+<pre class="fero"><code><span class="kw">use</span> errors::{<span class="type">Context</span>, <span class="type">Result</span>, bail, ensure};
+
+<span class="kw">fn</span> <span class="fn">load_port</span>(raw: <span class="type">Option</span>&lt;&amp;<span class="type">str</span>&gt;) -&gt; <span class="type">Result</span>&lt;<span class="type">u16</span>&gt; {
+    <span class="kw">let</span> s = raw.<span class="fn">context</span>(<span class="string">&quot;PORT is not configured&quot;</span>)?;
+    <span class="kw">let</span> port: <span class="type">u16</span> = s
+        .<span class="fn">parse</span>()
+        .<span class="fn">with_context</span>(|| <span class="macro">format!</span>(<span class="string">&quot;invalid PORT `{}`&quot;</span>, s))?;
+    <span class="macro">ensure!</span>(port &gt;= <span class="number">1024</span>, <span class="string">&quot;port {} requires elevated privileges&quot;</span>, port);
+    <span class="kw-2">if</span> port == <span class="number">65535</span> {
+        <span class="macro">bail!</span>(<span class="string">&quot;port 65535 is reserved&quot;</span>);
+    }
+    <span class="type">Ok</span>(port)
+}</code></pre>
+<p>Formatting a <code>Report</code>:</p>
+<ul>
+<li><code>{}</code> — outermost message only</li>
+<li><code>{:#}</code> — compact single-line chain (<code>outer: middle: root</code>)</li>
+<li><code>{:?}</code> — multi-line report with numbered <code>Caused by:</code> section</li>
+<li><code>{:#?}</code> — debug representation of the underlying error</li>
+</ul>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Chain.html">Chain</a></dt><dd>An iterator over the chain of causes of a <a href="../errors/struct.Report.html"><code>Report</code></a>.</dd>
+<dt><a class="struct" href="struct.Report.html">Report</a></dt><dd>A dynamic, context-preserving error wrapper for application-level error
+handling (modeled after Rust's <code>anyhow::Error</code>).</dd>
+</dl>
+</div>
+<h2 id="traits" class="section">Traits</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="trait" href="trait.Context.html">Context</a></dt><dd>Extension trait adding <code>.context(...)</code> and <code>.with_context(...)</code> to <code>Result</code>
+and <code>Option</code> values.</dd>
+</dl>
+</div>
+<h2 id="types" class="section">Type Aliases</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="type" href="type.Result.html">Result</a></dt><dd>A type alias for <code>std::result::Result&lt;T, Report&gt;</code> (with an optional custom
+error type <code>E</code>).</dd>
+</dl>
+</div>
+<h2 id="macros" class="section">Macros</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="macro" href="macro.bail.html">bail</a></dt><dd>Returns early from the enclosing function with an <code>Err(Report)</code>.</dd>
+<dt><a class="macro" href="macro.ensure.html">ensure</a></dt><dd>Returns early with an <code>Err(Report)</code> if <code>$cond</code> evaluates to <code>false</code>.</dd>
+<dt><a class="macro" href="macro.report.html">report</a></dt><dd>Constructs an ad-hoc <a href="../errors/struct.Report.html"><code>Report</code></a> from a string message or format arguments.</dd>
+</dl>
+</div>
+<h2 id="derives" class="section">Derive Macros</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="derive" href="derive.Error.html">Error</a></dt><dd>Derives <code>std::fmt::Display</code>, <code>std::error::Error</code>, and optional <code>From&lt;T&gt;</code>
+conversions for custom error enums and structs.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="errors" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

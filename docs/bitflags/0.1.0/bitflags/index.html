@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bitflags - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../bitflags/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">bitflags</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../bitflags/index.html">bitflags</a></h2>
+<ul class="block">
+<li><a href="#features">Features</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#traits">Traits</a></li>
+<li><a href="#macros">Macros</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">bitflags</span></h1><a class="src" href="../src/bitflags/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="bitflags"><a class="anchor" href="#bitflags">§</a>bitflags</h2>
+<p>A Fero library providing the <code>bitflags!</code> macro to generate typesafe bitmask flag structures, modeled after Rust's <code>bitflags</code> 2.x.</p>
+<h3 id="installation"><a class="anchor" href="#installation">§</a>Installation</h3>
+<p>Add <code>bitflags</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">bitflags</span> = <span class="string">&quot;0.1&quot;</span></code></pre>
+<p>To enable <code>serde</code> support:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">bitflags</span> = { <span class="prop">version</span> = <span class="string">&quot;0.1&quot;</span>, <span class="prop">features</span> = [<span class="string">&quot;serde&quot;</span>] }</code></pre>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> bitflags::bitflags;
+
+<span class="macro">bitflags!</span> {
+    <span class="attr">#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]</span>
+    <span class="kw">pub</span> <span class="kw">struct</span> <span class="type">Permissions</span>: <span class="type">u32</span> {
+        <span class="doccomment">/// Read access.</span>
+        <span class="kw">const</span> <span class="constant">READ</span>    = <span class="number">0b0001</span>;
+        <span class="doccomment">/// Write access.</span>
+        <span class="kw">const</span> <span class="constant">WRITE</span>   = <span class="number">0b0010</span>;
+        <span class="doccomment">/// Execute access.</span>
+        <span class="kw">const</span> <span class="constant">EXECUTE</span> = <span class="number">0b0100</span>;
+        <span class="doccomment">/// Combined read and write access.</span>
+        <span class="kw">const</span> <span class="constant">RW</span>      = <span class="kw">Self</span>::<span class="constant">READ</span>.<span class="fn">bits</span>() | <span class="kw">Self</span>::<span class="constant">WRITE</span>.<span class="fn">bits</span>();
+    }
+}
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> <span class="kw">mut</span> perms = <span class="type">Permissions</span>::<span class="constant">READ</span> | <span class="type">Permissions</span>::<span class="constant">WRITE</span>;
+    <span class="macro">assert!</span>(perms.<span class="fn">contains</span>(<span class="type">Permissions</span>::<span class="type">RW</span>));
+    <span class="macro">println!</span>(<span class="string">&quot;Active: {} ({:#x})&quot;</span>, perms, perms); <span class="comment">// READ | WRITE (0x3)</span>
+
+    perms.<span class="fn">remove</span>(<span class="type">Permissions</span>::<span class="constant">WRITE</span>);
+    perms.<span class="fn">insert</span>(<span class="type">Permissions</span>::<span class="constant">EXECUTE</span>);
+
+    <span class="kw">let</span> parsed: <span class="type">Permissions</span> = <span class="string">&quot;READ | EXECUTE&quot;</span>.<span class="fn">parse</span>().<span class="fn">unwrap</span>();
+    <span class="macro">assert_eq!</span>(parsed, perms);
+}</code></pre>
+<h3 id="highlights"><a class="anchor" href="#highlights">§</a>Highlights</h3>
+<ul>
+<li><strong>Zero dependencies by default</strong>: Pure Fero declarative macro (<code>pub macro_rules! bitflags</code>) + core <code>Flags</code> and <code>Bits</code> traits.</li>
+<li><strong><code>const fn</code> bit operations</strong>: Use <code>empty</code>, <code>all</code>, <code>bits</code>, <code>from_bits</code>, <code>from_bits_truncate</code>, <code>from_bits_retain</code>, <code>union</code>, <code>intersection</code>, <code>difference</code>, <code>symmetric_difference</code>, and <code>complement</code> in <code>const</code> contexts.</li>
+<li><strong>Full operator &amp; collection traits</strong>: <code>|</code>, <code>|=</code>, <code>&amp;</code>, <code>&amp;=</code>, <code>^</code>, <code>^=</code>, <code>-</code>, <code>-=</code>, <code>!</code>, <code>Extend</code>, <code>FromIterator</code>, <code>IntoIterator</code>.</li>
+<li><strong>Unnamed / external bits</strong>: Supports <code>const _ = !0;</code> and <code>from_bits_retain</code> for preserving reserved or unknown bits.</li>
+<li><strong>Formatting &amp; parsing</strong>: <code>Display</code> (<code>A | B</code>), <code>Binary</code>, <code>LowerHex</code>, <code>UpperHex</code>, <code>Octal</code>, <code>FromStr</code>, and <code>parser::{to_string, to_writer, from_str, from_str_truncate, from_str_strict}</code>.</li>
+<li><strong>Optional <code>serde</code> feature</strong>: Automatic <code>Serialize</code> / <code>Deserialize</code> (human-readable <code>&quot;A | B&quot;</code> strings for JSON/TOML, raw integer bits for binary formats), plus explicit <code>bitflags::serde::{serialize_bits, deserialize_bits}</code>.</li>
+</ul>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="features" class="section">Features</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><code>default</code></dt><dd></dd>
+<dt><code>serde</code></dt><dd>Enables <code>dep:serde</code></dd>
+</dl>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="iter/index.html">iter</a></dt><dd>Iterators over the set flags in a <a href="../bitflags/trait.Flags.html"><code>Flags</code></a> value.</dd>
+<dt><a class="mod" href="parser/index.html">parser</a></dt><dd>Text formatting and parsing for <a href="../bitflags/trait.Flags.html"><code>Flags</code></a> values (<code>A | B | 0x80</code>).</dd>
+<dt><a class="mod" href="serde/index.html">serde</a> <span class="cfg-badge">serde</span></dt><dd>Optional <code>serde</code> serialization and deserialization helpers for <a href="../bitflags/trait.Flags.html"><code>Flags</code></a>.</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Flag.html">Flag</a></dt><dd>Metadata describing a single defined flag in a <a href="../bitflags/trait.Flags.html"><code>Flags</code></a> type.</dd>
+</dl>
+</div>
+<h2 id="traits" class="section">Traits</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="trait" href="trait.Bits.html">Bits</a></dt><dd>An integer type that can back a <a href="../bitflags/trait.Flags.html"><code>Flags</code></a> bitmask.</dd>
+<dt><a class="trait" href="trait.Flags.html">Flags</a></dt><dd>A set of defined bitflags generated by <a href="../bitflags/macro.bitflags.html"><code>bitflags!</code></a>.</dd>
+</dl>
+</div>
+<h2 id="macros" class="section">Macros</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="macro" href="macro.bitflags.html">bitflags</a></dt><dd>Generates one or more bitflag structures with <code>const fn</code> bit operations,
+standard bitwise operator traits, formatting, parsing, and iteration.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="bitflags" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>
