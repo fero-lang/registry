@@ -18,7 +18,7 @@ Add `term` to your `fero.toml`:
 
 ```toml
 [dependencies]
-term = "0.3.0"
+term = "0.4"
 ```
 
 ### Styling

@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">tmpl</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.2.4</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.2.5</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Type-safe compile-time template engine for Fero with HTML auto-escaping</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/tmpl/0.2.4/tmpl/index.html">
+<sl-button variant="primary" size="small" href="../../docs/tmpl/0.2.5/tmpl/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">tmpl</span> = <span class="string">&quot;0.2.4&quot;</span></code></pre>
+<span class="prop">tmpl</span> = <span class="string">&quot;0.2.5&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-tmpl = &quot;0.2.4&quot;"></sl-copy-button>
+tmpl = &quot;0.2.5&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ tmpl = &quot;0.2.4&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/tmpl/0.2.4/tmpl/index.html">docs/tmpl/0.2.4</a></dd>
+<dd><a href="../../docs/tmpl/0.2.5/tmpl/index.html">docs/tmpl/0.2.5</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/tmpl" target="_blank" rel="noopener">https://github.com/fero-crates/tmpl</a></dd>
 <dt>License</dt>
@@ -167,9 +167,11 @@ tmpl = &quot;0.2.4&quot;"></sl-copy-button>
 <ul>
 <li><strong>Compile-time code generation</strong>: <code>#[derive(Template)]</code> parses templates at compile time and generates direct <code>String</code> writes with zero runtime template parsing overhead.</li>
 <li><strong>Inline or external files</strong>: <code>#[template(source = r#&quot;...&quot;#)]</code> or <code>#[template(path = &quot;templates/page.html&quot;)]</code> (automatically tracked via <code>std::macros::read_file</code> so editing a template file triggers incremental rebuilds).</li>
-<li><strong>Automatic HTML escaping</strong>: <code>{{ expr }}</code> escapes <code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&quot;</code>, <code>'</code> by default in HTML mode; opt out per expression with <code>{{ expr | safe }}</code> or per template with <code>escape = &quot;none&quot;</code>.</li>
-<li><strong>Control flow</strong>: <code>{% if ... %}</code>, <code>{% else if ... %}</code> / <code>{% elif ... %}</code>, <code>{% else %}</code>, <code>{% endif %}</code>, <code>{% for ... in ... %}...{% endfor %}</code>, <code>{% match ... %}{% when ... %}{% endmatch %}</code>, <code>{% let ... %}</code>, <code>{% raw %}...{% endraw %}</code>, <code>{# comments #}</code>, and whitespace trimming (<code>{{-</code>, <code>-}}</code>, <code>{%-</code>, <code>-%}</code>).</li>
-<li><strong>Built-in filters</strong>: <code>safe</code>, <code>escape</code> (<code>e</code>), <code>upper</code>, <code>lower</code>, <code>trim</code>, <code>json</code>.</li>
+<li><strong>Automatic HTML escaping</strong>: <code>{{ expr }}</code> escapes <code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&quot;</code>, <code>'</code> by default in HTML mode (with zero intermediate <code>String</code> allocation and a fast path for primitives); opt out per expression with <code>{{ expr | safe }}</code> or per template with <code>escape = &quot;none&quot;</code>.</li>
+<li><strong>Template inheritance, partials, and macros</strong>: multi-level <code>{% extends &quot;base.html&quot; %}</code> / <code>{% block name %}...{% endblock %}</code> / <code>{{ super() }}</code>, compile-time <code>{% include &quot;partial.html&quot; %}</code>, and parameterized <code>{% macro name(a, b) %}...{% endmacro %}</code> / <code>{% call name(x, y) %}</code>.</li>
+<li><strong>Control flow &amp; whitespace control</strong>: <code>{% if ... %}</code>, <code>{% else if ... %}</code> / <code>{% elif ... %}</code>, <code>{% else %}</code>, <code>{% endif %}</code>, <code>{% for ... in ... %}...{% endfor %}</code>, <code>{% match ... %}{% when ... %}{% endmatch %}</code>, <code>{% let ... %}</code>, <code>{% raw %}...{% endraw %}</code>, <code>{# comments #}</code>, tag-level trimming (<code>{{-</code>, <code>-}}</code>, <code>{%-</code>, <code>-%}</code>), and global <code>whitespace = &quot;preserve&quot; | &quot;minimize&quot; | &quot;suppress&quot;</code> modes.</li>
+<li><strong>Built-in chainable filters</strong>: <code>safe</code>, <code>escape</code> (<code>e</code>), <code>upper</code>, <code>lower</code>, <code>trim</code>, <code>json</code>, <code>urlencode</code>, and <code>filesizeformat</code> (executed strictly in pipeline order).</li>
+<li><strong>Content metadata</strong>: <code>mime_type()</code> and <code>extension()</code> inferred automatically from the template path or escape mode.</li>
 </ul>
 <h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
 <p>Add <code>tmpl</code> to your <code>fero.toml</code>:</p>
@@ -198,12 +200,18 @@ tmpl = &quot;0.2.4&quot;"></sl-copy-button>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">8 releases</span>
+<span class="panel-sub">9 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.2.5</code></td>
+<td><a class="table-link" href="../../docs/tmpl/0.2.5/tmpl/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/tmpl-0.2.5/tmpl-0.2.5.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-26T07:36:09Z" title="2026-12-26T07:36:09Z">2026-12-26 07:36 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.2.4</code></td>
 <td><a class="table-link" href="../../docs/tmpl/0.2.4/tmpl/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

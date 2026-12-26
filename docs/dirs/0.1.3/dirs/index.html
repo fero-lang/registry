@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dirs - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../dirs/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">dirs</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../dirs/index.html">dirs</a></h2>
+<ul class="block">
+<li><a href="#functions">Functions</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">dirs</span></h1><a class="src" href="../src/dirs/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="dirs"><a class="anchor" href="#dirs">§</a>dirs</h2>
+<p>A zero-dependency, cross-platform library that provides platform-standard locations of directories for user-facing applications (configuration, cache, data, home, and user folders).</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<h3 id="platform-support"><a class="anchor" href="#platform-support">§</a>Platform Support</h3>
+<ul>
+<li><strong>Linux / Unix</strong>: follows the <a href="https://specifications.freedesktop.org/basedir-spec/latest/">XDG Base Directory Specification</a> and parses <code>$XDG_CONFIG_HOME/user-dirs.dirs</code> (<code>xdg-user-dirs</code>). Relative XDG environment variables are ignored per the specification.</li>
+<li><strong>macOS</strong>: follows Apple's Standard Directories (<code>~/Library/Application Support</code>, <code>~/Library/Caches</code>, <code>~/Library/Preferences</code>, <code>~/Library/Fonts</code>, <code>~/Desktop</code>, etc.).</li>
+<li><strong>Windows</strong>: queries the Windows Known Folder API (<code>SHGetKnownFolderPath</code> via <code>shell32.dll</code> / <code>CoTaskMemFree</code> via <code>ole32.dll</code>) with fallbacks to <code>USERPROFILE</code>, <code>APPDATA</code>, and <code>LOCALAPPDATA</code>.</li>
+<li><strong>WebAssembly (<code>js-wasm32</code>) / other targets</strong>: no standard user directories exist; all functions return <code>None</code>.</li>
+</ul>
+<h3 id="directory-locations"><a class="anchor" href="#directory-locations">§</a>Directory Locations</h3>
+<table>
+<thead><tr><th>Function</th><th>Linux / Unix</th><th>macOS</th><th>Windows</th></tr></thead>
+<tbody>
+<tr><td><code>home_dir</code></td><td><code>$HOME</code></td><td><code>$HOME</code></td><td><code>{FOLDERID_Profile}</code></td></tr>
+<tr><td><code>cache_dir</code></td><td><code>$XDG_CACHE_HOME</code> or <code>$HOME/.cache</code></td><td><code>$HOME/Library/Caches</code></td><td><code>{FOLDERID_LocalAppData}</code></td></tr>
+<tr><td><code>config_dir</code></td><td><code>$XDG_CONFIG_HOME</code> or <code>$HOME/.config</code></td><td><code>$HOME/Library/Application Support</code></td><td><code>{FOLDERID_RoamingAppData}</code></td></tr>
+<tr><td><code>config_local_dir</code></td><td><code>$XDG_CONFIG_HOME</code> or <code>$HOME/.config</code></td><td><code>$HOME/Library/Application Support</code></td><td><code>{FOLDERID_LocalAppData}</code></td></tr>
+<tr><td><code>data_dir</code></td><td><code>$XDG_DATA_HOME</code> or <code>$HOME/.local/share</code></td><td><code>$HOME/Library/Application Support</code></td><td><code>{FOLDERID_RoamingAppData}</code></td></tr>
+<tr><td><code>data_local_dir</code></td><td><code>$XDG_DATA_HOME</code> or <code>$HOME/.local/share</code></td><td><code>$HOME/Library/Application Support</code></td><td><code>{FOLDERID_LocalAppData}</code></td></tr>
+<tr><td><code>executable_dir</code></td><td><code>$XDG_BIN_HOME</code> or <code>$HOME/.local/bin</code></td><td><code>None</code></td><td><code>None</code></td></tr>
+<tr><td><code>preference_dir</code></td><td><code>$XDG_CONFIG_HOME</code> or <code>$HOME/.config</code></td><td><code>$HOME/Library/Preferences</code></td><td><code>{FOLDERID_RoamingAppData}</code></td></tr>
+<tr><td><code>runtime_dir</code></td><td><code>$XDG_RUNTIME_DIR</code></td><td><code>None</code></td><td><code>None</code></td></tr>
+<tr><td><code>state_dir</code></td><td><code>$XDG_STATE_HOME</code> or <code>$HOME/.local/state</code></td><td><code>None</code></td><td><code>None</code></td></tr>
+<tr><td><code>audio_dir</code></td><td><code>XDG_MUSIC_DIR</code></td><td><code>$HOME/Music</code></td><td><code>{FOLDERID_Music}</code></td></tr>
+<tr><td><code>desktop_dir</code></td><td><code>XDG_DESKTOP_DIR</code></td><td><code>$HOME/Desktop</code></td><td><code>{FOLDERID_Desktop}</code></td></tr>
+<tr><td><code>document_dir</code></td><td><code>XDG_DOCUMENTS_DIR</code></td><td><code>$HOME/Documents</code></td><td><code>{FOLDERID_Documents}</code></td></tr>
+<tr><td><code>download_dir</code></td><td><code>XDG_DOWNLOAD_DIR</code></td><td><code>$HOME/Downloads</code></td><td><code>{FOLDERID_Downloads}</code></td></tr>
+<tr><td><code>font_dir</code></td><td><code>$XDG_DATA_HOME/fonts</code> or <code>$HOME/.local/share/fonts</code></td><td><code>$HOME/Library/Fonts</code></td><td><code>None</code></td></tr>
+<tr><td><code>picture_dir</code></td><td><code>XDG_PICTURES_DIR</code></td><td><code>$HOME/Pictures</code></td><td><code>{FOLDERID_Pictures}</code></td></tr>
+<tr><td><code>public_dir</code></td><td><code>XDG_PUBLICSHARE_DIR</code></td><td><code>$HOME/Public</code></td><td><code>{FOLDERID_Public}</code></td></tr>
+<tr><td><code>template_dir</code></td><td><code>XDG_TEMPLATES_DIR</code></td><td><code>None</code></td><td><code>{FOLDERID_Templates}</code></td></tr>
+<tr><td><code>video_dir</code></td><td><code>XDG_VIDEOS_DIR</code></td><td><code>$HOME/Movies</code></td><td><code>{FOLDERID_Videos}</code></td></tr>
+</tbody></table>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>dirs</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">dirs</span> = <span class="string">&quot;0.1.2&quot;</span></code></pre>
+<pre class="fero"><code><span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(config) = dirs::<span class="fn">config_dir</span>() {
+        <span class="macro">println!</span>(<span class="string">&quot;Config dir: {}&quot;</span>, config.<span class="fn">display</span>());
+    }
+    <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(cache) = dirs::<span class="fn">cache_dir</span>() {
+        <span class="macro">println!</span>(<span class="string">&quot;Cache dir: {}&quot;</span>, cache.<span class="fn">display</span>());
+    }
+}</code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/dirs.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="functions" class="section">Functions</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="fn" href="fn.audio_dir.html">audio_dir</a></dt><dd>Returns the path to the user's audio/music directory.</dd>
+<dt><a class="fn" href="fn.cache_dir.html">cache_dir</a></dt><dd>Returns the path to the user's cache directory.</dd>
+<dt><a class="fn" href="fn.config_dir.html">config_dir</a></dt><dd>Returns the path to the user's roaming configuration directory.</dd>
+<dt><a class="fn" href="fn.config_local_dir.html">config_local_dir</a></dt><dd>Returns the path to the user's local (non-roaming) configuration directory.</dd>
+<dt><a class="fn" href="fn.data_dir.html">data_dir</a></dt><dd>Returns the path to the user's roaming data directory.</dd>
+<dt><a class="fn" href="fn.data_local_dir.html">data_local_dir</a></dt><dd>Returns the path to the user's local (non-roaming) data directory.</dd>
+<dt><a class="fn" href="fn.desktop_dir.html">desktop_dir</a></dt><dd>Returns the path to the user's desktop directory.</dd>
+<dt><a class="fn" href="fn.document_dir.html">document_dir</a></dt><dd>Returns the path to the user's document directory.</dd>
+<dt><a class="fn" href="fn.download_dir.html">download_dir</a></dt><dd>Returns the path to the user's download directory.</dd>
+<dt><a class="fn" href="fn.executable_dir.html">executable_dir</a></dt><dd>Returns the path to the user's executable directory.</dd>
+<dt><a class="fn" href="fn.font_dir.html">font_dir</a></dt><dd>Returns the path to the user's font directory.</dd>
+<dt><a class="fn" href="fn.home_dir.html">home_dir</a></dt><dd>Returns the path to the user's home directory.</dd>
+<dt><a class="fn" href="fn.picture_dir.html">picture_dir</a></dt><dd>Returns the path to the user's picture directory.</dd>
+<dt><a class="fn" href="fn.preference_dir.html">preference_dir</a></dt><dd>Returns the path to the user's preference directory.</dd>
+<dt><a class="fn" href="fn.public_dir.html">public_dir</a></dt><dd>Returns the path to the user's public directory.</dd>
+<dt><a class="fn" href="fn.runtime_dir.html">runtime_dir</a></dt><dd>Returns the path to the user's runtime directory.</dd>
+<dt><a class="fn" href="fn.state_dir.html">state_dir</a></dt><dd>Returns the path to the user's state directory.</dd>
+<dt><a class="fn" href="fn.template_dir.html">template_dir</a></dt><dd>Returns the path to the user's template directory.</dd>
+<dt><a class="fn" href="fn.video_dir.html">video_dir</a></dt><dd>Returns the path to the user's video directory.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="dirs" data-fero-registry-vers="0.1.3" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

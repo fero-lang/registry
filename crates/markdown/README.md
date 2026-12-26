@@ -1,6 +1,6 @@
 # markdown
 
-CommonMark-inspired Markdown to HTML renderer with tables and code highlighting.
+CommonMark-inspired Markdown to HTML renderer with tables, intra-doc links, and optional multi-language syntax highlighting.
 
 Part of the official [fero-crates](https://github.com/fero-crates) ecosystem for the [Fero](https://github.com/fero-lang/fero) programming language.
 
@@ -31,6 +31,10 @@ let custom = Opts::new()
     .hooks(&DocHooks)
     .to_html("See [`Widget`].");
 ```
+
+## Features
+
+- `syntax` *(enabled by default)*: enables built-in multi-language code block highlighting via `syntax`. Disable with `default-features = false` for a zero-dependency renderer with plain HTML-escaped code blocks or custom [`Hooks::highlight`] implementations.
 
 ## Documentation
 

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>grid.fr - source - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../pathfind/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">pathfind</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../pathfind/index.html">pathfind</a></h2>
+<h3>Source Files</h3>
+<ul class="block">
+<li><a href="../../src/pathfind/field.fr.html">field.fr</a></li>
+<li><a href="../../src/pathfind/finder.fr.html">finder.fr</a></li>
+<li><a class="current" href="../../src/pathfind/grid.fr.html">grid.fr</a></li>
+<li><a href="../../src/pathfind/lib.fr.html">lib.fr</a></li>
+</ul>
+
+</nav>
+<main class="src-main">
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Source </span><a class="mod" href="../../pathfind/index.html">pathfind</a><span class="crumb-sep">/</span><span class="crumb-file">grid.fr</span></h1><a class="src" href="../../pathfind/index.html">crate docs</a></div>
+<div class="src-view surface-card">
+<div class="src-line" id="1"><a class="line-no" href="#1">1</a><span class="line-code"><span class="kw">use</span> math::<span class="type">IVec2</span>;</span></div>
+<div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"></span></div>
+<div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"><span class="doccomment">/// Cost of a step to one of the four closest tiles.</span></span></div>
+<div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code"><span class="kw">pub</span> <span class="kw">const</span> <span class="constant">STRAIGHT</span>: <span class="type">u32</span> = <span class="number">10</span>;</span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code"><span class="doccomment">/// Cost of a diagonal step.</span></span></div>
+<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code"><span class="kw">pub</span> <span class="kw">const</span> <span class="constant">DIAGONAL</span>: <span class="type">u32</span> = <span class="number">14</span>;</span></div>
+<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code"></span></div>
+<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code"><span class="kw">const</span> <span class="constant">AROUND</span>: [(<span class="type">i32</span>, <span class="type">i32</span>); <span class="number">8</span>] = [</span></div>
+<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code">    (<span class="number">1</span>, <span class="number">0</span>),</span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code">    (-<span class="number">1</span>, <span class="number">0</span>),</span></div>
+<div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code">    (<span class="number">0</span>, <span class="number">1</span>),</span></div>
+<div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code">    (<span class="number">0</span>, -<span class="number">1</span>),</span></div>
+<div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code">    (<span class="number">1</span>, <span class="number">1</span>),</span></div>
+<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code">    (-<span class="number">1</span>, <span class="number">1</span>),</span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code">    (<span class="number">1</span>, -<span class="number">1</span>),</span></div>
+<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code">    (-<span class="number">1</span>, -<span class="number">1</span>),</span></div>
+<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code">];</span></div>
+<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code"></span></div>
+<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code"><span class="doccomment">/// Both straight directions next to each diagonal one.</span></span></div>
+<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">const</span> <span class="constant">BESIDE</span>: [(<span class="type">usize</span>, <span class="type">usize</span>); <span class="number">4</span>] = [(<span class="number">0</span>, <span class="number">2</span>), (<span class="number">1</span>, <span class="number">2</span>), (<span class="number">0</span>, <span class="number">3</span>), (<span class="number">1</span>, <span class="number">3</span>)];</span></div>
+<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code"></span></div>
+<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code"><span class="doccomment">/// Size of a map whose tiles are stored row by row.</span></span></div>
+<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code"><span class="attr">#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]</span></span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">Grid</span> {</span></div>
+<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code">    width: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code">    height: <span class="type">u32</span>,</span></div>
+<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code">}</span></div>
+<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code"></span></div>
+<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code"><span class="kw">impl</span> <span class="type">Grid</span> {</span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code">    <span class="doccomment">/// Creates a grid.</span></span></div>
+<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code">    <span class="doccomment">///</span></span></div>
+<div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code">    <span class="doccomment">/// # Panics</span></span></div>
+<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code">    <span class="doccomment">///</span></span></div>
+<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code">    <span class="doccomment">/// Panics if a side is 0 or there are more than `i32::MAX` tiles.</span></span></div>
+<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">new</span>(width: <span class="type">u32</span>, height: <span class="type">u32</span>) -&gt; <span class="type">Grid</span> {</span></div>
+<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code">        <span class="kw">let</span> n = width <span class="kw">as</span> <span class="type">u64</span> * height <span class="kw">as</span> <span class="type">u64</span>;</span></div>
+<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code">        <span class="macro">assert!</span>(n &gt; <span class="number">0</span> &amp;&amp; n &lt;= <span class="type">i32</span>::<span class="constant">MAX</span> <span class="kw">as</span> <span class="type">u64</span>, <span class="string">&quot;unusable grid size&quot;</span>);</span></div>
+<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code">        <span class="type">Grid</span> { width, height }</span></div>
+<div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code">    }</span></div>
+<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code"></span></div>
+<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code">    <span class="doccomment">/// Tiles per row.</span></span></div>
+<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">width</span>(<span class="kw">self</span>) -&gt; <span class="type">u32</span> {</span></div>
+<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code">        <span class="kw">self</span>.width</span></div>
+<div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code">    }</span></div>
+<div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code"></span></div>
+<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code">    <span class="doccomment">/// Number of rows.</span></span></div>
+<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">height</span>(<span class="kw">self</span>) -&gt; <span class="type">u32</span> {</span></div>
+<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code">        <span class="kw">self</span>.height</span></div>
+<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code">    }</span></div>
+<div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code"></span></div>
+<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code">    <span class="doccomment">/// Number of tiles.</span></span></div>
+<div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">tiles</span>(<span class="kw">self</span>) -&gt; <span class="type">usize</span> {</span></div>
+<div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code">        <span class="kw">self</span>.width <span class="kw">as</span> <span class="type">usize</span> * <span class="kw">self</span>.height <span class="kw">as</span> <span class="type">usize</span></span></div>
+<div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code">    }</span></div>
+<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code"></span></div>
+<div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code">    <span class="doccomment">/// Whether the position is on the map.</span></span></div>
+<div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code">    <span class="attr">#[inline]</span></span></div>
+<div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">contains</span>(<span class="kw">self</span>, p: <span class="type">IVec2</span>) -&gt; <span class="type">bool</span> {</span></div>
+<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code">        p.x &gt;= <span class="number">0</span> &amp;&amp; p.y &gt;= <span class="number">0</span> &amp;&amp; p.x &lt; <span class="kw">self</span>.width <span class="kw">as</span> <span class="type">i32</span> &amp;&amp; p.y &lt; <span class="kw">self</span>.height <span class="kw">as</span> <span class="type">i32</span></span></div>
+<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code">    }</span></div>
+<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code"></span></div>
+<div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code">    <span class="doccomment">/// Index of a position on the map. Check others with [`Grid::contains`] first.</span></span></div>
+<div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code">    <span class="doccomment">///</span></span></div>
+<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code">    <span class="doccomment">/// # Panics</span></span></div>
+<div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code">    <span class="doccomment">///</span></span></div>
+<div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code">    <span class="doccomment">/// Panics if `p` is outside the grid (`!self.contains(p)`).</span></span></div>
+<div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code">    <span class="attr">#[inline]</span></span></div>
+<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">index</span>(<span class="kw">self</span>, p: <span class="type">IVec2</span>) -&gt; <span class="type">usize</span> {</span></div>
+<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code">        <span class="macro">assert!</span>(<span class="kw">self</span>.<span class="fn">contains</span>(p), <span class="string">&quot;position outside the grid&quot;</span>);</span></div>
+<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code">        p.y <span class="kw">as</span> <span class="type">usize</span> * <span class="kw">self</span>.width <span class="kw">as</span> <span class="type">usize</span> + p.x <span class="kw">as</span> <span class="type">usize</span></span></div>
+<div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code">    }</span></div>
+<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code"></span></div>
+<div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code">    <span class="doccomment">/// Position of a tile.</span></span></div>
+<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code">    <span class="attr">#[inline]</span></span></div>
+<div class="src-line" id="75"><a class="line-no" href="#75">75</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">pos</span>(<span class="kw">self</span>, tile: <span class="type">usize</span>) -&gt; <span class="type">IVec2</span> {</span></div>
+<div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code">        <span class="kw">let</span> w = <span class="kw">self</span>.width <span class="kw">as</span> <span class="type">usize</span>;</span></div>
+<div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code">        <span class="type">IVec2</span>::<span class="fn">new</span>((tile % w) <span class="kw">as</span> <span class="type">i32</span>, (tile / w) <span class="kw">as</span> <span class="type">i32</span>)</span></div>
+<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code">    }</span></div>
+<div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code"></span></div>
+<div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code">    <span class="doccomment">/// Cost of the shortest way between two tiles on an empty map.</span></span></div>
+<div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code">    <span class="attr">#[inline]</span></span></div>
+<div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">distance</span>(<span class="kw">self</span>, a: <span class="type">usize</span>, b: <span class="type">usize</span>) -&gt; <span class="type">u32</span> {</span></div>
+<div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code">        <span class="kw">let</span> d = <span class="kw">self</span>.<span class="fn">pos</span>(a) - <span class="kw">self</span>.<span class="fn">pos</span>(b);</span></div>
+<div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code">        <span class="kw">let</span> (x, y) = (d.x.<span class="fn">unsigned_abs</span>(), d.y.<span class="fn">unsigned_abs</span>());</span></div>
+<div class="src-line" id="85"><a class="line-no" href="#85">85</a><span class="line-code">        <span class="constant">STRAIGHT</span> * (x.<span class="fn">max</span>(y) - x.<span class="fn">min</span>(y)) + <span class="constant">DIAGONAL</span> * x.<span class="fn">min</span>(y)</span></div>
+<div class="src-line" id="86"><a class="line-no" href="#86">86</a><span class="line-code">    }</span></div>
+<div class="src-line" id="87"><a class="line-no" href="#87">87</a><span class="line-code"></span></div>
+<div class="src-line" id="88"><a class="line-no" href="#88">88</a><span class="line-code">    <span class="doccomment">/// Calls `f` with every neighbour on the map, the straight ones first, and the number of its</span></span></div>
+<div class="src-line" id="89"><a class="line-no" href="#89">89</a><span class="line-code">    <span class="doccomment">/// direction. For a diagonal one, the last argument has the two tiles whose corners the step</span></span></div>
+<div class="src-line" id="90"><a class="line-no" href="#90">90</a><span class="line-code">    <span class="doccomment">/// touches; their directions are in [`BESIDE`].</span></span></div>
+<div class="src-line" id="91"><a class="line-no" href="#91">91</a><span class="line-code">    <span class="attr">#[inline]</span></span></div>
+<div class="src-line" id="92"><a class="line-no" href="#92">92</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">around</span>(</span></div>
+<div class="src-line" id="93"><a class="line-no" href="#93">93</a><span class="line-code">        <span class="kw">self</span>,</span></div>
+<div class="src-line" id="94"><a class="line-no" href="#94">94</a><span class="line-code">        tile: <span class="type">usize</span>,</span></div>
+<div class="src-line" id="95"><a class="line-no" href="#95">95</a><span class="line-code">        <span class="kw">mut</span> f: <span class="kw">impl</span> <span class="type">FnMut</span>(<span class="type">usize</span>, <span class="type">usize</span>, <span class="type">Option</span>&lt;(<span class="type">usize</span>, <span class="type">usize</span>)&gt;),</span></div>
+<div class="src-line" id="96"><a class="line-no" href="#96">96</a><span class="line-code">    ) {</span></div>
+<div class="src-line" id="97"><a class="line-no" href="#97">97</a><span class="line-code">        <span class="kw">let</span> p = <span class="kw">self</span>.<span class="fn">pos</span>(tile);</span></div>
+<div class="src-line" id="98"><a class="line-no" href="#98">98</a><span class="line-code">        <span class="kw">let</span> w = <span class="kw">self</span>.width <span class="kw">as</span> <span class="type">i32</span>;</span></div>
+<div class="src-line" id="99"><a class="line-no" href="#99">99</a><span class="line-code">        <span class="kw-2">for</span> (k, (dx, dy)) <span class="kw-2">in</span> <span class="constant">AROUND</span>.<span class="fn">iter</span>().<span class="fn">enumerate</span>() {</span></div>
+<div class="src-line" id="100"><a class="line-no" href="#100">100</a><span class="line-code">            <span class="kw-2">if</span> <span class="kw">self</span>.<span class="fn">contains</span>(<span class="type">IVec2</span>::<span class="fn">new</span>(p.x + dx, p.y + dy)) {</span></div>
+<div class="src-line" id="101"><a class="line-no" href="#101">101</a><span class="line-code">                <span class="kw">let</span> at = |d: <span class="type">i32</span>| (tile <span class="kw">as</span> <span class="type">i32</span> + d) <span class="kw">as</span> <span class="type">usize</span>;</span></div>
+<div class="src-line" id="102"><a class="line-no" href="#102">102</a><span class="line-code">                <span class="kw">let</span> sides = <span class="kw-2">if</span> k &lt; <span class="number">4</span> {</span></div>
+<div class="src-line" id="103"><a class="line-no" href="#103">103</a><span class="line-code">                    <span class="type">None</span></span></div>
+<div class="src-line" id="104"><a class="line-no" href="#104">104</a><span class="line-code">                } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="105"><a class="line-no" href="#105">105</a><span class="line-code">                    <span class="type">Some</span>((<span class="fn">at</span>(*dx), <span class="fn">at</span>(dy * w)))</span></div>
+<div class="src-line" id="106"><a class="line-no" href="#106">106</a><span class="line-code">                };</span></div>
+<div class="src-line" id="107"><a class="line-no" href="#107">107</a><span class="line-code">                <span class="fn">f</span>(<span class="fn">at</span>(dx + dy * w), k, sides);</span></div>
+<div class="src-line" id="108"><a class="line-no" href="#108">108</a><span class="line-code">            }</span></div>
+<div class="src-line" id="109"><a class="line-no" href="#109">109</a><span class="line-code">        }</span></div>
+<div class="src-line" id="110"><a class="line-no" href="#110">110</a><span class="line-code">    }</span></div>
+<div class="src-line" id="111"><a class="line-no" href="#111">111</a><span class="line-code">}</span></div>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="pathfind" data-fero-registry-vers="0.1.1" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body>
+</html>

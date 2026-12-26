@@ -12,6 +12,22 @@ Pure-Fero MessagePack binary serializer, deserializer, streaming reader/writer, 
 - Recursion depth limiting and bounded pre-allocation against untrusted inputs.
 - Optional `chrono` feature for `Timestamp` <-> `chrono::DateTime<chrono::Utc>` conversions.
 
+## Usage
+
+Add `msgpack` to your `fero.toml`:
+
+```toml
+[dependencies]
+msgpack = "0.1.0"
+```
+
+To enable `Timestamp` <-> `chrono::DateTime<chrono::Utc>` conversions:
+
+```toml
+[dependencies]
+msgpack = { version = "0.1.0", features = ["chrono"] }
+```
+
 ## Quick Start
 
 ```fero
@@ -37,6 +53,10 @@ let bytes = msgpack::to_vec(&ev).unwrap();
 let decoded: Event = msgpack::from_slice(bytes.as_slice()).unwrap();
 assert_eq!(decoded, ev);
 ```
+
+## Documentation
+
+API documentation is hosted on the [Fero Registry](https://fero-lang.github.io/registry/crates/msgpack.html).
 
 ## License
 

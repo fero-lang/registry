@@ -62,27 +62,34 @@ Or capture a headless 1280×800 GPU snapshot:
 fero run --example dashboard -- --snapshot preview.ppm
 ```
 
+Or render a pure-CPU headless telemetry chart sheet without a GPU or window:
+
+```sh
+fero run --example software_chart --no-default-features --features software,font -- chart.ppm
+```
+
 ## Feature Flags
 
 | Feature | Default | Description |
 | :--- | :---: | :--- |
-| `gpu` | Yes | Enables `CanvasRenderer` backed by `gpu` (Metal / DX12 / Vulkan / WebGPU). |
+| `gpu` | Yes | Enables `CanvasRenderer` backed by `gpu` (Metal / DX12 / Vulkan / WebGPU); implies `image`. |
 | `text` | Yes | Enables HiDPI TrueType/OpenType GPU text rendering via `font` + `text::GlyphAtlas` (implies `font` and `gpu`). |
-| `software` | No | Enables pure-CPU `SoftwareRenderer` rasterizing any `Canvas` into an `image::Image` with zero GPU dependency. |
+| `software` | No | Enables pure-CPU `SoftwareRenderer` rasterizing any `Canvas` into an `image::Image` with zero GPU dependency; implies `image`. |
 | `font` | No | Enables CPU TrueType font loading, `Canvas::draw_text_layout`, and text rendering for `SoftwareRenderer` without requiring `gpu`. |
+| `image` | No | Enables `image::Color` conversion (`Color::from_image_color`) and `image::Image` integration (automatically enabled by `gpu` and `software`). |
 
 Pure-CPU headless chart/image export (zero GPU dependency):
 
 ```toml
 [dependencies]
-canvas = { version = "0.2.0", default-features = false, features = ["software", "font"] }
+canvas = { version = "0.2.4", default-features = false, features = ["software", "font"] }
 ```
 
 Lightweight CPU-only `Canvas` command recorder and tessellator:
 
 ```toml
 [dependencies]
-canvas = { version = "0.2.0", default-features = false }
+canvas = { version = "0.2.4", default-features = false }
 ```
 
 ## License

@@ -1,6 +1,6 @@
 # lua
 
-A pure-Fero, zero-dependency, sandboxed **Lua 5.4** bytecode virtual machine with generic host bindings, declarative `UserData` traits, stackful coroutines, and optional `serde` support (Linux, macOS, Windows, and `js-wasm32`).
+A pure-Fero, sandboxed **Lua 5.4** bytecode virtual machine with zero default dependencies, optional native JIT compilation, generic host bindings, declarative `UserData` traits, stackful coroutines, and optional `serde` support (Linux, macOS, Windows, and `js-wasm32`).
 
 ## Features
 
@@ -62,6 +62,8 @@ Measured on Apple Silicon (`macos-arm64`) against official `LuaJIT 2.1` (`arm64`
 fero test
 fero test --all-features
 fero run --example basic
+fero run --example coroutines_sandbox --features jit
+fero run --example serde_config --features serde
 fero bench
 fero bench --features jit
 ```

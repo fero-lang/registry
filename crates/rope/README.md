@@ -11,6 +11,15 @@ A zero-dependency, copy-on-write B-tree rope text buffer for Fero.
 - **`O(n)` bottom-up bulk construction** via `Rope::from_str`.
 - **Zero-copy slicing and iteration**: `RopeSlice` (with `O(1)` `as_str()` fast path for single-chunk slices), `Chunks`, `Lines`, `Chars`, `Bytes`, and streaming `write_to`.
 
+## Installation
+
+Add `rope` to your `fero.toml`:
+
+```toml
+[dependencies]
+rope = "0.2"
+```
+
 ## Usage
 
 ```fero
@@ -33,3 +42,7 @@ fn main() {
     assert_eq!(text.char_to_line(line_start), 1);
 }
 ```
+
+## License
+
+MIT

@@ -8,9 +8,11 @@ Part of the official [fero-crates](https://github.com/fero-crates) ecosystem.
 
 - **Compile-time code generation**: `#[derive(Template)]` parses templates at compile time and generates direct `String` writes with zero runtime template parsing overhead.
 - **Inline or external files**: `#[template(source = r#"..."#)]` or `#[template(path = "templates/page.html")]` (automatically tracked via `std::macros::read_file` so editing a template file triggers incremental rebuilds).
-- **Automatic HTML escaping**: `{{ expr }}` escapes `&`, `<`, `>`, `"`, `'` by default in HTML mode; opt out per expression with `{{ expr | safe }}` or per template with `escape = "none"`.
-- **Control flow**: `{% if ... %}`, `{% else if ... %}` / `{% elif ... %}`, `{% else %}`, `{% endif %}`, `{% for ... in ... %}...{% endfor %}`, `{% match ... %}{% when ... %}{% endmatch %}`, `{% let ... %}`, `{% raw %}...{% endraw %}`, `{# comments #}`, and whitespace trimming (`{{-`, `-}}`, `{%-`, `-%}`).
-- **Built-in filters**: `safe`, `escape` (`e`), `upper`, `lower`, `trim`, `json`.
+- **Automatic HTML escaping**: `{{ expr }}` escapes `&`, `<`, `>`, `"`, `'` by default in HTML mode (with zero intermediate `String` allocation and a fast path for primitives); opt out per expression with `{{ expr | safe }}` or per template with `escape = "none"`.
+- **Template inheritance, partials, and macros**: multi-level `{% extends "base.html" %}` / `{% block name %}...{% endblock %}` / `{{ super() }}`, compile-time `{% include "partial.html" %}`, and parameterized `{% macro name(a, b) %}...{% endmacro %}` / `{% call name(x, y) %}`.
+- **Control flow & whitespace control**: `{% if ... %}`, `{% else if ... %}` / `{% elif ... %}`, `{% else %}`, `{% endif %}`, `{% for ... in ... %}...{% endfor %}`, `{% match ... %}{% when ... %}{% endmatch %}`, `{% let ... %}`, `{% raw %}...{% endraw %}`, `{# comments #}`, tag-level trimming (`{{-`, `-}}`, `{%-`, `-%}`), and global `whitespace = "preserve" | "minimize" | "suppress"` modes.
+- **Built-in chainable filters**: `safe`, `escape` (`e`), `upper`, `lower`, `trim`, `json`, `urlencode`, and `filesizeformat` (executed strictly in pipeline order).
+- **Content metadata**: `mime_type()` and `extension()` inferred automatically from the template path or escape mode.
 
 ## Usage
 

@@ -25,6 +25,13 @@ Designed for file pickers, project-wide code search, linters, and build tools.
 
 ## Usage
 
+Add `ignore` to your `fero.toml`:
+
+```toml
+[dependencies]
+ignore = "0.2"
+```
+
 ### Walking a directory tree
 
 ```fero
@@ -36,7 +43,7 @@ fn main() {
     // Single-threaded walk
     for result in WalkBuilder::new(Path::new(".")).build() {
         if let Ok(entry) = result {
-            if entry.file_type().map(|ft| ft.is_file()).unwrap_or(false) {
+            if entry.file_type().map_or(false, |ft| ft.is_file()) {
                 println!("{}", entry.path().display());
             }
         }
@@ -83,6 +90,10 @@ fn main() {
     assert!(gi.matched(Path::new("/repo/target"), false).is_none());
 }
 ```
+
+## Documentation
+
+API documentation is hosted on the [Fero Registry](https://fero-lang.github.io/registry/crates/ignore.html).
 
 ## License
 

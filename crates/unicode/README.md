@@ -10,6 +10,13 @@ Zero-dependency, table-driven Unicode text utilities for Fero editors, TUI cell 
 
 ## Usage
 
+Add `unicode` to your `fero.toml`:
+
+```toml
+[dependencies]
+unicode = "0.1"
+```
+
 ```fero
 use unicode::{
     grapheme::graphemes,
@@ -29,3 +36,7 @@ fn main() {
     }
 }
 ```
+
+## License
+
+MIT — see [LICENSE](LICENSE).

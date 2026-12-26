@@ -63,10 +63,11 @@ println!("{}", i18n.format_currency(1234.5, "CNY"));
 assert!(i18n.audit(&Locale::en_us()).is_clean());
 ```
 
-## Example
+## Examples
 
 ```sh
 fero run --example app_i18n
+fero run --example embedded_ftlb
 ```
 
 ## Feature Flags

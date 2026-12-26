@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">render3d</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.1.3</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.2.0</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Reusable AAA top-down &amp; 3/4 PBR &amp; stylized cel-shaded 3D renderer with 4096x4096 rotated-Poisson PCF shadows, depth-based SSAO, screen-space cel-ink outlines, alpha-cutout foliage, hardware instancing, skeletal skinning, selective HDR bloom, ACES tonemapping, and FXAA 3.11 fullscreen anti-aliasing</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/render3d/0.1.3/render3d/index.html">
+<sl-button variant="primary" size="small" href="../../docs/render3d/0.2.0/render3d/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">render3d</span> = <span class="string">&quot;0.1.3&quot;</span></code></pre>
+<span class="prop">render3d</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-render3d = &quot;0.1.3&quot;"></sl-copy-button>
+render3d = &quot;0.2.0&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ render3d = &quot;0.1.3&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/render3d/0.1.3/render3d/index.html">docs/render3d/0.1.3</a></dd>
+<dd><a href="../../docs/render3d/0.2.0/render3d/index.html">docs/render3d/0.2.0</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/render3d" target="_blank" rel="noopener">https://github.com/fero-crates/render3d</a></dd>
 <dt>License</dt>
@@ -161,36 +161,90 @@ render3d = &quot;0.1.3&quot;"></sl-copy-button>
 <section class="panel surface-card readme-panel">
 <h2 class="section">README</h2>
 <div class="docblock"><h2 id="render3d"><a class="anchor" href="#render3d">§</a>render3d</h2>
-<p>Reusable AAA top-down &amp; 3/4 PBR 3D renderer for Fero built on top of <code>gpu</code>, <code>gltf</code>, <code>anim3d</code>, <code>math</code>, and <code>image</code>.</p>
+<p>Reusable AAA top-down &amp; 3/4 PBR and stylized cel-shaded 3D renderer for Fero built on top of <code>gpu</code>, <code>gltf</code>, <code>anim3d</code>, and <code>math</code>.</p>
 <h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
 <ul>
 <li><strong>Configurable Directional Shadow Mapping (<code>Depth32Float</code>, default 4096×4096)</strong>: Texel-snapped orthographic shadow frustum centered on <code>scene.camera.target</code>, 16-tap rotated Poisson PCF soft shadow filtering, slope-scaled normal and depth bias, full support for static-instanced, skeletal-skinned, double-sided, and alpha-cutout foliage shadow casters, and configurable shadow resolution (<code>Render3d::with_config</code> + <code>Render3dConfig::with_shadow_map_size</code>) for lighter <code>1024</code>/<code>2048</code> browser WebGPU/WebGL2 and integrated-GPU budgets.</li>
-<li><strong>Depth-Based SSAO Contact &amp; Crevice Occlusion</strong>: Full-resolution view-space dual-ring horizon AO pass reading the <code>Depth32Float</code> scene depth buffer (<code>Scene3d::ao_strength</code>, default <code>0.65</code>) to ground every wall, turret base, pipe, pebble mound, and bush onto the terrain while preserving bright HDR emissives.</li>
-<li><strong>High-Contrast Wet/Metallic Cook-Torrance GGX PBR + Optional Studio IBL</strong>:
+<li><strong>Depth-Based SSAO Contact &amp; Crevice Occlusion</strong>: Full-resolution view-space dual-ring horizon AO pass reading the <code>Depth32Float</code> scene depth buffer (<code>Scene3d::ao_strength</code>, default <code>0.65</code>) to ground structures and props onto terrain while preserving bright HDR emissives.</li>
+<li><strong>Cook-Torrance GGX PBR, Stylized Cel/Toon Shading, &amp; Optional Studio IBL</strong>:
 <ul>
 <li>Hardware-instanced rigid meshes (<code>anim3d::Vertex3d</code> + per-instance transform, tint, and HDR emissive) and skeletal-skinned meshes (<code>anim3d::SkinnedVertex3d</code>, up to 64 bones per draw).</li>
 <li>Gram-Schmidt tangent-space normal mapping with mipmaps (<code>gpu::Queue::write_texture_with_mips</code>) and 16× anisotropic filtering.</li>
-<li>glTF ORM <code>mr_tex</code> convention (<code>R = baked AO</code>, <code>G = roughness</code>, <code>B = metallic</code>) for glistening wet mud alongside matte dry sand.</li>
+<li>glTF ORM <code>mr_tex</code> convention (<code>R = baked AO</code>, <code>G = roughness</code>, <code>B = metallic</code>).</li>
+<li>Optional stylized cel/toon shading (<code>Scene3d::toon_strength</code>, <code>Scene3d::rim_strength</code>, <code>Scene3d::saturation</code>) and screen-space cel-ink silhouette outlines (<code>Scene3d::outline_strength</code>).</li>
 <li>Optional procedural HDR Studio IBL (<code>Scene3d::studio_ibl_strength</code>) with multi-softbox key/fill strips, horizon band, and negative-fill contrast for crisp polished metals.</li>
 <li>Alpha-cutout (<code>Material3d::alpha_cutoff</code>) and two-sided (<code>Material3d::double_sided</code>) foliage support with automatic back-face normal flipping.</li>
-<li>Up to 32 dynamic point and spotlight cones with crisp smoothstep penumbras and strong wet/metallic GGX specular response for dramatic night headlamps.</li>
+<li>Up to 32 dynamic point and spotlight cones with crisp smoothstep penumbras.</li>
 </ul></li>
-<li><strong>Selective HDR Bloom &amp; ACES Filmic Tonemapping</strong>: Renders into <code>Rgba16Float</code>, extracts HDR emissives (<code>bloom_threshold = 1.35</code>, <code>bloom_intensity = 0.32</code>) into a quarter-resolution target with separable 9-tap Gaussian blur X/Y, and tonemaps directly into the caller's <code>TextureFormat</code> (<code>Rgba8Unorm</code>, <code>Bgra8Unorm</code>, <code>Rgba8UnormSrgb</code>, or <code>Bgra8UnormSrgb</code>).</li>
+<li><strong>Selective HDR Bloom, ACES Filmic Tonemapping, &amp; FXAA 3.11</strong>: Renders into <code>Rgba16Float</code>, extracts HDR emissives (<code>bloom_threshold = 1.35</code>, <code>bloom_intensity = 0.32</code>) into a quarter-resolution target with separable 9-tap Gaussian blur X/Y, tonemaps into the caller's <code>TextureFormat</code> (<code>Rgba8Unorm</code>, <code>Bgra8Unorm</code>, <code>Rgba8UnormSrgb</code>, or <code>Bgra8UnormSrgb</code>), and applies optional NVIDIA FXAA 3.11 fullscreen anti-aliasing (<code>Scene3d::fxaa_enabled</code>, enabled by default).</li>
 <li><strong>Direct glTF 2.0 / <code>.glb</code> Asset Upload</strong>: <code>Render3d::upload_gltf_doc(&amp;GltfDocument) -&gt; LoadedGltf</code> (including <code>AlphaMode::Mask</code> cutoff preservation).</li>
 </ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> anim3d::{<span class="type">Camera3d</span>, box_mesh};
+<span class="kw">use</span> gpu::{
+    <span class="type">Backends</span>, <span class="type">CommandEncoderDescriptor</span>, <span class="type">DeviceDescriptor</span>, <span class="type">Extent3d</span>, <span class="type">Instance</span>,
+    <span class="type">RequestAdapterOptions</span>, <span class="type">TextureDescriptor</span>, <span class="type">TextureDimension</span>, <span class="type">TextureFormat</span>, <span class="type">TextureUsages</span>,
+    <span class="type">TextureViewDescriptor</span>,
+};
+<span class="kw">use</span> math::{<span class="type">Mat4</span>, <span class="type">Vec3</span>};
+<span class="kw">use</span> render3d::{<span class="type">Instance3d</span>, <span class="type">Material3d</span>, <span class="type">Render3d</span>, <span class="type">Scene3d</span>};
+
+<span class="kw">let</span> instance = <span class="type">Instance</span>::<span class="fn">new</span>(<span class="type">Backends</span>::<span class="constant">PRIMARY</span>);
+<span class="kw">let</span> adapter = instance
+    .<span class="fn">request_adapter</span>(&amp;<span class="type">RequestAdapterOptions</span>::<span class="fn">default</span>())
+    .<span class="fn">unwrap</span>();
+<span class="kw">let</span> (device, queue) = adapter
+    .<span class="fn">request_device</span>(&amp;<span class="type">DeviceDescriptor</span>::<span class="fn">default</span>())
+    .<span class="fn">unwrap</span>();
+
+<span class="kw">let</span> <span class="kw">mut</span> renderer = <span class="type">Render3d</span>::<span class="fn">new</span>(&amp;device, &amp;queue, <span class="type">TextureFormat</span>::<span class="type">Rgba8Unorm</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> mesh = renderer.<span class="fn">upload_mesh</span>(&amp;<span class="fn">box_mesh</span>(<span class="number">2.0</span>, <span class="number">2.0</span>, <span class="number">2.0</span>)).<span class="fn">unwrap</span>();
+<span class="kw">let</span> mat = renderer
+    .<span class="fn">upload_material</span>(&amp;<span class="type">Material3d</span>::<span class="fn">metal</span>([<span class="number">0.7</span>, <span class="number">0.78</span>, <span class="number">0.85</span>], <span class="number">0.35</span>))
+    .<span class="fn">unwrap</span>();
+
+<span class="kw">let</span> <span class="kw">mut</span> scene = <span class="type">Scene3d</span>::<span class="fn">new</span>(<span class="type">Camera3d</span>::<span class="fn">tactical_perspective</span>(<span class="type">Vec3</span>::<span class="constant">ZERO</span>, <span class="number">16.0</span>));
+scene.<span class="fn">add_instance</span>(<span class="type">Instance3d</span>::<span class="fn">new</span>(mesh, mat, <span class="type">Mat4</span>::<span class="constant">IDENTITY</span>));
+
+<span class="kw">let</span> out_tex = device
+    .<span class="fn">create_texture</span>(&amp;<span class="type">TextureDescriptor</span> {
+        label: <span class="type">Some</span>(<span class="string">&quot;out&quot;</span>),
+        size: <span class="type">Extent3d</span>::<span class="fn">d2</span>(<span class="number">800</span>, <span class="number">450</span>),
+        mip_level_count: <span class="number">1</span>,
+        sample_count: <span class="number">1</span>,
+        dimension: <span class="type">TextureDimension</span>::<span class="type">D2</span>,
+        format: <span class="type">TextureFormat</span>::<span class="type">Rgba8Unorm</span>,
+        usage: <span class="type">TextureUsages</span>::<span class="constant">RENDER_ATTACHMENT</span>,
+    })
+    .<span class="fn">unwrap</span>();
+<span class="kw">let</span> out_view = out_tex.<span class="fn">create_view</span>(&amp;<span class="type">TextureViewDescriptor</span>::<span class="fn">default</span>()).<span class="fn">unwrap</span>();
+
+<span class="kw">let</span> <span class="kw">mut</span> encoder = device.<span class="fn">create_command_encoder</span>(&amp;<span class="type">CommandEncoderDescriptor</span>::<span class="fn">default</span>());
+renderer
+    .<span class="fn">render</span>(&amp;device, &amp;queue, &amp;<span class="kw">mut</span> encoder, &amp;out_view, <span class="number">800</span>, <span class="number">450</span>, &amp;scene)
+    .<span class="fn">unwrap</span>();
+queue.<span class="fn">submit</span>(<span class="macro">vec!</span>[encoder.<span class="fn">finish</span>()]).<span class="fn">unwrap</span>();</code></pre>
 <h3 id="example"><a class="anchor" href="#example">§</a>Example</h3>
-<pre class="lang-sh"><code>fero check --example basic_pbr</code></pre>
+<pre class="lang-sh"><code>fero run --example basic_pbr</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 </section>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">4 releases</span>
+<span class="panel-sub">5 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.2.0</code></td>
+<td><a class="table-link" href="../../docs/render3d/0.2.0/render3d/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/render3d-0.2.0/render3d-0.2.0.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-26T07:35:11Z" title="2026-12-26T07:35:11Z">2026-12-26 07:35 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.1.3</code></td>
 <td><a class="table-link" href="../../docs/render3d/0.1.3/render3d/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

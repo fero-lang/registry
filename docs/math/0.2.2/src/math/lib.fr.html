@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lib.fr - source - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../math/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">math</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../math/index.html">math</a></h2>
+<h3>Source Files</h3>
+<ul class="block">
+<li><a href="../../src/math/affine.fr.html">affine.fr</a></li>
+<li><a href="../../src/math/bvec.fr.html">bvec.fr</a></li>
+<li><a href="../../src/math/geom.fr.html">geom.fr</a></li>
+<li><a class="current" href="../../src/math/lib.fr.html">lib.fr</a></li>
+<li><a href="../../src/math/mat2.fr.html">mat2.fr</a></li>
+<li><a href="../../src/math/mat3.fr.html">mat3.fr</a></li>
+<li><a href="../../src/math/mat4.fr.html">mat4.fr</a></li>
+<li><a href="../../src/math/pod.fr.html">pod.fr</a></li>
+<li><a href="../../src/math/quat.fr.html">quat.fr</a></li>
+<li><a href="../../src/math/serde_impl.fr.html">serde_impl.fr</a></li>
+<li><a href="../../src/math/simd.fr.html">simd.fr</a></li>
+<li><a href="../../src/math/vec2.fr.html">vec2.fr</a></li>
+<li><a href="../../src/math/vec3.fr.html">vec3.fr</a></li>
+<li><a href="../../src/math/vec4.fr.html">vec4.fr</a></li>
+</ul>
+
+</nav>
+<main class="src-main">
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Source </span><a class="mod" href="../../math/index.html">math</a><span class="crumb-sep">/</span><a class="mod" href="../../math/index.html" title="View module documentation">lib.fr</a></h1><a class="src" href="../../math/index.html">docs</a></div>
+<div class="src-view surface-card">
+<div class="src-line" id="1"><a class="line-no" href="#1">1</a><span class="line-code"><span class="doccomment">//! Zero-dependency 2D/3D linear algebra and geometry math for Fero.</span></span></div>
+<div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"><span class="doccomment">//! All core vector, matrix, quaternion, affine, and geometry types use `#[repr(C)]`</span></span></div>
+<div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code"><span class="doccomment">//! memory layout and column-major matrix storage, matching WGSL, Metal, Vulkan, and</span></span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code"><span class="doccomment">//! Direct3D shader conventions.</span></span></div>
+<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code"><span class="doccomment">//! # Examples</span></span></div>
+<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code"><span class="doccomment">//! ```</span></span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code"><span class="doccomment">//! use math::{Mat4, Vec3, slice_as_bytes, vec3};</span></span></div>
+<div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code"><span class="doccomment">//! let eye = vec3(0.0, 2.0, 5.0);</span></span></div>
+<div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code"><span class="doccomment">//! let view = Mat4::look_at_rh(eye, Vec3::ZERO, Vec3::Y);</span></span></div>
+<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code"><span class="doccomment">//! let proj = Mat4::perspective_rh(60.0f32.to_radians(), 16.0 / 9.0, 0.1, 100.0);</span></span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code"><span class="doccomment">//! let mvp = proj * view;</span></span></div>
+<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code"><span class="doccomment">//! assert_eq!(mvp.as_bytes().len(), 64);</span></span></div>
+<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code"><span class="doccomment">//! assert_eq!(slice_as_bytes(&amp;[mvp]).len(), 64);</span></span></div>
+<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code"><span class="doccomment">//! ```</span></span></div>
+<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code"><span class="doccomment">//! # Features</span></span></div>
+<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code"><span class="doccomment">//! - `serde` *(off by default)*: implements `serde::Serialize` and `serde::Deserialize` for all</span></span></div>
+<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code"><span class="doccomment">//!   vector, boolean mask, matrix, quaternion, Euler rotation order, affine, and geometry types.</span></span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code"></span></div>
+<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code"><span class="attr">#![deny(missing_docs)]</span></span></div>
+<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code"></span></div>
+<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code"><span class="kw">mod</span> <span class="mod">affine</span>;</span></div>
+<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code"><span class="kw">mod</span> <span class="mod">bvec</span>;</span></div>
+<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code"><span class="kw">mod</span> <span class="mod">geom</span>;</span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code"><span class="kw">mod</span> <span class="mod">mat2</span>;</span></div>
+<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code"><span class="kw">mod</span> <span class="mod">mat3</span>;</span></div>
+<div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code"><span class="kw">mod</span> <span class="mod">mat4</span>;</span></div>
+<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code"><span class="kw">mod</span> <span class="mod">pod</span>;</span></div>
+<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code"><span class="kw">mod</span> <span class="mod">quat</span>;</span></div>
+<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code"><span class="attr">#[cfg(feature = &quot;serde&quot;)]</span></span></div>
+<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code"><span class="kw">mod</span> <span class="mod">serde_impl</span>;</span></div>
+<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code"><span class="kw">mod</span> <span class="mod">simd</span>;</span></div>
+<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code"><span class="kw">mod</span> <span class="mod">vec2</span>;</span></div>
+<div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code"><span class="kw">mod</span> <span class="mod">vec3</span>;</span></div>
+<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code"><span class="kw">mod</span> <span class="mod">vec4</span>;</span></div>
+<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code"></span></div>
+<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code"><span class="kw">pub</span> <span class="kw">use</span> affine::{<span class="type">Affine2</span>, <span class="type">Affine3</span>, <span class="type">DAffine2</span>, <span class="type">DAffine3</span>};</span></div>
+<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code"><span class="kw">pub</span> <span class="kw">use</span> bvec::{<span class="type">BVec2</span>, <span class="type">BVec3</span>, <span class="type">BVec4</span>, bvec2, bvec3, bvec4};</span></div>
+<div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code"><span class="kw">pub</span> <span class="kw">use</span> geom::{<span class="type">Aabb</span>, <span class="type">Frustum</span>, <span class="type">IRect</span>, <span class="type">Plane</span>, <span class="type">Ray</span>, <span class="type">Rect</span>, <span class="type">Sphere</span>};</span></div>
+<div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code"><span class="kw">pub</span> <span class="kw">use</span> mat2::{<span class="type">DMat2</span>, <span class="type">Mat2</span>};</span></div>
+<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code"><span class="kw">pub</span> <span class="kw">use</span> mat3::{<span class="type">DMat3</span>, <span class="type">Mat3</span>};</span></div>
+<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code"><span class="kw">pub</span> <span class="kw">use</span> mat4::{<span class="type">DMat4</span>, <span class="type">Mat4</span>};</span></div>
+<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code"><span class="kw">pub</span> <span class="kw">use</span> pod::{<span class="type">Float</span>, <span class="type">Pod</span>, as_bytes, slice_as_bytes};</span></div>
+<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code"><span class="kw">pub</span> <span class="kw">use</span> quat::{<span class="type">DQuat</span>, <span class="type">EulerRot</span>, <span class="type">Quat</span>};</span></div>
+<div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code"><span class="kw">pub</span> <span class="kw">use</span> vec2::{<span class="type">DVec2</span>, <span class="type">IVec2</span>, <span class="type">UVec2</span>, <span class="type">Vec2</span>, dvec2, ivec2, uvec2, vec2};</span></div>
+<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code"><span class="kw">pub</span> <span class="kw">use</span> vec3::{<span class="type">DVec3</span>, <span class="type">IVec3</span>, <span class="type">UVec3</span>, <span class="type">Vec3</span>, dvec3, ivec3, uvec3, vec3};</span></div>
+<div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code"><span class="kw">pub</span> <span class="kw">use</span> vec4::{<span class="type">DVec4</span>, <span class="type">IVec4</span>, <span class="type">UVec4</span>, <span class="type">Vec4</span>, dvec4, ivec4, uvec4, vec4};</span></div>
+<div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code"></span></div>
+<div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code"><span class="doccomment">/// Linearly interpolates between `a` and `b` by `t`.</span></span></div>
+<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code"><span class="attr">#[inline]</span></span></div>
+<div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">lerp</span>(a: <span class="type">f32</span>, b: <span class="type">f32</span>, t: <span class="type">f32</span>) -&gt; <span class="type">f32</span> {</span></div>
+<div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code">    a.<span class="fn">lerp</span>(b, t)</span></div>
+<div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code">}</span></div>
+<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code"></span></div>
+<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code"><span class="doccomment">/// Linearly interpolates between `a` and `b` by `t` (`f64`).</span></span></div>
+<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code"><span class="attr">#[inline]</span></span></div>
+<div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">lerp_f64</span>(a: <span class="type">f64</span>, b: <span class="type">f64</span>, t: <span class="type">f64</span>) -&gt; <span class="type">f64</span> {</span></div>
+<div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code">    a.<span class="fn">lerp</span>(b, t)</span></div>
+<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code">}</span></div>
+<div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code"></span></div>
+<div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code"><span class="doccomment">/// Clamps `x` to `[min, max]`.</span></span></div>
+<div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code"><span class="doccomment">/// # Panics</span></span></div>
+<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code"><span class="doccomment">/// Panics if `min &gt; max`, `min` is `NaN`, or `max` is `NaN`.</span></span></div>
+<div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code"><span class="attr">#[inline]</span></span></div>
+<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">clamp</span>(x: <span class="type">f32</span>, min: <span class="type">f32</span>, max: <span class="type">f32</span>) -&gt; <span class="type">f32</span> {</span></div>
+<div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code">    x.<span class="fn">clamp</span>(min, max)</span></div>
+<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code">}</span></div>
+<div class="src-line" id="75"><a class="line-no" href="#75">75</a><span class="line-code"></span></div>
+<div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code"><span class="doccomment">/// Clamps `x` to `[min, max]` (`f64`).</span></span></div>
+<div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code"><span class="doccomment">/// # Panics</span></span></div>
+<div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code"><span class="doccomment">/// Panics if `min &gt; max`, `min` is `NaN`, or `max` is `NaN`.</span></span></div>
+<div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code"><span class="attr">#[inline]</span></span></div>
+<div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">clamp_f64</span>(x: <span class="type">f64</span>, min: <span class="type">f64</span>, max: <span class="type">f64</span>) -&gt; <span class="type">f64</span> {</span></div>
+<div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code">    x.<span class="fn">clamp</span>(min, max)</span></div>
+<div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code">}</span></div>
+<div class="src-line" id="85"><a class="line-no" href="#85">85</a><span class="line-code"></span></div>
+<div class="src-line" id="86"><a class="line-no" href="#86">86</a><span class="line-code"><span class="doccomment">/// Hermite smoothstep interpolation between `edge0` and `edge1`.</span></span></div>
+<div class="src-line" id="87"><a class="line-no" href="#87">87</a><span class="line-code"><span class="attr">#[inline]</span></span></div>
+<div class="src-line" id="88"><a class="line-no" href="#88">88</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">smoothstep</span>(edge0: <span class="type">f32</span>, edge1: <span class="type">f32</span>, x: <span class="type">f32</span>) -&gt; <span class="type">f32</span> {</span></div>
+<div class="src-line" id="89"><a class="line-no" href="#89">89</a><span class="line-code">    x.<span class="fn">smoothstep</span>(edge0, edge1)</span></div>
+<div class="src-line" id="90"><a class="line-no" href="#90">90</a><span class="line-code">}</span></div>
+<div class="src-line" id="91"><a class="line-no" href="#91">91</a><span class="line-code"></span></div>
+<div class="src-line" id="92"><a class="line-no" href="#92">92</a><span class="line-code"><span class="doccomment">/// Hermite smoothstep interpolation between `edge0` and `edge1` (`f64`).</span></span></div>
+<div class="src-line" id="93"><a class="line-no" href="#93">93</a><span class="line-code"><span class="attr">#[inline]</span></span></div>
+<div class="src-line" id="94"><a class="line-no" href="#94">94</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">smoothstep_f64</span>(edge0: <span class="type">f64</span>, edge1: <span class="type">f64</span>, x: <span class="type">f64</span>) -&gt; <span class="type">f64</span> {</span></div>
+<div class="src-line" id="95"><a class="line-no" href="#95">95</a><span class="line-code">    x.<span class="fn">smoothstep</span>(edge0, edge1)</span></div>
+<div class="src-line" id="96"><a class="line-no" href="#96">96</a><span class="line-code">}</span></div>
+<div class="src-line" id="97"><a class="line-no" href="#97">97</a><span class="line-code"></span></div>
+<div class="src-line" id="98"><a class="line-no" href="#98">98</a><span class="line-code"><span class="doccomment">/// Remaps `x` from `[in_min, in_max]` to `[out_min, out_max]`.</span></span></div>
+<div class="src-line" id="99"><a class="line-no" href="#99">99</a><span class="line-code"><span class="attr">#[inline]</span></span></div>
+<div class="src-line" id="100"><a class="line-no" href="#100">100</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">remap</span>(x: <span class="type">f32</span>, in_min: <span class="type">f32</span>, in_max: <span class="type">f32</span>, out_min: <span class="type">f32</span>, out_max: <span class="type">f32</span>) -&gt; <span class="type">f32</span> {</span></div>
+<div class="src-line" id="101"><a class="line-no" href="#101">101</a><span class="line-code">    x.<span class="fn">remap</span>(in_min, in_max, out_min, out_max)</span></div>
+<div class="src-line" id="102"><a class="line-no" href="#102">102</a><span class="line-code">}</span></div>
+<div class="src-line" id="103"><a class="line-no" href="#103">103</a><span class="line-code"></span></div>
+<div class="src-line" id="104"><a class="line-no" href="#104">104</a><span class="line-code"><span class="doccomment">/// Remaps `x` from `[in_min, in_max]` to `[out_min, out_max]` (`f64`).</span></span></div>
+<div class="src-line" id="105"><a class="line-no" href="#105">105</a><span class="line-code"><span class="attr">#[inline]</span></span></div>
+<div class="src-line" id="106"><a class="line-no" href="#106">106</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">remap_f64</span>(x: <span class="type">f64</span>, in_min: <span class="type">f64</span>, in_max: <span class="type">f64</span>, out_min: <span class="type">f64</span>, out_max: <span class="type">f64</span>) -&gt; <span class="type">f64</span> {</span></div>
+<div class="src-line" id="107"><a class="line-no" href="#107">107</a><span class="line-code">    x.<span class="fn">remap</span>(in_min, in_max, out_min, out_max)</span></div>
+<div class="src-line" id="108"><a class="line-no" href="#108">108</a><span class="line-code">}</span></div>
+<div class="src-line" id="109"><a class="line-no" href="#109">109</a><span class="line-code"></span></div>
+<div class="src-line" id="110"><a class="line-no" href="#110">110</a><span class="line-code"><span class="doccomment">/// Returns `true` if `|a - b| &lt;= eps`.</span></span></div>
+<div class="src-line" id="111"><a class="line-no" href="#111">111</a><span class="line-code"><span class="attr">#[inline]</span></span></div>
+<div class="src-line" id="112"><a class="line-no" href="#112">112</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">approx_eq</span>(a: <span class="type">f32</span>, b: <span class="type">f32</span>, eps: <span class="type">f32</span>) -&gt; <span class="type">bool</span> {</span></div>
+<div class="src-line" id="113"><a class="line-no" href="#113">113</a><span class="line-code">    a.<span class="fn">approx_eq</span>(b, eps)</span></div>
+<div class="src-line" id="114"><a class="line-no" href="#114">114</a><span class="line-code">}</span></div>
+<div class="src-line" id="115"><a class="line-no" href="#115">115</a><span class="line-code"></span></div>
+<div class="src-line" id="116"><a class="line-no" href="#116">116</a><span class="line-code"><span class="doccomment">/// Returns `true` if `|a - b| &lt;= eps` (`f64`).</span></span></div>
+<div class="src-line" id="117"><a class="line-no" href="#117">117</a><span class="line-code"><span class="attr">#[inline]</span></span></div>
+<div class="src-line" id="118"><a class="line-no" href="#118">118</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">approx_eq_f64</span>(a: <span class="type">f64</span>, b: <span class="type">f64</span>, eps: <span class="type">f64</span>) -&gt; <span class="type">bool</span> {</span></div>
+<div class="src-line" id="119"><a class="line-no" href="#119">119</a><span class="line-code">    a.<span class="fn">approx_eq</span>(b, eps)</span></div>
+<div class="src-line" id="120"><a class="line-no" href="#120">120</a><span class="line-code">}</span></div>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="math" data-fero-registry-vers="0.2.2" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body>
+</html>

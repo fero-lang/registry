@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>diff - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../diff/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">diff</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../diff/index.html">diff</a></h2>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">diff</span></h1><a class="src" href="../src/diff/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="diff"><a class="anchor" href="#diff">§</a>diff</h2>
+<p>Fast, zero-dependency text and slice diffing for Fero, implementing <strong>Histogram</strong> (Git's preferred readable diff, matching <code>imara-diff</code>) and linear-space <strong>Myers</strong> algorithms.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Histogram diff (<code>Algorithm::Histogram</code>, default)</strong>: anchors matches on the lowest-occurrence common token (unique function headers over ubiquitous <code>}</code> or blank lines), falling back cleanly to linear-space Myers when all common tokens exceed the occurrence threshold (64).</li>
+<li><strong>Linear-space Myers diff (<code>Algorithm::Myers</code>)</strong>: divide-and-conquer Hirschberg/Myers (<code>O((N + M) D)</code> time, <code>O(N + M)</code> space, <code>O(log N)</code> stack depth) that never OOMs on large dissimilar inputs.</li>
+<li><strong>Token interning (<code>InternedInput&lt;T&gt;</code>)</strong>: maps arbitrary <code>Hash + Eq</code> tokens (lines, words, bytes, or custom types) to dense <code>u32</code> IDs without requiring <code>T: Clone</code>.</li>
+<li><strong>Hunk compaction &amp; indentation heuristic</strong>: strips common prefixes/suffixes and slides hunk boundaries to align cleanly on blank lines and lower-indented block boundaries.</li>
+<li><strong>Unified diff output</strong>: <code>Diff::unified_diff</code> formats standard <code>git diff -U&lt;context&gt;</code> patches.</li>
+<li><strong>Zero dependencies</strong>: pure Fero standard library only.</li>
+</ul>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>diff</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">diff</span> = <span class="string">&quot;0.1.1&quot;</span></code></pre>
+<pre class="fero"><code><span class="kw">use</span> diff::{<span class="type">Algorithm</span>, <span class="type">Diff</span>, <span class="type">DiffOp</span>};
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> before = <span class="string">&quot;fn main() {</span><span class="escape">\n</span><span class="string">    let x = 1;</span><span class="escape">\n</span><span class="string">    println!(</span><span class="escape">\&quot;</span><span class="string">{}</span><span class="escape">\&quot;</span><span class="string">, x);</span><span class="escape">\n</span><span class="string">}</span><span class="escape">\n</span><span class="string">&quot;</span>;
+    <span class="kw">let</span> after = <span class="string">&quot;fn main() {</span><span class="escape">\n</span><span class="string">    let x = 2;</span><span class="escape">\n</span><span class="string">    let y = 3;</span><span class="escape">\n</span><span class="string">    println!(</span><span class="escape">\&quot;</span><span class="string">{}</span><span class="escape">\&quot;</span><span class="string">, x);</span><span class="escape">\n</span><span class="string">}</span><span class="escape">\n</span><span class="string">&quot;</span>;
+
+    <span class="kw">let</span> d = <span class="type">Diff</span>::<span class="fn">diff_lines</span>(before, after);
+    <span class="macro">println!</span>(<span class="string">&quot;removed: {}, added: {}&quot;</span>, d.<span class="fn">count_removals</span>(), d.<span class="fn">count_additions</span>());
+    <span class="macro">print!</span>(<span class="string">&quot;{}&quot;</span>, d.<span class="fn">unified_diff</span>(before, after, <span class="number">3</span>));
+
+    <span class="kw-2">for</span> op <span class="kw-2">in</span> d.<span class="fn">ops</span>() {
+        <span class="kw-2">match</span> op {
+            <span class="type">DiffOp</span>::<span class="type">Equal</span> { old, new } =&gt; <span class="macro">println!</span>(<span class="string">&quot;equal {:?} == {:?}&quot;</span>, old, new),
+            <span class="type">DiffOp</span>::<span class="type">Delete</span> { old, .. } =&gt; <span class="macro">println!</span>(<span class="string">&quot;delete {:?}&quot;</span>, old),
+            <span class="type">DiffOp</span>::<span class="type">Insert</span> { new, .. } =&gt; <span class="macro">println!</span>(<span class="string">&quot;insert {:?}&quot;</span>, new),
+            <span class="type">DiffOp</span>::<span class="type">Replace</span> { old, new } =&gt; <span class="macro">println!</span>(<span class="string">&quot;replace {:?} -&gt; {:?}&quot;</span>, old, new),
+        }
+    }
+}</code></pre>
+<h4 id="diffing-arbitrary-slices-or-token-streams"><a class="anchor" href="#diffing-arbitrary-slices-or-token-streams">§</a>Diffing Arbitrary Slices or Token Streams</h4>
+<pre class="fero"><code><span class="kw">use</span> diff::{<span class="type">Algorithm</span>, <span class="type">Diff</span>, <span class="type">InternedInput</span>};
+
+<span class="kw">let</span> a = [<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>];
+<span class="kw">let</span> b = [<span class="number">1</span>, <span class="number">2</span>, <span class="number">99</span>, <span class="number">4</span>, <span class="number">5</span>];
+<span class="kw">let</span> d = <span class="type">Diff</span>::<span class="fn">diff_slices</span>(<span class="type">Algorithm</span>::<span class="type">Myers</span>, &amp;a, &amp;b);
+<span class="macro">assert_eq!</span>(d.<span class="fn">count_removals</span>(), <span class="number">1</span>);
+<span class="macro">assert_eq!</span>(d.<span class="fn">count_additions</span>(), <span class="number">2</span>);
+
+<span class="kw">let</span> input = <span class="type">InternedInput</span>::<span class="fn">new</span>(
+    <span class="string">&quot;the quick brown fox&quot;</span>.<span class="fn">split_whitespace</span>(),
+    <span class="string">&quot;the fast brown dog&quot;</span>.<span class="fn">split_whitespace</span>(),
+);
+<span class="kw">let</span> word_diff = <span class="type">Diff</span>::<span class="fn">compute</span>(<span class="type">Algorithm</span>::<span class="type">Histogram</span>, &amp;input);
+<span class="macro">assert_eq!</span>(word_diff.<span class="fn">hunks</span>().<span class="fn">len</span>(), <span class="number">2</span>);</code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/diff.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Diff.html">Diff</a></dt><dd>Computed diff result between a <code>before</code> sequence and an <code>after</code> sequence.</dd>
+<dt><a class="struct" href="struct.Hunk.html">Hunk</a></dt><dd>A contiguous changed region pairing a <code>before</code> index range with an <code>after</code>
+index range.</dd>
+<dt><a class="struct" href="struct.InternedInput.html">InternedInput</a></dt><dd>Pair of token sequences interned into dense <code>u32</code> IDs for fast diffing.</dd>
+<dt><a class="struct" href="struct.Interner.html">Interner</a></dt><dd>Maps arbitrary <code>Hash + Eq</code> tokens to dense <code>u32</code> token IDs.</dd>
+<dt><a class="struct" href="struct.Range.html">Range</a></dt><dd><code>start..end</code>: start &lt;= x &lt; end.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.Algorithm.html">Algorithm</a></dt><dd>Core diff algorithm selection.</dd>
+<dt><a class="enum" href="enum.DiffOp.html">DiffOp</a></dt><dd>An edit operation transforming <code>before</code> into <code>after</code>.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="diff" data-fero-registry-vers="0.1.2" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

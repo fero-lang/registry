@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">tls</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.2.0</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.2.1</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Pure-Fero async TLS 1.3 client and server</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/tls/0.2.0/tls/index.html">
+<sl-button variant="primary" size="small" href="../../docs/tls/0.2.1/tls/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">tls</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<span class="prop">tls</span> = <span class="string">&quot;0.2.1&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-tls = &quot;0.2.0&quot;"></sl-copy-button>
+tls = &quot;0.2.1&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ tls = &quot;0.2.0&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/tls/0.2.0/tls/index.html">docs/tls/0.2.0</a></dd>
+<dd><a href="../../docs/tls/0.2.1/tls/index.html">docs/tls/0.2.1</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/tls" target="_blank" rel="noopener">https://github.com/fero-crates/tls</a></dd>
 <dt>License</dt>
@@ -161,12 +161,78 @@ tls = &quot;0.2.0&quot;"></sl-copy-button>
 <section class="panel surface-card readme-panel">
 <h2 class="section">README</h2>
 <div class="docblock"><h2 id="tls"><a class="anchor" href="#tls">§</a>tls</h2>
-<p>Pure-Fero async TLS 1.3 client and server.</p>
+<p>Pure-Fero async TLS 1.3 (RFC 8446) and TLS 1.2 (RFC 5246) client and server over <code>std::io::AsyncRead</code> and <code>std::io::AsyncWrite</code>.</p>
 <p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
-<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>TLS 1.3 &amp; TLS 1.2</strong>: <code>TLS_AES_128_GCM_SHA256</code>, <code>TLS_AES_256_GCM_SHA384</code>, <code>TLS_CHACHA20_POLY1305_SHA256</code>, plus TLS 1.2 ECDHE suites with extended master secret.</li>
+<li><strong>Key exchange &amp; signatures</strong>: X25519, P-256, and P-384 key exchange; ECDSA (P-256, P-384), Ed25519, and RSA (PSS and PKCS#1 v1.5) certificates.</li>
+<li><strong>Client &amp; server support</strong>: SNI, ALPN negotiation, mutual TLS (client certificates), and ticket-based session resumption with LRU session caching.</li>
+<li><strong>Native verification</strong>: verifies server chains via <code>crypto::x509</code> using system roots (or platform verifiers on macOS and Windows), with custom root pool support.</li>
+</ul>
+<h3 id="installation"><a class="anchor" href="#installation">§</a>Installation</h3>
 <p>Add <code>tls</code> to your <code>fero.toml</code>:</p>
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
 <span class="prop">tls</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<h4 id="async-tls-client"><a class="anchor" href="#async-tls-client">§</a>Async TLS Client</h4>
+<pre class="fero"><code><span class="kw">use</span> std::{
+    io::{<span class="type">AsyncReadExt</span>, <span class="type">AsyncWriteExt</span>},
+    net::<span class="type">TcpStream</span>,
+};
+
+<span class="kw">use</span> tls::<span class="type">TlsConnector</span>;
+
+<span class="kw">async</span> <span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> connector = <span class="type">TlsConnector</span>::<span class="fn">new</span>()?;
+    <span class="kw">let</span> stream = <span class="type">TcpStream</span>::<span class="fn">connect</span>(<span class="string">&quot;example.com:443&quot;</span>).<span class="kw-2">await</span>?;
+    <span class="kw">let</span> <span class="kw">mut</span> tls = connector.<span class="fn">connect</span>(<span class="string">&quot;example.com&quot;</span>, stream).<span class="kw-2">await</span>?;
+
+    tls.<span class="fn">write_all</span>(<span class="string">b&quot;GET / HTTP/1.0</span><span class="escape">\r\n</span><span class="string">Host: example.com</span><span class="escape">\r\n\r\n</span><span class="string">&quot;</span>)
+        .<span class="kw-2">await</span>?;
+    <span class="kw">let</span> <span class="kw">mut</span> page = <span class="type">Vec</span>::<span class="fn">new</span>();
+    tls.<span class="fn">read_to_end</span>(&amp;<span class="kw">mut</span> page).<span class="kw-2">await</span>?;
+    <span class="macro">println!</span>(<span class="string">&quot;read {} bytes&quot;</span>, page.<span class="fn">len</span>());
+    <span class="type">Ok</span>(())
+}</code></pre>
+<h4 id="async-tls-server"><a class="anchor" href="#async-tls-server">§</a>Async TLS Server</h4>
+<pre class="fero"><code><span class="kw">use</span> std::{
+    fs,
+    io::{<span class="kw">self</span>, <span class="type">AsyncReadExt</span>, <span class="type">AsyncWriteExt</span>},
+    net::<span class="type">TcpListener</span>,
+    task,
+};
+
+<span class="kw">use</span> tls::{<span class="type">Identity</span>, <span class="type">TlsAcceptor</span>};
+
+<span class="kw">async</span> <span class="kw">fn</span> <span class="fn">main</span>() -&gt; io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> cert = fs::<span class="fn">read</span>(<span class="string">&quot;server.pem&quot;</span>)?;
+    <span class="kw">let</span> key = fs::<span class="fn">read</span>(<span class="string">&quot;server.key&quot;</span>)?;
+    <span class="kw">let</span> identity = <span class="type">Identity</span>::<span class="fn">from_pkcs8</span>(cert.<span class="fn">as_slice</span>(), key.<span class="fn">as_slice</span>())?;
+
+    <span class="kw">let</span> <span class="kw">mut</span> builder = <span class="type">TlsAcceptor</span>::<span class="fn">builder</span>(identity);
+    builder.<span class="fn">alpn_protocols</span>(&amp;[<span class="string">&quot;h2&quot;</span>, <span class="string">&quot;http/1.1&quot;</span>]);
+    <span class="kw">let</span> acceptor = builder.<span class="fn">build</span>()?;
+
+    <span class="kw">let</span> listener = <span class="type">TcpListener</span>::<span class="fn">bind</span>(<span class="string">&quot;127.0.0.1:8443&quot;</span>).<span class="kw-2">await</span>?;
+    <span class="kw-2">loop</span> {
+        <span class="kw">let</span> (stream, _) = listener.<span class="fn">accept</span>().<span class="kw-2">await</span>?;
+        <span class="kw">let</span> acceptor = acceptor.<span class="fn">clone</span>();
+        task::<span class="fn">spawn</span>(<span class="kw">async</span> <span class="kw">move</span> {
+            <span class="kw">let</span> <span class="type">Ok</span>(<span class="kw">mut</span> tls) = acceptor.<span class="fn">accept</span>(stream).<span class="kw-2">await</span> <span class="kw-2">else</span> {
+                <span class="kw-2">return</span>;
+            };
+            <span class="kw">let</span> <span class="kw">mut</span> buf = [<span class="number">0u8</span>; <span class="number">1024</span>];
+            <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Ok</span>(n) = tls.<span class="fn">read</span>(&amp;<span class="kw">mut</span> buf).<span class="kw-2">await</span> {
+                <span class="kw">let</span> _ = tls.<span class="fn">write_all</span>(&amp;buf[..n]).<span class="kw-2">await</span>;
+            }
+            <span class="kw">let</span> _ = tls.<span class="fn">shutdown</span>().<span class="kw-2">await</span>;
+        });
+    }
+}</code></pre>
+<p>See <a href="examples/"><code>examples/</code></a> for runnable client and self-contained loopback server examples:</p>
+<pre class="lang-sh"><code>fero run --example tls_server
+fero run --example tls_client -- example.com</code></pre>
 <h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
 <p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/tls.html">Fero Registry</a>.</p>
 <h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
@@ -176,12 +242,18 @@ tls = &quot;0.2.0&quot;"></sl-copy-button>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">6 releases</span>
+<span class="panel-sub">7 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.2.1</code></td>
+<td><a class="table-link" href="../../docs/tls/0.2.1/tls/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/tls-0.2.1/tls-0.2.1.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-26T07:36:05Z" title="2026-12-26T07:36:05Z">2026-12-26 07:36 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.2.0</code></td>
 <td><a class="table-link" href="../../docs/tls/0.2.0/tls/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

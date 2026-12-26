@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">tui</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.2.0</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.3.0</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Cell-grid terminal UI framework with layout solver, Unicode-aware double-buffered rendering, and core widgets</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/tui/0.2.0/tui/index.html">
+<sl-button variant="primary" size="small" href="../../docs/tui/0.3.0/tui/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">tui</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<span class="prop">tui</span> = <span class="string">&quot;0.3.0&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-tui = &quot;0.2.0&quot;"></sl-copy-button>
+tui = &quot;0.3.0&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ tui = &quot;0.2.0&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/tui/0.2.0/tui/index.html">docs/tui/0.2.0</a></dd>
+<dd><a href="../../docs/tui/0.3.0/tui/index.html">docs/tui/0.3.0</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/tui" target="_blank" rel="noopener">https://github.com/fero-crates/tui</a></dd>
 <dt>License</dt>
@@ -191,12 +191,14 @@ wrapping, scroll, alignment), <code>List</code> + <code>ListState</code>, <code>
 <h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
 <p>Add <code>tui</code> to your <code>fero.toml</code>:</p>
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">tui</span> = <span class="string">&quot;0.2&quot;</span></code></pre>
-<p>Render widgets with <code>Terminal</code> and <code>TestBackend</code> or <code>TermBackend</code>:</p>
-<pre class="fero"><code><span class="kw">use</span> tui::prelude::*;
+<span class="prop">tui</span> = <span class="string">&quot;0.3&quot;</span></code></pre>
+<p>Render to a real ANSI terminal using <code>Terminal</code> and <code>TermBackend</code> (see
+<code>examples/dashboard.fr</code> for a full interactive app):</p>
+<pre class="fero"><code><span class="kw">use</span> std::io;
+<span class="kw">use</span> tui::prelude::*;
 
-<span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
-    <span class="kw">let</span> <span class="kw">mut</span> terminal = <span class="type">Terminal</span>::<span class="fn">new</span>(<span class="type">TestBackend</span>::<span class="fn">new</span>(<span class="number">20</span>, <span class="number">4</span>))?;
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> <span class="kw">mut</span> terminal = <span class="type">Terminal</span>::<span class="fn">new</span>(<span class="type">TermBackend</span>::<span class="fn">new</span>(io::<span class="fn">stdout</span>()))?;
     terminal.<span class="fn">draw</span>(|frame| {
         <span class="kw">let</span> chunks = <span class="type">Layout</span>::<span class="fn">vertical</span>(&amp;[<span class="type">Constraint</span>::<span class="type">Length</span>(<span class="number">3</span>), <span class="type">Constraint</span>::<span class="type">Fill</span>(<span class="number">1</span>)])
             .<span class="fn">split</span>(frame.<span class="fn">area</span>());
@@ -205,15 +207,39 @@ wrapping, scroll, alignment), <code>List</code> + <code>ListState</code>, <code>
             .<span class="fn">block</span>(<span class="type">Block</span>::<span class="fn">bordered</span>().<span class="fn">border_type</span>(<span class="type">BorderType</span>::<span class="type">Rounded</span>).<span class="fn">title</span>(<span class="string">&quot;tui&quot;</span>));
         frame.<span class="fn">render_widget</span>(widget, chunks[<span class="number">0</span>]);
     })?;
-
-    terminal.<span class="fn">backend</span>().<span class="fn">assert_buffer_lines</span>(&amp;[
-        <span class="string">&quot;╭tui───────────────╮&quot;</span>,
-        <span class="string">&quot;│Hello, Fero!      │&quot;</span>,
-        <span class="string">&quot;╰──────────────────╯&quot;</span>,
-        <span class="string">&quot;                    &quot;</span>,
-    ]);
     <span class="type">Ok</span>(())
 }</code></pre>
+<p>Or run deterministic snapshot assertions with <code>TestBackend</code>:</p>
+<pre class="fero"><code><span class="kw">use</span> tui::prelude::*;
+
+<span class="kw">let</span> <span class="kw">mut</span> terminal = <span class="type">Terminal</span>::<span class="fn">new</span>(<span class="type">TestBackend</span>::<span class="fn">new</span>(<span class="number">20</span>, <span class="number">4</span>)).<span class="fn">unwrap</span>();
+terminal
+    .<span class="fn">draw</span>(|frame| {
+        <span class="kw">let</span> chunks = <span class="type">Layout</span>::<span class="fn">vertical</span>(&amp;[<span class="type">Constraint</span>::<span class="type">Length</span>(<span class="number">3</span>), <span class="type">Constraint</span>::<span class="type">Fill</span>(<span class="number">1</span>)])
+            .<span class="fn">split</span>(frame.<span class="fn">area</span>());
+        <span class="kw">let</span> widget = <span class="type">Paragraph</span>::<span class="fn">new</span>(<span class="string">&quot;Hello, Fero!&quot;</span>)
+            .<span class="fn">style</span>(<span class="type">Style</span>::<span class="fn">new</span>().<span class="fn">fg</span>(<span class="type">Color</span>::<span class="type">Cyan</span>).<span class="fn">bold</span>())
+            .<span class="fn">block</span>(<span class="type">Block</span>::<span class="fn">bordered</span>().<span class="fn">border_type</span>(<span class="type">BorderType</span>::<span class="type">Rounded</span>).<span class="fn">title</span>(<span class="string">&quot;tui&quot;</span>));
+        frame.<span class="fn">render_widget</span>(widget, chunks[<span class="number">0</span>]);
+    })
+    .<span class="fn">unwrap</span>();
+
+terminal.<span class="fn">backend</span>().<span class="fn">assert_buffer_lines</span>(&amp;[
+    <span class="string">&quot;╭tui───────────────╮&quot;</span>,
+    <span class="string">&quot;│Hello, Fero!      │&quot;</span>,
+    <span class="string">&quot;╰──────────────────╯&quot;</span>,
+    <span class="string">&quot;                    &quot;</span>,
+]);</code></pre>
+<h3 id="example"><a class="anchor" href="#example">§</a>Example</h3>
+<p>Run the included dashboard example (interactively or as a headless snapshot):</p>
+<pre class="lang-sh"><code>fero run --example dashboard
+fero run --example dashboard -- --snapshot</code></pre>
+<h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
+<table>
+<thead><tr><th style="text-align:left">Feature</th><th style="text-align:center">Default</th><th style="text-align:left">Description</th></tr></thead>
+<tbody>
+<tr><td style="text-align:left"><code>term</code></td><td style="text-align:center">Yes</td><td style="text-align:left">Enables <code>TermBackend</code> backed by the <code>term</code> crate. Disable with <code>default-features = false</code> for headless, GPU, or <code>js-wasm32</code> frontends.</td></tr>
+</tbody></table>
 <h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
 <p>MIT — see LICENSE.</p>
 </div>
@@ -221,12 +247,18 @@ wrapping, scroll, alignment), <code>List</code> + <code>ListState</code>, <code>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">4 releases</span>
+<span class="panel-sub">5 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.3.0</code></td>
+<td><a class="table-link" href="../../docs/tui/0.3.0/tui/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/tui-0.3.0/tui-0.3.0.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-26T07:36:17Z" title="2026-12-26T07:36:17Z">2026-12-26 07:36 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.2.0</code></td>
 <td><a class="table-link" href="../../docs/tui/0.2.0/tui/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

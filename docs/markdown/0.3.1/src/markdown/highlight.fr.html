@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>highlight.fr - source - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../markdown/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">markdown</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../markdown/index.html">markdown</a></h2>
+<h3>Source Files</h3>
+<ul class="block">
+<li><a href="../../src/markdown/blocks.fr.html">blocks.fr</a></li>
+<li><a class="current" href="../../src/markdown/highlight.fr.html">highlight.fr</a></li>
+<li><a href="../../src/markdown/inlines.fr.html">inlines.fr</a></li>
+<li><a href="../../src/markdown/lib.fr.html">lib.fr</a></li>
+</ul>
+
+</nav>
+<main class="src-main">
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Source </span><a class="mod" href="../../markdown/index.html">markdown</a><span class="crumb-sep">/</span><span class="crumb-file">highlight.fr</span></h1><a class="src" href="../../markdown/index.html">crate docs</a></div>
+<div class="src-view surface-card">
+<div class="src-line" id="1"><a class="line-no" href="#1">1</a><span class="line-code"><span class="doccomment">//! Code block rendering and optional built-in syntax highlighting.</span></span></div>
+<div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"></span></div>
+<div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"><span class="attr">#[cfg(feature = &quot;syntax&quot;)]</span></span></div>
+<div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code"><span class="kw">use</span> std::sync::<span class="type">OnceLock</span>;</span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code"></span></div>
+<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code"><span class="attr">#[cfg(feature = &quot;syntax&quot;)]</span></span></div>
+<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code"><span class="kw">use</span> syntax::{<span class="type">HighlightKind</span>, <span class="type">LineState</span>, <span class="type">SyntaxSet</span>, <span class="type">Token</span>};</span></div>
+<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code"></span></div>
+<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code"><span class="kw">use</span> <span class="kw">crate</span>::{<span class="type">Opts</span>, escape};</span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code"></span></div>
+<div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code"><span class="doccomment">/// Returns whether a code fence info string denotes Fero/Rust doctest code.</span></span></div>
+<div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">is_fero</span>(info: &amp;<span class="type">str</span>) -&gt; <span class="type">bool</span> {</span></div>
+<div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code">    <span class="kw">let</span> lang = info</span></div>
+<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code">        .<span class="fn">split</span>(|c: <span class="type">char</span>| -&gt; <span class="type">bool</span> { c == <span class="string">','</span> || c == <span class="string">' '</span> })</span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code">        .<span class="fn">next</span>()</span></div>
+<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code">        .<span class="fn">unwrap_or</span>(<span class="string">&quot;&quot;</span>)</span></div>
+<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code">        .<span class="fn">trim</span>();</span></div>
+<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code">    lang == <span class="string">&quot;&quot;</span></span></div>
+<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code">        || lang == <span class="string">&quot;fero&quot;</span></span></div>
+<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code">        || lang == <span class="string">&quot;rust&quot;</span></span></div>
+<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code">        || lang == <span class="string">&quot;ignore&quot;</span></span></div>
+<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code">        || lang == <span class="string">&quot;no_run&quot;</span></span></div>
+<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code">        || lang == <span class="string">&quot;should_panic&quot;</span></span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code">        || lang == <span class="string">&quot;compile_fail&quot;</span></span></div>
+<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code">        || lang == <span class="string">&quot;edition2021&quot;</span></span></div>
+<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code">        || lang.<span class="fn">starts_with</span>(<span class="string">&quot;ignore-&quot;</span>)</span></div>
+<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code">}</span></div>
+<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code"></span></div>
+<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code"><span class="kw">fn</span> <span class="fn">first_info_token</span>(info: &amp;<span class="type">str</span>) -&gt; &amp;<span class="type">str</span> {</span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code">    info.<span class="fn">split</span>(|c: <span class="type">char</span>| -&gt; <span class="type">bool</span> { c == <span class="string">','</span> || c == <span class="string">' '</span> })</span></div>
+<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code">        .<span class="fn">next</span>()</span></div>
+<div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code">        .<span class="fn">unwrap_or</span>(<span class="string">&quot;&quot;</span>)</span></div>
+<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code">        .<span class="fn">trim</span>()</span></div>
+<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code">}</span></div>
+<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code"></span></div>
+<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">code_block</span>(info: &amp;<span class="type">str</span>, code: &amp;<span class="type">str</span>, opts: &amp;<span class="type">Opts</span>&lt;<span class="lifetime">'_</span>&gt;) -&gt; <span class="type">String</span> {</span></div>
+<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code">    <span class="kw-2">if</span> <span class="fn">is_fero</span>(info) {</span></div>
+<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code">        <span class="comment">// (Lines starting with &quot;# &quot; are compiled in doctests, not shown.)</span></span></div>
+<div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> shown: <span class="type">Vec</span>&lt;&amp;<span class="type">str</span>&gt; = <span class="type">Vec</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code">        <span class="kw-2">for</span> l <span class="kw-2">in</span> code.<span class="fn">split</span>(<span class="string">'\n'</span>) {</span></div>
+<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code">            <span class="kw">let</span> t = l.<span class="fn">trim_start</span>();</span></div>
+<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code">            <span class="kw-2">if</span> t == <span class="string">&quot;#&quot;</span> || t.<span class="fn">starts_with</span>(<span class="string">&quot;# &quot;</span>) {</span></div>
+<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code">                <span class="kw-2">continue</span>;</span></div>
+<div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code">            }</span></div>
+<div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code">            shown.<span class="fn">push</span>(<span class="kw-2">if</span> t.<span class="fn">starts_with</span>(<span class="string">&quot;##&quot;</span>) {</span></div>
+<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code">                &amp;l[l.<span class="fn">find</span>(<span class="string">'#'</span>).<span class="fn">unwrap</span>() + <span class="number">1</span>..]</span></div>
+<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code">            } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code">                l</span></div>
+<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code">            });</span></div>
+<div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code">        }</span></div>
+<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code">        <span class="kw">let</span> body_src = shown.<span class="fn">join</span>(<span class="string">&quot;</span><span class="escape">\n</span><span class="string">&quot;</span>);</span></div>
+<div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code">        <span class="kw">let</span> lang = <span class="fn">first_info_token</span>(info);</span></div>
+<div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code">        <span class="kw">let</span> hl_lang = <span class="kw-2">if</span> lang == <span class="string">&quot;rust&quot;</span> { <span class="string">&quot;rust&quot;</span> } <span class="kw-2">else</span> { <span class="string">&quot;fero&quot;</span> };</span></div>
+<div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code">        <span class="kw">let</span> html = opts</span></div>
+<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code">            .<span class="fn">custom_highlight</span>(hl_lang, body_src.<span class="fn">as_str</span>())</span></div>
+<div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code">            .<span class="fn">or_else</span>(|| <span class="fn">highlight_lang</span>(hl_lang, body_src.<span class="fn">as_str</span>()))</span></div>
+<div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code">            .<span class="fn">unwrap_or_else</span>(|| <span class="fn">escape</span>(body_src.<span class="fn">as_str</span>()));</span></div>
+<div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> cls = <span class="string">&quot;fero&quot;</span>.<span class="fn">to_string</span>();</span></div>
+<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code">        <span class="kw-2">if</span> info.<span class="fn">contains</span>(<span class="string">&quot;ignore&quot;</span>) {</span></div>
+<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code">            cls.<span class="fn">push_str</span>(<span class="string">&quot; ignore&quot;</span>);</span></div>
+<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code">        }</span></div>
+<div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code">        <span class="kw-2">if</span> info.<span class="fn">contains</span>(<span class="string">&quot;should_panic&quot;</span>) {</span></div>
+<div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code">            cls.<span class="fn">push_str</span>(<span class="string">&quot; should-panic&quot;</span>);</span></div>
+<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code">        }</span></div>
+<div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code">        <span class="kw-2">if</span> info.<span class="fn">contains</span>(<span class="string">&quot;compile_fail&quot;</span>) {</span></div>
+<div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code">            cls.<span class="fn">push_str</span>(<span class="string">&quot; compile-fail&quot;</span>);</span></div>
+<div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code">        }</span></div>
+<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code">        <span class="kw-2">return</span> <span class="macro">format!</span>(<span class="string">&quot;&lt;pre class=</span><span class="escape">\&quot;</span><span class="string">{}</span><span class="escape">\&quot;</span><span class="string">&gt;&lt;code&gt;{}&lt;/code&gt;&lt;/pre&gt;</span><span class="escape">\n</span><span class="string">&quot;</span>, cls, html);</span></div>
+<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code">    }</span></div>
+<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code"></span></div>
+<div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code">    <span class="kw">let</span> lang = <span class="fn">first_info_token</span>(info);</span></div>
+<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code">    <span class="kw-2">if</span> !lang.<span class="fn">is_empty</span>() &amp;&amp; lang != <span class="string">&quot;text&quot;</span> &amp;&amp; lang != <span class="string">&quot;plain&quot;</span> &amp;&amp; lang != <span class="string">&quot;txt&quot;</span> {</span></div>
+<div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(html) = opts</span></div>
+<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code">            .<span class="fn">custom_highlight</span>(lang, code)</span></div>
+<div class="src-line" id="75"><a class="line-no" href="#75">75</a><span class="line-code">            .<span class="fn">or_else</span>(|| <span class="fn">highlight_lang</span>(lang, code))</span></div>
+<div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code">        {</span></div>
+<div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code">            <span class="kw-2">return</span> <span class="macro">format!</span>(</span></div>
+<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code">                <span class="string">&quot;&lt;pre class=</span><span class="escape">\&quot;</span><span class="string">lang-{}</span><span class="escape">\&quot;</span><span class="string">&gt;&lt;code&gt;{}&lt;/code&gt;&lt;/pre&gt;</span><span class="escape">\n</span><span class="string">&quot;</span>,</span></div>
+<div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code">                <span class="fn">escape</span>(lang),</span></div>
+<div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code">                html</span></div>
+<div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code">            );</span></div>
+<div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code">        }</span></div>
+<div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code">    }</span></div>
+<div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code">    <span class="macro">format!</span>(<span class="string">&quot;&lt;pre&gt;&lt;code&gt;{}&lt;/code&gt;&lt;/pre&gt;</span><span class="escape">\n</span><span class="string">&quot;</span>, <span class="fn">escape</span>(code))</span></div>
+<div class="src-line" id="85"><a class="line-no" href="#85">85</a><span class="line-code">}</span></div>
+<div class="src-line" id="86"><a class="line-no" href="#86">86</a><span class="line-code"></span></div>
+<div class="src-line" id="87"><a class="line-no" href="#87">87</a><span class="line-code"><span class="attr">#[cfg(feature = &quot;syntax&quot;)]</span></span></div>
+<div class="src-line" id="88"><a class="line-no" href="#88">88</a><span class="line-code"><span class="kw">static</span> <span class="constant">SYNTAX_SET</span>: <span class="type">OnceLock</span>&lt;<span class="type">SyntaxSet</span>&gt; = <span class="type">OnceLock</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="89"><a class="line-no" href="#89">89</a><span class="line-code"></span></div>
+<div class="src-line" id="90"><a class="line-no" href="#90">90</a><span class="line-code"><span class="attr">#[cfg(feature = &quot;syntax&quot;)]</span></span></div>
+<div class="src-line" id="91"><a class="line-no" href="#91">91</a><span class="line-code"><span class="kw">fn</span> <span class="fn">syntax_set</span>() -&gt; &amp;<span class="lifetime">'static</span> <span class="type">SyntaxSet</span> {</span></div>
+<div class="src-line" id="92"><a class="line-no" href="#92">92</a><span class="line-code">    <span class="constant">SYNTAX_SET</span>.<span class="fn">get_or_init</span>(<span class="type">SyntaxSet</span>::builtin)</span></div>
+<div class="src-line" id="93"><a class="line-no" href="#93">93</a><span class="line-code">}</span></div>
+<div class="src-line" id="94"><a class="line-no" href="#94">94</a><span class="line-code"></span></div>
+<div class="src-line" id="95"><a class="line-no" href="#95">95</a><span class="line-code"><span class="attr">#[cfg(feature = &quot;syntax&quot;)]</span></span></div>
+<div class="src-line" id="96"><a class="line-no" href="#96">96</a><span class="line-code"><span class="kw">fn</span> <span class="fn">highlight_class</span>(kind: <span class="type">HighlightKind</span>) -&gt; <span class="type">Option</span>&lt;&amp;<span class="lifetime">'static</span> <span class="type">str</span>&gt; {</span></div>
+<div class="src-line" id="97"><a class="line-no" href="#97">97</a><span class="line-code">    <span class="kw-2">match</span> kind {</span></div>
+<div class="src-line" id="98"><a class="line-no" href="#98">98</a><span class="line-code">        <span class="type">HighlightKind</span>::<span class="type">Plain</span></span></div>
+<div class="src-line" id="99"><a class="line-no" href="#99">99</a><span class="line-code">        | <span class="type">HighlightKind</span>::<span class="type">Variable</span></span></div>
+<div class="src-line" id="100"><a class="line-no" href="#100">100</a><span class="line-code">        | <span class="type">HighlightKind</span>::<span class="type">Parameter</span></span></div>
+<div class="src-line" id="101"><a class="line-no" href="#101">101</a><span class="line-code">        | <span class="type">HighlightKind</span>::<span class="type">Operator</span></span></div>
+<div class="src-line" id="102"><a class="line-no" href="#102">102</a><span class="line-code">        | <span class="type">HighlightKind</span>::<span class="type">Punctuation</span></span></div>
+<div class="src-line" id="103"><a class="line-no" href="#103">103</a><span class="line-code">        | <span class="type">HighlightKind</span>::<span class="type">Bracket</span> =&gt; <span class="type">None</span>,</span></div>
+<div class="src-line" id="104"><a class="line-no" href="#104">104</a><span class="line-code">        <span class="type">HighlightKind</span>::<span class="type">Comment</span> =&gt; <span class="type">Some</span>(<span class="string">&quot;comment&quot;</span>),</span></div>
+<div class="src-line" id="105"><a class="line-no" href="#105">105</a><span class="line-code">        <span class="type">HighlightKind</span>::<span class="type">DocComment</span> =&gt; <span class="type">Some</span>(<span class="string">&quot;doccomment&quot;</span>),</span></div>
+<div class="src-line" id="106"><a class="line-no" href="#106">106</a><span class="line-code">        <span class="type">HighlightKind</span>::<span class="type">String</span> | <span class="type">HighlightKind</span>::<span class="type">Code</span> =&gt; <span class="type">Some</span>(<span class="string">&quot;string&quot;</span>),</span></div>
+<div class="src-line" id="107"><a class="line-no" href="#107">107</a><span class="line-code">        <span class="type">HighlightKind</span>::<span class="type">Escape</span> =&gt; <span class="type">Some</span>(<span class="string">&quot;escape&quot;</span>),</span></div>
+<div class="src-line" id="108"><a class="line-no" href="#108">108</a><span class="line-code">        <span class="type">HighlightKind</span>::<span class="type">Number</span> =&gt; <span class="type">Some</span>(<span class="string">&quot;number&quot;</span>),</span></div>
+<div class="src-line" id="109"><a class="line-no" href="#109">109</a><span class="line-code">        <span class="type">HighlightKind</span>::<span class="type">Keyword</span> =&gt; <span class="type">Some</span>(<span class="string">&quot;kw&quot;</span>),</span></div>
+<div class="src-line" id="110"><a class="line-no" href="#110">110</a><span class="line-code">        <span class="type">HighlightKind</span>::<span class="type">KeywordControl</span> =&gt; <span class="type">Some</span>(<span class="string">&quot;kw-2&quot;</span>),</span></div>
+<div class="src-line" id="111"><a class="line-no" href="#111">111</a><span class="line-code">        <span class="type">HighlightKind</span>::<span class="type">Type</span> =&gt; <span class="type">Some</span>(<span class="string">&quot;type&quot;</span>),</span></div>
+<div class="src-line" id="112"><a class="line-no" href="#112">112</a><span class="line-code">        <span class="type">HighlightKind</span>::<span class="type">Function</span> | <span class="type">HighlightKind</span>::<span class="type">Method</span> =&gt; <span class="type">Some</span>(<span class="string">&quot;fn&quot;</span>),</span></div>
+<div class="src-line" id="113"><a class="line-no" href="#113">113</a><span class="line-code">        <span class="type">HighlightKind</span>::<span class="type">Property</span> =&gt; <span class="type">Some</span>(<span class="string">&quot;prop&quot;</span>),</span></div>
+<div class="src-line" id="114"><a class="line-no" href="#114">114</a><span class="line-code">        <span class="type">HighlightKind</span>::<span class="type">Constant</span> =&gt; <span class="type">Some</span>(<span class="string">&quot;constant&quot;</span>),</span></div>
+<div class="src-line" id="115"><a class="line-no" href="#115">115</a><span class="line-code">        <span class="type">HighlightKind</span>::<span class="type">Macro</span> =&gt; <span class="type">Some</span>(<span class="string">&quot;macro&quot;</span>),</span></div>
+<div class="src-line" id="116"><a class="line-no" href="#116">116</a><span class="line-code">        <span class="type">HighlightKind</span>::<span class="type">Attribute</span> =&gt; <span class="type">Some</span>(<span class="string">&quot;attr&quot;</span>),</span></div>
+<div class="src-line" id="117"><a class="line-no" href="#117">117</a><span class="line-code">        <span class="type">HighlightKind</span>::<span class="type">Tag</span> =&gt; <span class="type">Some</span>(<span class="string">&quot;tag&quot;</span>),</span></div>
+<div class="src-line" id="118"><a class="line-no" href="#118">118</a><span class="line-code">        <span class="type">HighlightKind</span>::<span class="type">Label</span> =&gt; <span class="type">Some</span>(<span class="string">&quot;lifetime&quot;</span>),</span></div>
+<div class="src-line" id="119"><a class="line-no" href="#119">119</a><span class="line-code">        <span class="type">HighlightKind</span>::<span class="type">Namespace</span> =&gt; <span class="type">Some</span>(<span class="string">&quot;mod&quot;</span>),</span></div>
+<div class="src-line" id="120"><a class="line-no" href="#120">120</a><span class="line-code">        <span class="type">HighlightKind</span>::<span class="type">Heading</span> =&gt; <span class="type">Some</span>(<span class="string">&quot;heading&quot;</span>),</span></div>
+<div class="src-line" id="121"><a class="line-no" href="#121">121</a><span class="line-code">        <span class="type">HighlightKind</span>::<span class="type">Emphasis</span> =&gt; <span class="type">Some</span>(<span class="string">&quot;emphasis&quot;</span>),</span></div>
+<div class="src-line" id="122"><a class="line-no" href="#122">122</a><span class="line-code">        <span class="type">HighlightKind</span>::<span class="type">Strong</span> =&gt; <span class="type">Some</span>(<span class="string">&quot;strong&quot;</span>),</span></div>
+<div class="src-line" id="123"><a class="line-no" href="#123">123</a><span class="line-code">        <span class="type">HighlightKind</span>::<span class="type">Link</span> =&gt; <span class="type">Some</span>(<span class="string">&quot;link&quot;</span>),</span></div>
+<div class="src-line" id="124"><a class="line-no" href="#124">124</a><span class="line-code">        <span class="type">HighlightKind</span>::<span class="type">DiffAdd</span> =&gt; <span class="type">Some</span>(<span class="string">&quot;diff-add&quot;</span>),</span></div>
+<div class="src-line" id="125"><a class="line-no" href="#125">125</a><span class="line-code">        <span class="type">HighlightKind</span>::<span class="type">DiffDelete</span> =&gt; <span class="type">Some</span>(<span class="string">&quot;diff-del&quot;</span>),</span></div>
+<div class="src-line" id="126"><a class="line-no" href="#126">126</a><span class="line-code">    }</span></div>
+<div class="src-line" id="127"><a class="line-no" href="#127">127</a><span class="line-code">}</span></div>
+<div class="src-line" id="128"><a class="line-no" href="#128">128</a><span class="line-code"></span></div>
+<div class="src-line" id="129"><a class="line-no" href="#129">129</a><span class="line-code"><span class="attr">#[cfg(feature = &quot;syntax&quot;)]</span></span></div>
+<div class="src-line" id="130"><a class="line-no" href="#130">130</a><span class="line-code"><span class="kw">fn</span> <span class="fn">render_tokens_html</span>(line: &amp;<span class="type">str</span>, tokens: &amp;[<span class="type">Token</span>], out: &amp;<span class="kw">mut</span> <span class="type">String</span>) {</span></div>
+<div class="src-line" id="131"><a class="line-no" href="#131">131</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> pos = <span class="number">0usize</span>;</span></div>
+<div class="src-line" id="132"><a class="line-no" href="#132">132</a><span class="line-code">    <span class="kw-2">for</span> tok <span class="kw-2">in</span> tokens.<span class="fn">iter</span>() {</span></div>
+<div class="src-line" id="133"><a class="line-no" href="#133">133</a><span class="line-code">        <span class="kw">let</span> start = tok.start.<span class="fn">min</span>(line.<span class="fn">len</span>());</span></div>
+<div class="src-line" id="134"><a class="line-no" href="#134">134</a><span class="line-code">        <span class="kw">let</span> end = tok.end.<span class="fn">min</span>(line.<span class="fn">len</span>());</span></div>
+<div class="src-line" id="135"><a class="line-no" href="#135">135</a><span class="line-code">        <span class="kw-2">if</span> start &gt; pos {</span></div>
+<div class="src-line" id="136"><a class="line-no" href="#136">136</a><span class="line-code">            out.<span class="fn">push_str</span>(<span class="fn">escape</span>(&amp;line[pos..start]).<span class="fn">as_str</span>());</span></div>
+<div class="src-line" id="137"><a class="line-no" href="#137">137</a><span class="line-code">        }</span></div>
+<div class="src-line" id="138"><a class="line-no" href="#138">138</a><span class="line-code">        <span class="kw-2">if</span> end &gt; start {</span></div>
+<div class="src-line" id="139"><a class="line-no" href="#139">139</a><span class="line-code">            <span class="kw">let</span> slice = &amp;line[start..end];</span></div>
+<div class="src-line" id="140"><a class="line-no" href="#140">140</a><span class="line-code">            <span class="kw-2">match</span> <span class="fn">highlight_class</span>(tok.kind) {</span></div>
+<div class="src-line" id="141"><a class="line-no" href="#141">141</a><span class="line-code">                <span class="type">Some</span>(cls) =&gt; {</span></div>
+<div class="src-line" id="142"><a class="line-no" href="#142">142</a><span class="line-code">                    <span class="kw">let</span> _ = std::fmt::<span class="fn">write</span>(</span></div>
+<div class="src-line" id="143"><a class="line-no" href="#143">143</a><span class="line-code">                        out,</span></div>
+<div class="src-line" id="144"><a class="line-no" href="#144">144</a><span class="line-code">                        <span class="macro">format_args!</span>(<span class="string">&quot;&lt;span class=</span><span class="escape">\&quot;</span><span class="string">{}</span><span class="escape">\&quot;</span><span class="string">&gt;{}&lt;/span&gt;&quot;</span>, cls, <span class="fn">escape</span>(slice)),</span></div>
+<div class="src-line" id="145"><a class="line-no" href="#145">145</a><span class="line-code">                    );</span></div>
+<div class="src-line" id="146"><a class="line-no" href="#146">146</a><span class="line-code">                }</span></div>
+<div class="src-line" id="147"><a class="line-no" href="#147">147</a><span class="line-code">                <span class="type">None</span> =&gt; out.<span class="fn">push_str</span>(<span class="fn">escape</span>(slice).<span class="fn">as_str</span>()),</span></div>
+<div class="src-line" id="148"><a class="line-no" href="#148">148</a><span class="line-code">            }</span></div>
+<div class="src-line" id="149"><a class="line-no" href="#149">149</a><span class="line-code">            pos = end;</span></div>
+<div class="src-line" id="150"><a class="line-no" href="#150">150</a><span class="line-code">        }</span></div>
+<div class="src-line" id="151"><a class="line-no" href="#151">151</a><span class="line-code">    }</span></div>
+<div class="src-line" id="152"><a class="line-no" href="#152">152</a><span class="line-code">    <span class="kw-2">if</span> pos &lt; line.<span class="fn">len</span>() {</span></div>
+<div class="src-line" id="153"><a class="line-no" href="#153">153</a><span class="line-code">        out.<span class="fn">push_str</span>(<span class="fn">escape</span>(&amp;line[pos..]).<span class="fn">as_str</span>());</span></div>
+<div class="src-line" id="154"><a class="line-no" href="#154">154</a><span class="line-code">    }</span></div>
+<div class="src-line" id="155"><a class="line-no" href="#155">155</a><span class="line-code">}</span></div>
+<div class="src-line" id="156"><a class="line-no" href="#156">156</a><span class="line-code"></span></div>
+<div class="src-line" id="157"><a class="line-no" href="#157">157</a><span class="line-code"><span class="attr">#[cfg(feature = &quot;syntax&quot;)]</span></span></div>
+<div class="src-line" id="158"><a class="line-no" href="#158">158</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">highlight_lang</span>(lang: &amp;<span class="type">str</span>, code: &amp;<span class="type">str</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">String</span>&gt; {</span></div>
+<div class="src-line" id="159"><a class="line-no" href="#159">159</a><span class="line-code">    <span class="kw">let</span> set = <span class="fn">syntax_set</span>();</span></div>
+<div class="src-line" id="160"><a class="line-no" href="#160">160</a><span class="line-code">    <span class="kw">let</span> grammar = set</span></div>
+<div class="src-line" id="161"><a class="line-no" href="#161">161</a><span class="line-code">        .<span class="fn">find_by_name</span>(lang)</span></div>
+<div class="src-line" id="162"><a class="line-no" href="#162">162</a><span class="line-code">        .<span class="fn">or_else</span>(|| set.<span class="fn">find_by_extension</span>(lang))?;</span></div>
+<div class="src-line" id="163"><a class="line-no" href="#163">163</a><span class="line-code">    <span class="kw">let</span> hl = set.<span class="fn">highlighter</span>(grammar);</span></div>
+<div class="src-line" id="164"><a class="line-no" href="#164">164</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> out = <span class="type">String</span>::<span class="fn">with_capacity</span>(code.<span class="fn">len</span>() * <span class="number">2</span>);</span></div>
+<div class="src-line" id="165"><a class="line-no" href="#165">165</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> state = <span class="type">LineState</span>::<span class="fn">root</span>();</span></div>
+<div class="src-line" id="166"><a class="line-no" href="#166">166</a><span class="line-code">    <span class="kw-2">for</span> (idx, raw_line) <span class="kw-2">in</span> code.<span class="fn">split</span>(<span class="string">'\n'</span>).<span class="fn">enumerate</span>() {</span></div>
+<div class="src-line" id="167"><a class="line-no" href="#167">167</a><span class="line-code">        <span class="kw-2">if</span> idx &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="168"><a class="line-no" href="#168">168</a><span class="line-code">            out.<span class="fn">push</span>(<span class="string">'\n'</span>);</span></div>
+<div class="src-line" id="169"><a class="line-no" href="#169">169</a><span class="line-code">        }</span></div>
+<div class="src-line" id="170"><a class="line-no" href="#170">170</a><span class="line-code">        <span class="kw">let</span> line = raw_line.<span class="fn">strip_suffix</span>(<span class="string">'\r'</span>).<span class="fn">unwrap_or</span>(raw_line);</span></div>
+<div class="src-line" id="171"><a class="line-no" href="#171">171</a><span class="line-code">        <span class="kw">let</span> (tokens, next) = hl.<span class="fn">highlight_line</span>(&amp;state, line);</span></div>
+<div class="src-line" id="172"><a class="line-no" href="#172">172</a><span class="line-code">        <span class="fn">render_tokens_html</span>(line, tokens.<span class="fn">as_slice</span>(), &amp;<span class="kw">mut</span> out);</span></div>
+<div class="src-line" id="173"><a class="line-no" href="#173">173</a><span class="line-code">        state = next;</span></div>
+<div class="src-line" id="174"><a class="line-no" href="#174">174</a><span class="line-code">    }</span></div>
+<div class="src-line" id="175"><a class="line-no" href="#175">175</a><span class="line-code">    <span class="type">Some</span>(out)</span></div>
+<div class="src-line" id="176"><a class="line-no" href="#176">176</a><span class="line-code">}</span></div>
+<div class="src-line" id="177"><a class="line-no" href="#177">177</a><span class="line-code"></span></div>
+<div class="src-line" id="178"><a class="line-no" href="#178">178</a><span class="line-code"><span class="attr">#[cfg(not(feature = &quot;syntax&quot;))]</span></span></div>
+<div class="src-line" id="179"><a class="line-no" href="#179">179</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">highlight_lang</span>(_lang: &amp;<span class="type">str</span>, _code: &amp;<span class="type">str</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">String</span>&gt; {</span></div>
+<div class="src-line" id="180"><a class="line-no" href="#180">180</a><span class="line-code">    <span class="type">None</span></span></div>
+<div class="src-line" id="181"><a class="line-no" href="#181">181</a><span class="line-code">}</span></div>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="markdown" data-fero-registry-vers="0.3.1" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body>
+</html>

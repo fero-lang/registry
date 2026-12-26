@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>utility_ai - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../utility_ai/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">utility_ai</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../utility_ai/index.html">utility_ai</a></h2>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">utility_ai</span></h1><a class="src" href="../src/utility_ai/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="utility-ai"><a class="anchor" href="#utility-ai">§</a>utility-ai</h2>
+<p>Utility AI scoring curves, concurrent job reservation locks, L0 hazard reflex helpers, and explainable decision traces for Fero colony sims and autonomous agents.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<ul>
+<li><code>ResponseCurve</code>: normalized <code>0.0..=1.0</code> utility curves (<code>Linear</code>, <code>InverseLinear</code>, <code>Quadratic</code>, <code>InverseQuadratic</code>, <code>Logistic</code>) with <code>NaN</code>-safe evaluation.</li>
+<li><code>Scorer</code> &amp; <code>DecisionTrace</code>: zero-overhead best-candidate selection or ranked trace recording, automatically rejecting non-finite and non-positive scores.</li>
+<li><code>ReservationTable</code>: O(1) concurrent task claim table (<code>claim</code>, <code>owner</code>, <code>is_claimed_by_other</code>, <code>release_target</code>, <code>release_agent</code>).</li>
+<li><code>Hazard</code>: L0 emergency circular danger zone check and unit escape direction.</li>
+</ul>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>utility-ai</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">utility-ai</span> = <span class="string">&quot;0.1&quot;</span></code></pre>
+<pre class="fero"><code><span class="kw">use</span> utility_ai::{<span class="type">Hazard</span>, <span class="type">ReservationTable</span>, <span class="type">ResponseCurve</span>, <span class="type">Scorer</span>};
+
+<span class="kw">let</span> hunger_urgency = <span class="type">ResponseCurve</span>::<span class="type">InverseLinear</span>.<span class="fn">eval</span>(<span class="number">0.15</span>);
+<span class="kw">let</span> <span class="kw">mut</span> scorer = <span class="type">Scorer</span>::<span class="fn">new</span>();
+scorer.<span class="fn">offer</span>(<span class="string">&quot;eat&quot;</span>, hunger_urgency * <span class="number">400.0</span>);
+scorer.<span class="fn">offer</span>(<span class="string">&quot;mine&quot;</span>, <span class="number">120.0</span>);
+<span class="macro">assert_eq!</span>(scorer.<span class="fn">best</span>().<span class="fn">map</span>(|(k, _)| *k), <span class="type">Some</span>(<span class="string">&quot;eat&quot;</span>));
+
+<span class="kw">let</span> <span class="kw">mut</span> locks = <span class="type">ReservationTable</span>::<span class="fn">new</span>();
+<span class="macro">assert!</span>(locks.<span class="fn">claim</span>(<span class="number">1</span>, <span class="number">100</span>));
+<span class="macro">assert!</span>(!locks.<span class="fn">claim</span>(<span class="number">2</span>, <span class="number">100</span>));
+
+<span class="kw">let</span> h = <span class="type">Hazard</span>::<span class="fn">new</span>(<span class="number">10.0</span>, <span class="number">10.0</span>, <span class="number">1.5</span>);
+<span class="macro">assert!</span>(h.<span class="fn">threatens</span>(<span class="number">10.5</span>, <span class="number">10.0</span>));</code></pre>
+<p>Run the example:</p>
+<pre class="lang-sh"><code>fero run --example colony_tick</code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/utility-ai.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.DecisionTrace.html">DecisionTrace</a></dt><dd>Explainable record of evaluated candidates and their scores.</dd>
+<dt><a class="struct" href="struct.Hazard.html">Hazard</a></dt><dd>Circular L0 emergency hazard zone (e.g. telegraphed boss barrage, lightning, acid burst).</dd>
+<dt><a class="struct" href="struct.ReservationTable.html">ReservationTable</a></dt><dd>Concurrent task reservation table mapping <code>target_id -&gt; agent_id</code> in O(1) average time.</dd>
+<dt><a class="struct" href="struct.Scorer.html">Scorer</a></dt><dd>Picks the highest-scoring candidate job while optionally recording a <a href="../utility_ai/struct.DecisionTrace.html"><code>DecisionTrace</code></a>.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.ResponseCurve.html">ResponseCurve</a></dt><dd>Normalized response curve mapping an input in <code>0.0..=1.0</code> to a utility weight in <code>0.0..=1.0</code>.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="utility-ai" data-fero-registry-vers="0.1.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

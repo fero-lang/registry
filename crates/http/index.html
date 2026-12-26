@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">http</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.2.1</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.2.2</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Async HTTP/1.1 and HTTP/2 client and server</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/http/0.2.1/http/index.html">
+<sl-button variant="primary" size="small" href="../../docs/http/0.2.2/http/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">http</span> = <span class="string">&quot;0.2.1&quot;</span></code></pre>
+<span class="prop">http</span> = <span class="string">&quot;0.2.2&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-http = &quot;0.2.1&quot;"></sl-copy-button>
+http = &quot;0.2.2&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ http = &quot;0.2.1&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/http/0.2.1/http/index.html">docs/http/0.2.1</a></dd>
+<dd><a href="../../docs/http/0.2.2/http/index.html">docs/http/0.2.2</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/http" target="_blank" rel="noopener">https://github.com/fero-crates/http</a></dd>
 <dt>License</dt>
@@ -166,7 +166,39 @@ http = &quot;0.2.1&quot;"></sl-copy-button>
 <h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
 <p>Add <code>http</code> to your <code>fero.toml</code>:</p>
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">http</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<span class="prop">http</span> = <span class="string">&quot;0.2.1&quot;</span></code></pre>
+<h4 id="client"><a class="anchor" href="#client">§</a>Client</h4>
+<pre class="fero"><code><span class="kw">async</span> <span class="kw">fn</span> <span class="fn">main</span>() -&gt; <span class="type">Result</span>&lt;(), http::<span class="type">Error</span>&gt; {
+    <span class="kw">let</span> body = http::<span class="fn">get</span>(<span class="string">&quot;https://example.com&quot;</span>).<span class="kw-2">await</span>?.<span class="fn">text</span>().<span class="kw-2">await</span>?;
+    <span class="macro">println!</span>(<span class="string">&quot;{}&quot;</span>, body);
+    <span class="type">Ok</span>(())
+}</code></pre>
+<h4 id="server-router"><a class="anchor" href="#server-router">§</a>Server &amp; Router</h4>
+<pre class="fero"><code><span class="kw">use</span> http::{<span class="type">Request</span>, <span class="type">Response</span>, <span class="type">Router</span>, <span class="type">Server</span>};
+
+<span class="kw">async</span> <span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> <span class="kw">mut</span> router = <span class="type">Router</span>::<span class="fn">new</span>();
+    router.<span class="fn">route</span>(<span class="string">&quot;GET /hello/{name}&quot;</span>, <span class="kw">async</span> |req: <span class="type">Request</span>| {
+        <span class="kw">let</span> name = req.<span class="fn">path_value</span>(<span class="string">&quot;name&quot;</span>).<span class="fn">unwrap_or</span>(<span class="string">&quot;world&quot;</span>);
+        <span class="type">Response</span>::<span class="fn">from_string</span>(<span class="macro">format!</span>(<span class="string">&quot;Hello, {}!&quot;</span>, name))
+    });
+
+    <span class="kw">let</span> server = <span class="type">Server</span>::<span class="fn">bind</span>(<span class="string">&quot;127.0.0.1:8080&quot;</span>).<span class="kw-2">await</span>?;
+    <span class="macro">println!</span>(<span class="string">&quot;listening on http://{}&quot;</span>, server.<span class="fn">local_addr</span>());
+    server
+        .<span class="fn">serve</span>(<span class="kw">move</span> |req: <span class="type">Request</span>| {
+            <span class="kw">let</span> router = router.<span class="fn">clone</span>();
+            <span class="kw">async</span> <span class="kw">move</span> { router.<span class="fn">handle</span>(req).<span class="kw-2">await</span> }
+        })
+        .<span class="kw-2">await</span>
+}</code></pre>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><code>json</code> <em>(enabled by default)</em>: enables JSON request and response helpers (<code>Request::json</code>, <code>Response::json</code>, <code>Response::from_json</code>, <code>RequestBuilder::json</code>) via <code>json</code> and <code>serde</code>. Disable default features (<code>default-features = false</code>) for transport-only consumers.</li>
+</ul>
+<h3 id="examples"><a class="anchor" href="#examples">§</a>Examples</h3>
+<pre class="lang-sh"><code>fero run --example server
+fero run --example client -- http://<span class="number">127</span>.<span class="number">0</span>.<span class="number">0</span>.<span class="number">1</span>:<span class="number">8080</span>/</code></pre>
 <h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
 <p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/http.html">Fero Registry</a>.</p>
 <h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
@@ -176,12 +208,18 @@ http = &quot;0.2.1&quot;"></sl-copy-button>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">8 releases</span>
+<span class="panel-sub">9 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.2.2</code></td>
+<td><a class="table-link" href="../../docs/http/0.2.2/http/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/http-0.2.2/http-0.2.2.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-26T07:33:15Z" title="2026-12-26T07:33:15Z">2026-12-26 07:33 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.2.1</code></td>
 <td><a class="table-link" href="../../docs/http/0.2.1/http/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

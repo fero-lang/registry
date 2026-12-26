@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lua in lua - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../lua/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">lua</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../lua/index.html">lua</a></h2>
+<h3><a href="#implementations">Methods</a></h3>
+<ul class="block"><li><a href="#method.collect_garbage" title="collect_garbage">collect_garbage</a></li><li><a href="#method.create_function" title="create_function">create_function</a></li><li><a href="#method.create_sequence_from" title="create_sequence_from">create_sequence_from</a></li><li><a href="#method.create_table" title="create_table">create_table</a></li><li><a href="#method.create_table_from" title="create_table_from">create_table_from</a></li><li><a href="#method.create_table_with_capacity" title="create_table_with_capacity">create_table_with_capacity</a></li><li><a href="#method.create_thread" title="create_thread">create_thread</a></li><li><a href="#method.create_userdata" title="create_userdata">create_userdata</a></li><li><a href="#method.eval" title="eval">eval</a></li><li><a href="#method.exec" title="exec">exec</a></li><li><a href="#method.from_value" title="from_value">from_value</a></li><li><a href="#method.get_global" title="get_global">get_global</a></li><li><a href="#method.globals" title="globals">globals</a></li><li><a href="#method.instruction_count" title="instruction_count">instruction_count</a></li><li><a href="#method.is_jit_enabled" title="is_jit_enabled">is_jit_enabled</a></li><li><a href="#method.jit_stats" title="jit_stats">jit_stats</a></li><li><a href="#method.load" title="load">load</a></li><li><a href="#method.load_bytes" title="load_bytes">load_bytes</a></li><li><a href="#method.load_with_env" title="load_with_env">load_with_env</a></li><li><a href="#method.new" title="new">new</a></li><li><a href="#method.register_module" title="register_module">register_module</a></li><li><a href="#method.set_function" title="set_function">set_function</a></li><li><a href="#method.set_global" title="set_global">set_global</a></li><li><a href="#method.set_instruction_limit" title="set_instruction_limit">set_instruction_limit</a></li><li><a href="#method.set_jit_enabled" title="set_jit_enabled">set_jit_enabled</a></li><li><a href="#method.set_memory_limit" title="set_memory_limit">set_memory_limit</a></li><li><a href="#method.set_module_loader" title="set_module_loader">set_module_loader</a></li><li><a href="#method.set_print_handler" title="set_print_handler">set_print_handler</a></li><li><a href="#method.to_value" title="to_value">to_value</a></li><li><a href="#method.used_memory" title="used_memory">used_memory</a></li><li><a href="#method.with_libs" title="with_libs">with_libs</a></li><li><a href="#method.yield_values" title="yield_values">yield_values</a></li></ul>
+<h3><a href="../lua/index.html">In lua</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Struct </span><a href="../lua/index.html">lua</a>::<span class="struct">Lua</span></h1><a class="src" href="../src/lua/vm.fr.html#101">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">struct</span> <span class="struct">Lua</span> {
+    <span class="comment">/* private fields */</span>
+}</code></pre>
+<div class="docblock"><p>Sandboxed Lua 5.4 virtual machine with Mark-Sweep GC, full standard library,
+generic host interop, and stackful coroutines.</p>
+</div>
+<h2 id="implementations" class="section">Implementations</h2>
+<details class="impl" open><summary><a class="src" href="../src/lua/lib.fr.html#761">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../lua/struct.Lua.html" title="struct lua::lua::vm::Lua">Lua</a></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section id="method.new" class="method"><a href="#method.new" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.new">new</a>() -&gt; <a class="type" href="../lua/type.LuaResult.html" title="type lua::lua::error::LuaResult">LuaResult</a>&lt;<a class="struct" href="../lua/struct.Lua.html" title="struct lua::lua::vm::Lua">Lua</a>&gt;</h4><a class="src" href="../src/lua/lib.fr.html#849">source</a></section>
+<div class="docblock"><p>Creates a new sandboxed Lua 5.4 VM with <a href="../lua/struct.StdLib.html#associatedconstant.SAFE"><code>StdLib::SAFE</code></a> installed.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.with_libs" class="method"><a href="#method.with_libs" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.with_libs">with_libs</a>(libs: <a class="struct" href="../lua/struct.StdLib.html" title="struct lua::lua::StdLib">StdLib</a>) -&gt; <a class="type" href="../lua/type.LuaResult.html" title="type lua::lua::error::LuaResult">LuaResult</a>&lt;<a class="struct" href="../lua/struct.Lua.html" title="struct lua::lua::vm::Lua">Lua</a>&gt;</h4><a class="src" href="../src/lua/lib.fr.html#854">source</a></section>
+<div class="docblock"><p>Creates a new Lua 5.4 VM with an explicit <a href="../lua/struct.StdLib.html"><code>StdLib</code></a> library mask.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.set_instruction_limit" class="method"><a href="#method.set_instruction_limit" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.set_instruction_limit">set_instruction_limit</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, limit: <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<span class="primitive">u64</span>&gt;)</h4><a class="src" href="../src/lua/lib.fr.html#862">source</a></section>
+<div class="docblock"><p>Sets a maximum bytecode instruction budget per top-level call / resume.</p>
+<p>Exceeding this budget raises an uncatchable <a href="../lua/enum.LuaError.html#variant.InstructionLimit"><code>LuaError::InstructionLimit</code></a> that cannot
+be suppressed by Lua <code>pcall</code> or <code>xpcall</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.instruction_count" class="method"><a href="#method.instruction_count" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.instruction_count">instruction_count</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">u64</span></h4><a class="src" href="../src/lua/lib.fr.html#867">source</a></section>
+<div class="docblock"><p>Returns the number of instructions executed during the most recent call.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.set_memory_limit" class="method"><a href="#method.set_memory_limit" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.set_memory_limit">set_memory_limit</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, limit: <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<span class="primitive">usize</span>&gt;)</h4><a class="src" href="../src/lua/lib.fr.html#875">source</a></section>
+<div class="docblock"><p>Sets an approximate heap memory ceiling (in bytes) for GC-managed Lua objects.</p>
+<p>Exceeding this budget triggers a GC cycle first and, if still over budget, raises an
+uncatchable <a href="../lua/enum.LuaError.html#variant.MemoryLimit"><code>LuaError::MemoryLimit</code></a>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.used_memory" class="method"><a href="#method.used_memory" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.used_memory">used_memory</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">usize</span></h4><a class="src" href="../src/lua/lib.fr.html#880">source</a></section>
+<div class="docblock"><p>Returns the estimated live heap memory usage in bytes.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.collect_garbage" class="method"><a href="#method.collect_garbage" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.collect_garbage">collect_garbage</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>)</h4><a class="src" href="../src/lua/lib.fr.html#885">source</a></section>
+<div class="docblock"><p>Runs a full Mark-Sweep garbage collection cycle immediately.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.set_print_handler" class="method"><a href="#method.set_print_handler" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.set_print_handler">set_print_handler</a>&lt;F: <a class="trait" href="../../../std/std/ops/trait.FnMut.html" title="trait std::std::ops::FnMut">FnMut</a>&lt;(&amp;<span class="primitive">str</span>,), Output = ()&gt; + 'static&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, handler: F)</h4><a class="src" href="../src/lua/lib.fr.html#890">source</a></section>
+<div class="docblock"><p>Installs a custom sink for Lua's <code>print(...)</code> function (defaults to stdout).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.register_module" class="method"><a href="#method.register_module" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.register_module">register_module</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, name: &amp;<span class="primitive">str</span>, source: &amp;<span class="primitive">str</span>)</h4><a class="src" href="../src/lua/lib.fr.html#896">source</a></section>
+<div class="docblock"><p>Registers a sandboxed in-memory Lua module loadable via <code>require(name)</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.set_module_loader" class="method"><a href="#method.set_module_loader" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.set_module_loader">set_module_loader</a>&lt;F: <a class="trait" href="../../../std/std/ops/trait.FnMut.html" title="trait std::std::ops::FnMut">FnMut</a>&lt;(&amp;<span class="primitive">str</span>,), Output = <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>&gt;&gt; + 'static&gt;(
+    &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+    loader: F,
+)</h4><a class="src" href="../src/lua/lib.fr.html#902">source</a></section>
+<div class="docblock"><p>Installs a dynamic virtual module loader callback invoked by <code>require(name)</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.yield_values" class="method"><a href="#method.yield_values" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.yield_values">yield_values</a>&lt;A: <a class="trait" href="../lua/trait.IntoLuaMulti.html" title="trait lua::lua::conversion::IntoLuaMulti">IntoLuaMulti</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, values: A) -&gt; <a class="type" href="../lua/type.LuaResult.html" title="type lua::lua::error::LuaResult">LuaResult</a>&lt;()&gt;</h4><a class="src" href="../src/lua/lib.fr.html#933">source</a></section>
+<div class="docblock"><p>Requests that the currently executing Lua coroutine yield with <code>values</code> when the
+enclosing host callback returns.</p>
+<h2 id="example"><a class="anchor" href="#example">§</a>Example</h2>
+<pre class="fero"><code><span class="kw">use</span> lua::prelude::*;
+
+<span class="kw">let</span> <span class="kw">mut</span> lua = <span class="type">Lua</span>::<span class="fn">new</span>().<span class="fn">unwrap</span>();
+lua.<span class="fn">set_function</span>(<span class="string">&quot;wait&quot;</span>, |lua, secs: <span class="type">f64</span>| {
+    lua.<span class="fn">yield_values</span>(secs)?;
+    <span class="type">Ok</span>(())
+})
+.<span class="fn">unwrap</span>();
+
+<span class="kw">let</span> func = lua
+    .<span class="fn">load</span>(<span class="string">&quot;local dt = wait(1.5); return dt * 2&quot;</span>, <span class="string">&quot;ai.lua&quot;</span>)
+    .<span class="fn">unwrap</span>();
+<span class="kw">let</span> co = lua.<span class="fn">create_thread</span>(&amp;func).<span class="fn">unwrap</span>();
+<span class="kw">let</span> yielded: <span class="type">f64</span> = co.<span class="fn">resume</span>(&amp;<span class="kw">mut</span> lua, ()).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(yielded, <span class="number">1.5</span>);
+<span class="macro">assert_eq!</span>(co.<span class="fn">status</span>(&amp;lua), <span class="string">&quot;suspended&quot;</span>);
+<span class="kw">let</span> done: <span class="type">f64</span> = co.<span class="fn">resume</span>(&amp;<span class="kw">mut</span> lua, <span class="number">10.0</span>).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(done, <span class="number">20.0</span>);
+<span class="macro">assert_eq!</span>(co.<span class="fn">status</span>(&amp;lua), <span class="string">&quot;dead&quot;</span>);</code></pre>
+</div>
+</div>
+<div class="method-block">
+<section id="method.globals" class="method"><a href="#method.globals" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.globals">globals</a>(&amp;<span class="kw">self</span>) -&gt; <a class="struct" href="../lua/struct.Table.html" title="struct lua::lua::Table">Table</a></h4><a class="src" href="../src/lua/lib.fr.html#945">source</a></section>
+<div class="docblock"><p>Returns a handle to the global environment table (<code>_G</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.get_global" class="method"><a href="#method.get_global" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.get_global">get_global</a>&lt;V: <a class="trait" href="../lua/trait.FromLua.html" title="trait lua::lua::conversion::FromLua">FromLua</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, name: &amp;<span class="primitive">str</span>) -&gt; <a class="type" href="../lua/type.LuaResult.html" title="type lua::lua::error::LuaResult">LuaResult</a>&lt;V&gt;</h4><a class="src" href="../src/lua/lib.fr.html#950">source</a></section>
+<div class="docblock"><p>Reads a global variable by name and converts it to <code>V</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.set_global" class="method"><a href="#method.set_global" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.set_global">set_global</a>&lt;V: <a class="trait" href="../lua/trait.IntoLua.html" title="trait lua::lua::conversion::IntoLua">IntoLua</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, name: &amp;<span class="primitive">str</span>, value: V) -&gt; <a class="type" href="../lua/type.LuaResult.html" title="type lua::lua::error::LuaResult">LuaResult</a>&lt;()&gt;</h4><a class="src" href="../src/lua/lib.fr.html#956">source</a></section>
+<div class="docblock"><p>Sets a global variable by name to any value implementing <a href="../lua/trait.IntoLua.html"><code>IntoLua</code></a>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.load" class="method"><a href="#method.load" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.load">load</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, source: &amp;<span class="primitive">str</span>, name: &amp;<span class="primitive">str</span>) -&gt; <a class="type" href="../lua/type.LuaResult.html" title="type lua::lua::error::LuaResult">LuaResult</a>&lt;<a class="struct" href="../lua/struct.Function.html" title="struct lua::lua::Function">Function</a>&gt;</h4><a class="src" href="../src/lua/lib.fr.html#962">source</a></section>
+<div class="docblock"><p>Compiles a Lua 5.4 source chunk (bound to <code>_G</code>) into a reusable <a href="../lua/struct.Function.html"><code>Function</code></a>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.load_bytes" class="method"><a href="#method.load_bytes" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.load_bytes">load_bytes</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, source: &amp;[<span class="primitive">u8</span>], name: &amp;<span class="primitive">str</span>) -&gt; <a class="type" href="../lua/type.LuaResult.html" title="type lua::lua::error::LuaResult">LuaResult</a>&lt;<a class="struct" href="../lua/struct.Function.html" title="struct lua::lua::Function">Function</a>&gt;</h4><a class="src" href="../src/lua/lib.fr.html#968">source</a></section>
+<div class="docblock"><p>Compiles a Lua 5.4 chunk from raw bytes (supports arbitrary binary string literals).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.load_with_env" class="method"><a href="#method.load_with_env" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.load_with_env">load_with_env</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, source: &amp;<span class="primitive">str</span>, name: &amp;<span class="primitive">str</span>, env: &amp;<a class="struct" href="../lua/struct.Table.html" title="struct lua::lua::Table">Table</a>) -&gt; <a class="type" href="../lua/type.LuaResult.html" title="type lua::lua::error::LuaResult">LuaResult</a>&lt;<a class="struct" href="../lua/struct.Function.html" title="struct lua::lua::Function">Function</a>&gt;</h4><a class="src" href="../src/lua/lib.fr.html#993">source</a></section>
+<div class="docblock"><p>Compiles a Lua 5.4 source chunk with an isolated custom <code>_ENV</code> table (ideal for
+per-mod sandboxing and hot-reloading).</p>
+<h2 id="example"><a class="anchor" href="#example">§</a>Example</h2>
+<pre class="fero"><code><span class="kw">use</span> lua::prelude::*;
+
+<span class="kw">let</span> <span class="kw">mut</span> lua = <span class="type">Lua</span>::<span class="fn">new</span>().<span class="fn">unwrap</span>();
+<span class="kw">let</span> env = lua.<span class="fn">create_table</span>().<span class="fn">unwrap</span>();
+env.<span class="fn">set</span>(&amp;<span class="kw">mut</span> lua, <span class="string">&quot;bonus&quot;</span>, <span class="number">10</span>).<span class="fn">unwrap</span>();
+
+<span class="kw">let</span> chunk = lua
+    .<span class="fn">load_with_env</span>(<span class="string">&quot;score = bonus + 5; return score&quot;</span>, <span class="string">&quot;mod.lua&quot;</span>, &amp;env)
+    .<span class="fn">unwrap</span>();
+<span class="kw">let</span> res: <span class="type">i64</span> = chunk.<span class="fn">call</span>(&amp;<span class="kw">mut</span> lua, ()).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(res, <span class="number">15</span>);
+<span class="macro">assert_eq!</span>(env.get::&lt;_, <span class="type">i64</span>&gt;(&amp;<span class="kw">mut</span> lua, <span class="string">&quot;score&quot;</span>).<span class="fn">unwrap</span>(), <span class="number">15</span>);
+<span class="macro">assert_eq!</span>(lua.get_global::&lt;<span class="type">Option</span>&lt;<span class="type">i64</span>&gt;&gt;(<span class="string">&quot;score&quot;</span>).<span class="fn">unwrap</span>(), <span class="type">None</span>);</code></pre>
+</div>
+</div>
+<div class="method-block">
+<section id="method.exec" class="method"><a href="#method.exec" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.exec">exec</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, source: &amp;<span class="primitive">str</span>) -&gt; <a class="type" href="../lua/type.LuaResult.html" title="type lua::lua::error::LuaResult">LuaResult</a>&lt;()&gt;</h4><a class="src" href="../src/lua/lib.fr.html#1000">source</a></section>
+<div class="docblock"><p>Compiles and executes a Lua statement chunk.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.eval" class="method"><a href="#method.eval" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.eval">eval</a>&lt;R: <a class="trait" href="../lua/trait.FromLuaMulti.html" title="trait lua::lua::conversion::FromLuaMulti">FromLuaMulti</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, expr: &amp;<span class="primitive">str</span>) -&gt; <a class="type" href="../lua/type.LuaResult.html" title="type lua::lua::error::LuaResult">LuaResult</a>&lt;R&gt;</h4><a class="src" href="../src/lua/lib.fr.html#1010">source</a></section>
+<div class="docblock"><p>Evaluates a Lua expression (or statement list) and converts its return value(s) into <code>R</code>.</p>
+<p>First tries compiling <code>return &lt;expr&gt;</code>; if that fails to parse as an expression, falls
+back to compiling <code>&lt;expr&gt;</code> as a statement chunk.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.create_table" class="method"><a href="#method.create_table" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.create_table">create_table</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="type" href="../lua/type.LuaResult.html" title="type lua::lua::error::LuaResult">LuaResult</a>&lt;<a class="struct" href="../lua/struct.Table.html" title="struct lua::lua::Table">Table</a>&gt;</h4><a class="src" href="../src/lua/lib.fr.html#1020">source</a></section>
+<div class="docblock"><p>Creates a new empty Lua table.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.create_table_with_capacity" class="method"><a href="#method.create_table_with_capacity" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.create_table_with_capacity">create_table_with_capacity</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, array_hint: <span class="primitive">usize</span>, hash_hint: <span class="primitive">usize</span>) -&gt; <a class="type" href="../lua/type.LuaResult.html" title="type lua::lua::error::LuaResult">LuaResult</a>&lt;<a class="struct" href="../lua/struct.Table.html" title="struct lua::lua::Table">Table</a>&gt;</h4><a class="src" href="../src/lua/lib.fr.html#1026">source</a></section>
+<div class="docblock"><p>Creates a new empty Lua table with pre-allocated array and hash capacities.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.create_table_from" class="method"><a href="#method.create_table_from" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.create_table_from">create_table_from</a>&lt;K, V, I&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, iter: I) -&gt; <a class="type" href="../lua/type.LuaResult.html" title="type lua::lua::error::LuaResult">LuaResult</a>&lt;<a class="struct" href="../lua/struct.Table.html" title="struct lua::lua::Table">Table</a>&gt;
+<span class="where">where
+    K: <a class="trait" href="../lua/trait.IntoLua.html" title="trait lua::lua::conversion::IntoLua">IntoLua</a>,
+    V: <a class="trait" href="../lua/trait.IntoLua.html" title="trait lua::lua::conversion::IntoLua">IntoLua</a>,
+    I: <a class="trait" href="../../../std/std/iter/trait.IntoIterator.html" title="trait std::std::iter::IntoIterator">IntoIterator</a>&lt;Item = (K, V)&gt;</span></h4><a class="src" href="../src/lua/lib.fr.html#1036">source</a></section>
+<div class="docblock"><p>Creates a new Lua table populated from an iterator of <code>(key, value)</code> pairs.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.create_sequence_from" class="method"><a href="#method.create_sequence_from" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.create_sequence_from">create_sequence_from</a>&lt;T, I&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, iter: I) -&gt; <a class="type" href="../lua/type.LuaResult.html" title="type lua::lua::error::LuaResult">LuaResult</a>&lt;<a class="struct" href="../lua/struct.Table.html" title="struct lua::lua::Table">Table</a>&gt;
+<span class="where">where
+    T: <a class="trait" href="../lua/trait.IntoLua.html" title="trait lua::lua::conversion::IntoLua">IntoLua</a>,
+    I: <a class="trait" href="../../../std/std/iter/trait.IntoIterator.html" title="trait std::std::iter::IntoIterator">IntoIterator</a>&lt;Item = T&gt;</span></h4><a class="src" href="../src/lua/lib.fr.html#1050">source</a></section>
+<div class="docblock"><p>Creates a 1-based Lua sequence table populated from an iterator of values.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.create_function" class="method"><a href="#method.create_function" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.create_function">create_function</a>&lt;A, R, F&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, <span class="kw">mut</span> f: F) -&gt; <a class="type" href="../lua/type.LuaResult.html" title="type lua::lua::error::LuaResult">LuaResult</a>&lt;<a class="struct" href="../lua/struct.Function.html" title="struct lua::lua::Function">Function</a>&gt;
+<span class="where">where
+    A: <a class="trait" href="../lua/trait.FromLuaMulti.html" title="trait lua::lua::conversion::FromLuaMulti">FromLuaMulti</a>,
+    R: <a class="trait" href="../lua/trait.IntoLuaMulti.html" title="trait lua::lua::conversion::IntoLuaMulti">IntoLuaMulti</a>,
+    F: <a class="trait" href="../../../std/std/ops/trait.FnMut.html" title="trait std::std::ops::FnMut">FnMut</a>&lt;(&amp;mut <a class="struct" href="../lua/struct.Lua.html" title="struct lua::lua::vm::Lua">Lua</a>, A), Output = <a class="type" href="../lua/type.LuaResult.html" title="type lua::lua::error::LuaResult">LuaResult</a>&lt;R&gt;&gt; + 'static</span></h4><a class="src" href="../src/lua/lib.fr.html#1079">source</a></section>
+<div class="docblock"><p>Wraps a typed Fero closure as a callable Lua <a href="../lua/struct.Function.html"><code>Function</code></a>.</p>
+<p>Arguments are automatically unpacked via <code>A: FromLuaMulti</code> and return values converted
+via <code>R: IntoLuaMulti</code>.</p>
+<h2 id="example"><a class="anchor" href="#example">§</a>Example</h2>
+<pre class="fero"><code><span class="kw">use</span> lua::prelude::*;
+
+<span class="kw">let</span> <span class="kw">mut</span> lua = <span class="type">Lua</span>::<span class="fn">new</span>().<span class="fn">unwrap</span>();
+<span class="kw">let</span> clamp = lua
+    .<span class="fn">create_function</span>(|_, (x, lo, hi): (<span class="type">i64</span>, <span class="type">i64</span>, <span class="type">i64</span>)| <span class="type">Ok</span>(x.<span class="fn">clamp</span>(lo, hi)))
+    .<span class="fn">unwrap</span>();
+<span class="kw">let</span> v: <span class="type">i64</span> = clamp.<span class="fn">call</span>(&amp;<span class="kw">mut</span> lua, (<span class="number">150</span>, <span class="number">0</span>, <span class="number">100</span>)).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(v, <span class="number">100</span>);</code></pre>
+</div>
+</div>
+<div class="method-block">
+<section id="method.set_function" class="method"><a href="#method.set_function" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.set_function">set_function</a>&lt;A, R, F&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, name: &amp;<span class="primitive">str</span>, f: F) -&gt; <a class="type" href="../lua/type.LuaResult.html" title="type lua::lua::error::LuaResult">LuaResult</a>&lt;()&gt;
+<span class="where">where
+    A: <a class="trait" href="../lua/trait.FromLuaMulti.html" title="trait lua::lua::conversion::FromLuaMulti">FromLuaMulti</a>,
+    R: <a class="trait" href="../lua/trait.IntoLuaMulti.html" title="trait lua::lua::conversion::IntoLuaMulti">IntoLuaMulti</a>,
+    F: <a class="trait" href="../../../std/std/ops/trait.FnMut.html" title="trait std::std::ops::FnMut">FnMut</a>&lt;(&amp;mut <a class="struct" href="../lua/struct.Lua.html" title="struct lua::lua::vm::Lua">Lua</a>, A), Output = <a class="type" href="../lua/type.LuaResult.html" title="type lua::lua::error::LuaResult">LuaResult</a>&lt;R&gt;&gt; + 'static</span></h4><a class="src" href="../src/lua/lib.fr.html#1097">source</a></section>
+<div class="docblock"><p>Registers a typed Fero closure directly as a global Lua function <code>name</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.create_thread" class="method"><a href="#method.create_thread" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.create_thread">create_thread</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, func: &amp;<a class="struct" href="../lua/struct.Function.html" title="struct lua::lua::Function">Function</a>) -&gt; <a class="type" href="../lua/type.LuaResult.html" title="type lua::lua::error::LuaResult">LuaResult</a>&lt;<a class="struct" href="../lua/struct.Thread.html" title="struct lua::lua::Thread">Thread</a>&gt;</h4><a class="src" href="../src/lua/lib.fr.html#1108">source</a></section>
+<div class="docblock"><p>Creates a new suspended Lua coroutine backed by <code>func</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.create_userdata" class="method"><a href="#method.create_userdata" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.create_userdata">create_userdata</a>&lt;T: <a class="trait" href="../lua/trait.UserData.html" title="trait lua::lua::userdata::UserData">UserData</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, data: T) -&gt; <a class="type" href="../lua/type.LuaResult.html" title="type lua::lua::error::LuaResult">LuaResult</a>&lt;<a class="struct" href="../lua/struct.AnyUserData.html" title="struct lua::lua::AnyUserData">AnyUserData</a>&gt;</h4><a class="src" href="../src/lua/lib.fr.html#1117">source</a></section>
+<div class="docblock"><p>Allocates a GC-managed <a href="../lua/struct.AnyUserData.html"><code>AnyUserData</code></a> wrapping <code>data</code>, automatically attaching the
+cached metatable built by <a href="../lua/trait.UserData.html#method.add_methods"><code>UserData::add_methods</code></a>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.to_value" class="method"><a href="#method.to_value" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.to_value">to_value</a>&lt;T: Serialize + ?<a class="trait" href="../../../std/std/marker/trait.Sized.html" title="trait std::std::marker::Sized">Sized</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, value: &amp;T) -&gt; <a class="type" href="../lua/type.LuaResult.html" title="type lua::lua::error::LuaResult">LuaResult</a>&lt;<a class="enum" href="../lua/enum.Value.html" title="enum lua::lua::Value">Value</a>&gt; <span class="cfg-badge">serde</span></h4><a class="src" href="../src/lua/lib.fr.html#1155">source</a></section>
+<div class="docblock"><p>Serializes any <code>serde::Serialize</code> value into a Lua <a href="../lua/enum.Value.html"><code>Value</code></a> (tables, arrays, numbers,
+strings, booleans, and <code>nil</code>).</p>
+<h2 id="example"><a class="anchor" href="#example">§</a>Example</h2>
+<pre class="fero"><code><span class="kw">use</span> lua::prelude::*;
+<span class="kw">use</span> serde::{<span class="type">Deserialize</span>, <span class="type">Serialize</span>};
+
+<span class="attr">#[derive(Serialize, Deserialize, Debug, PartialEq)]</span>
+<span class="kw">struct</span> <span class="type">Window</span> {
+    width: <span class="type">u32</span>,
+    height: <span class="type">u32</span>,
+}
+
+<span class="kw">let</span> <span class="kw">mut</span> lua = <span class="type">Lua</span>::<span class="fn">new</span>().<span class="fn">unwrap</span>();
+<span class="kw">let</span> val = lua
+    .<span class="fn">to_value</span>(&amp;<span class="type">Window</span> {
+        width: <span class="number">1280</span>,
+        height: <span class="number">720</span>,
+    })
+    .<span class="fn">unwrap</span>();
+lua.<span class="fn">set_global</span>(<span class="string">&quot;win&quot;</span>, val).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(lua.eval::&lt;<span class="type">u32</span>&gt;(<span class="string">&quot;win.width&quot;</span>).<span class="fn">unwrap</span>(), <span class="number">1280</span>);</code></pre>
+</div>
+</div>
+<div class="method-block">
+<section id="method.from_value" class="method"><a href="#method.from_value" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.from_value">from_value</a>&lt;T: DeserializeOwned, V: <a class="trait" href="../lua/trait.IntoLua.html" title="trait lua::lua::conversion::IntoLua">IntoLua</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, value: V) -&gt; <a class="type" href="../lua/type.LuaResult.html" title="type lua::lua::error::LuaResult">LuaResult</a>&lt;T&gt; <span class="cfg-badge">serde</span></h4><a class="src" href="../src/lua/lib.fr.html#1185">source</a></section>
+<div class="docblock"><p>Deserializes a Lua value (or <a href="../lua/struct.Table.html"><code>Table</code></a>) into any <code>serde::de::DeserializeOwned</code> type.</p>
+<h2 id="example"><a class="anchor" href="#example">§</a>Example</h2>
+<pre class="fero"><code><span class="kw">use</span> lua::prelude::*;
+<span class="kw">use</span> serde::{<span class="type">Deserialize</span>, <span class="type">Serialize</span>};
+
+<span class="attr">#[derive(Serialize, Deserialize, Debug, PartialEq)]</span>
+<span class="kw">struct</span> <span class="type">Window</span> {
+    width: <span class="type">u32</span>,
+    height: <span class="type">u32</span>,
+}
+
+<span class="kw">let</span> <span class="kw">mut</span> lua = <span class="type">Lua</span>::<span class="fn">new</span>().<span class="fn">unwrap</span>();
+<span class="kw">let</span> tbl: <span class="type">Table</span> = lua.<span class="fn">eval</span>(<span class="string">&quot;{ width = 1920, height = 1080 }&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> win: <span class="type">Window</span> = lua.<span class="fn">from_value</span>(tbl).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(
+    win,
+    <span class="type">Window</span> {
+        width: <span class="number">1920</span>,
+        height: <span class="number">1080</span>,
+    }
+);</code></pre>
+</div>
+</div>
+<div class="method-block">
+<section id="method.set_jit_enabled" class="method"><a href="#method.set_jit_enabled" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.set_jit_enabled">set_jit_enabled</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, enabled: <span class="primitive">bool</span>) <span class="cfg-badge">jit</span></h4><a class="src" href="../src/lua/lib.fr.html#1198">source</a></section>
+<div class="docblock"><p>Enables or disables the native JIT compiler for this <a href="../lua/struct.Lua.html"><code>Lua</code></a> instance.</p>
+<p>When the <code>jit</code> feature is active, JIT compilation is enabled by default (and automatically
+defers to the bytecode interpreter whenever <a href="../lua/struct.Lua.html#method.set_instruction_limit"><code>Lua::set_instruction_limit</code></a> is active).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.is_jit_enabled" class="method"><a href="#method.is_jit_enabled" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.is_jit_enabled">is_jit_enabled</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">bool</span> <span class="cfg-badge">jit</span></h4><a class="src" href="../src/lua/lib.fr.html#1204">source</a></section>
+<div class="docblock"><p>Returns <code>true</code> if native JIT compilation is currently enabled on this <a href="../lua/struct.Lua.html"><code>Lua</code></a> instance.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.jit_stats" class="method"><a href="#method.jit_stats" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.jit_stats">jit_stats</a>(&amp;<span class="kw">self</span>) -&gt; <a class="struct" href="../lua/struct.JitStats.html" title="struct lua::lua::jit::JitStats">JitStats</a> <span class="cfg-badge">jit</span></h4><a class="src" href="../src/lua/lib.fr.html#1210">source</a></section>
+<div class="docblock"><p>Returns cumulative JIT compilation, invocation, and deoptimization statistics.</p>
+</div>
+</div>
+</div></details>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="lua" data-fero-registry-vers="0.3.2" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

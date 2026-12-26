@@ -10,8 +10,21 @@ Add `semver` to your `fero.toml`:
 
 ```toml
 [dependencies]
-semver = "0.1.0"
+semver = "0.1.4"
 ```
+
+```fero
+use semver::{Version, VersionReq};
+
+let v = Version::parse("1.2.3-alpha.1+build.42").unwrap();
+let req = VersionReq::parse("^1.2, <2.0").unwrap();
+assert!(!req.matches(&v)); // prerelease excluded unless opted in
+assert!(req.matches(&Version::parse("1.5.0").unwrap()));
+```
+
+## Features
+
+- `serde`: enables `Serialize` and `Deserialize` for `Version`, `Comparator`, and `VersionReq`.
 
 ## Documentation
 

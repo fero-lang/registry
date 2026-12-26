@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>grpc - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../grpc/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">grpc</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../grpc/index.html">grpc</a></h2>
+<ul class="block">
+<li><a href="#binaries">Binaries</a></li>
+<li><a href="#features">Features</a></li>
+<li><a href="#reexports">Re-exports</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#traits">Traits</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">grpc</span></h1><a class="src" href="../src/grpc/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="grpc"><a class="anchor" href="#grpc">§</a>grpc</h2>
+<p>Pure-Fero async gRPC over HTTP/2 library with seamless <a href="https://github.com/fero-crates/http"><code>http::Server</code></a> / <code>http::Router</code> mounting, optional <code>gzip</code> compression, and <code>.proto</code> code generation built directly on <a href="https://github.com/fero-crates/protobuf"><code>protobuf::codegen</code></a>.</p>
+<h3 id="highlights"><a class="anchor" href="#highlights">§</a>Highlights</h3>
+<ul>
+<li><strong>Mount directly onto <code>http::Router</code> &amp; <code>http::Server</code></strong>: Serve REST endpoints and gRPC services on the same port with one line (<code>grpc::Router::new().add_service(...).mount(&amp;mut http_router)</code> or <code>service.mount(&amp;mut http_router)</code>), or run standalone via <code>grpc::Server::builder()</code>.</li>
+<li><strong>100% reuses <code>protobuf::codegen</code></strong>: <code>grpc::codegen::Config</code> plugs <code>GrpcServiceGenerator</code> into <code>protobuf::codegen::ServiceGenerator</code> — zero duplicated <code>.proto</code> parser or message generator, zero external <code>protoc</code> required, and generated server traits use native <code>async fn</code>.</li>
+<li><strong>Ergonomic code-first builder</strong>: When you don't need <code>.proto</code> codegen, <code>grpc::Service::builder(&quot;pkg.Svc&quot;).unary(&quot;Method&quot;, async |req| { ... }).build()</code> wires up typed RPC handlers in a few lines.</li>
+<li><strong>All 4 gRPC RPC modes</strong>: Unary, Server Streaming, Client Streaming, and full-duplex Bidirectional Streaming over HTTP/2 (<code>h2</code> over TLS and <code>h2c</code> prior knowledge) with pull-based HTTP/2 backpressure.</li>
+<li><strong>Full gRPC wire compliance</strong>: 5-byte Length-Prefixed framing, HTTP/2 Trailers (<code>grpc-status</code>, percent-encoded <code>grpc-message</code>, <code>grpc-status-details-bin</code>), ASCII &amp; Base64 <code>*-bin</code> metadata, <code>grpc-timeout</code> deadlines (including streaming responses), message size limits, <code>gzip</code> compression (<code>compress</code>), and client/server <code>Interceptor</code> hooks.</li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<h4 id="1-generate-protobuf-messages-and-grpc-stubs-in-build-fr"><a class="anchor" href="#1-generate-protobuf-messages-and-grpc-stubs-in-build-fr">§</a>1. Generate Protobuf messages and gRPC stubs in <code>build.fr</code></h4>
+<pre class="lang-toml"><code><span class="comment"># fero.toml</span>
+[<span class="heading">dependencies</span>]
+<span class="prop">grpc</span> = <span class="string">&quot;0.2&quot;</span>
+<span class="prop">http</span> = <span class="string">&quot;0.2.1&quot;</span>
+<span class="prop">protobuf</span> = <span class="string">&quot;0.2.0&quot;</span>
+
+[<span class="heading">build-dependencies</span>]
+<span class="prop">grpc</span> = <span class="string">&quot;0.2&quot;</span></code></pre>
+<pre class="fero"><code><span class="comment">// build.fr</span>
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    grpc::codegen::<span class="type">Config</span>::<span class="fn">new</span>()
+        .<span class="fn">include_dir</span>(<span class="string">&quot;proto&quot;</span>)
+        .<span class="fn">compile</span>(&amp;[<span class="string">&quot;helloworld.proto&quot;</span>])
+        .<span class="fn">unwrap</span>();
+}</code></pre>
+<h4 id="2-implement-the-generated-native-async-fn-trait-mount-onto-http-router"><a class="anchor" href="#2-implement-the-generated-native-async-fn-trait-mount-onto-http-router">§</a>2. Implement the generated native <code>async fn</code> trait &amp; mount onto <code>http::Router</code></h4>
+<pre class="fero"><code><span class="attr">#[path = &quot;$OUT_DIR/helloworld.fr&quot;]</span>
+<span class="kw">mod</span> <span class="mod">helloworld</span>;
+
+<span class="kw">use</span> grpc::prelude::*;
+<span class="kw">use</span> helloworld::{<span class="type">HelloReply</span>, <span class="type">HelloRequest</span>, greeter_server};
+
+<span class="kw">struct</span> <span class="type">MyGreeter</span>;
+
+<span class="kw">impl</span> greeter_server::<span class="type">Greeter</span> <span class="kw-2">for</span> <span class="type">MyGreeter</span> {
+    <span class="kw">async</span> <span class="kw">fn</span> <span class="fn">say_hello</span>(
+        &amp;<span class="kw">self</span>,
+        req: <span class="type">Request</span>&lt;<span class="type">HelloRequest</span>&gt;,
+    ) -&gt; <span class="type">Result</span>&lt;<span class="type">Response</span>&lt;<span class="type">HelloReply</span>&gt;, <span class="type">Status</span>&gt; {
+        <span class="type">Ok</span>(<span class="type">Response</span>::<span class="fn">new</span>(<span class="type">HelloReply</span> {
+            message: <span class="macro">format!</span>(<span class="string">&quot;Hello, {}!&quot;</span>, req.<span class="fn">into_inner</span>().name),
+        }))
+    }
+}
+
+<span class="kw">async</span> <span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> <span class="kw">mut</span> router = http::<span class="type">Router</span>::<span class="fn">new</span>();
+    router.<span class="fn">route</span>(<span class="string">&quot;GET /health&quot;</span>, <span class="kw">async</span> |_req| http::<span class="type">Response</span>::<span class="fn">from_string</span>(<span class="string">&quot;ok&quot;</span>));
+
+    grpc::<span class="type">Router</span>::<span class="fn">new</span>()
+        .<span class="fn">add_service</span>(
+            greeter_server::<span class="type">GreeterServer</span>::<span class="fn">new</span>(<span class="type">MyGreeter</span>)
+                .<span class="fn">send_compressed</span>(<span class="type">CompressionEncoding</span>::<span class="type">Gzip</span>),
+        )
+        .<span class="fn">mount</span>(&amp;<span class="kw">mut</span> router);
+
+    http::<span class="type">Server</span>::<span class="fn">bind</span>(<span class="string">&quot;127.0.0.1:8080&quot;</span>)
+        .<span class="kw-2">await</span>?
+        .<span class="fn">protocols</span>(grpc::<span class="fn">h2c_protocols</span>())
+        .<span class="fn">serve</span>(<span class="kw">move</span> |req| {
+            <span class="kw">let</span> r = router.<span class="fn">clone</span>();
+            <span class="kw">async</span> <span class="kw">move</span> { r.<span class="fn">handle</span>(req).<span class="kw-2">await</span> }
+        })
+        .<span class="kw-2">await</span>
+}</code></pre>
+<h4 id="3-or-build-a-code-first-grpc-service-without-proto"><a class="anchor" href="#3-or-build-a-code-first-grpc-service-without-proto">§</a>3. Or build a code-first gRPC service without <code>.proto</code></h4>
+<pre class="fero"><code><span class="kw">let</span> greeter = grpc::<span class="type">Service</span>::<span class="fn">builder</span>(<span class="string">&quot;example.Greeter&quot;</span>)
+    .<span class="fn">unary</span>(<span class="string">&quot;SayHello&quot;</span>, <span class="kw">async</span> |req: <span class="type">Request</span>&lt;<span class="type">GreetRequest</span>&gt;| {
+        <span class="type">Ok</span>(<span class="type">Response</span>::<span class="fn">new</span>(<span class="type">GreetReply</span> {
+            message: <span class="macro">format!</span>(<span class="string">&quot;Hello, {}!&quot;</span>, req.<span class="fn">into_inner</span>().name),
+        }))
+    })
+    .<span class="fn">build</span>();
+greeter.<span class="fn">mount</span>(&amp;<span class="kw">mut</span> router);</code></pre>
+<h4 id="4-call-with-the-generated-async-client"><a class="anchor" href="#4-call-with-the-generated-async-client">§</a>4. Call with the generated async client</h4>
+<pre class="fero"><code><span class="kw">let</span> client = helloworld::greeter_client::<span class="type">GreeterClient</span>::<span class="fn">connect</span>(<span class="string">&quot;http://127.0.0.1:8080&quot;</span>)?
+    .<span class="fn">send_compressed</span>(<span class="type">CompressionEncoding</span>::<span class="type">Gzip</span>);
+<span class="kw">let</span> reply = client
+    .<span class="fn">say_hello</span>(<span class="type">Request</span>::<span class="fn">new</span>(<span class="type">HelloRequest</span> { name: <span class="string">&quot;Fero&quot;</span>.<span class="fn">to_string</span>() }))
+    .<span class="kw-2">await</span>?;
+<span class="macro">println!</span>(<span class="string">&quot;{}&quot;</span>, reply.<span class="fn">into_inner</span>().message);</code></pre>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<table>
+<thead><tr><th>Feature</th><th>Default</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>codegen</code></td><td>Yes</td><td>Enables <code>grpc::codegen</code> (reusing <code>protobuf::codegen::ServiceGenerator</code>).</td></tr>
+<tr><td><code>gzip</code></td><td>Yes</td><td>Enables <code>gzip</code> message compression via <code>compress</code>.</td></tr>
+</tbody></table>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="binaries" class="section">Binaries</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="bin" href="bin.grpc-gen.html">grpc-gen</a></dt><dd>Command-line <code>.proto</code> to Protobuf + gRPC <code>.fr</code> code generator (<code>grpc-gen</code>).</dd>
+</dl>
+</div>
+<h2 id="features" class="section">Features</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><code>default</code></dt><dd>Enables <code>codegen</code>, <code>gzip</code></dd>
+<dt><code>codegen</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>protobuf/codegen</code></dd>
+<dt><code>gzip</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>dep:compress</code></dd>
+</dl>
+</div>
+<h2 id="reexports" class="section">Re-exports</h2>
+<div class="surface-card list-card">
+<ul class="reexports">
+<li><code><span class="kw">pub use</span> crate::server::<a class="type" href="../grpc/server/type.BoxFuture.html" title="type grpc::grpc::server::BoxFuture">BoxFuture</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::client::<a class="struct" href="../grpc/client/struct.Channel.html" title="struct grpc::grpc::client::Channel">Channel</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::codec::<a class="enum" href="../grpc/codec/enum.CompressionEncoding.html" title="enum grpc::grpc::codec::CompressionEncoding">CompressionEncoding</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::client::<a class="struct" href="../grpc/client/struct.Endpoint.html" title="struct grpc::grpc::client::Endpoint">Endpoint</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::server::<a class="trait" href="../grpc/server/trait.GrpcService.html" title="trait grpc::grpc::server::GrpcService">GrpcService</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::server::<a class="trait" href="../grpc/server/trait.NamedService.html" title="trait grpc::grpc::server::NamedService">NamedService</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::server::<a class="struct" href="../grpc/server/struct.Router.html" title="struct grpc::grpc::server::Router">Router</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::server::<a class="struct" href="../grpc/server/struct.Server.html" title="struct grpc::grpc::server::Server">Server</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::server::<a class="struct" href="../grpc/server/struct.ServerBuilder.html" title="struct grpc::grpc::server::ServerBuilder">ServerBuilder</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::server::<a class="struct" href="../grpc/server/struct.Service.html" title="struct grpc::grpc::server::Service">Service</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::server::<a class="struct" href="../grpc/server/struct.ServiceBuilder.html" title="struct grpc::grpc::server::ServiceBuilder">ServiceBuilder</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::server::<a class="fn" href="../grpc/server/fn.h2c_protocols.html" title="fn grpc::grpc::server::h2c_protocols">h2c_protocols</a>;</code></li>
+</ul>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="client/index.html">client</a></dt><dd>gRPC client transport (<a href="../grpc/client/struct.Endpoint.html"><code>Endpoint</code></a>, <a href="../grpc/client/struct.Channel.html"><code>Channel</code></a>) and typed RPC invoker (<a href="../grpc/client/struct.Grpc.html"><code>Grpc</code></a>).</dd>
+<dt><a class="mod" href="codec/index.html">codec</a></dt><dd>gRPC Length-Prefixed Message framing and optional <code>gzip</code> compression.</dd>
+<dt><a class="mod" href="codegen/index.html">codegen</a> <span class="cfg-badge">codegen</span></dt><dd>Pure-Fero <code>.proto</code> to gRPC + Protobuf <code>.fr</code> code generator.</dd>
+<dt><a class="mod" href="prelude/index.html">prelude</a></dt><dd>Curated imports for writing gRPC services and clients.</dd>
+<dt><a class="mod" href="server/index.html">server</a></dt><dd>gRPC server runtime, <code>http::Router</code> mounting, <a href="../grpc/server/struct.Service.html#method.builder"><code>Service::builder</code></a>, and RPC
+dispatch helpers.</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.MetadataMap.html">MetadataMap</a></dt><dd>Collection of gRPC request, response, or trailing metadata entries.</dd>
+<dt><a class="struct" href="struct.Request.html">Request</a></dt><dd>A gRPC request carrying a typed payload and request <a href="../grpc/struct.MetadataMap.html"><code>MetadataMap</code></a>.</dd>
+<dt><a class="struct" href="struct.Response.html">Response</a></dt><dd>A gRPC response carrying a typed payload, initial <a href="../grpc/struct.MetadataMap.html"><code>MetadataMap</code></a>, and
+trailing <a href="../grpc/struct.MetadataMap.html"><code>MetadataMap</code></a>.</dd>
+<dt><a class="struct" href="struct.Status.html">Status</a></dt><dd>A gRPC status representing the outcome of an RPC call.</dd>
+<dt><a class="struct" href="struct.StreamSender.html">StreamSender</a></dt><dd>Sender half of an async gRPC message stream created by <a href="../grpc/fn.stream_channel.html"><code>stream_channel</code></a>.</dd>
+<dt><a class="struct" href="struct.Streaming.html">Streaming</a></dt><dd>An asynchronous stream of gRPC messages of type <code>T</code>.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.Code.html">Code</a></dt><dd>Canonical gRPC status codes as defined by the gRPC specification.</dd>
+<dt><a class="enum" href="enum.MetadataValue.html">MetadataValue</a></dt><dd>A single metadata entry value (either ASCII text or raw binary bytes for
+keys ending in <code>&quot;-bin&quot;</code>).</dd>
+</dl>
+</div>
+<h2 id="traits" class="section">Traits</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="trait" href="trait.Interceptor.html">Interceptor</a></dt><dd>Intercepts gRPC requests before they are sent (client) or dispatched
+(server).</dd>
+</dl>
+</div>
+<h2 id="functions" class="section">Functions</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="fn" href="fn.stream_channel.html">stream_channel</a></dt><dd>Creates a connected <code>(StreamSender&lt;T&gt;, Streaming&lt;T&gt;)</code> pair for producing
+client-streaming, server-streaming, or bidirectional gRPC streams.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="grpc" data-fero-registry-vers="0.2.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

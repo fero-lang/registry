@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>physics::d3 - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../physics/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">physics</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../physics/index.html">physics</a></h2>
+<h3 class="location">Module d3</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#traits">Traits</a></li>
+</ul>
+<h3><a href="../../physics/index.html">In physics</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Module </span><a href="../../physics/index.html">physics</a>::<span class="mod">d3</span> <span class="cfg-badge">3d</span></h1><a class="src" href="../../src/physics/d3/mod.fr.html#1">source</a></div>
+<div class="docblock"><p>3D rigid-body physics engine.</p>
+<p>Includes <a href="../../physics/d3/struct.World.html"><code>World</code></a>, <a href="../../physics/d3/struct.RigidBody.html"><code>RigidBody</code></a>, <a href="../../physics/d3/struct.Collider.html"><code>Collider</code></a>, <a href="../../physics/d3/enum.Shape.html"><code>Shape</code></a>, <a href="../../physics/d3/struct.Joint.html"><code>Joint</code></a>, spatial queries
+(<a href="../../physics/d3/struct.RayHit.html"><code>RayHit</code></a>, <a href="../../physics/d3/struct.ShapeCastHit.html"><code>ShapeCastHit</code></a>), and a kinematic <a href="../../physics/d3/struct.CharacterController.html"><code>CharacterController</code></a>.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> math::<span class="type">Vec3</span>;
+<span class="kw">use</span> physics::d3::{<span class="type">Collider</span>, <span class="type">RigidBody</span>, <span class="type">Shape</span>, <span class="type">World</span>};
+
+<span class="kw">let</span> <span class="kw">mut</span> world = <span class="type">World</span>::<span class="fn">new</span>();
+<span class="kw">let</span> ground = world.<span class="fn">add_body</span>(<span class="type">RigidBody</span>::<span class="fn">static_body</span>().<span class="fn">with_position</span>(<span class="type">Vec3</span>::<span class="fn">new</span>(<span class="number">0.0</span>, -<span class="number">1.0</span>, <span class="number">0.0</span>)));
+world
+    .<span class="fn">add_collider</span>(
+        ground,
+        <span class="type">Collider</span>::<span class="fn">new</span>(<span class="type">Shape</span>::<span class="fn">cuboid</span>(<span class="number">10.0</span>, <span class="number">1.0</span>, <span class="number">10.0</span>).<span class="fn">unwrap</span>()),
+    )
+    .<span class="fn">unwrap</span>();
+
+<span class="kw">let</span> cube = world.<span class="fn">add_body</span>(<span class="type">RigidBody</span>::<span class="fn">dynamic</span>().<span class="fn">with_position</span>(<span class="type">Vec3</span>::<span class="fn">new</span>(<span class="number">0.0</span>, <span class="number">2.0</span>, <span class="number">0.0</span>)));
+world
+    .<span class="fn">add_collider</span>(cube, <span class="type">Collider</span>::<span class="fn">new</span>(<span class="type">Shape</span>::<span class="fn">cuboid</span>(<span class="number">0.5</span>, <span class="number">0.5</span>, <span class="number">0.5</span>).<span class="fn">unwrap</span>()))
+    .<span class="fn">unwrap</span>();
+
+<span class="kw-2">for</span> _ <span class="kw-2">in</span> <span class="number">0</span>..<span class="number">90</span> {
+    world.<span class="fn">step</span>(<span class="number">1.0</span> / <span class="number">60.0</span>);
+}
+<span class="macro">assert!</span>(world.<span class="fn">body</span>(cube).<span class="fn">unwrap</span>().<span class="fn">position</span>().y &gt; <span class="number">0.4</span>);</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Aabb.html">Aabb</a></dt><dd>A 3D axis-aligned bounding box (<code>[min, max]</code>).</dd>
+<dt><a class="struct" href="struct.CharacterCollision.html">CharacterCollision</a></dt><dd>A single collision encountered while resolving 3D character movement.</dd>
+<dt><a class="struct" href="struct.CharacterController.html">CharacterController</a></dt><dd>Kinematic 3D character controller supporting sloped terrain, stairs/steps, and wall sliding.</dd>
+<dt><a class="struct" href="struct.CharacterMovement.html">CharacterMovement</a></dt><dd>Output of <a href="../../physics/d3/struct.CharacterController.html#method.move_shape"><code>CharacterController::move_shape</code></a>.</dd>
+<dt><a class="struct" href="struct.Collider.html">Collider</a></dt><dd>A 3D collision fixture attached to a <a href="../../physics/d3/struct.RigidBody.html"><code>RigidBody</code></a>.</dd>
+<dt><a class="struct" href="struct.ContactForceContext.html">ContactForceContext</a></dt><dd>Post-solve impulse and force summary delivered to <a href="../../physics/d3/trait.PhysicsHooks.html#method.on_contact_force"><code>PhysicsHooks::on_contact_force</code></a>.</dd>
+<dt><a class="struct" href="struct.ContactModifyContext.html">ContactModifyContext</a></dt><dd>Mutable contact parameters passed to <a href="../../physics/d3/trait.PhysicsHooks.html#method.modify_contact"><code>PhysicsHooks::modify_contact</code></a> after narrowphase
+detection and before the impulse solver runs.</dd>
+<dt><a class="struct" href="struct.Isometry.html">Isometry</a></dt><dd>A 3D rigid-body transform consisting of a translation and a unit quaternion orientation.</dd>
+<dt><a class="struct" href="struct.Joint.html">Joint</a></dt><dd>A 3D joint constraint connecting two rigid bodies in a <a href="../../physics/d3/struct.World.html"><code>World</code></a>.</dd>
+<dt><a class="struct" href="struct.MassProperties.html">MassProperties</a></dt><dd>Computed mass, principal diagonal inertia, and local center of mass of a 3D shape or body.</dd>
+<dt><a class="struct" href="struct.RayHit.html">RayHit</a></dt><dd>Hit record returned by 3D raycast queries.</dd>
+<dt><a class="struct" href="struct.RigidBody.html">RigidBody</a></dt><dd>A 3D rigid body simulated inside a <a href="../../physics/d3/struct.World.html"><code>World</code></a>.</dd>
+<dt><a class="struct" href="struct.ShapeCastHit.html">ShapeCastHit</a></dt><dd>Hit record returned by 3D shape-cast (sweep) queries.</dd>
+<dt><a class="struct" href="struct.World.html">World</a></dt><dd>The 3D rigid-body simulation world.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.JointKind.html">JointKind</a></dt><dd>Constraint type and parameters for a 3D <a href="../../physics/d3/struct.Joint.html"><code>Joint</code></a>.</dd>
+<dt><a class="enum" href="enum.Shape.html">Shape</a></dt><dd>A 3D collision geometry attached to a <a href="../../physics/d3/struct.Collider.html"><code>Collider</code></a>.</dd>
+</dl>
+</div>
+<h2 id="traits" class="section">Traits</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="trait" href="trait.PhysicsHooks.html">PhysicsHooks</a></dt><dd>Custom collision hooks invoked during
+<a href="../../physics/d3/struct.World.html#method.step_with_hooks"><code>World::step_with_hooks</code></a>.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="physics" data-fero-registry-vers="0.2.1" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body>
+</html>

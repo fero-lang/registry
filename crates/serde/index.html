@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">serde</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.1.6</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.1.7</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Generic serialization and deserialization framework with derive macros</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/serde/0.1.6/serde/index.html">
+<sl-button variant="primary" size="small" href="../../docs/serde/0.1.7/serde/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">serde</span> = <span class="string">&quot;0.1.6&quot;</span></code></pre>
+<span class="prop">serde</span> = <span class="string">&quot;0.1.7&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-serde = &quot;0.1.6&quot;"></sl-copy-button>
+serde = &quot;0.1.7&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ serde = &quot;0.1.6&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/serde/0.1.6/serde/index.html">docs/serde/0.1.6</a></dd>
+<dd><a href="../../docs/serde/0.1.7/serde/index.html">docs/serde/0.1.7</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/serde" target="_blank" rel="noopener">https://github.com/fero-crates/serde</a></dd>
 <dt>License</dt>
@@ -161,12 +161,64 @@ serde = &quot;0.1.6&quot;"></sl-copy-button>
 <section class="panel surface-card readme-panel">
 <h2 class="section">README</h2>
 <div class="docblock"><h2 id="serde"><a class="anchor" href="#serde">§</a>serde</h2>
-<p>Generic serialization and deserialization framework with derive macros.</p>
-<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
-<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
-<p>Add <code>serde</code> to your <code>fero.toml</code>:</p>
+<p>Generic serialization and deserialization framework for <a href="https://github.com/fero-lang/fero">Fero</a>, with <code>'de</code> lifetimes, zero-copy deserialization, and <code>#[derive(Serialize, Deserialize)]</code> macros.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem.</p>
+<h3 id="installation"><a class="anchor" href="#installation">§</a>Installation</h3>
+<p>Add <code>serde</code> (and a data format crate such as <code>json</code>) to your <code>fero.toml</code>:</p>
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">serde</span> = <span class="string">&quot;0.1.6&quot;</span></code></pre>
+<span class="prop">serde</span> = <span class="string">&quot;0.1.6&quot;</span>
+<span class="prop">json</span> = <span class="string">&quot;0.1.7&quot;</span></code></pre>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> serde::{<span class="type">Deserialize</span>, <span class="type">Serialize</span>};
+
+<span class="attr">#[derive(Serialize, Deserialize, Debug, PartialEq)]</span>
+<span class="attr">#[serde(rename_all = &quot;camelCase&quot;, deny_unknown_fields)]</span>
+<span class="kw">struct</span> <span class="type">User</span> {
+    user_id: <span class="type">u64</span>,
+    <span class="attr">#[serde(rename = &quot;name&quot;)]</span>
+    display_name: <span class="type">String</span>,
+    <span class="attr">#[serde(skip_serializing_if = &quot;Option::is_none&quot;)]</span>
+    nick_name: <span class="type">Option</span>&lt;<span class="type">String</span>&gt;,
+    <span class="attr">#[serde(default)]</span>
+    login_count: <span class="type">u32</span>,
+}
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> user = <span class="type">User</span> {
+        user_id: <span class="number">7</span>,
+        display_name: <span class="string">&quot;Ada&quot;</span>.<span class="fn">to_string</span>(),
+        nick_name: <span class="type">None</span>,
+        login_count: <span class="number">3</span>,
+    };
+    <span class="kw">let</span> encoded = json::<span class="fn">to_string</span>(&amp;user).<span class="fn">unwrap</span>();
+    <span class="kw">let</span> decoded: <span class="type">User</span> = json::<span class="fn">from_str</span>(encoded.<span class="fn">as_str</span>()).<span class="fn">unwrap</span>();
+    <span class="macro">assert_eq!</span>(decoded, user);
+}</code></pre>
+<h3 id="supported-serde-attributes"><a class="anchor" href="#supported-serde-attributes">§</a>Supported <code>#[serde(...)]</code> Attributes</h3>
+<ul>
+<li><strong>Container (struct / enum)</strong>:
+<ul>
+<li><code>rename_all = &quot;...&quot;</code>: <code>lowercase</code>, <code>UPPERCASE</code>, <code>PascalCase</code>, <code>camelCase</code>, <code>snake_case</code>, <code>SCREAMING_SNAKE_CASE</code>, <code>kebab-case</code>, <code>SCREAMING-KEBAB-CASE</code></li>
+<li><code>deny_unknown_fields</code></li>
+<li><code>default</code> / <code>default = &quot;path&quot;</code></li>
+<li>Enum representations: externally tagged (default), <code>tag = &quot;t&quot;</code> (internally tagged), <code>tag = &quot;t&quot;, content = &quot;c&quot;</code> (adjacently tagged), and <code>untagged</code></li>
+</ul></li>
+<li><strong>Field</strong>:
+<ul>
+<li><code>rename = &quot;name&quot;</code></li>
+<li><code>skip</code>, <code>skip_serializing</code>, <code>skip_deserializing</code></li>
+<li><code>default</code>, <code>default = &quot;path&quot;</code></li>
+<li><code>skip_serializing_if = &quot;path&quot;</code></li>
+<li><code>borrow</code>, <code>borrow = &quot;'a&quot;</code> (zero-copy <code>Cow&lt;'a, str&gt;</code> and <code>Cow&lt;'a, [u8]&gt;</code>)</li>
+</ul></li>
+<li><strong>Variant</strong>:
+<ul>
+<li><code>rename = &quot;name&quot;</code></li>
+</ul></li>
+</ul>
+<h3 id="running-the-example"><a class="anchor" href="#running-the-example">§</a>Running the Example</h3>
+<p>Run the self-contained example demonstrating derives, attributes, enum representations, and a custom <code>Serializer</code> implementation:</p>
+<pre class="lang-sh"><code>fero run --example basic</code></pre>
 <h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
 <p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/serde.html">Fero Registry</a>.</p>
 <h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
@@ -176,12 +228,18 @@ serde = &quot;0.1.6&quot;"></sl-copy-button>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">7 releases</span>
+<span class="panel-sub">8 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.1.7</code></td>
+<td><a class="table-link" href="../../docs/serde/0.1.7/serde/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/serde-0.1.7/serde-0.1.7.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-26T07:35:26Z" title="2026-12-26T07:35:26Z">2026-12-26 07:35 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.1.6</code></td>
 <td><a class="table-link" href="../../docs/serde/0.1.6/serde/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

@@ -35,16 +35,18 @@ Add `tui` to your `fero.toml`:
 
 ```toml
 [dependencies]
-tui = "0.2"
+tui = "0.3"
 ```
 
-Render widgets with `Terminal` and `TestBackend` or `TermBackend`:
+Render to a real ANSI terminal using `Terminal` and `TermBackend` (see
+`examples/dashboard.fr` for a full interactive app):
 
-```rust
+```fero
+use std::io;
 use tui::prelude::*;
 
-fn main() -> std::io::Result<()> {
-    let mut terminal = Terminal::new(TestBackend::new(20, 4))?;
+fn main() -> io::Result<()> {
+    let mut terminal = Terminal::new(TermBackend::new(io::stdout()))?;
     terminal.draw(|frame| {
         let chunks = Layout::vertical(&[Constraint::Length(3), Constraint::Fill(1)])
             .split(frame.area());
@@ -53,16 +55,49 @@ fn main() -> std::io::Result<()> {
             .block(Block::bordered().border_type(BorderType::Rounded).title("tui"));
         frame.render_widget(widget, chunks[0]);
     })?;
-
-    terminal.backend().assert_buffer_lines(&[
-        "╭tui───────────────╮",
-        "│Hello, Fero!      │",
-        "╰──────────────────╯",
-        "                    ",
-    ]);
     Ok(())
 }
 ```
+
+Or run deterministic snapshot assertions with `TestBackend`:
+
+```fero
+use tui::prelude::*;
+
+let mut terminal = Terminal::new(TestBackend::new(20, 4)).unwrap();
+terminal
+    .draw(|frame| {
+        let chunks = Layout::vertical(&[Constraint::Length(3), Constraint::Fill(1)])
+            .split(frame.area());
+        let widget = Paragraph::new("Hello, Fero!")
+            .style(Style::new().fg(Color::Cyan).bold())
+            .block(Block::bordered().border_type(BorderType::Rounded).title("tui"));
+        frame.render_widget(widget, chunks[0]);
+    })
+    .unwrap();
+
+terminal.backend().assert_buffer_lines(&[
+    "╭tui───────────────╮",
+    "│Hello, Fero!      │",
+    "╰──────────────────╯",
+    "                    ",
+]);
+```
+
+## Example
+
+Run the included dashboard example (interactively or as a headless snapshot):
+
+```sh
+fero run --example dashboard
+fero run --example dashboard -- --snapshot
+```
+
+## Feature Flags
+
+| Feature | Default | Description |
+| :--- | :---: | :--- |
+| `term` | Yes | Enables `TermBackend` backed by the `term` crate. Disable with `default-features = false` for headless, GPU, or `js-wasm32` frontends. |
 
 ## License
 

@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">toml</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.2.0</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.2.1</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">TOML 1.0 parser, serializer, and DOM with serde support</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/toml/0.2.0/toml/index.html">
+<sl-button variant="primary" size="small" href="../../docs/toml/0.2.1/toml/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">toml</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<span class="prop">toml</span> = <span class="string">&quot;0.2.1&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-toml = &quot;0.2.0&quot;"></sl-copy-button>
+toml = &quot;0.2.1&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ toml = &quot;0.2.0&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/toml/0.2.0/toml/index.html">docs/toml/0.2.0</a></dd>
+<dd><a href="../../docs/toml/0.2.1/toml/index.html">docs/toml/0.2.1</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/toml" target="_blank" rel="noopener">https://github.com/fero-crates/toml</a></dd>
 <dt>License</dt>
@@ -161,12 +161,37 @@ toml = &quot;0.2.0&quot;"></sl-copy-button>
 <section class="panel surface-card readme-panel">
 <h2 class="section">README</h2>
 <div class="docblock"><h2 id="toml"><a class="anchor" href="#toml">§</a>toml</h2>
-<p>TOML 1.0 parser, serializer, and DOM with serde support.</p>
+<p>TOML 1.0 parser, serializer, and ordered DOM with <code>serde</code> support.</p>
 <p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<p>Supports TOML 1.0 tables, arrays of tables (<code>[[items]]</code>), inline tables, dotted keys, basic/literal/multi-line strings, integers (decimal, hex, octal, binary), floats (<code>inf</code> and <code>nan</code>), and booleans.</p>
 <h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
 <p>Add <code>toml</code> to your <code>fero.toml</code>:</p>
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
 <span class="prop">toml</span> = <span class="string">&quot;0.2&quot;</span></code></pre>
+<h4 id="serde-serialization-and-deserialization"><a class="anchor" href="#serde-serialization-and-deserialization">§</a>Serde serialization and deserialization</h4>
+<pre class="fero"><code><span class="kw">use</span> serde::{<span class="type">Deserialize</span>, <span class="type">Serialize</span>};
+
+<span class="attr">#[derive(Serialize, Deserialize, Debug, PartialEq)]</span>
+<span class="kw">struct</span> <span class="type">Config</span> {
+    name: <span class="type">String</span>,
+    port: <span class="type">u16</span>,
+    tags: <span class="type">Vec</span>&lt;<span class="type">String</span>&gt;,
+}
+
+<span class="kw">let</span> text = <span class="string">r#&quot;</span>
+<span class="string">name = &quot;demo&quot;</span>
+<span class="string">port = 8080</span>
+<span class="string">tags = [&quot;web&quot;, &quot;api&quot;]</span>
+<span class="string">&quot;#</span>;
+
+<span class="kw">let</span> cfg: <span class="type">Config</span> = toml::<span class="fn">from_str</span>(text).<span class="fn">unwrap</span>();
+<span class="kw">let</span> encoded = toml::<span class="fn">to_string</span>(&amp;cfg).<span class="fn">unwrap</span>();</code></pre>
+<h4 id="ordered-dom-inspection"><a class="anchor" href="#ordered-dom-inspection">§</a>Ordered DOM inspection</h4>
+<pre class="fero"><code><span class="kw">let</span> table = toml::<span class="fn">parse</span>(<span class="string">&quot;name = </span><span class="escape">\&quot;</span><span class="string">demo</span><span class="escape">\&quot;\n</span><span class="string">port = 8080</span><span class="escape">\n</span><span class="string">&quot;</span>).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(table.<span class="fn">str</span>(<span class="string">&quot;name&quot;</span>), <span class="type">Some</span>(<span class="string">&quot;demo&quot;</span>));
+<span class="kw-2">for</span> (key, value) <span class="kw-2">in</span> table.<span class="fn">iter</span>() {
+    <span class="macro">println!</span>(<span class="string">&quot;{} = {}&quot;</span>, key, value);
+}</code></pre>
 <h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
 <p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/toml.html">Fero Registry</a>.</p>
 <h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
@@ -176,12 +201,18 @@ toml = &quot;0.2.0&quot;"></sl-copy-button>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">7 releases</span>
+<span class="panel-sub">8 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.2.1</code></td>
+<td><a class="table-link" href="../../docs/toml/0.2.1/toml/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/toml-0.2.1/toml-0.2.1.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-26T07:36:13Z" title="2026-12-26T07:36:13Z">2026-12-26 07:36 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.2.0</code></td>
 <td><a class="table-link" href="../../docs/toml/0.2.0/toml/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

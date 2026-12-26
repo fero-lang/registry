@@ -7,9 +7,9 @@
 - **Unified 2D & 3D architecture**: `physics::d2` and `physics::d3` share core types (`BodyType`, `Material`, `CombineRule`, `CollisionGroups`, `SolverConfig`, `CollisionEvent`, `QueryFilter`, generational handles) while staying strictly additive via features.
 - **Rigid bodies**: dynamic, kinematic, and static bodies with forces, torques, impulses, damping, gravity scaling, rotation locking, automatic sleeping, and continuous collision detection (CCD).
 - **Shapes**:
-  - 2D: `Circle`, `Box`, `Capsule`, `Segment`, `ConvexPolygon`, `Compound`.
-  - 3D: `Sphere`, `Box`, `Capsule`, `ConvexHull`, `TriangleMesh`, `Compound`.
-- **Collision pipeline**: dynamic BVH broadphase, analytic fast paths + SAT/clipping + GJK/EPA narrowphase, sensors (triggers), and `Started` / `Persisting` / `Ended` collision events.
+  - 2D: `Circle`, `Box`, `Capsule`, `Segment`, `ConvexPolygon`, `Compound`, `Heightfield`.
+  - 3D: `Sphere`, `Box`, `Capsule`, `ConvexHull`, `TriangleMesh`, `Compound`, `Heightfield`.
+- **Collision pipeline**: dynamic BVH broadphase, analytic fast paths + SAT/clipping + GJK/EPA narrowphase, sensors (triggers), `Started` / `Persisting` / `Ended` collision events, and `PhysicsHooks` (`filter_contact`, `modify_contact` for one-way platforms/conveyor belts, and `on_contact_force` impulse feedback).
 - **Solver & joints**: sequential-impulse (PGS) solver with warm-starting and position correction, plus `Distance`, `Revolute` (with limits & motor), `Fixed`, `Prismatic` (with limits & motor), `Spherical` (3D), and `Spring` joints.
 - **Spatial queries & character controllers**: raycasts, shape-casts, point/AABB/shape overlap queries, and 2D/3D `CharacterController` with slope limits, automatic step-up, and ground snapping.
 
@@ -17,14 +17,14 @@
 
 ```toml
 [dependencies]
-physics = "0.1"
+physics = "0.2"
 ```
 
 To compile only 2D or only 3D with zero overhead for the unused dimension:
 
 ```toml
 [dependencies]
-physics = { version = "0.1", default-features = false, features = ["2d"] }
+physics = { version = "0.2", default-features = false, features = ["2d"] }
 ```
 
 Optional features:

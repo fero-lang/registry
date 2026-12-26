@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>url - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../url/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">url</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../url/index.html">url</a></h2>
+<ul class="block">
+<li><a href="#features">Features</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">url</span></h1><a class="src" href="../src/url/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="url"><a class="anchor" href="#url">§</a>url</h2>
+<p>WHATWG URL parser, percent-encoding, and query serializer.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>url</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">url</span> = <span class="string">&quot;0.2&quot;</span></code></pre>
+<p>Parse, resolve, and manipulate URLs:</p>
+<pre class="fero"><code><span class="kw">use</span> url::{<span class="type">Host</span>, <span class="type">Url</span>, percent_encoding::{<span class="constant">NON_ALPHANUMERIC</span>, utf8_percent_encode}};
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> base = <span class="type">Url</span>::<span class="fn">parse</span>(<span class="string">&quot;https://example.com:8443/api/v1/users?role=admin#top&quot;</span>).<span class="fn">unwrap</span>();
+    <span class="macro">assert_eq!</span>(base.<span class="fn">scheme</span>(), <span class="string">&quot;https&quot;</span>);
+    <span class="macro">assert_eq!</span>(base.<span class="fn">host</span>(), <span class="type">Some</span>(<span class="type">Host</span>::<span class="type">Domain</span>(<span class="string">&quot;example.com&quot;</span>)));
+    <span class="macro">assert_eq!</span>(base.<span class="fn">port</span>(), <span class="type">Some</span>(<span class="number">8443</span>));
+    <span class="macro">assert_eq!</span>(base.<span class="fn">path</span>(), <span class="string">&quot;/api/v1/users&quot;</span>);
+
+    <span class="kw">let</span> <span class="kw">mut</span> next = base.<span class="fn">join</span>(<span class="string">&quot;../search&quot;</span>).<span class="fn">unwrap</span>();
+    next.<span class="fn">query_pairs_mut</span>()
+        .<span class="fn">append_pair</span>(<span class="string">&quot;q&quot;</span>, <span class="string">&quot;fero lang&quot;</span>)
+        .<span class="fn">append_pair</span>(<span class="string">&quot;page&quot;</span>, <span class="string">&quot;2&quot;</span>);
+    <span class="macro">assert_eq!</span>(next.<span class="fn">as_str</span>(), <span class="string">&quot;https://example.com:8443/api/search?q=fero+lang&amp;page=2&quot;</span>);
+
+    <span class="kw">let</span> encoded = <span class="fn">utf8_percent_encode</span>(<span class="string">&quot;hello world!&quot;</span>, <span class="constant">NON_ALPHANUMERIC</span>).<span class="fn">to_string</span>();
+    <span class="macro">assert_eq!</span>(encoded, <span class="string">&quot;hello%20world%21&quot;</span>);
+}</code></pre>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><code>serde</code> <em>(enabled by default)</em>: implements <code>serde::Serialize</code> and <code>serde::Deserialize</code> for <code>Url</code>. Disable default features for a zero-dependency build:</li>
+</ul>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">url</span> = { <span class="prop">version</span> = <span class="string">&quot;0.2&quot;</span>, <span class="prop">default-features</span> = <span class="constant">false</span> }</code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/url.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="features" class="section">Features</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><code>default</code></dt><dd>Enables <code>serde</code></dd>
+<dt><code>serde</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>dep:serde</code></dd>
+</dl>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="form_urlencoded/index.html">form_urlencoded</a></dt><dd>Parser and serializer for the <code>application/x-www-form-urlencoded</code>
+format.</dd>
+<dt><a class="mod" href="percent_encoding/index.html">percent_encoding</a></dt><dd>Percent-encoding and decoding of byte strings, as the percent-encoding
+crate.</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Origin.html">Origin</a></dt><dd>The origin of a URL, as <a href="../url/struct.Url.html#method.origin"><code>Url::origin</code></a> returns it.</dd>
+<dt><a class="struct" href="struct.ParseOptions.html">ParseOptions</a></dt><dd>Options for parsing a URL, made by <a href="../url/struct.Url.html#method.options"><code>Url::options</code></a>.</dd>
+<dt><a class="struct" href="struct.Url.html">Url</a></dt><dd>A parsed URL record.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.Host.html">Host</a></dt><dd>The host name of a URL.</dd>
+<dt><a class="enum" href="enum.ParseError.html">ParseError</a></dt><dd>Errors that can occur during parsing.</dd>
+<dt><a class="enum" href="enum.Position.html">Position</a></dt><dd>A position in a URL's serialization, for <a href="../url/struct.Url.html#method.slice"><code>Url::slice</code></a>.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="url" data-fero-registry-vers="0.2.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cli - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../cli/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">cli</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../cli/index.html">cli</a></h2>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#traits">Traits</a></li>
+<li><a href="#derives">Derive Macros</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">cli</span></h1><a class="src" href="../src/cli/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="cli"><a class="anchor" href="#cli">§</a>cli</h2>
+<p>Declarative and builder-style command-line argument parser.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>cli</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">cli</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<h4 id="derive-api"><a class="anchor" href="#derive-api">§</a>Derive API</h4>
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Parser</span>, <span class="type">Subcommand</span>, <span class="type">ValueEnum</span>};
+
+<span class="attr">#[derive(Parser, Debug)]</span>
+<span class="attr">#[command(name = &quot;tool&quot;, version = &quot;1.0&quot;)]</span>
+<span class="doccomment">/// A sample build tool.</span>
+<span class="kw">struct</span> <span class="type">Cli</span> {
+    <span class="doccomment">/// Increase verbosity (-v, -vv, -vvv)</span>
+    <span class="attr">#[arg(short, long, action = cli::ArgAction::Count, global)]</span>
+    verbose: <span class="type">u8</span>,
+
+    <span class="attr">#[command(subcommand)]</span>
+    command: <span class="type">Commands</span>,
+}
+
+<span class="attr">#[derive(Subcommand, Debug)]</span>
+<span class="kw">enum</span> <span class="type">Commands</span> {
+    <span class="doccomment">/// Build the project</span>
+    <span class="type">Build</span> {
+        <span class="attr">#[arg(long, value_enum, default_value = &quot;debug&quot;)]</span>
+        profile: <span class="type">Profile</span>,
+    },
+}
+
+<span class="attr">#[derive(ValueEnum, Clone, Debug)]</span>
+<span class="kw">enum</span> <span class="type">Profile</span> {
+    <span class="type">Debug</span>,
+    <span class="type">Release</span>,
+}
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> cli = <span class="type">Cli</span>::<span class="fn">parse</span>();
+    <span class="macro">println!</span>(<span class="string">&quot;{:?}&quot;</span>, cli);
+}</code></pre>
+<h4 id="builder-api"><a class="anchor" href="#builder-api">§</a>Builder API</h4>
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">ArgAction</span>, <span class="type">Command</span>, <span class="type">ValueParser</span>};
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> matches = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;serve&quot;</span>)
+        .<span class="fn">version</span>(<span class="string">&quot;1.0&quot;</span>)
+        .<span class="fn">about</span>(<span class="string">&quot;Starts a local HTTP server&quot;</span>)
+        .<span class="fn">arg</span>(
+            <span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;port&quot;</span>)
+                .<span class="fn">short</span>(<span class="string">'p'</span>)
+                .<span class="fn">long</span>(<span class="string">&quot;port&quot;</span>)
+                .<span class="fn">default_value</span>(<span class="string">&quot;8080&quot;</span>)
+                .<span class="fn">value_parser</span>(<span class="type">ValueParser</span>::<span class="fn">u64_range</span>(<span class="number">1</span>, <span class="number">65535</span>))
+                .<span class="fn">help</span>(<span class="string">&quot;Port to bind&quot;</span>),
+        )
+        .<span class="fn">arg</span>(
+            <span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;verbose&quot;</span>)
+                .<span class="fn">short</span>(<span class="string">'v'</span>)
+                .<span class="fn">action</span>(<span class="type">ArgAction</span>::<span class="type">Count</span>)
+                .<span class="fn">help</span>(<span class="string">&quot;Increase log verbosity&quot;</span>),
+        )
+        .<span class="fn">get_matches</span>();
+
+    <span class="kw">let</span> port: <span class="type">u16</span> = matches.<span class="fn">get_one</span>(<span class="string">&quot;port&quot;</span>).<span class="fn">unwrap</span>();
+    <span class="kw">let</span> verbose = matches.<span class="fn">get_count</span>(<span class="string">&quot;verbose&quot;</span>);
+    <span class="macro">println!</span>(<span class="string">&quot;listening on port {} (verbosity {})&quot;</span>, port, verbose);
+}</code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/cli.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Arg.html">Arg</a></dt><dd>The definition of a command-line argument.</dd>
+<dt><a class="struct" href="struct.ArgMatches.html">ArgMatches</a></dt><dd>The result of parsing a command line: the values of the arguments, and
+the subcommand given with its own matches.</dd>
+<dt><a class="struct" href="struct.Command.html">Command</a></dt><dd>The definition of a program or subcommand: its arguments, its
+subcommands, and its help and version text.</dd>
+<dt><a class="struct" href="struct.Error.html">Error</a></dt><dd>A command-line parsing error, or the help or version text asked for.</dd>
+<dt><a class="struct" href="struct.MatchesError.html">MatchesError</a></dt><dd>The error of <a href="../cli/struct.ArgMatches.html#method.try_get_one"><code>ArgMatches::try_get_one</code></a> and <a href="../cli/struct.ArgMatches.html#method.try_get_many"><code>ArgMatches::try_get_many</code></a>:
+a value that does not convert to the type asked for.</dd>
+<dt><a class="struct" href="struct.ValueParser.html">ValueParser</a></dt><dd>How an argument's values are checked and converted while the command
+line is parsed.</dd>
+<dt><a class="struct" href="struct.ValueRange.html">ValueRange</a></dt><dd>The number of values an argument takes, for <a href="../cli/struct.Arg.html#structfield.num_args"><code>Arg::num_args</code></a>.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.ArgAction.html">ArgAction</a></dt><dd>The behavior of an argument when it is found on the command line.</dd>
+<dt><a class="enum" href="enum.ErrorKind.html">ErrorKind</a></dt><dd>The kind of an <a href="../cli/struct.Error.html"><code>Error</code></a>: what went wrong, or the help or version
+that was asked for.</dd>
+<dt><a class="enum" href="enum.ValueSource.html">ValueSource</a></dt><dd>Where an argument's value came from, as <a href="../cli/struct.ArgMatches.html#method.value_source"><code>ArgMatches::value_source</code></a>
+reports it.</dd>
+</dl>
+</div>
+<h2 id="traits" class="section">Traits</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="trait" href="trait.Args.html">Args</a></dt><dd>A group of arguments that can be added to a command.</dd>
+<dt><a class="trait" href="trait.CommandFactory.html">CommandFactory</a></dt><dd>A type that has a <a href="../cli/struct.Command.html"><code>Command</code></a>.</dd>
+<dt><a class="trait" href="trait.FromArgMatches.html">FromArgMatches</a></dt><dd>A type that can be made from <a href="../cli/struct.ArgMatches.html"><code>ArgMatches</code></a>.</dd>
+<dt><a class="trait" href="trait.Parser.html">Parser</a></dt><dd>Parses command-line arguments into a struct.</dd>
+<dt><a class="trait" href="trait.Subcommand.html">Subcommand</a></dt><dd>A set of subcommands.</dd>
+<dt><a class="trait" href="trait.ValueEnum.html">ValueEnum</a></dt><dd>An enum whose values are given by name on the command line.</dd>
+</dl>
+</div>
+<h2 id="derives" class="section">Derive Macros</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="derive" href="derive.Args.html">Args</a></dt><dd>Derives <a href="../cli/trait.Args.html"><code>Args</code></a> and <a href="../cli/trait.FromArgMatches.html"><code>FromArgMatches</code></a>
+for a struct whose fields are a group of arguments.</dd>
+<dt><a class="derive" href="derive.Parser.html">Parser</a></dt><dd>Derives <a href="../cli/trait.Parser.html"><code>Parser</code></a> and the traits it needs for a struct
+whose fields are a program's arguments.</dd>
+<dt><a class="derive" href="derive.Subcommand.html">Subcommand</a></dt><dd>Derives <a href="../cli/trait.Subcommand.html"><code>Subcommand</code></a> and
+<a href="../cli/trait.FromArgMatches.html"><code>FromArgMatches</code></a> for an enum with a subcommand
+per variant.</dd>
+<dt><a class="derive" href="derive.ValueEnum.html">ValueEnum</a></dt><dd>Derives <a href="../cli/trait.ValueEnum.html"><code>ValueEnum</code></a>, <code>FromStr</code> and <code>Display</code> for an
+enum of unit variants.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="cli" data-fero-registry-vers="0.2.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

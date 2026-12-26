@@ -28,7 +28,7 @@ websocket = "0.2.0"
 ```fero
 use websocket::{Message, connect};
 
-async fn run_client() -> Result<(), websocket::Error> {
+async fn main() -> Result<(), websocket::Error> {
     let (mut ws, _resp) = connect("wss://echo.example.com/ws").await?;
     ws.send_text("hello").await?;
     if let Some(Message::Text(reply)) = ws.read().await? {
@@ -45,7 +45,7 @@ async fn run_client() -> Result<(), websocket::Error> {
 use std::net::TcpListener;
 use websocket::{Message, accept};
 
-async fn run_server() -> Result<(), websocket::Error> {
+async fn main() -> Result<(), websocket::Error> {
     let listener = TcpListener::bind("127.0.0.1:8080").await?;
     loop {
         let (stream, _) = listener.accept().await?;
@@ -71,13 +71,25 @@ async fn run_server() -> Result<(), websocket::Error> {
 
 ### Custom Handshakes & Configuration
 
-For custom request headers, subprotocols, size limits, or inspecting incoming
-server upgrade requests, use the associated constructors on `WebSocket`:
+For custom request headers, subprotocols, TLS connectors, size limits, or
+inspecting incoming server upgrade requests, use the associated constructors on
+`WebSocket`:
 
 - `WebSocket::connect_with_config(req, config)` — client connection with `ClientRequest` and `Config`
+- `WebSocket::connect_with_tls(req, config, connector)` — client connection with a custom `TlsConnector` (custom root CAs, mTLS, TLS version bounds)
 - `WebSocket::client_async(req, stream, config)` — client handshake over any `AsyncRead + AsyncWrite + Unpin` stream
 - `WebSocket::accept_with_config(stream, config)` — server handshake with custom `Config`
 - `WebSocket::accept_hdr(stream, config, on_request)` — server handshake with header inspection, subprotocol negotiation, or rejection
+
+## Examples
+
+Runnable examples live under `examples/`:
+
+```sh
+fero run --example echo_server
+fero run --example echo_client
+fero run --example subprotocol
+```
 
 ## Documentation
 

@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">url</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.2.0</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.2.1</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">WHATWG URL parser, percent-encoding, and query serializer</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/url/0.2.0/url/index.html">
+<sl-button variant="primary" size="small" href="../../docs/url/0.2.1/url/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">url</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<span class="prop">url</span> = <span class="string">&quot;0.2.1&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-url = &quot;0.2.0&quot;"></sl-copy-button>
+url = &quot;0.2.1&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ url = &quot;0.2.0&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/url/0.2.0/url/index.html">docs/url/0.2.0</a></dd>
+<dd><a href="../../docs/url/0.2.1/url/index.html">docs/url/0.2.1</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/url" target="_blank" rel="noopener">https://github.com/fero-crates/url</a></dd>
 <dt>License</dt>
@@ -167,6 +167,31 @@ url = &quot;0.2.0&quot;"></sl-copy-button>
 <p>Add <code>url</code> to your <code>fero.toml</code>:</p>
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
 <span class="prop">url</span> = <span class="string">&quot;0.2&quot;</span></code></pre>
+<p>Parse, resolve, and manipulate URLs:</p>
+<pre class="fero"><code><span class="kw">use</span> url::{<span class="type">Host</span>, <span class="type">Url</span>, percent_encoding::{<span class="constant">NON_ALPHANUMERIC</span>, utf8_percent_encode}};
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> base = <span class="type">Url</span>::<span class="fn">parse</span>(<span class="string">&quot;https://example.com:8443/api/v1/users?role=admin#top&quot;</span>).<span class="fn">unwrap</span>();
+    <span class="macro">assert_eq!</span>(base.<span class="fn">scheme</span>(), <span class="string">&quot;https&quot;</span>);
+    <span class="macro">assert_eq!</span>(base.<span class="fn">host</span>(), <span class="type">Some</span>(<span class="type">Host</span>::<span class="type">Domain</span>(<span class="string">&quot;example.com&quot;</span>)));
+    <span class="macro">assert_eq!</span>(base.<span class="fn">port</span>(), <span class="type">Some</span>(<span class="number">8443</span>));
+    <span class="macro">assert_eq!</span>(base.<span class="fn">path</span>(), <span class="string">&quot;/api/v1/users&quot;</span>);
+
+    <span class="kw">let</span> <span class="kw">mut</span> next = base.<span class="fn">join</span>(<span class="string">&quot;../search&quot;</span>).<span class="fn">unwrap</span>();
+    next.<span class="fn">query_pairs_mut</span>()
+        .<span class="fn">append_pair</span>(<span class="string">&quot;q&quot;</span>, <span class="string">&quot;fero lang&quot;</span>)
+        .<span class="fn">append_pair</span>(<span class="string">&quot;page&quot;</span>, <span class="string">&quot;2&quot;</span>);
+    <span class="macro">assert_eq!</span>(next.<span class="fn">as_str</span>(), <span class="string">&quot;https://example.com:8443/api/search?q=fero+lang&amp;page=2&quot;</span>);
+
+    <span class="kw">let</span> encoded = <span class="fn">utf8_percent_encode</span>(<span class="string">&quot;hello world!&quot;</span>, <span class="constant">NON_ALPHANUMERIC</span>).<span class="fn">to_string</span>();
+    <span class="macro">assert_eq!</span>(encoded, <span class="string">&quot;hello%20world%21&quot;</span>);
+}</code></pre>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><code>serde</code> <em>(enabled by default)</em>: implements <code>serde::Serialize</code> and <code>serde::Deserialize</code> for <code>Url</code>. Disable default features for a zero-dependency build:</li>
+</ul>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">url</span> = { <span class="prop">version</span> = <span class="string">&quot;0.2&quot;</span>, <span class="prop">default-features</span> = <span class="constant">false</span> }</code></pre>
 <h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
 <p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/url.html">Fero Registry</a>.</p>
 <h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
@@ -176,12 +201,18 @@ url = &quot;0.2.0&quot;"></sl-copy-button>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">7 releases</span>
+<span class="panel-sub">8 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.2.1</code></td>
+<td><a class="table-link" href="../../docs/url/0.2.1/url/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/url-0.2.1/url-0.2.1.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-26T07:36:25Z" title="2026-12-26T07:36:25Z">2026-12-26 07:36 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.2.0</code></td>
 <td><a class="table-link" href="../../docs/url/0.2.0/url/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

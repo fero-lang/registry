@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">crc32</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.2.0</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.2.1</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Fast IEEE 802.3 CRC-32 checksum</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/crc32/0.2.0/crc32/index.html">
+<sl-button variant="primary" size="small" href="../../docs/crc32/0.2.1/crc32/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">crc32</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<span class="prop">crc32</span> = <span class="string">&quot;0.2.1&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-crc32 = &quot;0.2.0&quot;"></sl-copy-button>
+crc32 = &quot;0.2.1&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ crc32 = &quot;0.2.0&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/crc32/0.2.0/crc32/index.html">docs/crc32/0.2.0</a></dd>
+<dd><a href="../../docs/crc32/0.2.1/crc32/index.html">docs/crc32/0.2.1</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/crc32" target="_blank" rel="noopener">https://github.com/fero-crates/crc32</a></dd>
 <dt>License</dt>
@@ -161,12 +161,29 @@ crc32 = &quot;0.2.0&quot;"></sl-copy-button>
 <section class="panel surface-card readme-panel">
 <h2 class="section">README</h2>
 <div class="docblock"><h2 id="crc32"><a class="anchor" href="#crc32">§</a>crc32</h2>
-<p>Fast IEEE 802.3 CRC-32 checksum.</p>
+<p>Fast IEEE 802.3 CRC-32 checksum (slicing-by-8).</p>
 <p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
 <h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
 <p>Add <code>crc32</code> to your <code>fero.toml</code>:</p>
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
 <span class="prop">crc32</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> crc32::{<span class="kw">self</span>, <span class="type">Hasher</span>};
+
+<span class="comment">// One-shot checksum</span>
+<span class="macro">assert_eq!</span>(crc32::<span class="fn">hash</span>(<span class="string">b&quot;123456789&quot;</span>), <span class="number">0xcbf4_3926</span>);
+
+<span class="comment">// Incremental hashing</span>
+<span class="kw">let</span> <span class="kw">mut</span> h = <span class="type">Hasher</span>::<span class="fn">new</span>();
+h.<span class="fn">update</span>(<span class="string">b&quot;1234&quot;</span>);
+h.<span class="fn">update</span>(<span class="string">b&quot;56789&quot;</span>);
+<span class="macro">assert_eq!</span>(h.<span class="fn">amount</span>(), <span class="number">9</span>);
+<span class="macro">assert_eq!</span>(h.<span class="fn">checksum</span>(), <span class="number">0xcbf4_3926</span>);
+<span class="macro">assert_eq!</span>(h.<span class="fn">finalize</span>(), <span class="number">0xcbf4_3926</span>);
+
+<span class="comment">// Combining independent checksums</span>
+<span class="kw">let</span> combined = <span class="type">Hasher</span>::<span class="fn">combine_checksums</span>(crc32::<span class="fn">hash</span>(<span class="string">b&quot;1234&quot;</span>), crc32::<span class="fn">hash</span>(<span class="string">b&quot;56789&quot;</span>), <span class="number">5</span>);
+<span class="macro">assert_eq!</span>(combined, <span class="number">0xcbf4_3926</span>);</code></pre>
 <h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
 <p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/crc32.html">Fero Registry</a>.</p>
 <h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
@@ -176,12 +193,18 @@ crc32 = &quot;0.2.0&quot;"></sl-copy-button>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">5 releases</span>
+<span class="panel-sub">6 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.2.1</code></td>
+<td><a class="table-link" href="../../docs/crc32/0.2.1/crc32/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/crc32-0.2.1/crc32-0.2.1.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-26T07:32:20Z" title="2026-12-26T07:32:20Z">2026-12-26 07:32 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.2.0</code></td>
 <td><a class="table-link" href="../../docs/crc32/0.2.0/crc32/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

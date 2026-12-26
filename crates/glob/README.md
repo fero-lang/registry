@@ -18,6 +18,15 @@ Designed for `.gitignore` rules, LSP file-watch globs, build tools, and general 
 - **Linear-time, ReDoS-proof fallback**: General patterns compile to a bitset-accelerated Thompson NFA with zero catastrophic backtracking (`*a*a*a*a*a*a*b` runs in linear time).
 - **Ordered multi-pattern matching**: `GlobSet::matches` / `GlobSet::matches_into` return all matching pattern indices in ascending insertion order, ideal for `.gitignore` last-match-wins negation rules.
 
+## Installation
+
+Add `glob` to your `fero.toml`:
+
+```toml
+[dependencies]
+glob = "0.1.1"
+```
+
 ## Usage
 
 ```fero
@@ -48,3 +57,7 @@ fn main() {
     assert!(ci.is_match("readme.md"));
 }
 ```
+
+## License
+
+MIT

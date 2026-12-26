@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>light2d - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../light2d/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">light2d</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../light2d/index.html">light2d</a></h2>
+<ul class="block">
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">light2d</span></h1><a class="src" href="../src/light2d/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="light2d"><a class="anchor" href="#light2d">§</a>light2d</h2>
+<p>2D dynamic lighting descriptors, feathered segment lights, ambient day/night curves, Dual-Kawase HDR bloom settings, sRGB-to-linear hex color helpers, and exact 2D supercover DDA tile-grid shadow raycasting for Fero games.</p>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> light2d::{<span class="type">AmbientLight</span>, <span class="type">BloomConfig</span>, <span class="type">Light2d</span>, <span class="type">LightKind</span>, shadow};
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="comment">// GPU-packed 48-byte light descriptors (3 x vec4&lt;f32&gt;)</span>
+    <span class="kw">let</span> torch = <span class="type">Light2d</span>::<span class="fn">point</span>(<span class="number">10.0</span>, <span class="number">10.0</span>, <span class="number">6.0</span>, <span class="number">0xfbbf24</span>, <span class="number">1.2</span>).<span class="fn">with_inner_falloff</span>(<span class="number">0.25</span>);
+    <span class="kw">let</span> beam = <span class="type">Light2d</span>::<span class="fn">segment</span>(<span class="number">0.0</span>, <span class="number">0.0</span>, <span class="number">5.0</span>, <span class="number">0.0</span>, <span class="number">2.0</span>, <span class="number">0x38bdf8</span>, <span class="number">1.5</span>);
+    <span class="macro">assert_eq!</span>(torch.<span class="fn">kind</span>(), <span class="type">LightKind</span>::<span class="type">Point</span>);
+    <span class="macro">assert_eq!</span>(beam.<span class="fn">kind</span>(), <span class="type">LightKind</span>::<span class="type">Segment</span>);
+
+    <span class="comment">// Day/night ambient tint with weather dimming</span>
+    <span class="kw">let</span> dusk = <span class="type">AmbientLight</span>::<span class="fn">daylight</span>(<span class="number">0.5</span>, <span class="number">0.9</span>);
+    <span class="kw">let</span> uniform_vec4 = dusk.<span class="fn">to_array</span>();
+    <span class="macro">assert!</span>(uniform_vec4[<span class="number">0</span>] &gt; <span class="number">0.5</span>);
+
+    <span class="comment">// Dual-Kawase bloom settings</span>
+    <span class="kw">let</span> bloom = <span class="type">BloomConfig</span>::<span class="fn">default</span>();
+    <span class="macro">assert_eq!</span>(bloom.passes, <span class="number">3</span>);
+
+    <span class="comment">// Supercover 2D DDA line-of-sight shadow test</span>
+    <span class="kw">let</span> visible = shadow::<span class="fn">has_line_of_sight</span>(<span class="number">0.5</span>, <span class="number">0.5</span>, <span class="number">5.5</span>, <span class="number">0.5</span>, |tx, _| tx == <span class="number">3</span>);
+    <span class="macro">assert!</span>(!visible);
+}</code></pre>
+<h3 id="api-overview"><a class="anchor" href="#api-overview">§</a>API Overview</h3>
+<ul>
+<li><strong><code>Light2d</code> &amp; <code>LightKind</code></strong>: <code>#[repr(C)]</code> 48-byte (<code>3 x [f32; 4]</code>) descriptors for point lights, directional searchlight cones, and feathered line-segment lights, with typed accessors, builders (<code>with_inner_falloff</code>, <code>with_linear_rgb</code>), and raw GPU register access (<code>to_raw</code>).</li>
+<li><strong><code>AmbientLight</code></strong>: Warm dawn/dusk and cool night ambient RGB curve with clamped <code>daylight</code> and <code>weather_dim</code> inputs (<code>AmbientLight::daylight</code>, <code>to_array</code>).</li>
+<li><strong><code>BloomConfig</code></strong>: Threshold, composite intensity, and pass count for Dual-Kawase HDR bloom.</li>
+<li><strong><code>color</code></strong>: <code>unpack_srgb</code>, <code>srgb_to_linear</code>, and <code>unpack_linear_rgb</code> (IEC 61966-2-1 gamma conversion).</li>
+<li><strong><code>shadow</code></strong>: Exact Amanatides–Woo supercover 2D DDA tile-grid <code>has_line_of_sight</code> without diagonal corner-cutting.</li>
+</ul>
+<h3 id="running-tests-benchmarks-and-examples"><a class="anchor" href="#running-tests-benchmarks-and-examples">§</a>Running Tests, Benchmarks, and Examples</h3>
+<pre class="lang-sh"><code>fero test
+fero bench
+fero run --example day_night_shadows
+fero doc --no-deps</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="color/index.html">color</a></dt><dd>Color unpacking and sRGB-to-linear conversion utilities for 2D lighting.</dd>
+<dt><a class="mod" href="shadow/index.html">shadow</a></dt><dd>2D tile-grid shadow casting and line-of-sight queries.</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.AmbientLight.html">AmbientLight</a></dt><dd>Ambient daylight RGB tint and clamped daylight factor (<code>[r, g, b, daylight]</code>).</dd>
+<dt><a class="struct" href="struct.BloomConfig.html">BloomConfig</a></dt><dd>Dual-Kawase HDR bloom configuration.</dd>
+<dt><a class="struct" href="struct.Light2d.html">Light2d</a></dt><dd>GPU-friendly packed 2D light descriptor (48 bytes, three <code>vec4&lt;f32&gt;</code> registers).</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.LightKind.html">LightKind</a></dt><dd>Discriminator for the geometry of a <a href="../light2d/struct.Light2d.html"><code>Light2d</code></a>.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="light2d" data-fero-registry-vers="0.2.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

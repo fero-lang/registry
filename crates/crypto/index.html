@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">crypto</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.2.0</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.2.1</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Pure-Fero cryptography: SHA-2, HMAC, HKDF, AES-GCM, ChaCha20-Poly1305, X25519, Ed25519, P-256, RSA, and X.509</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/crypto/0.2.0/crypto/index.html">
+<sl-button variant="primary" size="small" href="../../docs/crypto/0.2.1/crypto/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">crypto</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<span class="prop">crypto</span> = <span class="string">&quot;0.2.1&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-crypto = &quot;0.2.0&quot;"></sl-copy-button>
+crypto = &quot;0.2.1&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ crypto = &quot;0.2.0&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/crypto/0.2.0/crypto/index.html">docs/crypto/0.2.0</a></dd>
+<dd><a href="../../docs/crypto/0.2.1/crypto/index.html">docs/crypto/0.2.1</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/crypto" target="_blank" rel="noopener">https://github.com/fero-crates/crypto</a></dd>
 <dt>License</dt>
@@ -161,12 +161,60 @@ crypto = &quot;0.2.0&quot;"></sl-copy-button>
 <section class="panel surface-card readme-panel">
 <h2 class="section">README</h2>
 <div class="docblock"><h2 id="crypto"><a class="anchor" href="#crypto">§</a>crypto</h2>
-<p>Pure-Fero cryptography: SHA-2, HMAC, HKDF, AES-GCM, ChaCha20-Poly1305, X25519, Ed25519, P-256, RSA, and X.509.</p>
+<p>Pure-Fero cryptography: SHA-2, HMAC, HKDF, AES-GCM, ChaCha20-Poly1305, X25519, Ed25519, P-256, P-384, RSA, and X.509.</p>
 <p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
 <h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
 <p>Add <code>crypto</code> to your <code>fero.toml</code>:</p>
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
 <span class="prop">crypto</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<p>To compile only a subset of primitives, disable default features and opt into the features you need:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">crypto</span> = { <span class="prop">version</span> = <span class="string">&quot;0.2.0&quot;</span>, <span class="prop">default-features</span> = <span class="constant">false</span>, <span class="prop">features</span> = [<span class="string">&quot;sha2&quot;</span>, <span class="string">&quot;aes-gcm&quot;</span>] }</code></pre>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> crypto::{
+    aead::{<span class="type">Aead</span>, <span class="type">KeyInit</span>, <span class="type">Payload</span>},
+    aes_gcm::<span class="type">Aes256Gcm</span>,
+    hmac::{<span class="type">Hmac</span>, <span class="type">Mac</span>},
+    sha2::{<span class="type">Digest</span>, <span class="type">Sha256</span>},
+};
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="comment">// Hash with SHA-256</span>
+    <span class="kw">let</span> digest = <span class="type">Sha256</span>::<span class="fn">digest</span>(<span class="string">b&quot;hello world&quot;</span>);
+    <span class="macro">assert_eq!</span>(digest.<span class="fn">len</span>(), <span class="number">32</span>);
+
+    <span class="comment">// Authenticate with HMAC-SHA256</span>
+    <span class="kw">let</span> tag = <span class="type">Hmac</span>::&lt;<span class="type">Sha256</span>&gt;::<span class="fn">new_from_slice</span>(<span class="string">b&quot;secret-key&quot;</span>)
+        .<span class="fn">unwrap</span>()
+        .<span class="fn">chain_update</span>(<span class="string">b&quot;message&quot;</span>)
+        .<span class="fn">finalize</span>();
+    <span class="macro">assert!</span>(<span class="type">Hmac</span>::&lt;<span class="type">Sha256</span>&gt;::<span class="fn">new_from_slice</span>(<span class="string">b&quot;secret-key&quot;</span>)
+        .<span class="fn">unwrap</span>()
+        .<span class="fn">chain_update</span>(<span class="string">b&quot;message&quot;</span>)
+        .<span class="fn">verify_slice</span>(&amp;tag)
+        .<span class="fn">is_ok</span>());
+
+    <span class="comment">// Encrypt and authenticate with AES-256-GCM</span>
+    <span class="kw">let</span> cipher = <span class="type">Aes256Gcm</span>::<span class="fn">new_from_slice</span>(&amp;[<span class="number">7u8</span>; <span class="number">32</span>]).<span class="fn">unwrap</span>();
+    <span class="kw">let</span> nonce = [<span class="number">1u8</span>; <span class="number">12</span>];
+    <span class="kw">let</span> ct = cipher
+        .<span class="fn">encrypt</span>(&amp;nonce, <span class="type">Payload</span> { msg: <span class="string">b&quot;secret&quot;</span>, aad: <span class="string">b&quot;header&quot;</span> })
+        .<span class="fn">unwrap</span>();
+    <span class="kw">let</span> pt = cipher
+        .<span class="fn">decrypt</span>(&amp;nonce, <span class="type">Payload</span> { msg: ct.<span class="fn">as_slice</span>(), aad: <span class="string">b&quot;header&quot;</span> })
+        .<span class="fn">unwrap</span>();
+    <span class="macro">assert_eq!</span>(pt, <span class="string">b&quot;secret&quot;</span>);
+}</code></pre>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<p>All algorithm features are enabled by default (<code>default</code>):</p>
+<ul>
+<li><strong>Hashes</strong>: <code>md5</code>, <code>sha1</code>, <code>sha2</code></li>
+<li><strong>MACs &amp; KDFs</strong>: <code>hmac</code>, <code>hkdf</code> (enables <code>hmac</code>)</li>
+<li><strong>Symmetric &amp; AEAD</strong>: <code>aead</code>, <code>aes</code> (enables <code>aead</code>), <code>aes-gcm</code> (enables <code>aes</code>), <code>chacha20poly1305</code> (enables <code>aead</code>)</li>
+<li><strong>Asymmetric &amp; Curves</strong>: <code>x25519</code>, <code>ed25519</code>, <code>ec</code>, <code>p256</code>, <code>p384</code>, <code>rsa</code></li>
+<li><strong>Encoding, Math &amp; PKI</strong>: <code>der</code>, <code>nat</code>, <code>x509</code></li>
+</ul>
+<p>With <code>default-features = false</code>, only <code>Digest</code> and <code>subtle</code> are compiled.</p>
 <h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
 <p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/crypto.html">Fero Registry</a>.</p>
 <h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
@@ -176,12 +224,18 @@ crypto = &quot;0.2.0&quot;"></sl-copy-button>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">9 releases</span>
+<span class="panel-sub">10 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.2.1</code></td>
+<td><a class="table-link" href="../../docs/crypto/0.2.1/crypto/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/crypto-0.2.1/crypto-0.2.1.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-26T07:32:24Z" title="2026-12-26T07:32:24Z">2026-12-26 07:32 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.2.0</code></td>
 <td><a class="table-link" href="../../docs/crypto/0.2.0/crypto/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

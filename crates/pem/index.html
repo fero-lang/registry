@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">pem</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.2.0</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.2.1</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">PEM armored block encoding and decoding</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/pem/0.2.0/pem/index.html">
+<sl-button variant="primary" size="small" href="../../docs/pem/0.2.1/pem/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">pem</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<span class="prop">pem</span> = <span class="string">&quot;0.2.1&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-pem = &quot;0.2.0&quot;"></sl-copy-button>
+pem = &quot;0.2.1&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ pem = &quot;0.2.0&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/pem/0.2.0/pem/index.html">docs/pem/0.2.0</a></dd>
+<dd><a href="../../docs/pem/0.2.1/pem/index.html">docs/pem/0.2.1</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/pem" target="_blank" rel="noopener">https://github.com/fero-crates/pem</a></dd>
 <dt>License</dt>
@@ -161,12 +161,27 @@ pem = &quot;0.2.0&quot;"></sl-copy-button>
 <section class="panel surface-card readme-panel">
 <h2 class="section">README</h2>
 <div class="docblock"><h2 id="pem"><a class="anchor" href="#pem">§</a>pem</h2>
-<p>PEM armored block encoding and decoding.</p>
+<p>PEM armored block encoding and decoding (RFC 7468).</p>
 <p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
 <h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
 <p>Add <code>pem</code> to your <code>fero.toml</code>:</p>
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
 <span class="prop">pem</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> pem::{<span class="kw">self</span>, <span class="type">EncodeConfig</span>, <span class="type">LineEnding</span>, <span class="type">Pem</span>};
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> block = <span class="type">Pem</span>::<span class="fn">new</span>(<span class="string">&quot;CERTIFICATE&quot;</span>, <span class="type">Vec</span>::<span class="fn">from</span>(<span class="string">b&quot;</span><span class="escape">\x01\x02\x03</span><span class="string">&quot;</span>));
+    <span class="kw">let</span> text = pem::<span class="fn">encode</span>(&amp;block);
+    <span class="kw">let</span> parsed = pem::<span class="fn">parse</span>(text.<span class="fn">as_bytes</span>()).<span class="fn">unwrap</span>();
+    <span class="macro">assert_eq!</span>(parsed.<span class="fn">tag</span>(), <span class="string">&quot;CERTIFICATE&quot;</span>);
+    <span class="macro">assert_eq!</span>(parsed.<span class="fn">contents</span>(), <span class="string">b&quot;</span><span class="escape">\x01\x02\x03</span><span class="string">&quot;</span>);
+
+    <span class="comment">// Customize line endings (LF instead of CRLF):</span>
+    <span class="kw">let</span> lf = pem::<span class="fn">encode_config</span>(&amp;block, <span class="type">EncodeConfig</span>::<span class="fn">new</span>().<span class="fn">set_line_ending</span>(<span class="type">LineEnding</span>::<span class="type">Lf</span>));
+    <span class="kw">let</span> blocks = pem::<span class="fn">parse_many</span>(lf.<span class="fn">as_bytes</span>()).<span class="fn">unwrap</span>();
+    <span class="macro">assert_eq!</span>(blocks.<span class="fn">len</span>(), <span class="number">1</span>);
+}</code></pre>
 <h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
 <p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/pem.html">Fero Registry</a>.</p>
 <h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
@@ -176,12 +191,18 @@ pem = &quot;0.2.0&quot;"></sl-copy-button>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">6 releases</span>
+<span class="panel-sub">7 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.2.1</code></td>
+<td><a class="table-link" href="../../docs/pem/0.2.1/pem/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/pem-0.2.1/pem-0.2.1.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-26T07:34:50Z" title="2026-12-26T07:34:50Z">2026-12-26 07:34 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.2.0</code></td>
 <td><a class="table-link" href="../../docs/pem/0.2.0/pem/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

@@ -13,6 +13,13 @@ Fast, zero-dependency text and slice diffing for Fero, implementing **Histogram*
 
 ## Usage
 
+Add `diff` to your `fero.toml`:
+
+```toml
+[dependencies]
+diff = "0.1.1"
+```
+
 ```fero
 use diff::{Algorithm, Diff, DiffOp};
 
@@ -53,3 +60,11 @@ let input = InternedInput::new(
 let word_diff = Diff::compute(Algorithm::Histogram, &input);
 assert_eq!(word_diff.hunks().len(), 2);
 ```
+
+## Documentation
+
+API documentation is hosted on the [Fero Registry](https://fero-lang.github.io/registry/crates/diff.html).
+
+## License
+
+MIT

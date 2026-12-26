@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gltf - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../gltf/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">gltf</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../gltf/index.html">gltf</a></h2>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">gltf</span></h1><a class="src" href="../src/gltf/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="gltf"><a class="anchor" href="#gltf">§</a>gltf</h2>
+<p>Pure-Fero glTF 2.0 and <code>.glb</code> loader and builder.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>GLB &amp; glTF 2.0 Loading</strong> (<code>GltfDocument::from_glb</code>, <code>GltfDocument::from_gltf_slice</code>, <code>GltfDocument::from_file</code>, plus top-level <code>load_glb</code>, <code>load_gltf_slice</code>, <code>load_file</code>): decodes binary <code>.glb</code> containers and <code>.gltf</code> JSON assets with embedded base64 data URIs or relative external <code>.bin</code> / image files.</li>
+<li><strong>Full Accessor Decoding</strong>: <code>BYTE</code>, <code>UNSIGNED_BYTE</code>, <code>SHORT</code>, <code>UNSIGNED_SHORT</code>, <code>UNSIGNED_INT</code>, and <code>FLOAT</code> components across <code>SCALAR</code>, <code>VEC2</code>, <code>VEC3</code>, <code>VEC4</code>, <code>MAT2</code>, <code>MAT3</code>, and <code>MAT4</code>, with <code>byteStride</code>, normalized integer decoding, and sparse accessor overrides.</li>
+<li><strong>PBR Materials &amp; Images</strong>: base color, metallic-roughness, normal, emissive, occlusion textures and factors, alpha modes (<code>Opaque</code>, <code>Mask</code>, <code>Blend</code>), and embedded/external PNG/JPEG/WebP image decoding to RGBA8 via <code>image</code>.</li>
+<li><strong>Scene Graph, Skinning &amp; Animation</strong>: local/world <code>math::Mat4</code> transforms, skeletal <code>joints</code> + <code>inverse_bind_matrices</code>, and <code>Step</code> / <code>Linear</code> / <code>CubicSpline</code> animation samplers with evaluation helpers.</li>
+<li><strong>Programmatic GLB Building</strong> (<code>GlbBuilder</code>, <code>GltfDocument::to_glb</code>, <code>write_glb</code>): pack meshes, materials, PNG-encoded RGBA textures, nodes, skins, and animations into spec-compliant glTF 2.0 <code>.glb</code> binaries.</li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> gltf::{<span class="type">GlbBuilder</span>, <span class="type">GltfDocument</span>, <span class="type">GltfMaterial</span>, <span class="type">GltfNode</span>, <span class="type">GltfPrimitive</span>};
+
+<span class="kw">let</span> <span class="kw">mut</span> builder = <span class="type">GlbBuilder</span>::<span class="fn">new</span>();
+<span class="kw">let</span> mat = builder.<span class="fn">add_material</span>(<span class="type">GltfMaterial</span> {
+    base_color_factor: [<span class="number">0.8</span>, <span class="number">0.2</span>, <span class="number">0.1</span>, <span class="number">1.0</span>],
+    ..<span class="type">GltfMaterial</span>::<span class="fn">default</span>()
+});
+<span class="kw">let</span> mesh = builder.<span class="fn">add_primitive_mesh</span>(
+    <span class="type">Some</span>(<span class="string">&quot;Triangle&quot;</span>.<span class="fn">to_string</span>()),
+    <span class="type">GltfPrimitive</span> {
+        positions: <span class="macro">vec!</span>[[<span class="number">0.0</span>, <span class="number">0.0</span>, <span class="number">0.0</span>], [<span class="number">1.0</span>, <span class="number">0.0</span>, <span class="number">0.0</span>], [<span class="number">0.0</span>, <span class="number">1.0</span>, <span class="number">0.0</span>]],
+        indices: <span class="macro">vec!</span>[<span class="number">0</span>, <span class="number">1</span>, <span class="number">2</span>],
+        material: <span class="type">Some</span>(mat),
+        ..<span class="type">GltfPrimitive</span>::<span class="fn">default</span>()
+    },
+);
+builder.<span class="fn">add_node</span>(<span class="type">GltfNode</span> {
+    name: <span class="type">Some</span>(<span class="string">&quot;Root&quot;</span>.<span class="fn">to_string</span>()),
+    mesh: <span class="type">Some</span>(mesh),
+    ..<span class="type">GltfNode</span>::<span class="fn">default</span>()
+});
+
+<span class="kw">let</span> glb = builder.<span class="fn">build</span>().<span class="fn">unwrap</span>();
+<span class="kw">let</span> doc = <span class="type">GltfDocument</span>::<span class="fn">from_glb</span>(&amp;glb).<span class="fn">unwrap</span>();
+<span class="kw">let</span> roundtrip = doc.<span class="fn">to_glb</span>().<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(<span class="type">GltfDocument</span>::<span class="fn">from_glb</span>(&amp;roundtrip).<span class="fn">unwrap</span>(), doc);</code></pre>
+<h3 id="example"><a class="anchor" href="#example">§</a>Example</h3>
+<p>Run the round-trip GLB showcase:</p>
+<pre class="lang-sh"><code>fero run --example roundtrip_glb</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.GlbBuilder.html">GlbBuilder</a></dt><dd>Builder for programmatically packing meshes, PBR materials, embedded PNG textures,
+hierarchy nodes, skins, and animations into a spec-compliant glTF 2.0 <code>.glb</code> binary.</dd>
+<dt><a class="struct" href="struct.GltfAnimChannel.html">GltfAnimChannel</a></dt><dd>Connects a <a href="../gltf/struct.GltfAnimSampler.html"><code>GltfAnimSampler</code></a> to a specific node and transform property.</dd>
+<dt><a class="struct" href="struct.GltfAnimSampler.html">GltfAnimSampler</a></dt><dd>Keyframe animation sampler pairing timestamps with output values and interpolation mode.</dd>
+<dt><a class="struct" href="struct.GltfAnimation.html">GltfAnimation</a></dt><dd>A named keyframe animation clip.</dd>
+<dt><a class="struct" href="struct.GltfDocument.html">GltfDocument</a></dt><dd>A decoded glTF 2.0 document containing geometry, PBR materials, RGBA images,
+scene hierarchy nodes, skins, and keyframe animations.</dd>
+<dt><a class="struct" href="struct.GltfImage.html">GltfImage</a></dt><dd>A decoded 8-bit RGBA raster image ready for GPU texture upload.</dd>
+<dt><a class="struct" href="struct.GltfMaterial.html">GltfMaterial</a></dt><dd>A glTF 2.0 PBR metallic-roughness material.</dd>
+<dt><a class="struct" href="struct.GltfMesh.html">GltfMesh</a></dt><dd>A mesh composed of one or more renderable <a href="../gltf/struct.GltfPrimitive.html"><code>GltfPrimitive</code></a> parts.</dd>
+<dt><a class="struct" href="struct.GltfNode.html">GltfNode</a></dt><dd>A node in the glTF 2.0 scene hierarchy.</dd>
+<dt><a class="struct" href="struct.GltfPrimitive.html">GltfPrimitive</a></dt><dd>Decoded vertex attributes and indices for a single mesh primitive.</dd>
+<dt><a class="struct" href="struct.GltfScene.html">GltfScene</a></dt><dd>A named scene listing its root node indices.</dd>
+<dt><a class="struct" href="struct.GltfSkin.html">GltfSkin</a></dt><dd>Skeletal skinning binding between mesh vertices and hierarchy joint nodes.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.AlphaMode.html">AlphaMode</a></dt><dd>Alpha rendering mode for a <a href="../gltf/struct.GltfMaterial.html"><code>GltfMaterial</code></a>.</dd>
+<dt><a class="enum" href="enum.AnimOutputs.html">AnimOutputs</a></dt><dd>Typed keyframe output values for a <a href="../gltf/struct.GltfAnimSampler.html"><code>GltfAnimSampler</code></a>.</dd>
+<dt><a class="enum" href="enum.AnimProperty.html">AnimProperty</a></dt><dd>Target node property driven by an animation channel.</dd>
+<dt><a class="enum" href="enum.GltfError.html">GltfError</a></dt><dd>Error returned when loading, decoding, or building a glTF 2.0 / GLB asset.</dd>
+<dt><a class="enum" href="enum.Interpolation.html">Interpolation</a></dt><dd>Animation keyframe interpolation mode.</dd>
+<dt><a class="enum" href="enum.PrimitiveMode.html">PrimitiveMode</a></dt><dd>Geometry topology mode of a <a href="../gltf/struct.GltfPrimitive.html"><code>GltfPrimitive</code></a>.</dd>
+</dl>
+</div>
+<h2 id="functions" class="section">Functions</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="fn" href="fn.load_file.html">load_file</a></dt><dd>Loads a glTF 2.0 document from a <code>.glb</code> or <code>.gltf</code> file on disk.</dd>
+<dt><a class="fn" href="fn.load_glb.html">load_glb</a></dt><dd>Loads a glTF 2.0 document from a <code>.glb</code> binary buffer in memory.</dd>
+<dt><a class="fn" href="fn.load_gltf_slice.html">load_gltf_slice</a></dt><dd>Loads a glTF 2.0 document from raw <code>.gltf</code> JSON bytes in memory (supporting embedded data URIs).</dd>
+<dt><a class="fn" href="fn.write_glb.html">write_glb</a></dt><dd>Serializes an entire <a href="../gltf/struct.GltfDocument.html"><code>GltfDocument</code></a> into a glTF 2.0 <code>.glb</code> binary buffer.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="gltf" data-fero-registry-vers="0.1.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

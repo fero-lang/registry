@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>anim3d - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../anim3d/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">anim3d</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../anim3d/index.html">anim3d</a></h2>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">anim3d</span></h1><a class="src" href="../src/anim3d/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="anim3d"><a class="anchor" href="#anim3d">§</a>anim3d</h2>
+<p>Pure-Fero 3D procedural hard-surface meshes, bounding volumes, frustum culling, tactical cameras, skeletal animation, and Vertex Animation Texture (VAT) baking.</p>
+<p>All camera projections and frustum extractors use right-handed coordinates with <code>[0, 1]</code> clip-space depth (WebGPU / Direct3D 12 / Metal / Vulkan).</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Bounds &amp; Culling</strong>: <code>Aabb</code>, <code>BoundingSphere</code>, and 6-plane <code>Frustum</code> visibility culling with Arvo affine AABB transforms.</li>
+<li><strong>Tactical Cameras</strong>: <code>Camera3d</code> and <code>CameraMode</code> with 3/4 perspective and orthographic presets, <code>world_to_screen</code>, <code>screen_to_ray</code>, and <code>pick_ground_plane</code>.</li>
+<li><strong>Procedural Meshes</strong>: <code>Vertex3d</code> (64 B), <code>SkinnedVertex3d</code> (88 B), <code>MeshData</code>, and <code>SkinnedMeshData</code> with flat/smooth normals, Gram-Schmidt tangents, and constructors (<code>MeshData::box_mesh</code>, <code>MeshData::bevel_box</code>, <code>MeshData::cylinder</code>, <code>MeshData::capsule</code>, <code>MeshData::uv_sphere</code>, <code>MeshData::plane_grid</code>, <code>MeshData::octagonal_turret_base</code>).</li>
+<li><strong>Skeletal Animation</strong>: <code>Skeleton</code>, <code>Joint</code>, <code>Pose</code> blending, <code>AnimClip3d</code> keyframe sampling (<code>Step</code> / <code>Linear</code>), skinning matrix palettes, and weapon/tool <code>socket_matrix</code> evaluation.</li>
+<li><strong>VAT Baking</strong>: <code>VatBake</code> CPU-skinned <code>RGBA32F</code> position/normal texture baker for single-draw-call GPU instanced crowds, plus <code>skin_vertex</code> and <code>skin_mesh_cpu</code>.</li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> anim3d::{<span class="type">Camera3d</span>, <span class="type">MeshData</span>};
+<span class="kw">use</span> math::<span class="type">Vec3</span>;
+
+<span class="kw">let</span> <span class="kw">mut</span> mesh = <span class="type">MeshData</span>::<span class="fn">box_mesh</span>(<span class="number">2.0</span>, <span class="number">2.0</span>, <span class="number">2.0</span>);
+mesh.<span class="fn">compute_tangents</span>();
+<span class="kw">let</span> bounds = mesh.<span class="fn">aabb</span>();
+
+<span class="kw">let</span> cam = <span class="type">Camera3d</span>::<span class="fn">tactical_perspective</span>(<span class="type">Vec3</span>::<span class="constant">ZERO</span>, <span class="number">20.0</span>);
+<span class="kw">let</span> frustum = cam.<span class="fn">frustum</span>(<span class="number">16.0</span> / <span class="number">9.0</span>);
+<span class="macro">assert!</span>(frustum.<span class="fn">intersects_aabb</span>(bounds));</code></pre>
+<h3 id="example-benchmarks"><a class="anchor" href="#example-benchmarks">§</a>Example &amp; Benchmarks</h3>
+<pre class="lang-sh"><code>fero run --example tactical_rig
+fero bench</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Aabb.html">Aabb</a></dt><dd>3D axis-aligned bounding box defined by inclusive <code>[min, max]</code> corners.</dd>
+<dt><a class="struct" href="struct.AnimClip3d.html">AnimClip3d</a></dt><dd>3D skeletal keyframe animation clip.</dd>
+<dt><a class="struct" href="struct.BoundingSphere.html">BoundingSphere</a></dt><dd>3D bounding sphere defined by <code>center</code> and <code>radius</code>.</dd>
+<dt><a class="struct" href="struct.Camera3d.html">Camera3d</a></dt><dd>Right-handed orbit camera designed for 3/4 tactical strategy and colony games.</dd>
+<dt><a class="struct" href="struct.Frustum.html">Frustum</a></dt><dd>Six-plane 3D view frustum for visibility culling.</dd>
+<dt><a class="struct" href="struct.Joint.html">Joint</a></dt><dd>A single joint (bone) inside a <a href="../anim3d/struct.Skeleton.html"><code>Skeleton</code></a>.</dd>
+<dt><a class="struct" href="struct.JointTrack.html">JointTrack</a></dt><dd>Per-joint animation channels inside an <a href="../anim3d/struct.AnimClip3d.html"><code>AnimClip3d</code></a>.</dd>
+<dt><a class="struct" href="struct.MeshData.html">MeshData</a></dt><dd>Indexed 3D triangle mesh using <a href="../anim3d/struct.Vertex3d.html"><code>Vertex3d</code></a>.</dd>
+<dt><a class="struct" href="struct.Pose.html">Pose</a></dt><dd>Local-space TRS pose for every joint in a <a href="../anim3d/struct.Skeleton.html"><code>Skeleton</code></a>.</dd>
+<dt><a class="struct" href="struct.Skeleton.html">Skeleton</a></dt><dd>Hierarchical joint rig capable of evaluating world, skinning, and socket matrices.</dd>
+<dt><a class="struct" href="struct.SkinnedMeshData.html">SkinnedMeshData</a></dt><dd>Indexed 3D triangle mesh using <a href="../anim3d/struct.SkinnedVertex3d.html"><code>SkinnedVertex3d</code></a>.</dd>
+<dt><a class="struct" href="struct.SkinnedVertex3d.html">SkinnedVertex3d</a></dt><dd>Skeletal-skinned 3D mesh vertex (<code>#[repr(C)]</code>, 88 bytes, zero padding).</dd>
+<dt><a class="struct" href="struct.TrackQuat.html">TrackQuat</a></dt><dd>Keyframed <code>math::Quat</code> rotation channel.</dd>
+<dt><a class="struct" href="struct.TrackVec3.html">TrackVec3</a></dt><dd>Keyframed <code>math::Vec3</code> channel (translation or scale).</dd>
+<dt><a class="struct" href="struct.VatBake.html">VatBake</a></dt><dd>Baked Vertex Animation Texture (VAT) storing CPU-skinned positions and normals across
+animation frames in <code>RGBA32F</code> row-major layout (<code>width = vertex_count</code>, <code>height = frame_count</code>).</dd>
+<dt><a class="struct" href="struct.Vertex3d.html">Vertex3d</a></dt><dd>Standard rigid 3D mesh vertex (<code>#[repr(C)]</code>, 64 bytes, 16-byte aligned).</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.AnimInterp.html">AnimInterp</a></dt><dd>Keyframe interpolation mode.</dd>
+<dt><a class="enum" href="enum.CameraMode.html">CameraMode</a></dt><dd>Projection mode for <a href="../anim3d/struct.Camera3d.html"><code>Camera3d</code></a>.</dd>
+</dl>
+</div>
+<h2 id="functions" class="section">Functions</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="fn" href="fn.bevel_box.html">bevel_box</a></dt><dd>Generates a chamfered hard-surface box centered at the origin with dimensions <code>(sx, sy, sz)</code>
+and <code>45°</code> edge/corner bevel width <code>bevel</code>.</dd>
+<dt><a class="fn" href="fn.box_mesh.html">box_mesh</a></dt><dd>Generates an axis-aligned box centered at the origin with dimensions <code>(sx, sy, sz)</code>.</dd>
+<dt><a class="fn" href="fn.capsule.html">capsule</a></dt><dd>Generates a Y-axis capsule centered at the origin with hemisphere radius <code>r</code>, cylindrical
+mid-section height <code>h</code> (total height <code>h + 2 * r</code>), and radial segments <code>segs</code>.</dd>
+<dt><a class="fn" href="fn.cylinder.html">cylinder</a></dt><dd>Generates a Y-axis cylinder or truncated cone centered at the origin (<code>y ∈ [-h/2, +h/2]</code>)
+with bottom radius <code>r_bot</code>, top radius <code>r_top</code>, height <code>h</code>, and radial segments <code>segs</code>.</dd>
+<dt><a class="fn" href="fn.octagonal_turret_base.html">octagonal_turret_base</a></dt><dd>Generates a flat-faceted sci-fi armored octagonal turret base centered along Y
+(<code>y ∈ [-h/2, +h/2]</code>) with base outer radius <code>r</code> and total height <code>h</code>.</dd>
+<dt><a class="fn" href="fn.plane_grid.html">plane_grid</a></dt><dd>Generates a subdivided XZ plane grid at <code>y = 0</code> centered at the origin with width <code>w</code> (X),
+depth <code>d</code> (Z), and cell counts <code>(seg_x, seg_z)</code>.</dd>
+<dt><a class="fn" href="fn.skin_mesh_cpu.html">skin_mesh_cpu</a></dt><dd>CPU-skins an entire <a href="../anim3d/struct.SkinnedMeshData.html"><code>SkinnedMeshData</code></a> into a posed rigid <a href="../anim3d/struct.MeshData.html"><code>MeshData</code></a>.</dd>
+<dt><a class="fn" href="fn.skin_vertex.html">skin_vertex</a></dt><dd>Applies 4-bone Linear Blend Skinning (LBS) to a single <a href="../anim3d/struct.SkinnedVertex3d.html"><code>SkinnedVertex3d</code></a>, returning
+<code>(skinned_position, skinned_unit_normal)</code>.</dd>
+<dt><a class="fn" href="fn.uv_sphere.html">uv_sphere</a></dt><dd>Generates a UV sphere centered at the origin with radius <code>r</code>, latitude <code>stacks</code>, and
+longitude <code>slices</code>.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="anim3d" data-fero-registry-vers="0.1.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

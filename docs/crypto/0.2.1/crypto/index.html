@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crypto - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../crypto/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">crypto</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../crypto/index.html">crypto</a></h2>
+<ul class="block">
+<li><a href="#features">Features</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#traits">Traits</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">crypto</span></h1><a class="src" href="../src/crypto/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="crypto"><a class="anchor" href="#crypto">§</a>crypto</h2>
+<p>Pure-Fero cryptography: SHA-2, HMAC, HKDF, AES-GCM, ChaCha20-Poly1305, X25519, Ed25519, P-256, P-384, RSA, and X.509.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>crypto</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">crypto</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<p>To compile only a subset of primitives, disable default features and opt into the features you need:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">crypto</span> = { <span class="prop">version</span> = <span class="string">&quot;0.2.0&quot;</span>, <span class="prop">default-features</span> = <span class="constant">false</span>, <span class="prop">features</span> = [<span class="string">&quot;sha2&quot;</span>, <span class="string">&quot;aes-gcm&quot;</span>] }</code></pre>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> crypto::{
+    aead::{<span class="type">Aead</span>, <span class="type">KeyInit</span>, <span class="type">Payload</span>},
+    aes_gcm::<span class="type">Aes256Gcm</span>,
+    hmac::{<span class="type">Hmac</span>, <span class="type">Mac</span>},
+    sha2::{<span class="type">Digest</span>, <span class="type">Sha256</span>},
+};
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="comment">// Hash with SHA-256</span>
+    <span class="kw">let</span> digest = <span class="type">Sha256</span>::<span class="fn">digest</span>(<span class="string">b&quot;hello world&quot;</span>);
+    <span class="macro">assert_eq!</span>(digest.<span class="fn">len</span>(), <span class="number">32</span>);
+
+    <span class="comment">// Authenticate with HMAC-SHA256</span>
+    <span class="kw">let</span> tag = <span class="type">Hmac</span>::&lt;<span class="type">Sha256</span>&gt;::<span class="fn">new_from_slice</span>(<span class="string">b&quot;secret-key&quot;</span>)
+        .<span class="fn">unwrap</span>()
+        .<span class="fn">chain_update</span>(<span class="string">b&quot;message&quot;</span>)
+        .<span class="fn">finalize</span>();
+    <span class="macro">assert!</span>(<span class="type">Hmac</span>::&lt;<span class="type">Sha256</span>&gt;::<span class="fn">new_from_slice</span>(<span class="string">b&quot;secret-key&quot;</span>)
+        .<span class="fn">unwrap</span>()
+        .<span class="fn">chain_update</span>(<span class="string">b&quot;message&quot;</span>)
+        .<span class="fn">verify_slice</span>(&amp;tag)
+        .<span class="fn">is_ok</span>());
+
+    <span class="comment">// Encrypt and authenticate with AES-256-GCM</span>
+    <span class="kw">let</span> cipher = <span class="type">Aes256Gcm</span>::<span class="fn">new_from_slice</span>(&amp;[<span class="number">7u8</span>; <span class="number">32</span>]).<span class="fn">unwrap</span>();
+    <span class="kw">let</span> nonce = [<span class="number">1u8</span>; <span class="number">12</span>];
+    <span class="kw">let</span> ct = cipher
+        .<span class="fn">encrypt</span>(&amp;nonce, <span class="type">Payload</span> { msg: <span class="string">b&quot;secret&quot;</span>, aad: <span class="string">b&quot;header&quot;</span> })
+        .<span class="fn">unwrap</span>();
+    <span class="kw">let</span> pt = cipher
+        .<span class="fn">decrypt</span>(&amp;nonce, <span class="type">Payload</span> { msg: ct.<span class="fn">as_slice</span>(), aad: <span class="string">b&quot;header&quot;</span> })
+        .<span class="fn">unwrap</span>();
+    <span class="macro">assert_eq!</span>(pt, <span class="string">b&quot;secret&quot;</span>);
+}</code></pre>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<p>All algorithm features are enabled by default (<code>default</code>):</p>
+<ul>
+<li><strong>Hashes</strong>: <code>md5</code>, <code>sha1</code>, <code>sha2</code></li>
+<li><strong>MACs &amp; KDFs</strong>: <code>hmac</code>, <code>hkdf</code> (enables <code>hmac</code>)</li>
+<li><strong>Symmetric &amp; AEAD</strong>: <code>aead</code>, <code>aes</code> (enables <code>aead</code>), <code>aes-gcm</code> (enables <code>aes</code>), <code>chacha20poly1305</code> (enables <code>aead</code>)</li>
+<li><strong>Asymmetric &amp; Curves</strong>: <code>x25519</code>, <code>ed25519</code>, <code>ec</code>, <code>p256</code>, <code>p384</code>, <code>rsa</code></li>
+<li><strong>Encoding, Math &amp; PKI</strong>: <code>der</code>, <code>nat</code>, <code>x509</code></li>
+</ul>
+<p>With <code>default-features = false</code>, only <code>Digest</code> and <code>subtle</code> are compiled.</p>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/crypto.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="features" class="section">Features</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><code>default</code></dt><dd>Enables <code>md5</code>, <code>sha1</code>, <code>sha2</code>, <code>hmac</code>, <code>hkdf</code>, <code>aes-gcm</code>, <code>chacha20poly1305</code>, <code>ed25519</code>, <code>x25519</code>, <code>p256</code>, <code>p384</code>, <code>rsa</code>, <code>x509</code></dd>
+<dt><code>aead</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>aes</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>aead</code></dd>
+<dt><code>aes-gcm</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>aes</code></dd>
+<dt><code>chacha20poly1305</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>aead</code></dd>
+<dt><code>der</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>ec</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>nat</code>, <code>dep:rand</code></dd>
+<dt><code>ed25519</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>sha2</code>, <code>nat</code>, <code>x25519</code>, <code>dep:rand</code></dd>
+<dt><code>hkdf</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>hmac</code></dd>
+<dt><code>hmac</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>md5</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>nat</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>p256</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>ec</code>, <code>sha2</code></dd>
+<dt><code>p384</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>ec</code>, <code>sha2</code></dd>
+<dt><code>rsa</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>der</code>, <code>nat</code>, <code>dep:rand</code></dd>
+<dt><code>sha1</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>sha2</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>x25519</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>dep:rand</code></dd>
+<dt><code>x509</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>der</code>, <code>sha2</code>, <code>ed25519</code>, <code>p256</code>, <code>p384</code>, <code>rsa</code>, <code>dep:pem</code></dd>
+</dl>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="aead/index.html">aead</a> <span class="cfg-badge">aead</span></dt><dd>Authenticated encryption with associated data (AEAD).</dd>
+<dt><a class="mod" href="aes/index.html">aes</a> <span class="cfg-badge">aes</span></dt><dd>The AES block cipher (FIPS 197): <a href="../crypto/aes/struct.Aes128.html"><code>Aes128</code></a>,
+<a href="../crypto/aes/struct.Aes192.html"><code>Aes192</code></a> and <a href="../crypto/aes/struct.Aes256.html"><code>Aes256</code></a>,
+made with <code>new_from_slice(key)</code>, encrypting and decrypting 16-byte
+blocks in place.</dd>
+<dt><a class="mod" href="aes_gcm/index.html">aes_gcm</a> <span class="cfg-badge">aes-gcm</span></dt><dd>AES-GCM (NIST SP 800-38D) authenticated encryption:
+<a href="../crypto/aes_gcm/struct.Aes128Gcm.html"><code>Aes128Gcm</code></a> and
+<a href="../crypto/aes_gcm/struct.Aes256Gcm.html"><code>Aes256Gcm</code></a>, using 12-byte nonces and
+16-byte tags through <a href="../crypto/aead/index.html"><code>crate::aead</code></a>'s traits.</dd>
+<dt><a class="mod" href="chacha20poly1305/index.html">chacha20poly1305</a> <span class="cfg-badge">chacha20poly1305</span></dt><dd>ChaCha20-Poly1305 (RFC 8439) authenticated encryption:
+<a href="../crypto/chacha20poly1305/struct.ChaCha20Poly1305.html"><code>ChaCha20Poly1305</code></a>,
+using a 32-byte key, 12-byte nonces and 16-byte tags through
+<a href="../crypto/aead/index.html"><code>crate::aead</code></a>'s traits, along with the ChaCha20 and Poly1305
+primitives.</dd>
+<dt><a class="mod" href="der/index.html">der</a> <span class="cfg-badge">der</span></dt><dd>Reading DER (X.690), for <a href="../crypto/x509/index.html"><code>crate::x509</code></a> and TLS.</dd>
+<dt><a class="mod" href="ec/index.html">ec</a> <span class="cfg-badge">ec</span></dt><dd>The NIST prime curves y^2 = x^3 - 3x + b (P-256, P-384), for
+<code>crypto::p256</code> and <code>crypto::p384</code>: point arithmetic is provided by each
+curve's generated module (<code>crypto::nistec_p256</code>, <code>crypto::nistec_p384</code>:
+fixed-size field elements, complete addition formulas, constant-time
+windows, and a table of the generator's multiples); this module
+provides scalars (through <code>crypto::nat</code>, modulo the group order) and
+ECDSA.</dd>
+<dt><a class="mod" href="ed25519/index.html">ed25519</a> <span class="cfg-badge">ed25519</span></dt><dd>Ed25519 signatures (RFC 8032):
+<a href="../crypto/ed25519/struct.SigningKey.html"><code>SigningKey</code></a> (from a 32-byte seed),
+<a href="../crypto/ed25519/struct.VerifyingKey.html"><code>VerifyingKey</code></a> (32 bytes) and
+<a href="../crypto/ed25519/struct.Signature.html"><code>Signature</code></a> (64 bytes), with <code>sign</code> and
+<code>verify</code> as inherent methods.</dd>
+<dt><a class="mod" href="hkdf/index.html">hkdf</a> <span class="cfg-badge">hkdf</span></dt><dd>HKDF (RFC 5869), the HMAC-based key derivation function.</dd>
+<dt><a class="mod" href="hmac/index.html">hmac</a> <span class="cfg-badge">hmac</span></dt><dd>HMAC (RFC 2104), a message authentication code over any
+<a href="../crypto/trait.Digest.html"><code>Digest</code></a>.</dd>
+<dt><a class="mod" href="md5/index.html">md5</a> <span class="cfg-badge">md5</span></dt><dd>The MD5 hash function (RFC 1321).</dd>
+<dt><a class="mod" href="nat/index.html">nat</a> <span class="cfg-badge">nat</span></dt><dd>Arithmetic modulo an odd number (RSA's n, the NIST curves' p and n):
+numbers as little-endian 64-bit limbs, as many as the modulus has,
+multiplied in Montgomery form (two passes of <code>z += x * y</code> per limb,
+with full multiplication and table lookups in assembly on arm64 and
+amd64; elsewhere CIOS with <code>u64::widening_mul</code> and carries by
+comparison). Operations are constant-time except for <code>pow</code>, whose
+exponent bits determine the steps (exponents are public here: RSA's
+<code>e</code>, <code>p - 2</code>, <code>n - 2</code>).</dd>
+<dt><a class="mod" href="p256/index.html">p256</a> <span class="cfg-badge">p256</span></dt><dd>The NIST P-256 curve (secp256r1):
+<code>ecdsa::{SigningKey, VerifyingKey, Signature}</code> (<code>sign</code>/<code>verify</code> hash
+with SHA-256) and <code>ecdh::{EphemeralSecret, PublicKey, SharedSecret}</code>.
+The curve arithmetic is provided by <a href="../crypto/ec/index.html"><code>crate::ec</code></a>.</dd>
+<dt><a class="mod" href="p384/index.html">p384</a> <span class="cfg-badge">p384</span></dt><dd>The NIST P-384 curve (secp384r1):
+<code>ecdsa::{SigningKey, VerifyingKey, Signature}</code> (<code>sign</code>/<code>verify</code> hash
+with SHA-384) and <code>ecdh::{EphemeralSecret, PublicKey, SharedSecret}</code>.
+The curve arithmetic is provided by <a href="../crypto/ec/index.html"><code>crate::ec</code></a>.</dd>
+<dt><a class="mod" href="rsa/index.html">rsa</a> <span class="cfg-badge">rsa</span></dt><dd>RSA signatures (RFC 8017).</dd>
+<dt><a class="mod" href="sha1/index.html">sha1</a> <span class="cfg-badge">sha1</span></dt><dd>The SHA-1 hash function (FIPS 180-4).</dd>
+<dt><a class="mod" href="sha2/index.html">sha2</a> <span class="cfg-badge">sha2</span></dt><dd>The SHA-2 hash functions (FIPS 180-4): SHA-224, SHA-256, SHA-384 and
+SHA-512.</dd>
+<dt><a class="mod" href="subtle/index.html">subtle</a></dt><dd>Constant-time comparisons for secrets such as MAC tags.</dd>
+<dt><a class="mod" href="x25519/index.html">x25519</a> <span class="cfg-badge">x25519</span></dt><dd>X25519 Diffie-Hellman key agreement (RFC 7748):
+<a href="../crypto/x25519/struct.StaticSecret.html"><code>StaticSecret</code></a> (random or from bytes),
+<a href="../crypto/x25519/struct.PublicKey.html"><code>PublicKey</code></a> derived from a secret, and
+<code>diffie_hellman</code> with a peer's public key;
+<a href="../crypto/x25519/fn.x25519.html"><code>x25519(k, u)</code></a> provides the raw scalar
+multiplication function.</dd>
+<dt><a class="mod" href="x509/index.html">x509</a> <span class="cfg-badge">x509</span></dt><dd>X.509 certificates (RFC 5280).</dd>
+</dl>
+</div>
+<h2 id="traits" class="section">Traits</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="trait" href="trait.Digest.html">Digest</a></dt><dd>A cryptographic hash function.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="crypto" data-fero-registry-vers="0.2.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

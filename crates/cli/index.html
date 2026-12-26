@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">cli</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.2.0</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.2.1</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Declarative and builder-style command-line argument parser</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/cli/0.2.0/cli/index.html">
+<sl-button variant="primary" size="small" href="../../docs/cli/0.2.1/cli/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">cli</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<span class="prop">cli</span> = <span class="string">&quot;0.2.1&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-cli = &quot;0.2.0&quot;"></sl-copy-button>
+cli = &quot;0.2.1&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ cli = &quot;0.2.0&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/cli/0.2.0/cli/index.html">docs/cli/0.2.0</a></dd>
+<dd><a href="../../docs/cli/0.2.1/cli/index.html">docs/cli/0.2.1</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/cli" target="_blank" rel="noopener">https://github.com/fero-crates/cli</a></dd>
 <dt>License</dt>
@@ -167,6 +167,67 @@ cli = &quot;0.2.0&quot;"></sl-copy-button>
 <p>Add <code>cli</code> to your <code>fero.toml</code>:</p>
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
 <span class="prop">cli</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<h4 id="derive-api"><a class="anchor" href="#derive-api">§</a>Derive API</h4>
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Parser</span>, <span class="type">Subcommand</span>, <span class="type">ValueEnum</span>};
+
+<span class="attr">#[derive(Parser, Debug)]</span>
+<span class="attr">#[command(name = &quot;tool&quot;, version = &quot;1.0&quot;)]</span>
+<span class="doccomment">/// A sample build tool.</span>
+<span class="kw">struct</span> <span class="type">Cli</span> {
+    <span class="doccomment">/// Increase verbosity (-v, -vv, -vvv)</span>
+    <span class="attr">#[arg(short, long, action = cli::ArgAction::Count, global)]</span>
+    verbose: <span class="type">u8</span>,
+
+    <span class="attr">#[command(subcommand)]</span>
+    command: <span class="type">Commands</span>,
+}
+
+<span class="attr">#[derive(Subcommand, Debug)]</span>
+<span class="kw">enum</span> <span class="type">Commands</span> {
+    <span class="doccomment">/// Build the project</span>
+    <span class="type">Build</span> {
+        <span class="attr">#[arg(long, value_enum, default_value = &quot;debug&quot;)]</span>
+        profile: <span class="type">Profile</span>,
+    },
+}
+
+<span class="attr">#[derive(ValueEnum, Clone, Debug)]</span>
+<span class="kw">enum</span> <span class="type">Profile</span> {
+    <span class="type">Debug</span>,
+    <span class="type">Release</span>,
+}
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> cli = <span class="type">Cli</span>::<span class="fn">parse</span>();
+    <span class="macro">println!</span>(<span class="string">&quot;{:?}&quot;</span>, cli);
+}</code></pre>
+<h4 id="builder-api"><a class="anchor" href="#builder-api">§</a>Builder API</h4>
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">Arg</span>, <span class="type">ArgAction</span>, <span class="type">Command</span>, <span class="type">ValueParser</span>};
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> matches = <span class="type">Command</span>::<span class="fn">new</span>(<span class="string">&quot;serve&quot;</span>)
+        .<span class="fn">version</span>(<span class="string">&quot;1.0&quot;</span>)
+        .<span class="fn">about</span>(<span class="string">&quot;Starts a local HTTP server&quot;</span>)
+        .<span class="fn">arg</span>(
+            <span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;port&quot;</span>)
+                .<span class="fn">short</span>(<span class="string">'p'</span>)
+                .<span class="fn">long</span>(<span class="string">&quot;port&quot;</span>)
+                .<span class="fn">default_value</span>(<span class="string">&quot;8080&quot;</span>)
+                .<span class="fn">value_parser</span>(<span class="type">ValueParser</span>::<span class="fn">u64_range</span>(<span class="number">1</span>, <span class="number">65535</span>))
+                .<span class="fn">help</span>(<span class="string">&quot;Port to bind&quot;</span>),
+        )
+        .<span class="fn">arg</span>(
+            <span class="type">Arg</span>::<span class="fn">new</span>(<span class="string">&quot;verbose&quot;</span>)
+                .<span class="fn">short</span>(<span class="string">'v'</span>)
+                .<span class="fn">action</span>(<span class="type">ArgAction</span>::<span class="type">Count</span>)
+                .<span class="fn">help</span>(<span class="string">&quot;Increase log verbosity&quot;</span>),
+        )
+        .<span class="fn">get_matches</span>();
+
+    <span class="kw">let</span> port: <span class="type">u16</span> = matches.<span class="fn">get_one</span>(<span class="string">&quot;port&quot;</span>).<span class="fn">unwrap</span>();
+    <span class="kw">let</span> verbose = matches.<span class="fn">get_count</span>(<span class="string">&quot;verbose&quot;</span>);
+    <span class="macro">println!</span>(<span class="string">&quot;listening on port {} (verbosity {})&quot;</span>, port, verbose);
+}</code></pre>
 <h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
 <p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/cli.html">Fero Registry</a>.</p>
 <h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
@@ -176,12 +237,18 @@ cli = &quot;0.2.0&quot;"></sl-copy-button>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">8 releases</span>
+<span class="panel-sub">9 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.2.1</code></td>
+<td><a class="table-link" href="../../docs/cli/0.2.1/cli/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/cli-0.2.1/cli-0.2.1.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-26T07:32:07Z" title="2026-12-26T07:32:07Z">2026-12-26 07:32 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.2.0</code></td>
 <td><a class="table-link" href="../../docs/cli/0.2.0/cli/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

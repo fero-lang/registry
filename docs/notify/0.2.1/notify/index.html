@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>notify - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../notify/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">notify</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../notify/index.html">notify</a></h2>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">notify</span></h1><a class="src" href="../src/notify/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="notify"><a class="anchor" href="#notify">§</a>notify</h2>
+<p>Zero-dependency, cross-platform filesystem change watcher with a built-in event debouncer for Fero.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Zero dependencies</strong>: talks directly to native OS APIs on every platform.
+<ul>
+<li><strong>Windows</strong>: <code>ReadDirectoryChangesW</code> with <code>OVERLAPPED</code> I/O and <code>WaitForMultipleObjects</code> wake signaling.</li>
+<li><strong>Linux</strong>: <code>inotify</code> (<code>inotify_init1</code>) with <code>poll</code> and a self-pipe wake mechanism.</li>
+<li><strong>macOS</strong>: <code>kqueue</code> (<code>EVFILT_VNODE</code>) with <code>EVFILT_READ</code> self-pipe wake signaling and recursive directory tracking.</li>
+<li><strong>Other targets</strong> (BSD, WASI, JS/Wasm): clean stub returning <code>ErrorKind::Unsupported</code>.</li>
+</ul></li>
+<li><strong>Recursive and single-file watching</strong>: watch entire directory trees (<code>RecursiveMode::Recursive</code>), a single directory (<code>RecursiveMode::NonRecursive</code>), or an individual file.</li>
+<li><strong>Built-in <code>Debouncer</code> &amp; <code>Debouncer::coalesce_events</code></strong>: collapses rapid bursts of saves/edits into clean deduplicated batches (<code>Create</code> + <code>Modify</code> -&gt; <code>Create</code>, <code>Create</code> + <code>Remove</code> -&gt; dropped, repeated <code>Modify</code> -&gt; single <code>Modify</code>).</li>
+<li><strong>RAII cleanup</strong>: dropping a <code>Watcher</code> or <code>Debouncer</code> immediately wakes and joins its background thread with zero handle or descriptor leaks.</li>
+</ul>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>notify</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">notify</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<h4 id="raw-event-channel"><a class="anchor" href="#raw-event-channel">§</a>Raw event channel</h4>
+<pre class="fero"><code><span class="kw">use</span> std::path::<span class="type">Path</span>;
+<span class="kw">use</span> std::sync::mpsc;
+<span class="kw">use</span> notify::{<span class="type">RecursiveMode</span>, <span class="type">Watcher</span>};
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> (tx, rx) = mpsc::<span class="fn">channel</span>();
+    <span class="kw">let</span> <span class="kw">mut</span> watcher = <span class="type">Watcher</span>::<span class="fn">new</span>(tx).<span class="fn">expect</span>(<span class="string">&quot;failed to create watcher&quot;</span>);
+    watcher
+        .<span class="fn">watch</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;.&quot;</span>), <span class="type">RecursiveMode</span>::<span class="type">Recursive</span>)
+        .<span class="fn">expect</span>(<span class="string">&quot;failed to watch directory&quot;</span>);
+
+    <span class="kw-2">while</span> <span class="kw">let</span> <span class="type">Ok</span>(event) = rx.<span class="fn">recv</span>() {
+        <span class="macro">println!</span>(<span class="string">&quot;{:?}: {:?}&quot;</span>, event.kind, event.paths);
+    }
+}</code></pre>
+<h4 id="debounced-event-batches"><a class="anchor" href="#debounced-event-batches">§</a>Debounced event batches</h4>
+<pre class="fero"><code><span class="kw">use</span> std::path::<span class="type">Path</span>;
+<span class="kw">use</span> std::sync::mpsc;
+<span class="kw">use</span> std::time::<span class="type">Duration</span>;
+<span class="kw">use</span> notify::{<span class="type">Debouncer</span>, <span class="type">RecursiveMode</span>};
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> (tx, rx) = mpsc::<span class="fn">channel</span>();
+    <span class="kw">let</span> <span class="kw">mut</span> debouncer =
+        <span class="type">Debouncer</span>::<span class="fn">new</span>(<span class="type">Duration</span>::<span class="fn">from_millis</span>(<span class="number">100</span>), tx).<span class="fn">expect</span>(<span class="string">&quot;failed to create debouncer&quot;</span>);
+    debouncer
+        .<span class="fn">watch</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;.&quot;</span>), <span class="type">RecursiveMode</span>::<span class="type">Recursive</span>)
+        .<span class="fn">expect</span>(<span class="string">&quot;failed to watch directory&quot;</span>);
+
+    <span class="kw-2">while</span> <span class="kw">let</span> <span class="type">Ok</span>(batch) = rx.<span class="fn">recv</span>() {
+        <span class="kw-2">for</span> event <span class="kw-2">in</span> batch {
+            <span class="macro">println!</span>(<span class="string">&quot;{:?}: {:?}&quot;</span>, event.kind, event.paths);
+        }
+    }
+}</code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/notify.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Debouncer.html">Debouncer</a></dt><dd>Filesystem watcher that debounces and coalesces bursts of events into
+deduplicated <code>Vec&lt;Event&gt;</code> batches.</dd>
+<dt><a class="struct" href="struct.Error.html">Error</a></dt><dd>An error returned by <a href="../notify/struct.Watcher.html"><code>Watcher</code></a> or <a href="../notify/struct.Debouncer.html"><code>Debouncer</code></a> operations.</dd>
+<dt><a class="struct" href="struct.Event.html">Event</a></dt><dd>A filesystem change notification produced by a <a href="../notify/struct.Watcher.html"><code>Watcher</code></a> or <a href="../notify/struct.Debouncer.html"><code>Debouncer</code></a>.</dd>
+<dt><a class="struct" href="struct.Watcher.html">Watcher</a></dt><dd>Cross-platform filesystem change watcher.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.ErrorKind.html">ErrorKind</a></dt><dd>Broad categories of errors returned by <a href="../notify/struct.Watcher.html"><code>Watcher</code></a> and <a href="../notify/struct.Debouncer.html"><code>Debouncer</code></a>.</dd>
+<dt><a class="enum" href="enum.EventKind.html">EventKind</a></dt><dd>The kind of filesystem change reported by an <a href="../notify/struct.Event.html"><code>Event</code></a>.</dd>
+<dt><a class="enum" href="enum.RecursiveMode.html">RecursiveMode</a></dt><dd>Controls whether watching a directory also watches nested subdirectories.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="notify" data-fero-registry-vers="0.2.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

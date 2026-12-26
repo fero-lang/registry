@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>has_line_of_sight in light2d::shadow - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../light2d/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">light2d</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../light2d/index.html">light2d</a></h2>
+<h3><a href="../../light2d/shadow/index.html">In light2d::shadow</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Function </span><a href="../../light2d/index.html">light2d</a>::<a href="../../light2d/shadow/index.html">shadow</a>::<span class="fn">has_line_of_sight</span></h1><a class="src" href="../../src/light2d/lib.fr.html#381">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">has_line_of_sight</span>(
+    x0: <span class="primitive">f32</span>,
+    y0: <span class="primitive">f32</span>,
+    x1: <span class="primitive">f32</span>,
+    y1: <span class="primitive">f32</span>,
+    <span class="kw">mut</span> opaque: <span class="kw">impl</span> <a class="trait" href="../../../../std/std/ops/trait.FnMut.html" title="trait std::std::ops::FnMut">FnMut</a>&lt;(<span class="primitive">i32</span>, <span class="primitive">i32</span>), Output = <span class="primitive">bool</span>&gt;,
+) -&gt; <span class="primitive">bool</span></code></pre>
+<div class="docblock"><p>Checks 2D tile-grid line of sight from <code>(x0, y0)</code> to <code>(x1, y1)</code> using an exact
+Amanatides–Woo supercover DDA traversal.</p>
+<p><code>opaque(tx, ty)</code> should return <code>true</code> for shadow-casting tiles (walls, pillars, cliffs).</p>
+<h2 id="semantics"><a class="anchor" href="#semantics">§</a>Semantics</h2>
+<ul>
+<li>Neither the origin tile <code>floor(x0, y0)</code> nor the destination tile <code>floor(x1, y1)</code> is tested
+against <code>opaque</code>; only strictly intermediate tiles along the segment occlude.</li>
+<li>When a ray passes directly through a grid vertex, both orthogonal neighbor tiles touching
+that corner are tested so rays cannot corner-cut thin diagonal walls.</li>
+<li>Non-finite coordinates (<code>NaN</code>, <code>INFINITY</code>) or coordinates outside <code>[-16_777_216.0, 16_777_216.0]</code> return <code>false</code>.</li>
+</ul>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> light2d::shadow::has_line_of_sight;
+
+<span class="comment">// A thin diagonal wall at (1, 0) and (0, 1) blocks the diagonal ray.</span>
+<span class="kw">let</span> blocked = !<span class="fn">has_line_of_sight</span>(<span class="number">0.5</span>, <span class="number">0.5</span>, <span class="number">1.5</span>, <span class="number">1.5</span>, |tx, ty| {
+    (tx == <span class="number">1</span> &amp;&amp; ty == <span class="number">0</span>) || (tx == <span class="number">0</span> &amp;&amp; ty == <span class="number">1</span>)
+});
+<span class="macro">assert!</span>(blocked);
+
+<span class="comment">// Open corridor has clear line of sight.</span>
+<span class="macro">assert!</span>(<span class="fn">has_line_of_sight</span>(<span class="number">0.5</span>, <span class="number">0.5</span>, <span class="number">5.5</span>, <span class="number">0.5</span>, |tx, _| tx == <span class="number">9</span>));</code></pre>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="light2d" data-fero-registry-vers="0.2.0" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body>
+</html>

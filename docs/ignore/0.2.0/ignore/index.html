@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ignore - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../ignore/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">ignore</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../ignore/index.html">ignore</a></h2>
+<ul class="block">
+<li><a href="#reexports">Re-exports</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">ignore</span></h1><a class="src" href="../src/ignore/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="ignore"><a class="anchor" href="#ignore">§</a>ignore</h2>
+<p>Fast, <code>.gitignore</code>-aware single-threaded and parallel directory walker for Fero.</p>
+<p>Designed for file pickers, project-wide code search, linters, and build tools.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Standards-compliant <code>.gitignore</code> rule engine (<code>ignore::gitignore</code>)</strong>:
+<ul>
+<li>Backed by <code>glob::Glob</code> and <code>glob::GlobSet</code> fast-path matching.</li>
+<li>Supports <code>#</code> comments, <code>\#</code> / <code>\!</code> escaping, trailing space trimming (respecting <code>\ </code>), <code>!</code> negation (whitelist) rules, directory-only trailing <code>/</code>, leading and internal <code>/</code> anchoring, and <code>**</code> recursive matching.</li>
+<li>Enforces the <code>gitignore(5)</code> parent-exclusion rule (<code>matched_path_or_any_parents</code> never re-includes a file whose parent directory was excluded).</li>
+</ul></li>
+<li><strong>Full ignore hierarchy</strong>:
+<ol>
+<li>High-precedence include/exclude <code>Override</code> globs (<code>OverrideBuilder</code>).</li>
+<li>Hidden files and directories (skipped by default via <code>hidden(true)</code>).</li>
+<li>Custom ignore files (<code>add_custom_ignore_filename</code>).</li>
+<li><code>.ignore</code> files (override <code>.gitignore</code> in the same directory).</li>
+<li>Nested and ancestor <code>.gitignore</code> files up to the enclosing git repository root.</li>
+<li><code>.git/info/exclude</code> (including git worktree/submodule <code>gitdir:</code> pointer files).</li>
+<li>Global gitignore (<code>~/.config/git/ignore</code> via <code>dirs::config_dir()</code> or <code>$HOME/.gitignore_global</code>).</li>
+</ol></li>
+<li><strong>Single-threaded &amp; Parallel walkers</strong>:
+<ul>
+<li>Lazy depth-first <code>Walk</code> (<code>Iterator&lt;Item = Result&lt;DirEntry, Error&gt;&gt;</code>).</li>
+<li>Multi-threaded <code>WalkParallel</code> with shared-queue work distribution, per-worker local continuation, <code>Arc</code>-shared parent matcher chains, and clean <code>WalkState::Skip</code> / <code>WalkState::Quit</code> support.</li>
+</ul></li>
+<li><strong>Symlink loop protection</strong>: Optional <code>follow_links(true)</code> tracks canonical ancestor directories and reports cycles as <code>Error::Loop</code>.</li>
+</ul>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>ignore</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">ignore</span> = <span class="string">&quot;0.2&quot;</span></code></pre>
+<h4 id="walking-a-directory-tree"><a class="anchor" href="#walking-a-directory-tree">§</a>Walking a directory tree</h4>
+<pre class="fero"><code><span class="kw">use</span> std::path::<span class="type">Path</span>;
+
+<span class="kw">use</span> ignore::{<span class="type">WalkBuilder</span>, <span class="type">WalkState</span>};
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="comment">// Single-threaded walk</span>
+    <span class="kw-2">for</span> result <span class="kw-2">in</span> <span class="type">WalkBuilder</span>::<span class="fn">new</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;.&quot;</span>)).<span class="fn">build</span>() {
+        <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Ok</span>(entry) = result {
+            <span class="kw-2">if</span> entry.<span class="fn">file_type</span>().<span class="fn">map_or</span>(<span class="constant">false</span>, |ft| ft.<span class="fn">is_file</span>()) {
+                <span class="macro">println!</span>(<span class="string">&quot;{}&quot;</span>, entry.<span class="fn">path</span>().<span class="fn">display</span>());
+            }
+        }
+    }
+
+    <span class="comment">// Multi-threaded parallel walk</span>
+    <span class="kw">let</span> paths = <span class="type">WalkBuilder</span>::<span class="fn">new</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;.&quot;</span>))
+        .<span class="fn">threads</span>(<span class="number">4</span>)
+        .<span class="fn">build_parallel</span>()
+        .<span class="fn">collect_paths</span>();
+    <span class="macro">println!</span>(<span class="string">&quot;visited {} entries&quot;</span>, paths.<span class="fn">len</span>());
+
+    <span class="comment">// Early termination / subtree skipping with `visit`</span>
+    <span class="type">WalkBuilder</span>::<span class="fn">new</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;.&quot;</span>))
+        .<span class="fn">build_parallel</span>()
+        .<span class="fn">visit</span>(|res| {
+            <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Ok</span>(entry) = res {
+                <span class="kw-2">if</span> entry.<span class="fn">file_name</span>() == <span class="string">&quot;vendor&quot;</span> {
+                    <span class="kw-2">return</span> <span class="type">WalkState</span>::<span class="type">Skip</span>;
+                }
+            }
+            <span class="type">WalkState</span>::<span class="type">Continue</span>
+        });
+}</code></pre>
+<h4 id="matching-paths-directly-with-gitignore"><a class="anchor" href="#matching-paths-directly-with-gitignore">§</a>Matching paths directly with <code>Gitignore</code></h4>
+<pre class="fero"><code><span class="kw">use</span> std::path::<span class="type">Path</span>;
+
+<span class="kw">use</span> ignore::gitignore::<span class="type">GitignoreBuilder</span>;
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> <span class="kw">mut</span> builder = <span class="type">GitignoreBuilder</span>::<span class="fn">new</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;/repo&quot;</span>));
+    builder.<span class="fn">add_line</span>(<span class="type">None</span>, <span class="string">&quot;*.log&quot;</span>).<span class="fn">unwrap</span>();
+    builder.<span class="fn">add_line</span>(<span class="type">None</span>, <span class="string">&quot;!important.log&quot;</span>).<span class="fn">unwrap</span>();
+    builder.<span class="fn">add_line</span>(<span class="type">None</span>, <span class="string">&quot;target/&quot;</span>).<span class="fn">unwrap</span>();
+    <span class="kw">let</span> gi = builder.<span class="fn">build</span>().<span class="fn">unwrap</span>();
+
+    <span class="macro">assert!</span>(gi.<span class="fn">matched</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;/repo/debug.log&quot;</span>), <span class="constant">false</span>).<span class="fn">is_ignore</span>());
+    <span class="macro">assert!</span>(gi.<span class="fn">matched</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;/repo/sub/important.log&quot;</span>), <span class="constant">false</span>).<span class="fn">is_whitelist</span>());
+    <span class="macro">assert!</span>(gi.<span class="fn">matched</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;/repo/target&quot;</span>), <span class="constant">true</span>).<span class="fn">is_ignore</span>());
+    <span class="macro">assert!</span>(gi.<span class="fn">matched</span>(<span class="type">Path</span>::<span class="fn">new</span>(<span class="string">&quot;/repo/target&quot;</span>), <span class="constant">false</span>).<span class="fn">is_none</span>());
+}</code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/ignore.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="reexports" class="section">Re-exports</h2>
+<div class="surface-card list-card">
+<ul class="reexports">
+<li><code><span class="kw">pub use</span> crate::gitignore::<a class="enum" href="../ignore/gitignore/enum.Match.html" title="enum ignore::ignore::gitignore::Match">Match</a>;</code></li>
+</ul>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="gitignore/index.html">gitignore</a></dt><dd><code>.gitignore</code> rule parser and matcher.</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.DirEntry.html">DirEntry</a></dt><dd>A directory entry yielded by <a href="../ignore/struct.Walk.html"><code>Walk</code></a> or <a href="../ignore/struct.WalkParallel.html"><code>WalkParallel</code></a>.</dd>
+<dt><a class="struct" href="struct.Override.html">Override</a></dt><dd>A compiled set of high-precedence include/exclude override globs.</dd>
+<dt><a class="struct" href="struct.OverrideBuilder.html">OverrideBuilder</a></dt><dd>A builder for constructing an <a href="../ignore/struct.Override.html"><code>Override</code></a> glob matcher.</dd>
+<dt><a class="struct" href="struct.Walk.html">Walk</a></dt><dd>A single-threaded, <code>.gitignore</code>-aware directory iterator built by
+<a href="../ignore/struct.WalkBuilder.html#method.build"><code>WalkBuilder::build</code></a>.</dd>
+<dt><a class="struct" href="struct.WalkBuilder.html">WalkBuilder</a></dt><dd>Configures and builds a single-threaded <a href="../ignore/struct.Walk.html"><code>Walk</code></a> or parallel
+<a href="../ignore/struct.WalkParallel.html"><code>WalkParallel</code></a> directory traversal.</dd>
+<dt><a class="struct" href="struct.WalkParallel.html">WalkParallel</a></dt><dd>A multi-threaded, <code>.gitignore</code>-aware directory walker built by
+<a href="../ignore/struct.WalkBuilder.html#method.build_parallel"><code>WalkBuilder::build_parallel</code></a>.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.Error.html">Error</a></dt><dd>An error that can occur while parsing ignore files or walking directories.</dd>
+<dt><a class="enum" href="enum.WalkState.html">WalkState</a></dt><dd>Controls whether a parallel walk continues, skips a directory's subtree, or
+terminates early.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="ignore" data-fero-registry-vers="0.2.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

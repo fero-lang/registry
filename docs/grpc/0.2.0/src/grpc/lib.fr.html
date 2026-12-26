@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lib.fr - source - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../grpc/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">grpc</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../grpc/index.html">grpc</a></h2>
+<h3>Source Files</h3>
+<ul class="block">
+<li><a href="../../src/grpc/bin/grpc-gen.fr.html">bin/grpc-gen.fr</a></li>
+<li><a href="../../src/grpc/body.fr.html">body.fr</a></li>
+<li><a href="../../src/grpc/client.fr.html">client.fr</a></li>
+<li><a href="../../src/grpc/codec.fr.html">codec.fr</a></li>
+<li><a href="../../src/grpc/codegen.fr.html">codegen.fr</a></li>
+<li><a href="../../src/grpc/interceptor.fr.html">interceptor.fr</a></li>
+<li><a class="current" href="../../src/grpc/lib.fr.html">lib.fr</a></li>
+<li><a href="../../src/grpc/metadata.fr.html">metadata.fr</a></li>
+<li><a href="../../src/grpc/server.fr.html">server.fr</a></li>
+<li><a href="../../src/grpc/status.fr.html">status.fr</a></li>
+</ul>
+
+</nav>
+<main class="src-main">
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Source </span><a class="mod" href="../../grpc/index.html">grpc</a><span class="crumb-sep">/</span><a class="mod" href="../../grpc/index.html" title="View module documentation">lib.fr</a></h1><a class="src" href="../../grpc/index.html">docs</a></div>
+<div class="src-view surface-card">
+<div class="src-line" id="1"><a class="line-no" href="#1">1</a><span class="line-code"><span class="doccomment">//! Pure-Fero async gRPC over HTTP/2 library with seamless `http::Server` and</span></span></div>
+<div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"><span class="doccomment">//! `http::Router` integration, optional `gzip` compression, and `.proto`</span></span></div>
+<div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"><span class="doccomment">//! code generation reusing `protobuf::codegen`.</span></span></div>
+<div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code"><span class="doccomment">//! # Mounting onto an Existing `http::Server` / `http::Router`</span></span></div>
+<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code"><span class="doccomment">//! Any generated or hand-written [`GrpcService`] can be mounted directly onto</span></span></div>
+<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code"><span class="doccomment">//! an `http::Router` alongside regular REST routes on the same port:</span></span></div>
+<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code"><span class="doccomment">//! ```fero,no_run</span></span></div>
+<div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code"><span class="doccomment">//! use grpc::prelude::*;</span></span></div>
+<div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code"><span class="doccomment">//! async fn serve_app(my_service: impl GrpcService) -&gt; std::io::Result&lt;()&gt; {</span></span></div>
+<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code"><span class="doccomment">//!     let mut router = http::Router::new();</span></span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code"><span class="doccomment">//!     router.route(&quot;GET /health&quot;, async |_req| {</span></span></div>
+<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code"><span class="doccomment">//!         http::Response::from_string(&quot;ok&quot;)</span></span></div>
+<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code"><span class="doccomment">//!     });</span></span></div>
+<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code"><span class="doccomment">//!     grpc::Router::new()</span></span></div>
+<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code"><span class="doccomment">//!         .add_service(my_service)</span></span></div>
+<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code"><span class="doccomment">//!         .mount(&amp;mut router);</span></span></div>
+<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code"><span class="doccomment">//!     http::Server::bind(&quot;127.0.0.1:8080&quot;)</span></span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code"><span class="doccomment">//!         .await?</span></span></div>
+<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code"><span class="doccomment">//!         .protocols(grpc::h2c_protocols())</span></span></div>
+<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code"><span class="doccomment">//!         .serve(move |req| {</span></span></div>
+<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code"><span class="doccomment">//!             let r = router.clone();</span></span></div>
+<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code"><span class="doccomment">//!             async move { r.handle(req).await }</span></span></div>
+<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code"><span class="doccomment">//!         })</span></span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code"><span class="doccomment">//!         .await</span></span></div>
+<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code"><span class="doccomment">//! }</span></span></div>
+<div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code"><span class="doccomment">//! ```</span></span></div>
+<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code"><span class="doccomment">//! # Generating Messages and gRPC Stubs in `build.fr`</span></span></div>
+<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code"><span class="doccomment">//! With the `codegen` feature enabled (default), `grpc::codegen::Config`</span></span></div>
+<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code"><span class="doccomment">//! delegates all `.proto` parsing and Protobuf message/enum generation to</span></span></div>
+<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code"><span class="doccomment">//! `protobuf::codegen::Config` via `protobuf::codegen::ServiceGenerator`:</span></span></div>
+<div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code"><span class="doccomment">//! ```fero,ignore</span></span></div>
+<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code"><span class="doccomment">//! fn main() {</span></span></div>
+<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code"><span class="doccomment">//!     grpc::codegen::Config::new()</span></span></div>
+<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code"><span class="doccomment">//!         .include_dir(&quot;proto&quot;)</span></span></div>
+<div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code"><span class="doccomment">//!         .compile(&amp;[&quot;helloworld.proto&quot;])</span></span></div>
+<div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code"><span class="doccomment">//!         .unwrap();</span></span></div>
+<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code"><span class="doccomment">//! }</span></span></div>
+<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code"><span class="doccomment">//! ```</span></span></div>
+<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code"><span class="doccomment">//! # Features</span></span></div>
+<div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code"><span class="doccomment">//! - `codegen` *(enabled by default)*: `.proto` to Protobuf + gRPC `.fr` code generator</span></span></div>
+<div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code"><span class="doccomment">//!   ([`codegen`]).</span></span></div>
+<div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code"><span class="doccomment">//! - `gzip` *(enabled by default)*: `gzip` message compression via `compress`.</span></span></div>
+<div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code"></span></div>
+<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code"><span class="attr">#![deny(missing_docs)]</span></span></div>
+<div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code"></span></div>
+<div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code"><span class="kw">mod</span> <span class="mod">body</span>;</span></div>
+<div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code"><span class="kw">pub</span> <span class="kw">mod</span> <span class="mod">client</span>;</span></div>
+<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code"><span class="kw">pub</span> <span class="kw">mod</span> <span class="mod">codec</span>;</span></div>
+<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code"><span class="attr">#[cfg(feature = &quot;codegen&quot;)]</span></span></div>
+<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code"><span class="kw">pub</span> <span class="kw">mod</span> <span class="mod">codegen</span>;</span></div>
+<div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code"><span class="kw">mod</span> <span class="mod">interceptor</span>;</span></div>
+<div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code"><span class="kw">mod</span> <span class="mod">metadata</span>;</span></div>
+<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code"><span class="kw">pub</span> <span class="kw">mod</span> <span class="mod">server</span>;</span></div>
+<div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code"><span class="kw">mod</span> <span class="mod">status</span>;</span></div>
+<div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code"></span></div>
+<div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code"><span class="kw">pub</span> <span class="kw">use</span> <span class="kw">crate</span>::{</span></div>
+<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code">    body::{<span class="type">Request</span>, <span class="type">Response</span>, <span class="type">StreamSender</span>, <span class="type">Streaming</span>, stream_channel},</span></div>
+<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code">    client::{<span class="type">Channel</span>, <span class="type">Endpoint</span>},</span></div>
+<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code">    codec::<span class="type">CompressionEncoding</span>,</span></div>
+<div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code">    interceptor::<span class="type">Interceptor</span>,</span></div>
+<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code">    metadata::{<span class="type">MetadataMap</span>, <span class="type">MetadataValue</span>},</span></div>
+<div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code">    server::{</span></div>
+<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code">        <span class="type">BoxFuture</span>, <span class="type">GrpcService</span>, <span class="type">NamedService</span>, <span class="type">Router</span>, <span class="type">Server</span>, <span class="type">ServerBuilder</span>, <span class="type">Service</span>,</span></div>
+<div class="src-line" id="75"><a class="line-no" href="#75">75</a><span class="line-code">        <span class="type">ServiceBuilder</span>, h2c_protocols,</span></div>
+<div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code">    },</span></div>
+<div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code">    status::{<span class="type">Code</span>, <span class="type">Status</span>},</span></div>
+<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code">};</span></div>
+<div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code"></span></div>
+<div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code"><span class="doccomment">/// Curated imports for writing gRPC services and clients.</span></span></div>
+<div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code"><span class="kw">pub</span> <span class="kw">mod</span> <span class="mod">prelude</span> {</span></div>
+<div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">use</span> <span class="kw">crate</span>::{</span></div>
+<div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code">        <span class="type">Channel</span>, <span class="type">Code</span>, <span class="type">CompressionEncoding</span>, <span class="type">Endpoint</span>, <span class="type">GrpcService</span>, <span class="type">Interceptor</span>, <span class="type">MetadataMap</span>,</span></div>
+<div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code">        <span class="type">NamedService</span>, <span class="type">Request</span>, <span class="type">Response</span>, <span class="type">Router</span>, <span class="type">Server</span>, <span class="type">Service</span>, <span class="type">ServiceBuilder</span>, <span class="type">Status</span>,</span></div>
+<div class="src-line" id="85"><a class="line-no" href="#85">85</a><span class="line-code">        <span class="type">StreamSender</span>, <span class="type">Streaming</span>,</span></div>
+<div class="src-line" id="86"><a class="line-no" href="#86">86</a><span class="line-code">    };</span></div>
+<div class="src-line" id="87"><a class="line-no" href="#87">87</a><span class="line-code">}</span></div>
+<div class="src-line" id="88"><a class="line-no" href="#88">88</a><span class="line-code"></span></div>
+<div class="src-line" id="89"><a class="line-no" href="#89">89</a><span class="line-code"><span class="attr">#[cfg(test)]</span></span></div>
+<div class="src-line" id="90"><a class="line-no" href="#90">90</a><span class="line-code"><span class="kw">mod</span> <span class="mod">tests</span> {</span></div>
+<div class="src-line" id="91"><a class="line-no" href="#91">91</a><span class="line-code">    <span class="kw">use</span> std::time::<span class="type">Duration</span>;</span></div>
+<div class="src-line" id="92"><a class="line-no" href="#92">92</a><span class="line-code"></span></div>
+<div class="src-line" id="93"><a class="line-no" href="#93">93</a><span class="line-code">    <span class="kw">use</span> <span class="kw">crate</span>::{</span></div>
+<div class="src-line" id="94"><a class="line-no" href="#94">94</a><span class="line-code">        <span class="type">Code</span>, <span class="type">CompressionEncoding</span>, <span class="type">MetadataMap</span>, <span class="type">Status</span>,</span></div>
+<div class="src-line" id="95"><a class="line-no" href="#95">95</a><span class="line-code">        codec::{decode_frame_slice, encode_frame},</span></div>
+<div class="src-line" id="96"><a class="line-no" href="#96">96</a><span class="line-code">        status::{percent_decode_grpc_message, percent_encode_grpc_message},</span></div>
+<div class="src-line" id="97"><a class="line-no" href="#97">97</a><span class="line-code">    };</span></div>
+<div class="src-line" id="98"><a class="line-no" href="#98">98</a><span class="line-code"></span></div>
+<div class="src-line" id="99"><a class="line-no" href="#99">99</a><span class="line-code">    <span class="attr">#[derive(protobuf::Message, Clone, Debug, Default, PartialEq)]</span></span></div>
+<div class="src-line" id="100"><a class="line-no" href="#100">100</a><span class="line-code">    <span class="kw">struct</span> <span class="type">Ping</span> {</span></div>
+<div class="src-line" id="101"><a class="line-no" href="#101">101</a><span class="line-code">        <span class="attr">#[proto(tag = 1)]</span></span></div>
+<div class="src-line" id="102"><a class="line-no" href="#102">102</a><span class="line-code">        text: <span class="type">String</span>,</span></div>
+<div class="src-line" id="103"><a class="line-no" href="#103">103</a><span class="line-code">    }</span></div>
+<div class="src-line" id="104"><a class="line-no" href="#104">104</a><span class="line-code"></span></div>
+<div class="src-line" id="105"><a class="line-no" href="#105">105</a><span class="line-code">    <span class="attr">#[test]</span></span></div>
+<div class="src-line" id="106"><a class="line-no" href="#106">106</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">timeout_header_roundtrip</span>() {</span></div>
+<div class="src-line" id="107"><a class="line-no" href="#107">107</a><span class="line-code">        <span class="macro">assert_eq!</span>(</span></div>
+<div class="src-line" id="108"><a class="line-no" href="#108">108</a><span class="line-code">            <span class="type">MetadataMap</span>::<span class="fn">parse_timeout</span>(<span class="string">&quot;500m&quot;</span>),</span></div>
+<div class="src-line" id="109"><a class="line-no" href="#109">109</a><span class="line-code">            <span class="type">Some</span>(<span class="type">Duration</span>::<span class="fn">from_millis</span>(<span class="number">500</span>))</span></div>
+<div class="src-line" id="110"><a class="line-no" href="#110">110</a><span class="line-code">        );</span></div>
+<div class="src-line" id="111"><a class="line-no" href="#111">111</a><span class="line-code">        <span class="macro">assert_eq!</span>(</span></div>
+<div class="src-line" id="112"><a class="line-no" href="#112">112</a><span class="line-code">            <span class="type">MetadataMap</span>::<span class="fn">parse_timeout</span>(<span class="string">&quot;10S&quot;</span>),</span></div>
+<div class="src-line" id="113"><a class="line-no" href="#113">113</a><span class="line-code">            <span class="type">Some</span>(<span class="type">Duration</span>::<span class="fn">from_secs</span>(<span class="number">10</span>))</span></div>
+<div class="src-line" id="114"><a class="line-no" href="#114">114</a><span class="line-code">        );</span></div>
+<div class="src-line" id="115"><a class="line-no" href="#115">115</a><span class="line-code">        <span class="macro">assert_eq!</span>(</span></div>
+<div class="src-line" id="116"><a class="line-no" href="#116">116</a><span class="line-code">            <span class="type">MetadataMap</span>::<span class="fn">parse_timeout</span>(<span class="string">&quot;2M&quot;</span>),</span></div>
+<div class="src-line" id="117"><a class="line-no" href="#117">117</a><span class="line-code">            <span class="type">Some</span>(<span class="type">Duration</span>::<span class="fn">from_secs</span>(<span class="number">120</span>))</span></div>
+<div class="src-line" id="118"><a class="line-no" href="#118">118</a><span class="line-code">        );</span></div>
+<div class="src-line" id="119"><a class="line-no" href="#119">119</a><span class="line-code">        <span class="macro">assert_eq!</span>(</span></div>
+<div class="src-line" id="120"><a class="line-no" href="#120">120</a><span class="line-code">            <span class="type">MetadataMap</span>::<span class="fn">parse_timeout</span>(<span class="string">&quot;1H&quot;</span>),</span></div>
+<div class="src-line" id="121"><a class="line-no" href="#121">121</a><span class="line-code">            <span class="type">Some</span>(<span class="type">Duration</span>::<span class="fn">from_secs</span>(<span class="number">3600</span>))</span></div>
+<div class="src-line" id="122"><a class="line-no" href="#122">122</a><span class="line-code">        );</span></div>
+<div class="src-line" id="123"><a class="line-no" href="#123">123</a><span class="line-code">        <span class="macro">assert_eq!</span>(</span></div>
+<div class="src-line" id="124"><a class="line-no" href="#124">124</a><span class="line-code">            <span class="type">MetadataMap</span>::<span class="fn">parse_timeout</span>(<span class="string">&quot;42u&quot;</span>),</span></div>
+<div class="src-line" id="125"><a class="line-no" href="#125">125</a><span class="line-code">            <span class="type">Some</span>(<span class="type">Duration</span>::<span class="fn">from_micros</span>(<span class="number">42</span>))</span></div>
+<div class="src-line" id="126"><a class="line-no" href="#126">126</a><span class="line-code">        );</span></div>
+<div class="src-line" id="127"><a class="line-no" href="#127">127</a><span class="line-code">        <span class="macro">assert_eq!</span>(</span></div>
+<div class="src-line" id="128"><a class="line-no" href="#128">128</a><span class="line-code">            <span class="type">MetadataMap</span>::<span class="fn">parse_timeout</span>(<span class="string">&quot;99n&quot;</span>),</span></div>
+<div class="src-line" id="129"><a class="line-no" href="#129">129</a><span class="line-code">            <span class="type">Some</span>(<span class="type">Duration</span>::<span class="fn">from_nanos</span>(<span class="number">99</span>))</span></div>
+<div class="src-line" id="130"><a class="line-no" href="#130">130</a><span class="line-code">        );</span></div>
+<div class="src-line" id="131"><a class="line-no" href="#131">131</a><span class="line-code">        <span class="macro">assert_eq!</span>(<span class="type">MetadataMap</span>::<span class="fn">parse_timeout</span>(<span class="string">&quot;bad&quot;</span>), <span class="type">None</span>);</span></div>
+<div class="src-line" id="132"><a class="line-no" href="#132">132</a><span class="line-code">        <span class="macro">assert_eq!</span>(<span class="type">MetadataMap</span>::<span class="fn">parse_timeout</span>(<span class="string">&quot;123456789S&quot;</span>), <span class="type">None</span>);</span></div>
+<div class="src-line" id="133"><a class="line-no" href="#133">133</a><span class="line-code"></span></div>
+<div class="src-line" id="134"><a class="line-no" href="#134">134</a><span class="line-code">        <span class="kw">let</span> d = <span class="type">Duration</span>::<span class="fn">from_secs</span>(<span class="number">5</span>);</span></div>
+<div class="src-line" id="135"><a class="line-no" href="#135">135</a><span class="line-code">        <span class="kw">let</span> fmt = <span class="type">MetadataMap</span>::<span class="fn">format_timeout</span>(d);</span></div>
+<div class="src-line" id="136"><a class="line-no" href="#136">136</a><span class="line-code">        <span class="macro">assert_eq!</span>(<span class="type">MetadataMap</span>::<span class="fn">parse_timeout</span>(fmt.<span class="fn">as_str</span>()), <span class="type">Some</span>(d));</span></div>
+<div class="src-line" id="137"><a class="line-no" href="#137">137</a><span class="line-code">    }</span></div>
+<div class="src-line" id="138"><a class="line-no" href="#138">138</a><span class="line-code"></span></div>
+<div class="src-line" id="139"><a class="line-no" href="#139">139</a><span class="line-code">    <span class="attr">#[test]</span></span></div>
+<div class="src-line" id="140"><a class="line-no" href="#140">140</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">percent_encoding_and_metadata_bin_roundtrip</span>() {</span></div>
+<div class="src-line" id="141"><a class="line-no" href="#141">141</a><span class="line-code">        <span class="kw">let</span> raw = <span class="string">&quot;错误: 100% failed</span><span class="escape">\n</span><span class="string">line2&quot;</span>;</span></div>
+<div class="src-line" id="142"><a class="line-no" href="#142">142</a><span class="line-code">        <span class="kw">let</span> enc = <span class="fn">percent_encode_grpc_message</span>(raw);</span></div>
+<div class="src-line" id="143"><a class="line-no" href="#143">143</a><span class="line-code">        <span class="macro">assert!</span>(!enc.<span class="fn">contains</span>(<span class="string">'\n'</span>));</span></div>
+<div class="src-line" id="144"><a class="line-no" href="#144">144</a><span class="line-code">        <span class="macro">assert_eq!</span>(<span class="fn">percent_decode_grpc_message</span>(enc.<span class="fn">as_str</span>()), raw);</span></div>
+<div class="src-line" id="145"><a class="line-no" href="#145">145</a><span class="line-code"></span></div>
+<div class="src-line" id="146"><a class="line-no" href="#146">146</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> meta = <span class="type">MetadataMap</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="147"><a class="line-no" href="#147">147</a><span class="line-code">        meta.<span class="fn">insert</span>(<span class="string">&quot;x-trace-id&quot;</span>, <span class="string">&quot;abc-123&quot;</span>).<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="148"><a class="line-no" href="#148">148</a><span class="line-code">        meta.<span class="fn">insert_bin</span>(<span class="string">&quot;x-raw-bin&quot;</span>, <span class="macro">vec!</span>[<span class="number">0</span>, <span class="number">1</span>, <span class="number">2</span>, <span class="number">255</span>]).<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="149"><a class="line-no" href="#149">149</a><span class="line-code">        <span class="macro">assert!</span>(meta.<span class="fn">insert</span>(<span class="string">&quot;bad-bin&quot;</span>, <span class="string">&quot;text&quot;</span>).<span class="fn">is_err</span>());</span></div>
+<div class="src-line" id="150"><a class="line-no" href="#150">150</a><span class="line-code">        <span class="macro">assert!</span>(meta.<span class="fn">insert_bin</span>(<span class="string">&quot;not-binary&quot;</span>, <span class="macro">vec!</span>[<span class="number">1</span>]).<span class="fn">is_err</span>());</span></div>
+<div class="src-line" id="151"><a class="line-no" href="#151">151</a><span class="line-code"></span></div>
+<div class="src-line" id="152"><a class="line-no" href="#152">152</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> headers = http::<span class="type">HeaderMap</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="153"><a class="line-no" href="#153">153</a><span class="line-code">        meta.<span class="fn">write_to_headers</span>(&amp;<span class="kw">mut</span> headers);</span></div>
+<div class="src-line" id="154"><a class="line-no" href="#154">154</a><span class="line-code">        <span class="kw">let</span> decoded = <span class="type">MetadataMap</span>::<span class="fn">from_headers</span>(&amp;headers).<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="155"><a class="line-no" href="#155">155</a><span class="line-code">        <span class="macro">assert_eq!</span>(decoded.<span class="fn">get</span>(<span class="string">&quot;x-trace-id&quot;</span>), <span class="type">Some</span>(<span class="string">&quot;abc-123&quot;</span>));</span></div>
+<div class="src-line" id="156"><a class="line-no" href="#156">156</a><span class="line-code">        <span class="macro">assert_eq!</span>(decoded.<span class="fn">get_bin</span>(<span class="string">&quot;x-raw-bin&quot;</span>), <span class="type">Some</span>(&amp;[<span class="number">0u8</span>, <span class="number">1</span>, <span class="number">2</span>, <span class="number">255</span>][..]));</span></div>
+<div class="src-line" id="157"><a class="line-no" href="#157">157</a><span class="line-code"></span></div>
+<div class="src-line" id="158"><a class="line-no" href="#158">158</a><span class="line-code">        <span class="comment">// Comma-joined `-bin` headers per PROTOCOL-HTTP2.md</span></span></div>
+<div class="src-line" id="159"><a class="line-no" href="#159">159</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> hdrs = http::<span class="type">HeaderMap</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="160"><a class="line-no" href="#160">160</a><span class="line-code">        hdrs.<span class="fn">append</span>(<span class="string">&quot;x-multi-bin&quot;</span>, <span class="string">&quot;AQI,AwQ&quot;</span>);</span></div>
+<div class="src-line" id="161"><a class="line-no" href="#161">161</a><span class="line-code">        <span class="kw">let</span> parsed = <span class="type">MetadataMap</span>::<span class="fn">from_headers</span>(&amp;hdrs).<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="162"><a class="line-no" href="#162">162</a><span class="line-code">        <span class="kw">let</span> vals = parsed.<span class="fn">get_all_bin</span>(<span class="string">&quot;x-multi-bin&quot;</span>);</span></div>
+<div class="src-line" id="163"><a class="line-no" href="#163">163</a><span class="line-code">        <span class="macro">assert_eq!</span>(vals.<span class="fn">len</span>(), <span class="number">2</span>);</span></div>
+<div class="src-line" id="164"><a class="line-no" href="#164">164</a><span class="line-code">        <span class="macro">assert_eq!</span>(vals[<span class="number">0</span>], &amp;[<span class="number">1u8</span>, <span class="number">2</span>]);</span></div>
+<div class="src-line" id="165"><a class="line-no" href="#165">165</a><span class="line-code">        <span class="macro">assert_eq!</span>(vals[<span class="number">1</span>], &amp;[<span class="number">3u8</span>, <span class="number">4</span>]);</span></div>
+<div class="src-line" id="166"><a class="line-no" href="#166">166</a><span class="line-code">    }</span></div>
+<div class="src-line" id="167"><a class="line-no" href="#167">167</a><span class="line-code"></span></div>
+<div class="src-line" id="168"><a class="line-no" href="#168">168</a><span class="line-code">    <span class="attr">#[test]</span></span></div>
+<div class="src-line" id="169"><a class="line-no" href="#169">169</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">invalid_base64_in_binary_headers_returns_error</span>() {</span></div>
+<div class="src-line" id="170"><a class="line-no" href="#170">170</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> bad_meta = http::<span class="type">HeaderMap</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="171"><a class="line-no" href="#171">171</a><span class="line-code">        bad_meta.<span class="fn">insert</span>(<span class="string">&quot;x-bad-bin&quot;</span>, <span class="string">&quot;!!!not-base64!!!&quot;</span>);</span></div>
+<div class="src-line" id="172"><a class="line-no" href="#172">172</a><span class="line-code">        <span class="kw">let</span> err = <span class="type">MetadataMap</span>::<span class="fn">from_headers</span>(&amp;bad_meta).<span class="fn">unwrap_err</span>();</span></div>
+<div class="src-line" id="173"><a class="line-no" href="#173">173</a><span class="line-code">        <span class="macro">assert_eq!</span>(err.<span class="fn">code</span>(), <span class="type">Code</span>::<span class="type">Internal</span>);</span></div>
+<div class="src-line" id="174"><a class="line-no" href="#174">174</a><span class="line-code"></span></div>
+<div class="src-line" id="175"><a class="line-no" href="#175">175</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> bad_details = http::<span class="type">HeaderMap</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="176"><a class="line-no" href="#176">176</a><span class="line-code">        bad_details.<span class="fn">insert</span>(<span class="string">&quot;grpc-status&quot;</span>, <span class="string">&quot;3&quot;</span>);</span></div>
+<div class="src-line" id="177"><a class="line-no" href="#177">177</a><span class="line-code">        bad_details.<span class="fn">insert</span>(<span class="string">&quot;grpc-status-details-bin&quot;</span>, <span class="string">&quot;!!!not-base64!!!&quot;</span>);</span></div>
+<div class="src-line" id="178"><a class="line-no" href="#178">178</a><span class="line-code">        <span class="kw">let</span> err2 = <span class="type">Status</span>::<span class="fn">from_header_map</span>(&amp;bad_details).<span class="fn">unwrap_err</span>();</span></div>
+<div class="src-line" id="179"><a class="line-no" href="#179">179</a><span class="line-code">        <span class="macro">assert_eq!</span>(err2.<span class="fn">code</span>(), <span class="type">Code</span>::<span class="type">Internal</span>);</span></div>
+<div class="src-line" id="180"><a class="line-no" href="#180">180</a><span class="line-code"></span></div>
+<div class="src-line" id="181"><a class="line-no" href="#181">181</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> bad_trailer_meta = http::<span class="type">HeaderMap</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="182"><a class="line-no" href="#182">182</a><span class="line-code">        bad_trailer_meta.<span class="fn">insert</span>(<span class="string">&quot;grpc-status&quot;</span>, <span class="string">&quot;0&quot;</span>);</span></div>
+<div class="src-line" id="183"><a class="line-no" href="#183">183</a><span class="line-code">        bad_trailer_meta.<span class="fn">insert</span>(<span class="string">&quot;x-corrupt-bin&quot;</span>, <span class="string">&quot;%%%&quot;</span>);</span></div>
+<div class="src-line" id="184"><a class="line-no" href="#184">184</a><span class="line-code">        <span class="kw">let</span> err3 = <span class="type">Status</span>::<span class="fn">from_header_map</span>(&amp;bad_trailer_meta).<span class="fn">unwrap_err</span>();</span></div>
+<div class="src-line" id="185"><a class="line-no" href="#185">185</a><span class="line-code">        <span class="macro">assert_eq!</span>(err3.<span class="fn">code</span>(), <span class="type">Code</span>::<span class="type">Internal</span>);</span></div>
+<div class="src-line" id="186"><a class="line-no" href="#186">186</a><span class="line-code">    }</span></div>
+<div class="src-line" id="187"><a class="line-no" href="#187">187</a><span class="line-code"></span></div>
+<div class="src-line" id="188"><a class="line-no" href="#188">188</a><span class="line-code">    <span class="attr">#[test]</span></span></div>
+<div class="src-line" id="189"><a class="line-no" href="#189">189</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">framing_identity_and_gzip_roundtrip</span>() {</span></div>
+<div class="src-line" id="190"><a class="line-no" href="#190">190</a><span class="line-code">        <span class="kw">let</span> msg = <span class="type">Ping</span> {</span></div>
+<div class="src-line" id="191"><a class="line-no" href="#191">191</a><span class="line-code">            text: <span class="string">&quot;hello grpc &quot;</span>.<span class="fn">repeat</span>(<span class="number">64</span>),</span></div>
+<div class="src-line" id="192"><a class="line-no" href="#192">192</a><span class="line-code">        };</span></div>
+<div class="src-line" id="193"><a class="line-no" href="#193">193</a><span class="line-code">        <span class="kw">let</span> frame = <span class="fn">encode_frame</span>(&amp;msg, <span class="type">CompressionEncoding</span>::<span class="type">Identity</span>, <span class="number">4096</span>).<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="194"><a class="line-no" href="#194">194</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> s = frame.<span class="fn">as_slice</span>();</span></div>
+<div class="src-line" id="195"><a class="line-no" href="#195">195</a><span class="line-code">        <span class="macro">assert_eq!</span>(</span></div>
+<div class="src-line" id="196"><a class="line-no" href="#196">196</a><span class="line-code">            decode_frame_slice::&lt;<span class="type">Ping</span>&gt;(&amp;<span class="kw">mut</span> s, <span class="type">CompressionEncoding</span>::<span class="type">Identity</span>, <span class="number">4096</span>).<span class="fn">unwrap</span>(),</span></div>
+<div class="src-line" id="197"><a class="line-no" href="#197">197</a><span class="line-code">            <span class="type">Some</span>(msg.<span class="fn">clone</span>())</span></div>
+<div class="src-line" id="198"><a class="line-no" href="#198">198</a><span class="line-code">        );</span></div>
+<div class="src-line" id="199"><a class="line-no" href="#199">199</a><span class="line-code">        <span class="macro">assert!</span>(s.<span class="fn">is_empty</span>());</span></div>
+<div class="src-line" id="200"><a class="line-no" href="#200">200</a><span class="line-code">    }</span></div>
+<div class="src-line" id="201"><a class="line-no" href="#201">201</a><span class="line-code"></span></div>
+<div class="src-line" id="202"><a class="line-no" href="#202">202</a><span class="line-code">    <span class="attr">#[cfg(feature = &quot;gzip&quot;)]</span></span></div>
+<div class="src-line" id="203"><a class="line-no" href="#203">203</a><span class="line-code">    <span class="attr">#[test]</span></span></div>
+<div class="src-line" id="204"><a class="line-no" href="#204">204</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">framing_gzip_roundtrip_and_bomb_limit</span>() {</span></div>
+<div class="src-line" id="205"><a class="line-no" href="#205">205</a><span class="line-code">        <span class="kw">let</span> msg = <span class="type">Ping</span> {</span></div>
+<div class="src-line" id="206"><a class="line-no" href="#206">206</a><span class="line-code">            text: <span class="string">&quot;hello grpc &quot;</span>.<span class="fn">repeat</span>(<span class="number">64</span>),</span></div>
+<div class="src-line" id="207"><a class="line-no" href="#207">207</a><span class="line-code">        };</span></div>
+<div class="src-line" id="208"><a class="line-no" href="#208">208</a><span class="line-code">        <span class="kw">let</span> frame = <span class="fn">encode_frame</span>(&amp;msg, <span class="type">CompressionEncoding</span>::<span class="type">Identity</span>, <span class="number">4096</span>).<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="209"><a class="line-no" href="#209">209</a><span class="line-code">        <span class="kw">let</span> gz_frame = <span class="fn">encode_frame</span>(&amp;msg, <span class="type">CompressionEncoding</span>::<span class="type">Gzip</span>, <span class="number">4096</span>).<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="210"><a class="line-no" href="#210">210</a><span class="line-code">        <span class="macro">assert_eq!</span>(gz_frame[<span class="number">0</span>], <span class="number">1</span>);</span></div>
+<div class="src-line" id="211"><a class="line-no" href="#211">211</a><span class="line-code">        <span class="macro">assert!</span>(gz_frame.<span class="fn">len</span>() &lt; frame.<span class="fn">len</span>());</span></div>
+<div class="src-line" id="212"><a class="line-no" href="#212">212</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> gs = gz_frame.<span class="fn">as_slice</span>();</span></div>
+<div class="src-line" id="213"><a class="line-no" href="#213">213</a><span class="line-code">        <span class="macro">assert_eq!</span>(</span></div>
+<div class="src-line" id="214"><a class="line-no" href="#214">214</a><span class="line-code">            decode_frame_slice::&lt;<span class="type">Ping</span>&gt;(&amp;<span class="kw">mut</span> gs, <span class="type">CompressionEncoding</span>::<span class="type">Gzip</span>, <span class="number">4096</span>).<span class="fn">unwrap</span>(),</span></div>
+<div class="src-line" id="215"><a class="line-no" href="#215">215</a><span class="line-code">            <span class="type">Some</span>(msg)</span></div>
+<div class="src-line" id="216"><a class="line-no" href="#216">216</a><span class="line-code">        );</span></div>
+<div class="src-line" id="217"><a class="line-no" href="#217">217</a><span class="line-code">        <span class="comment">// Decompressed bomb limit enforced</span></span></div>
+<div class="src-line" id="218"><a class="line-no" href="#218">218</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> gs2 = gz_frame.<span class="fn">as_slice</span>();</span></div>
+<div class="src-line" id="219"><a class="line-no" href="#219">219</a><span class="line-code">        <span class="kw">let</span> err = decode_frame_slice::&lt;<span class="type">Ping</span>&gt;(&amp;<span class="kw">mut</span> gs2, <span class="type">CompressionEncoding</span>::<span class="type">Gzip</span>, <span class="number">64</span>).<span class="fn">unwrap_err</span>();</span></div>
+<div class="src-line" id="220"><a class="line-no" href="#220">220</a><span class="line-code">        <span class="macro">assert_eq!</span>(err.<span class="fn">code</span>(), <span class="type">Code</span>::<span class="type">ResourceExhausted</span>);</span></div>
+<div class="src-line" id="221"><a class="line-no" href="#221">221</a><span class="line-code">    }</span></div>
+<div class="src-line" id="222"><a class="line-no" href="#222">222</a><span class="line-code"></span></div>
+<div class="src-line" id="223"><a class="line-no" href="#223">223</a><span class="line-code">    <span class="attr">#[test]</span></span></div>
+<div class="src-line" id="224"><a class="line-no" href="#224">224</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">status_codes_and_http_mapping</span>() {</span></div>
+<div class="src-line" id="225"><a class="line-no" href="#225">225</a><span class="line-code">        <span class="macro">assert_eq!</span>(<span class="type">Code</span>::<span class="fn">from_i32</span>(<span class="number">0</span>), <span class="type">Code</span>::<span class="type">Ok</span>);</span></div>
+<div class="src-line" id="226"><a class="line-no" href="#226">226</a><span class="line-code">        <span class="macro">assert_eq!</span>(<span class="type">Code</span>::<span class="fn">from_i32</span>(<span class="number">16</span>), <span class="type">Code</span>::<span class="type">Unauthenticated</span>);</span></div>
+<div class="src-line" id="227"><a class="line-no" href="#227">227</a><span class="line-code">        <span class="macro">assert_eq!</span>(<span class="type">Code</span>::<span class="fn">from_i32</span>(<span class="number">999</span>), <span class="type">Code</span>::<span class="type">Unknown</span>);</span></div>
+<div class="src-line" id="228"><a class="line-no" href="#228">228</a><span class="line-code">        <span class="macro">assert_eq!</span>(</span></div>
+<div class="src-line" id="229"><a class="line-no" href="#229">229</a><span class="line-code">            <span class="type">Code</span>::<span class="fn">from_http_status</span>(http::<span class="type">StatusCode</span>::<span class="constant">UNAUTHORIZED</span>),</span></div>
+<div class="src-line" id="230"><a class="line-no" href="#230">230</a><span class="line-code">            <span class="type">Code</span>::<span class="type">Unauthenticated</span></span></div>
+<div class="src-line" id="231"><a class="line-no" href="#231">231</a><span class="line-code">        );</span></div>
+<div class="src-line" id="232"><a class="line-no" href="#232">232</a><span class="line-code">        <span class="macro">assert_eq!</span>(</span></div>
+<div class="src-line" id="233"><a class="line-no" href="#233">233</a><span class="line-code">            <span class="type">Code</span>::<span class="fn">from_http_status</span>(http::<span class="type">StatusCode</span>::<span class="constant">SERVICE_UNAVAILABLE</span>),</span></div>
+<div class="src-line" id="234"><a class="line-no" href="#234">234</a><span class="line-code">            <span class="type">Code</span>::<span class="type">Unavailable</span></span></div>
+<div class="src-line" id="235"><a class="line-no" href="#235">235</a><span class="line-code">        );</span></div>
+<div class="src-line" id="236"><a class="line-no" href="#236">236</a><span class="line-code">        <span class="kw">let</span> st = <span class="type">Status</span>::<span class="fn">not_found</span>(<span class="string">&quot;user missing&quot;</span>);</span></div>
+<div class="src-line" id="237"><a class="line-no" href="#237">237</a><span class="line-code">        <span class="macro">assert_eq!</span>(st.<span class="fn">code</span>(), <span class="type">Code</span>::<span class="type">NotFound</span>);</span></div>
+<div class="src-line" id="238"><a class="line-no" href="#238">238</a><span class="line-code">        <span class="macro">assert_eq!</span>(st.<span class="fn">message</span>(), <span class="string">&quot;user missing&quot;</span>);</span></div>
+<div class="src-line" id="239"><a class="line-no" href="#239">239</a><span class="line-code">    }</span></div>
+<div class="src-line" id="240"><a class="line-no" href="#240">240</a><span class="line-code">}</span></div>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="grpc" data-fero-registry-vers="0.2.0" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body>
+</html>

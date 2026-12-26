@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>status.fr - source - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../grpc/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">grpc</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../grpc/index.html">grpc</a></h2>
+<h3>Source Files</h3>
+<ul class="block">
+<li><a href="../../src/grpc/bin/grpc-gen.fr.html">bin/grpc-gen.fr</a></li>
+<li><a href="../../src/grpc/body.fr.html">body.fr</a></li>
+<li><a href="../../src/grpc/client.fr.html">client.fr</a></li>
+<li><a href="../../src/grpc/codec.fr.html">codec.fr</a></li>
+<li><a href="../../src/grpc/codegen.fr.html">codegen.fr</a></li>
+<li><a href="../../src/grpc/interceptor.fr.html">interceptor.fr</a></li>
+<li><a href="../../src/grpc/lib.fr.html">lib.fr</a></li>
+<li><a href="../../src/grpc/metadata.fr.html">metadata.fr</a></li>
+<li><a href="../../src/grpc/server.fr.html">server.fr</a></li>
+<li><a class="current" href="../../src/grpc/status.fr.html">status.fr</a></li>
+</ul>
+
+</nav>
+<main class="src-main">
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Source </span><a class="mod" href="../../grpc/index.html">grpc</a><span class="crumb-sep">/</span><span class="crumb-file">status.fr</span></h1><a class="src" href="../../grpc/index.html">crate docs</a></div>
+<div class="src-view surface-card">
+<div class="src-line" id="1"><a class="line-no" href="#1">1</a><span class="line-code"><span class="comment">// Canonical gRPC status codes and Status error type.</span></span></div>
+<div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"></span></div>
+<div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"><span class="kw">use</span> std::{</span></div>
+<div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code">    fmt::{<span class="kw">self</span>, <span class="type">Display</span>, <span class="type">Formatter</span>},</span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code">    io,</span></div>
+<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code">};</span></div>
+<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code"></span></div>
+<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code"><span class="kw">use</span> base64::{<span class="type">Engine</span>, engine::general_purpose::<span class="constant">STANDARD_NO_PAD</span> <span class="kw">as</span> <span class="constant">BASE64_NO_PAD</span>};</span></div>
+<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code"></span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code"><span class="kw">use</span> <span class="kw">crate</span>::metadata::<span class="type">MetadataMap</span>;</span></div>
+<div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code"></span></div>
+<div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code"><span class="doccomment">/// Canonical gRPC status codes as defined by the gRPC specification.</span></span></div>
+<div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code"><span class="attr">#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]</span></span></div>
+<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code"><span class="kw">pub</span> <span class="kw">enum</span> <span class="type">Code</span> {</span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code">    <span class="doccomment">/// The operation completed successfully (`0`).</span></span></div>
+<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code">    <span class="type">Ok</span> = <span class="number">0</span>,</span></div>
+<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code">    <span class="doccomment">/// The operation was cancelled, typically by the caller (`1`).</span></span></div>
+<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code">    <span class="type">Cancelled</span> = <span class="number">1</span>,</span></div>
+<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code">    <span class="doccomment">/// Unknown error (`2`).</span></span></div>
+<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code">    <span class="type">Unknown</span> = <span class="number">2</span>,</span></div>
+<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code">    <span class="doccomment">/// Client specified an invalid argument (`3`).</span></span></div>
+<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code">    <span class="type">InvalidArgument</span> = <span class="number">3</span>,</span></div>
+<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code">    <span class="doccomment">/// Deadline expired before operation could complete (`4`).</span></span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code">    <span class="type">DeadlineExceeded</span> = <span class="number">4</span>,</span></div>
+<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code">    <span class="doccomment">/// Some requested entity was not found (`5`).</span></span></div>
+<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code">    <span class="type">NotFound</span> = <span class="number">5</span>,</span></div>
+<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code">    <span class="doccomment">/// Some entity that we attempted to create already exists (`6`).</span></span></div>
+<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code">    <span class="type">AlreadyExists</span> = <span class="number">6</span>,</span></div>
+<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code">    <span class="doccomment">/// The caller does not have permission to execute the specified operation (`7`).</span></span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code">    <span class="type">PermissionDenied</span> = <span class="number">7</span>,</span></div>
+<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code">    <span class="doccomment">/// Some resource has been exhausted (`8`).</span></span></div>
+<div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code">    <span class="type">ResourceExhausted</span> = <span class="number">8</span>,</span></div>
+<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code">    <span class="doccomment">/// Operation was rejected because the system is not in a required state (`9`).</span></span></div>
+<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code">    <span class="type">FailedPrecondition</span> = <span class="number">9</span>,</span></div>
+<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code">    <span class="doccomment">/// The operation was aborted (`10`).</span></span></div>
+<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code">    <span class="type">Aborted</span> = <span class="number">10</span>,</span></div>
+<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code">    <span class="doccomment">/// Operation was attempted past the valid range (`11`).</span></span></div>
+<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code">    <span class="type">OutOfRange</span> = <span class="number">11</span>,</span></div>
+<div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code">    <span class="doccomment">/// Operation is not implemented or not supported/enabled in this service (`12`).</span></span></div>
+<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code">    <span class="type">Unimplemented</span> = <span class="number">12</span>,</span></div>
+<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code">    <span class="doccomment">/// Internal errors (`13`).</span></span></div>
+<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code">    <span class="type">Internal</span> = <span class="number">13</span>,</span></div>
+<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code">    <span class="doccomment">/// The service is currently unavailable (`14`).</span></span></div>
+<div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code">    <span class="type">Unavailable</span> = <span class="number">14</span>,</span></div>
+<div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code">    <span class="doccomment">/// Unrecoverable data loss or corruption (`15`).</span></span></div>
+<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code">    <span class="type">DataLoss</span> = <span class="number">15</span>,</span></div>
+<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code">    <span class="doccomment">/// The request does not have valid authentication credentials (`16`).</span></span></div>
+<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code">    <span class="type">Unauthenticated</span> = <span class="number">16</span>,</span></div>
+<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code">}</span></div>
+<div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code"></span></div>
+<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code"><span class="kw">impl</span> <span class="type">Code</span> {</span></div>
+<div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code">    <span class="doccomment">/// Converts a wire `i32` value into a [`Code`]. Unknown numbers map to</span></span></div>
+<div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code">    <span class="doccomment">/// [`Code::Unknown`] per the gRPC specification.</span></span></div>
+<div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">from_i32</span>(value: <span class="type">i32</span>) -&gt; <span class="type">Code</span> {</span></div>
+<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code">        <span class="kw-2">match</span> value {</span></div>
+<div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code">            <span class="number">0</span> =&gt; <span class="type">Code</span>::<span class="type">Ok</span>,</span></div>
+<div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code">            <span class="number">1</span> =&gt; <span class="type">Code</span>::<span class="type">Cancelled</span>,</span></div>
+<div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code">            <span class="number">2</span> =&gt; <span class="type">Code</span>::<span class="type">Unknown</span>,</span></div>
+<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code">            <span class="number">3</span> =&gt; <span class="type">Code</span>::<span class="type">InvalidArgument</span>,</span></div>
+<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code">            <span class="number">4</span> =&gt; <span class="type">Code</span>::<span class="type">DeadlineExceeded</span>,</span></div>
+<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code">            <span class="number">5</span> =&gt; <span class="type">Code</span>::<span class="type">NotFound</span>,</span></div>
+<div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code">            <span class="number">6</span> =&gt; <span class="type">Code</span>::<span class="type">AlreadyExists</span>,</span></div>
+<div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code">            <span class="number">7</span> =&gt; <span class="type">Code</span>::<span class="type">PermissionDenied</span>,</span></div>
+<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code">            <span class="number">8</span> =&gt; <span class="type">Code</span>::<span class="type">ResourceExhausted</span>,</span></div>
+<div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code">            <span class="number">9</span> =&gt; <span class="type">Code</span>::<span class="type">FailedPrecondition</span>,</span></div>
+<div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code">            <span class="number">10</span> =&gt; <span class="type">Code</span>::<span class="type">Aborted</span>,</span></div>
+<div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code">            <span class="number">11</span> =&gt; <span class="type">Code</span>::<span class="type">OutOfRange</span>,</span></div>
+<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code">            <span class="number">12</span> =&gt; <span class="type">Code</span>::<span class="type">Unimplemented</span>,</span></div>
+<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code">            <span class="number">13</span> =&gt; <span class="type">Code</span>::<span class="type">Internal</span>,</span></div>
+<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code">            <span class="number">14</span> =&gt; <span class="type">Code</span>::<span class="type">Unavailable</span>,</span></div>
+<div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code">            <span class="number">15</span> =&gt; <span class="type">Code</span>::<span class="type">DataLoss</span>,</span></div>
+<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code">            <span class="number">16</span> =&gt; <span class="type">Code</span>::<span class="type">Unauthenticated</span>,</span></div>
+<div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code">            _ =&gt; <span class="type">Code</span>::<span class="type">Unknown</span>,</span></div>
+<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code">        }</span></div>
+<div class="src-line" id="75"><a class="line-no" href="#75">75</a><span class="line-code">    }</span></div>
+<div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code"></span></div>
+<div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code">    <span class="doccomment">/// Returns the numeric gRPC wire value (`0..=16`).</span></span></div>
+<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">as_i32</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">i32</span> {</span></div>
+<div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code">        *<span class="kw">self</span> <span class="kw">as</span> <span class="type">i32</span></span></div>
+<div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code">    }</span></div>
+<div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code"></span></div>
+<div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code">    <span class="doccomment">/// Returns a human-readable description of this status code.</span></span></div>
+<div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">description</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="lifetime">'static</span> <span class="type">str</span> {</span></div>
+<div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code">        <span class="kw-2">match</span> <span class="kw">self</span> {</span></div>
+<div class="src-line" id="85"><a class="line-no" href="#85">85</a><span class="line-code">            <span class="type">Code</span>::<span class="type">Ok</span> =&gt; <span class="string">&quot;The operation completed successfully&quot;</span>,</span></div>
+<div class="src-line" id="86"><a class="line-no" href="#86">86</a><span class="line-code">            <span class="type">Code</span>::<span class="type">Cancelled</span> =&gt; <span class="string">&quot;The operation was cancelled&quot;</span>,</span></div>
+<div class="src-line" id="87"><a class="line-no" href="#87">87</a><span class="line-code">            <span class="type">Code</span>::<span class="type">Unknown</span> =&gt; <span class="string">&quot;Unknown error&quot;</span>,</span></div>
+<div class="src-line" id="88"><a class="line-no" href="#88">88</a><span class="line-code">            <span class="type">Code</span>::<span class="type">InvalidArgument</span> =&gt; <span class="string">&quot;Client specified an invalid argument&quot;</span>,</span></div>
+<div class="src-line" id="89"><a class="line-no" href="#89">89</a><span class="line-code">            <span class="type">Code</span>::<span class="type">DeadlineExceeded</span> =&gt; <span class="string">&quot;Deadline expired before operation could complete&quot;</span>,</span></div>
+<div class="src-line" id="90"><a class="line-no" href="#90">90</a><span class="line-code">            <span class="type">Code</span>::<span class="type">NotFound</span> =&gt; <span class="string">&quot;Some requested entity was not found&quot;</span>,</span></div>
+<div class="src-line" id="91"><a class="line-no" href="#91">91</a><span class="line-code">            <span class="type">Code</span>::<span class="type">AlreadyExists</span> =&gt; <span class="string">&quot;Some entity that we attempted to create already exists&quot;</span>,</span></div>
+<div class="src-line" id="92"><a class="line-no" href="#92">92</a><span class="line-code">            <span class="type">Code</span>::<span class="type">PermissionDenied</span> =&gt; <span class="string">&quot;The caller does not have permission&quot;</span>,</span></div>
+<div class="src-line" id="93"><a class="line-no" href="#93">93</a><span class="line-code">            <span class="type">Code</span>::<span class="type">ResourceExhausted</span> =&gt; <span class="string">&quot;Some resource has been exhausted&quot;</span>,</span></div>
+<div class="src-line" id="94"><a class="line-no" href="#94">94</a><span class="line-code">            <span class="type">Code</span>::<span class="type">FailedPrecondition</span> =&gt; <span class="string">&quot;Operation rejected due to system state&quot;</span>,</span></div>
+<div class="src-line" id="95"><a class="line-no" href="#95">95</a><span class="line-code">            <span class="type">Code</span>::<span class="type">Aborted</span> =&gt; <span class="string">&quot;The operation was aborted&quot;</span>,</span></div>
+<div class="src-line" id="96"><a class="line-no" href="#96">96</a><span class="line-code">            <span class="type">Code</span>::<span class="type">OutOfRange</span> =&gt; <span class="string">&quot;Operation was attempted past the valid range&quot;</span>,</span></div>
+<div class="src-line" id="97"><a class="line-no" href="#97">97</a><span class="line-code">            <span class="type">Code</span>::<span class="type">Unimplemented</span> =&gt; <span class="string">&quot;Operation is not implemented or not supported&quot;</span>,</span></div>
+<div class="src-line" id="98"><a class="line-no" href="#98">98</a><span class="line-code">            <span class="type">Code</span>::<span class="type">Internal</span> =&gt; <span class="string">&quot;Internal error&quot;</span>,</span></div>
+<div class="src-line" id="99"><a class="line-no" href="#99">99</a><span class="line-code">            <span class="type">Code</span>::<span class="type">Unavailable</span> =&gt; <span class="string">&quot;The service is currently unavailable&quot;</span>,</span></div>
+<div class="src-line" id="100"><a class="line-no" href="#100">100</a><span class="line-code">            <span class="type">Code</span>::<span class="type">DataLoss</span> =&gt; <span class="string">&quot;Unrecoverable data loss or corruption&quot;</span>,</span></div>
+<div class="src-line" id="101"><a class="line-no" href="#101">101</a><span class="line-code">            <span class="type">Code</span>::<span class="type">Unauthenticated</span> =&gt; <span class="string">&quot;Request does not have valid authentication credentials&quot;</span>,</span></div>
+<div class="src-line" id="102"><a class="line-no" href="#102">102</a><span class="line-code">        }</span></div>
+<div class="src-line" id="103"><a class="line-no" href="#103">103</a><span class="line-code">    }</span></div>
+<div class="src-line" id="104"><a class="line-no" href="#104">104</a><span class="line-code"></span></div>
+<div class="src-line" id="105"><a class="line-no" href="#105">105</a><span class="line-code">    <span class="doccomment">/// Maps a non-200 HTTP status code to the corresponding gRPC [`Code`]</span></span></div>
+<div class="src-line" id="106"><a class="line-no" href="#106">106</a><span class="line-code">    <span class="doccomment">/// according to the gRPC over HTTP/2 specification.</span></span></div>
+<div class="src-line" id="107"><a class="line-no" href="#107">107</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">from_http_status</span>(status: http::<span class="type">StatusCode</span>) -&gt; <span class="type">Code</span> {</span></div>
+<div class="src-line" id="108"><a class="line-no" href="#108">108</a><span class="line-code">        <span class="kw-2">match</span> status.<span class="fn">as_u16</span>() {</span></div>
+<div class="src-line" id="109"><a class="line-no" href="#109">109</a><span class="line-code">            <span class="number">400</span> =&gt; <span class="type">Code</span>::<span class="type">Internal</span>,</span></div>
+<div class="src-line" id="110"><a class="line-no" href="#110">110</a><span class="line-code">            <span class="number">401</span> =&gt; <span class="type">Code</span>::<span class="type">Unauthenticated</span>,</span></div>
+<div class="src-line" id="111"><a class="line-no" href="#111">111</a><span class="line-code">            <span class="number">403</span> =&gt; <span class="type">Code</span>::<span class="type">PermissionDenied</span>,</span></div>
+<div class="src-line" id="112"><a class="line-no" href="#112">112</a><span class="line-code">            <span class="number">404</span> =&gt; <span class="type">Code</span>::<span class="type">Unimplemented</span>,</span></div>
+<div class="src-line" id="113"><a class="line-no" href="#113">113</a><span class="line-code">            <span class="number">429</span> | <span class="number">502</span> | <span class="number">503</span> | <span class="number">504</span> =&gt; <span class="type">Code</span>::<span class="type">Unavailable</span>,</span></div>
+<div class="src-line" id="114"><a class="line-no" href="#114">114</a><span class="line-code">            _ =&gt; <span class="type">Code</span>::<span class="type">Unknown</span>,</span></div>
+<div class="src-line" id="115"><a class="line-no" href="#115">115</a><span class="line-code">        }</span></div>
+<div class="src-line" id="116"><a class="line-no" href="#116">116</a><span class="line-code">    }</span></div>
+<div class="src-line" id="117"><a class="line-no" href="#117">117</a><span class="line-code">}</span></div>
+<div class="src-line" id="118"><a class="line-no" href="#118">118</a><span class="line-code"></span></div>
+<div class="src-line" id="119"><a class="line-no" href="#119">119</a><span class="line-code"><span class="kw">impl</span> <span class="type">Display</span> <span class="kw-2">for</span> <span class="type">Code</span> {</span></div>
+<div class="src-line" id="120"><a class="line-no" href="#120">120</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> <span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
+<div class="src-line" id="121"><a class="line-no" href="#121">121</a><span class="line-code">        f.<span class="fn">write_str</span>(<span class="kw">self</span>.<span class="fn">description</span>())</span></div>
+<div class="src-line" id="122"><a class="line-no" href="#122">122</a><span class="line-code">    }</span></div>
+<div class="src-line" id="123"><a class="line-no" href="#123">123</a><span class="line-code">}</span></div>
+<div class="src-line" id="124"><a class="line-no" href="#124">124</a><span class="line-code"></span></div>
+<div class="src-line" id="125"><a class="line-no" href="#125">125</a><span class="line-code"><span class="doccomment">/// A gRPC status representing the outcome of an RPC call.</span></span></div>
+<div class="src-line" id="126"><a class="line-no" href="#126">126</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="127"><a class="line-no" href="#127">127</a><span class="line-code"><span class="doccomment">/// Carries a canonical [`Code`], a UTF-8 diagnostic message, optional binary</span></span></div>
+<div class="src-line" id="128"><a class="line-no" href="#128">128</a><span class="line-code"><span class="doccomment">/// `grpc-status-details-bin` payload, and trailing [`MetadataMap`].</span></span></div>
+<div class="src-line" id="129"><a class="line-no" href="#129">129</a><span class="line-code"><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]</span></span></div>
+<div class="src-line" id="130"><a class="line-no" href="#130">130</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">Status</span> {</span></div>
+<div class="src-line" id="131"><a class="line-no" href="#131">131</a><span class="line-code">    code: <span class="type">Code</span>,</span></div>
+<div class="src-line" id="132"><a class="line-no" href="#132">132</a><span class="line-code">    message: <span class="type">String</span>,</span></div>
+<div class="src-line" id="133"><a class="line-no" href="#133">133</a><span class="line-code">    details: <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt;,</span></div>
+<div class="src-line" id="134"><a class="line-no" href="#134">134</a><span class="line-code">    metadata: <span class="type">MetadataMap</span>,</span></div>
+<div class="src-line" id="135"><a class="line-no" href="#135">135</a><span class="line-code">}</span></div>
+<div class="src-line" id="136"><a class="line-no" href="#136">136</a><span class="line-code"></span></div>
+<div class="src-line" id="137"><a class="line-no" href="#137">137</a><span class="line-code"><span class="kw">impl</span> <span class="type">Status</span> {</span></div>
+<div class="src-line" id="138"><a class="line-no" href="#138">138</a><span class="line-code">    <span class="doccomment">/// Creates a new status with the given [`Code`] and diagnostic message.</span></span></div>
+<div class="src-line" id="139"><a class="line-no" href="#139">139</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">new</span>&lt;<span class="type">S</span>: <span class="type">Into</span>&lt;<span class="type">String</span>&gt;&gt;(code: <span class="type">Code</span>, message: <span class="type">S</span>) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="140"><a class="line-no" href="#140">140</a><span class="line-code">        <span class="type">Status</span> {</span></div>
+<div class="src-line" id="141"><a class="line-no" href="#141">141</a><span class="line-code">            code,</span></div>
+<div class="src-line" id="142"><a class="line-no" href="#142">142</a><span class="line-code">            message: message.<span class="fn">into</span>(),</span></div>
+<div class="src-line" id="143"><a class="line-no" href="#143">143</a><span class="line-code">            details: <span class="type">Vec</span>::<span class="fn">new</span>(),</span></div>
+<div class="src-line" id="144"><a class="line-no" href="#144">144</a><span class="line-code">            metadata: <span class="type">MetadataMap</span>::<span class="fn">new</span>(),</span></div>
+<div class="src-line" id="145"><a class="line-no" href="#145">145</a><span class="line-code">        }</span></div>
+<div class="src-line" id="146"><a class="line-no" href="#146">146</a><span class="line-code">    }</span></div>
+<div class="src-line" id="147"><a class="line-no" href="#147">147</a><span class="line-code"></span></div>
+<div class="src-line" id="148"><a class="line-no" href="#148">148</a><span class="line-code">    <span class="doccomment">/// Creates an [`Code::Ok`] status.</span></span></div>
+<div class="src-line" id="149"><a class="line-no" href="#149">149</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">ok</span>&lt;<span class="type">S</span>: <span class="type">Into</span>&lt;<span class="type">String</span>&gt;&gt;(message: <span class="type">S</span>) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="150"><a class="line-no" href="#150">150</a><span class="line-code">        <span class="type">Status</span>::<span class="fn">new</span>(<span class="type">Code</span>::<span class="type">Ok</span>, message)</span></div>
+<div class="src-line" id="151"><a class="line-no" href="#151">151</a><span class="line-code">    }</span></div>
+<div class="src-line" id="152"><a class="line-no" href="#152">152</a><span class="line-code"></span></div>
+<div class="src-line" id="153"><a class="line-no" href="#153">153</a><span class="line-code">    <span class="doccomment">/// Creates a [`Code::Cancelled`] status.</span></span></div>
+<div class="src-line" id="154"><a class="line-no" href="#154">154</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">cancelled</span>&lt;<span class="type">S</span>: <span class="type">Into</span>&lt;<span class="type">String</span>&gt;&gt;(message: <span class="type">S</span>) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="155"><a class="line-no" href="#155">155</a><span class="line-code">        <span class="type">Status</span>::<span class="fn">new</span>(<span class="type">Code</span>::<span class="type">Cancelled</span>, message)</span></div>
+<div class="src-line" id="156"><a class="line-no" href="#156">156</a><span class="line-code">    }</span></div>
+<div class="src-line" id="157"><a class="line-no" href="#157">157</a><span class="line-code"></span></div>
+<div class="src-line" id="158"><a class="line-no" href="#158">158</a><span class="line-code">    <span class="doccomment">/// Creates a [`Code::Unknown`] status.</span></span></div>
+<div class="src-line" id="159"><a class="line-no" href="#159">159</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">unknown</span>&lt;<span class="type">S</span>: <span class="type">Into</span>&lt;<span class="type">String</span>&gt;&gt;(message: <span class="type">S</span>) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="160"><a class="line-no" href="#160">160</a><span class="line-code">        <span class="type">Status</span>::<span class="fn">new</span>(<span class="type">Code</span>::<span class="type">Unknown</span>, message)</span></div>
+<div class="src-line" id="161"><a class="line-no" href="#161">161</a><span class="line-code">    }</span></div>
+<div class="src-line" id="162"><a class="line-no" href="#162">162</a><span class="line-code"></span></div>
+<div class="src-line" id="163"><a class="line-no" href="#163">163</a><span class="line-code">    <span class="doccomment">/// Creates a [`Code::InvalidArgument`] status.</span></span></div>
+<div class="src-line" id="164"><a class="line-no" href="#164">164</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">invalid_argument</span>&lt;<span class="type">S</span>: <span class="type">Into</span>&lt;<span class="type">String</span>&gt;&gt;(message: <span class="type">S</span>) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="165"><a class="line-no" href="#165">165</a><span class="line-code">        <span class="type">Status</span>::<span class="fn">new</span>(<span class="type">Code</span>::<span class="type">InvalidArgument</span>, message)</span></div>
+<div class="src-line" id="166"><a class="line-no" href="#166">166</a><span class="line-code">    }</span></div>
+<div class="src-line" id="167"><a class="line-no" href="#167">167</a><span class="line-code"></span></div>
+<div class="src-line" id="168"><a class="line-no" href="#168">168</a><span class="line-code">    <span class="doccomment">/// Creates a [`Code::DeadlineExceeded`] status.</span></span></div>
+<div class="src-line" id="169"><a class="line-no" href="#169">169</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">deadline_exceeded</span>&lt;<span class="type">S</span>: <span class="type">Into</span>&lt;<span class="type">String</span>&gt;&gt;(message: <span class="type">S</span>) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="170"><a class="line-no" href="#170">170</a><span class="line-code">        <span class="type">Status</span>::<span class="fn">new</span>(<span class="type">Code</span>::<span class="type">DeadlineExceeded</span>, message)</span></div>
+<div class="src-line" id="171"><a class="line-no" href="#171">171</a><span class="line-code">    }</span></div>
+<div class="src-line" id="172"><a class="line-no" href="#172">172</a><span class="line-code"></span></div>
+<div class="src-line" id="173"><a class="line-no" href="#173">173</a><span class="line-code">    <span class="doccomment">/// Creates a [`Code::NotFound`] status.</span></span></div>
+<div class="src-line" id="174"><a class="line-no" href="#174">174</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">not_found</span>&lt;<span class="type">S</span>: <span class="type">Into</span>&lt;<span class="type">String</span>&gt;&gt;(message: <span class="type">S</span>) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="175"><a class="line-no" href="#175">175</a><span class="line-code">        <span class="type">Status</span>::<span class="fn">new</span>(<span class="type">Code</span>::<span class="type">NotFound</span>, message)</span></div>
+<div class="src-line" id="176"><a class="line-no" href="#176">176</a><span class="line-code">    }</span></div>
+<div class="src-line" id="177"><a class="line-no" href="#177">177</a><span class="line-code"></span></div>
+<div class="src-line" id="178"><a class="line-no" href="#178">178</a><span class="line-code">    <span class="doccomment">/// Creates a [`Code::AlreadyExists`] status.</span></span></div>
+<div class="src-line" id="179"><a class="line-no" href="#179">179</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">already_exists</span>&lt;<span class="type">S</span>: <span class="type">Into</span>&lt;<span class="type">String</span>&gt;&gt;(message: <span class="type">S</span>) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="180"><a class="line-no" href="#180">180</a><span class="line-code">        <span class="type">Status</span>::<span class="fn">new</span>(<span class="type">Code</span>::<span class="type">AlreadyExists</span>, message)</span></div>
+<div class="src-line" id="181"><a class="line-no" href="#181">181</a><span class="line-code">    }</span></div>
+<div class="src-line" id="182"><a class="line-no" href="#182">182</a><span class="line-code"></span></div>
+<div class="src-line" id="183"><a class="line-no" href="#183">183</a><span class="line-code">    <span class="doccomment">/// Creates a [`Code::PermissionDenied`] status.</span></span></div>
+<div class="src-line" id="184"><a class="line-no" href="#184">184</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">permission_denied</span>&lt;<span class="type">S</span>: <span class="type">Into</span>&lt;<span class="type">String</span>&gt;&gt;(message: <span class="type">S</span>) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="185"><a class="line-no" href="#185">185</a><span class="line-code">        <span class="type">Status</span>::<span class="fn">new</span>(<span class="type">Code</span>::<span class="type">PermissionDenied</span>, message)</span></div>
+<div class="src-line" id="186"><a class="line-no" href="#186">186</a><span class="line-code">    }</span></div>
+<div class="src-line" id="187"><a class="line-no" href="#187">187</a><span class="line-code"></span></div>
+<div class="src-line" id="188"><a class="line-no" href="#188">188</a><span class="line-code">    <span class="doccomment">/// Creates a [`Code::ResourceExhausted`] status.</span></span></div>
+<div class="src-line" id="189"><a class="line-no" href="#189">189</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">resource_exhausted</span>&lt;<span class="type">S</span>: <span class="type">Into</span>&lt;<span class="type">String</span>&gt;&gt;(message: <span class="type">S</span>) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="190"><a class="line-no" href="#190">190</a><span class="line-code">        <span class="type">Status</span>::<span class="fn">new</span>(<span class="type">Code</span>::<span class="type">ResourceExhausted</span>, message)</span></div>
+<div class="src-line" id="191"><a class="line-no" href="#191">191</a><span class="line-code">    }</span></div>
+<div class="src-line" id="192"><a class="line-no" href="#192">192</a><span class="line-code"></span></div>
+<div class="src-line" id="193"><a class="line-no" href="#193">193</a><span class="line-code">    <span class="doccomment">/// Creates a [`Code::FailedPrecondition`] status.</span></span></div>
+<div class="src-line" id="194"><a class="line-no" href="#194">194</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">failed_precondition</span>&lt;<span class="type">S</span>: <span class="type">Into</span>&lt;<span class="type">String</span>&gt;&gt;(message: <span class="type">S</span>) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="195"><a class="line-no" href="#195">195</a><span class="line-code">        <span class="type">Status</span>::<span class="fn">new</span>(<span class="type">Code</span>::<span class="type">FailedPrecondition</span>, message)</span></div>
+<div class="src-line" id="196"><a class="line-no" href="#196">196</a><span class="line-code">    }</span></div>
+<div class="src-line" id="197"><a class="line-no" href="#197">197</a><span class="line-code"></span></div>
+<div class="src-line" id="198"><a class="line-no" href="#198">198</a><span class="line-code">    <span class="doccomment">/// Creates a [`Code::Aborted`] status.</span></span></div>
+<div class="src-line" id="199"><a class="line-no" href="#199">199</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">aborted</span>&lt;<span class="type">S</span>: <span class="type">Into</span>&lt;<span class="type">String</span>&gt;&gt;(message: <span class="type">S</span>) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="200"><a class="line-no" href="#200">200</a><span class="line-code">        <span class="type">Status</span>::<span class="fn">new</span>(<span class="type">Code</span>::<span class="type">Aborted</span>, message)</span></div>
+<div class="src-line" id="201"><a class="line-no" href="#201">201</a><span class="line-code">    }</span></div>
+<div class="src-line" id="202"><a class="line-no" href="#202">202</a><span class="line-code"></span></div>
+<div class="src-line" id="203"><a class="line-no" href="#203">203</a><span class="line-code">    <span class="doccomment">/// Creates a [`Code::OutOfRange`] status.</span></span></div>
+<div class="src-line" id="204"><a class="line-no" href="#204">204</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">out_of_range</span>&lt;<span class="type">S</span>: <span class="type">Into</span>&lt;<span class="type">String</span>&gt;&gt;(message: <span class="type">S</span>) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="205"><a class="line-no" href="#205">205</a><span class="line-code">        <span class="type">Status</span>::<span class="fn">new</span>(<span class="type">Code</span>::<span class="type">OutOfRange</span>, message)</span></div>
+<div class="src-line" id="206"><a class="line-no" href="#206">206</a><span class="line-code">    }</span></div>
+<div class="src-line" id="207"><a class="line-no" href="#207">207</a><span class="line-code"></span></div>
+<div class="src-line" id="208"><a class="line-no" href="#208">208</a><span class="line-code">    <span class="doccomment">/// Creates a [`Code::Unimplemented`] status.</span></span></div>
+<div class="src-line" id="209"><a class="line-no" href="#209">209</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">unimplemented</span>&lt;<span class="type">S</span>: <span class="type">Into</span>&lt;<span class="type">String</span>&gt;&gt;(message: <span class="type">S</span>) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="210"><a class="line-no" href="#210">210</a><span class="line-code">        <span class="type">Status</span>::<span class="fn">new</span>(<span class="type">Code</span>::<span class="type">Unimplemented</span>, message)</span></div>
+<div class="src-line" id="211"><a class="line-no" href="#211">211</a><span class="line-code">    }</span></div>
+<div class="src-line" id="212"><a class="line-no" href="#212">212</a><span class="line-code"></span></div>
+<div class="src-line" id="213"><a class="line-no" href="#213">213</a><span class="line-code">    <span class="doccomment">/// Creates a [`Code::Internal`] status.</span></span></div>
+<div class="src-line" id="214"><a class="line-no" href="#214">214</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">internal</span>&lt;<span class="type">S</span>: <span class="type">Into</span>&lt;<span class="type">String</span>&gt;&gt;(message: <span class="type">S</span>) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="215"><a class="line-no" href="#215">215</a><span class="line-code">        <span class="type">Status</span>::<span class="fn">new</span>(<span class="type">Code</span>::<span class="type">Internal</span>, message)</span></div>
+<div class="src-line" id="216"><a class="line-no" href="#216">216</a><span class="line-code">    }</span></div>
+<div class="src-line" id="217"><a class="line-no" href="#217">217</a><span class="line-code"></span></div>
+<div class="src-line" id="218"><a class="line-no" href="#218">218</a><span class="line-code">    <span class="doccomment">/// Creates a [`Code::Unavailable`] status.</span></span></div>
+<div class="src-line" id="219"><a class="line-no" href="#219">219</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">unavailable</span>&lt;<span class="type">S</span>: <span class="type">Into</span>&lt;<span class="type">String</span>&gt;&gt;(message: <span class="type">S</span>) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="220"><a class="line-no" href="#220">220</a><span class="line-code">        <span class="type">Status</span>::<span class="fn">new</span>(<span class="type">Code</span>::<span class="type">Unavailable</span>, message)</span></div>
+<div class="src-line" id="221"><a class="line-no" href="#221">221</a><span class="line-code">    }</span></div>
+<div class="src-line" id="222"><a class="line-no" href="#222">222</a><span class="line-code"></span></div>
+<div class="src-line" id="223"><a class="line-no" href="#223">223</a><span class="line-code">    <span class="doccomment">/// Creates a [`Code::DataLoss`] status.</span></span></div>
+<div class="src-line" id="224"><a class="line-no" href="#224">224</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">data_loss</span>&lt;<span class="type">S</span>: <span class="type">Into</span>&lt;<span class="type">String</span>&gt;&gt;(message: <span class="type">S</span>) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="225"><a class="line-no" href="#225">225</a><span class="line-code">        <span class="type">Status</span>::<span class="fn">new</span>(<span class="type">Code</span>::<span class="type">DataLoss</span>, message)</span></div>
+<div class="src-line" id="226"><a class="line-no" href="#226">226</a><span class="line-code">    }</span></div>
+<div class="src-line" id="227"><a class="line-no" href="#227">227</a><span class="line-code"></span></div>
+<div class="src-line" id="228"><a class="line-no" href="#228">228</a><span class="line-code">    <span class="doccomment">/// Creates a [`Code::Unauthenticated`] status.</span></span></div>
+<div class="src-line" id="229"><a class="line-no" href="#229">229</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">unauthenticated</span>&lt;<span class="type">S</span>: <span class="type">Into</span>&lt;<span class="type">String</span>&gt;&gt;(message: <span class="type">S</span>) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="230"><a class="line-no" href="#230">230</a><span class="line-code">        <span class="type">Status</span>::<span class="fn">new</span>(<span class="type">Code</span>::<span class="type">Unauthenticated</span>, message)</span></div>
+<div class="src-line" id="231"><a class="line-no" href="#231">231</a><span class="line-code">    }</span></div>
+<div class="src-line" id="232"><a class="line-no" href="#232">232</a><span class="line-code"></span></div>
+<div class="src-line" id="233"><a class="line-no" href="#233">233</a><span class="line-code">    <span class="doccomment">/// Creates a status with binary `grpc-status-details-bin` bytes.</span></span></div>
+<div class="src-line" id="234"><a class="line-no" href="#234">234</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">with_details</span>&lt;<span class="type">S</span>: <span class="type">Into</span>&lt;<span class="type">String</span>&gt;&gt;(code: <span class="type">Code</span>, message: <span class="type">S</span>, details: <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt;) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="235"><a class="line-no" href="#235">235</a><span class="line-code">        <span class="type">Status</span> {</span></div>
+<div class="src-line" id="236"><a class="line-no" href="#236">236</a><span class="line-code">            code,</span></div>
+<div class="src-line" id="237"><a class="line-no" href="#237">237</a><span class="line-code">            message: message.<span class="fn">into</span>(),</span></div>
+<div class="src-line" id="238"><a class="line-no" href="#238">238</a><span class="line-code">            details,</span></div>
+<div class="src-line" id="239"><a class="line-no" href="#239">239</a><span class="line-code">            metadata: <span class="type">MetadataMap</span>::<span class="fn">new</span>(),</span></div>
+<div class="src-line" id="240"><a class="line-no" href="#240">240</a><span class="line-code">        }</span></div>
+<div class="src-line" id="241"><a class="line-no" href="#241">241</a><span class="line-code">    }</span></div>
+<div class="src-line" id="242"><a class="line-no" href="#242">242</a><span class="line-code"></span></div>
+<div class="src-line" id="243"><a class="line-no" href="#243">243</a><span class="line-code">    <span class="doccomment">/// Creates a status with binary details and trailing metadata.</span></span></div>
+<div class="src-line" id="244"><a class="line-no" href="#244">244</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">with_details_and_metadata</span>&lt;<span class="type">S</span>: <span class="type">Into</span>&lt;<span class="type">String</span>&gt;&gt;(</span></div>
+<div class="src-line" id="245"><a class="line-no" href="#245">245</a><span class="line-code">        code: <span class="type">Code</span>,</span></div>
+<div class="src-line" id="246"><a class="line-no" href="#246">246</a><span class="line-code">        message: <span class="type">S</span>,</span></div>
+<div class="src-line" id="247"><a class="line-no" href="#247">247</a><span class="line-code">        details: <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt;,</span></div>
+<div class="src-line" id="248"><a class="line-no" href="#248">248</a><span class="line-code">        metadata: <span class="type">MetadataMap</span>,</span></div>
+<div class="src-line" id="249"><a class="line-no" href="#249">249</a><span class="line-code">    ) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="250"><a class="line-no" href="#250">250</a><span class="line-code">        <span class="type">Status</span> {</span></div>
+<div class="src-line" id="251"><a class="line-no" href="#251">251</a><span class="line-code">            code,</span></div>
+<div class="src-line" id="252"><a class="line-no" href="#252">252</a><span class="line-code">            message: message.<span class="fn">into</span>(),</span></div>
+<div class="src-line" id="253"><a class="line-no" href="#253">253</a><span class="line-code">            details,</span></div>
+<div class="src-line" id="254"><a class="line-no" href="#254">254</a><span class="line-code">            metadata,</span></div>
+<div class="src-line" id="255"><a class="line-no" href="#255">255</a><span class="line-code">        }</span></div>
+<div class="src-line" id="256"><a class="line-no" href="#256">256</a><span class="line-code">    }</span></div>
+<div class="src-line" id="257"><a class="line-no" href="#257">257</a><span class="line-code"></span></div>
+<div class="src-line" id="258"><a class="line-no" href="#258">258</a><span class="line-code">    <span class="doccomment">/// Returns the status [`Code`].</span></span></div>
+<div class="src-line" id="259"><a class="line-no" href="#259">259</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">code</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">Code</span> {</span></div>
+<div class="src-line" id="260"><a class="line-no" href="#260">260</a><span class="line-code">        <span class="kw">self</span>.code</span></div>
+<div class="src-line" id="261"><a class="line-no" href="#261">261</a><span class="line-code">    }</span></div>
+<div class="src-line" id="262"><a class="line-no" href="#262">262</a><span class="line-code"></span></div>
+<div class="src-line" id="263"><a class="line-no" href="#263">263</a><span class="line-code">    <span class="doccomment">/// Returns the diagnostic message string.</span></span></div>
+<div class="src-line" id="264"><a class="line-no" href="#264">264</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">message</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">str</span> {</span></div>
+<div class="src-line" id="265"><a class="line-no" href="#265">265</a><span class="line-code">        <span class="kw">self</span>.message.<span class="fn">as_str</span>()</span></div>
+<div class="src-line" id="266"><a class="line-no" href="#266">266</a><span class="line-code">    }</span></div>
+<div class="src-line" id="267"><a class="line-no" href="#267">267</a><span class="line-code"></span></div>
+<div class="src-line" id="268"><a class="line-no" href="#268">268</a><span class="line-code">    <span class="doccomment">/// Returns the raw `grpc-status-details-bin` bytes, if any.</span></span></div>
+<div class="src-line" id="269"><a class="line-no" href="#269">269</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">details</span>(&amp;<span class="kw">self</span>) -&gt; &amp;[<span class="type">u8</span>] {</span></div>
+<div class="src-line" id="270"><a class="line-no" href="#270">270</a><span class="line-code">        <span class="kw">self</span>.details.<span class="fn">as_slice</span>()</span></div>
+<div class="src-line" id="271"><a class="line-no" href="#271">271</a><span class="line-code">    }</span></div>
+<div class="src-line" id="272"><a class="line-no" href="#272">272</a><span class="line-code"></span></div>
+<div class="src-line" id="273"><a class="line-no" href="#273">273</a><span class="line-code">    <span class="doccomment">/// Returns the trailing metadata attached to this status.</span></span></div>
+<div class="src-line" id="274"><a class="line-no" href="#274">274</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">metadata</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">MetadataMap</span> {</span></div>
+<div class="src-line" id="275"><a class="line-no" href="#275">275</a><span class="line-code">        &amp;<span class="kw">self</span>.metadata</span></div>
+<div class="src-line" id="276"><a class="line-no" href="#276">276</a><span class="line-code">    }</span></div>
+<div class="src-line" id="277"><a class="line-no" href="#277">277</a><span class="line-code"></span></div>
+<div class="src-line" id="278"><a class="line-no" href="#278">278</a><span class="line-code">    <span class="doccomment">/// Returns a mutable reference to the trailing metadata attached to this status.</span></span></div>
+<div class="src-line" id="279"><a class="line-no" href="#279">279</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">metadata_mut</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; &amp;<span class="kw">mut</span> <span class="type">MetadataMap</span> {</span></div>
+<div class="src-line" id="280"><a class="line-no" href="#280">280</a><span class="line-code">        &amp;<span class="kw">mut</span> <span class="kw">self</span>.metadata</span></div>
+<div class="src-line" id="281"><a class="line-no" href="#281">281</a><span class="line-code">    }</span></div>
+<div class="src-line" id="282"><a class="line-no" href="#282">282</a><span class="line-code"></span></div>
+<div class="src-line" id="283"><a class="line-no" href="#283">283</a><span class="line-code">    <span class="doccomment">/// Writes this status (`grpc-status`, `grpc-message`, `grpc-status-details-bin`,</span></span></div>
+<div class="src-line" id="284"><a class="line-no" href="#284">284</a><span class="line-code">    <span class="doccomment">/// and trailing metadata) into `headers`.</span></span></div>
+<div class="src-line" id="285"><a class="line-no" href="#285">285</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">write_to_headers</span>(&amp;<span class="kw">self</span>, headers: &amp;<span class="kw">mut</span> http::<span class="type">HeaderMap</span>) {</span></div>
+<div class="src-line" id="286"><a class="line-no" href="#286">286</a><span class="line-code">        <span class="kw">self</span>.metadata.<span class="fn">write_to_headers</span>(headers);</span></div>
+<div class="src-line" id="287"><a class="line-no" href="#287">287</a><span class="line-code">        headers.<span class="fn">insert</span>(<span class="string">&quot;grpc-status&quot;</span>, <span class="kw">self</span>.code.<span class="fn">as_i32</span>().<span class="fn">to_string</span>().<span class="fn">as_str</span>());</span></div>
+<div class="src-line" id="288"><a class="line-no" href="#288">288</a><span class="line-code">        <span class="kw-2">if</span> !<span class="kw">self</span>.message.<span class="fn">is_empty</span>() {</span></div>
+<div class="src-line" id="289"><a class="line-no" href="#289">289</a><span class="line-code">            <span class="kw">let</span> enc = <span class="fn">percent_encode_grpc_message</span>(<span class="kw">self</span>.message.<span class="fn">as_str</span>());</span></div>
+<div class="src-line" id="290"><a class="line-no" href="#290">290</a><span class="line-code">            headers.<span class="fn">insert</span>(<span class="string">&quot;grpc-message&quot;</span>, enc.<span class="fn">as_str</span>());</span></div>
+<div class="src-line" id="291"><a class="line-no" href="#291">291</a><span class="line-code">        }</span></div>
+<div class="src-line" id="292"><a class="line-no" href="#292">292</a><span class="line-code">        <span class="kw-2">if</span> !<span class="kw">self</span>.details.<span class="fn">is_empty</span>() {</span></div>
+<div class="src-line" id="293"><a class="line-no" href="#293">293</a><span class="line-code">            <span class="kw">let</span> b64 = <span class="constant">BASE64_NO_PAD</span>.<span class="fn">encode</span>(<span class="kw">self</span>.details.<span class="fn">as_slice</span>());</span></div>
+<div class="src-line" id="294"><a class="line-no" href="#294">294</a><span class="line-code">            headers.<span class="fn">insert</span>(<span class="string">&quot;grpc-status-details-bin&quot;</span>, b64.<span class="fn">as_str</span>());</span></div>
+<div class="src-line" id="295"><a class="line-no" href="#295">295</a><span class="line-code">        }</span></div>
+<div class="src-line" id="296"><a class="line-no" href="#296">296</a><span class="line-code">    }</span></div>
+<div class="src-line" id="297"><a class="line-no" href="#297">297</a><span class="line-code"></span></div>
+<div class="src-line" id="298"><a class="line-no" href="#298">298</a><span class="line-code">    <span class="doccomment">/// Converts this status into a gRPC Trailers-Only HTTP/2 `200 OK` response.</span></span></div>
+<div class="src-line" id="299"><a class="line-no" href="#299">299</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">to_http_response</span>(&amp;<span class="kw">self</span>) -&gt; http::<span class="type">Response</span> {</span></div>
+<div class="src-line" id="300"><a class="line-no" href="#300">300</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> resp = http::<span class="type">Response</span>::<span class="fn">new</span>(http::<span class="type">StatusCode</span>::<span class="type">OK</span>)</span></div>
+<div class="src-line" id="301"><a class="line-no" href="#301">301</a><span class="line-code">            .<span class="fn">with_header</span>(<span class="string">&quot;content-type&quot;</span>, <span class="string">&quot;application/grpc&quot;</span>);</span></div>
+<div class="src-line" id="302"><a class="line-no" href="#302">302</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">write_to_headers</span>(resp.<span class="fn">headers_mut</span>());</span></div>
+<div class="src-line" id="303"><a class="line-no" href="#303">303</a><span class="line-code">        resp</span></div>
+<div class="src-line" id="304"><a class="line-no" href="#304">304</a><span class="line-code">    }</span></div>
+<div class="src-line" id="305"><a class="line-no" href="#305">305</a><span class="line-code"></span></div>
+<div class="src-line" id="306"><a class="line-no" href="#306">306</a><span class="line-code">    <span class="doccomment">/// Extracts a gRPC [`Status`] from HTTP trailers or headers, if `grpc-status`</span></span></div>
+<div class="src-line" id="307"><a class="line-no" href="#307">307</a><span class="line-code">    <span class="doccomment">/// is present. Returns `Ok(None)` when `grpc-status` is absent, `Ok(Some(status))`</span></span></div>
+<div class="src-line" id="308"><a class="line-no" href="#308">308</a><span class="line-code">    <span class="doccomment">/// (which may have `Code::Ok`), or `Err(Status)` if `grpc-status-details-bin`</span></span></div>
+<div class="src-line" id="309"><a class="line-no" href="#309">309</a><span class="line-code">    <span class="doccomment">/// or any `*-bin` trailing metadata header contains invalid Base64.</span></span></div>
+<div class="src-line" id="310"><a class="line-no" href="#310">310</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">from_header_map</span>(headers: &amp;http::<span class="type">HeaderMap</span>) -&gt; <span class="type">Result</span>&lt;<span class="type">Option</span>&lt;<span class="type">Status</span>&gt;, <span class="type">Status</span>&gt; {</span></div>
+<div class="src-line" id="311"><a class="line-no" href="#311">311</a><span class="line-code">        <span class="kw">let</span> <span class="type">Some</span>(raw_code) = headers.<span class="fn">get</span>(<span class="string">&quot;grpc-status&quot;</span>) <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="312"><a class="line-no" href="#312">312</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Ok</span>(<span class="type">None</span>);</span></div>
+<div class="src-line" id="313"><a class="line-no" href="#313">313</a><span class="line-code">        };</span></div>
+<div class="src-line" id="314"><a class="line-no" href="#314">314</a><span class="line-code">        <span class="kw">let</span> code = raw_code</span></div>
+<div class="src-line" id="315"><a class="line-no" href="#315">315</a><span class="line-code">            .<span class="fn">trim</span>()</span></div>
+<div class="src-line" id="316"><a class="line-no" href="#316">316</a><span class="line-code">            .parse::&lt;<span class="type">i32</span>&gt;()</span></div>
+<div class="src-line" id="317"><a class="line-no" href="#317">317</a><span class="line-code">            .<span class="fn">map_or</span>(<span class="type">Code</span>::<span class="type">Unknown</span>, <span class="type">Code</span>::from_i32);</span></div>
+<div class="src-line" id="318"><a class="line-no" href="#318">318</a><span class="line-code">        <span class="kw">let</span> message = headers</span></div>
+<div class="src-line" id="319"><a class="line-no" href="#319">319</a><span class="line-code">            .<span class="fn">get</span>(<span class="string">&quot;grpc-message&quot;</span>)</span></div>
+<div class="src-line" id="320"><a class="line-no" href="#320">320</a><span class="line-code">            .<span class="fn">map_or_else</span>(<span class="type">String</span>::new, percent_decode_grpc_message);</span></div>
+<div class="src-line" id="321"><a class="line-no" href="#321">321</a><span class="line-code">        <span class="kw">let</span> details = <span class="kw-2">match</span> headers.<span class="fn">get</span>(<span class="string">&quot;grpc-status-details-bin&quot;</span>) {</span></div>
+<div class="src-line" id="322"><a class="line-no" href="#322">322</a><span class="line-code">            <span class="type">Some</span>(v) =&gt; <span class="kw">crate</span>::metadata::<span class="fn">decode_base64_lenient</span>(v).<span class="fn">map_err</span>(|e| {</span></div>
+<div class="src-line" id="323"><a class="line-no" href="#323">323</a><span class="line-code">                <span class="type">Status</span>::<span class="fn">internal</span>(</span></div>
+<div class="src-line" id="324"><a class="line-no" href="#324">324</a><span class="line-code">                    <span class="macro">format!</span>(</span></div>
+<div class="src-line" id="325"><a class="line-no" href="#325">325</a><span class="line-code">                    <span class="string">&quot;invalid base64 in `grpc-status-details-bin`: {}&quot;</span>,</span></div>
+<div class="src-line" id="326"><a class="line-no" href="#326">326</a><span class="line-code">                    e.<span class="fn">message</span>()</span></div>
+<div class="src-line" id="327"><a class="line-no" href="#327">327</a><span class="line-code">                ),</span></div>
+<div class="src-line" id="328"><a class="line-no" href="#328">328</a><span class="line-code">                )</span></div>
+<div class="src-line" id="329"><a class="line-no" href="#329">329</a><span class="line-code">            })?,</span></div>
+<div class="src-line" id="330"><a class="line-no" href="#330">330</a><span class="line-code">            <span class="type">None</span> =&gt; <span class="type">Vec</span>::<span class="fn">new</span>(),</span></div>
+<div class="src-line" id="331"><a class="line-no" href="#331">331</a><span class="line-code">        };</span></div>
+<div class="src-line" id="332"><a class="line-no" href="#332">332</a><span class="line-code">        <span class="kw">let</span> metadata = <span class="type">MetadataMap</span>::<span class="fn">from_headers</span>(headers)?;</span></div>
+<div class="src-line" id="333"><a class="line-no" href="#333">333</a><span class="line-code">        <span class="type">Ok</span>(<span class="type">Some</span>(<span class="type">Status</span> {</span></div>
+<div class="src-line" id="334"><a class="line-no" href="#334">334</a><span class="line-code">            code,</span></div>
+<div class="src-line" id="335"><a class="line-no" href="#335">335</a><span class="line-code">            message,</span></div>
+<div class="src-line" id="336"><a class="line-no" href="#336">336</a><span class="line-code">            details,</span></div>
+<div class="src-line" id="337"><a class="line-no" href="#337">337</a><span class="line-code">            metadata,</span></div>
+<div class="src-line" id="338"><a class="line-no" href="#338">338</a><span class="line-code">        }))</span></div>
+<div class="src-line" id="339"><a class="line-no" href="#339">339</a><span class="line-code">    }</span></div>
+<div class="src-line" id="340"><a class="line-no" href="#340">340</a><span class="line-code">}</span></div>
+<div class="src-line" id="341"><a class="line-no" href="#341">341</a><span class="line-code"></span></div>
+<div class="src-line" id="342"><a class="line-no" href="#342">342</a><span class="line-code"><span class="kw">impl</span> <span class="type">Display</span> <span class="kw-2">for</span> <span class="type">Status</span> {</span></div>
+<div class="src-line" id="343"><a class="line-no" href="#343">343</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> <span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
+<div class="src-line" id="344"><a class="line-no" href="#344">344</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">self</span>.message.<span class="fn">is_empty</span>() {</span></div>
+<div class="src-line" id="345"><a class="line-no" href="#345">345</a><span class="line-code">            f.<span class="fn">write_fmt</span>(<span class="macro">format_args!</span>(<span class="string">&quot;status: {:?}&quot;</span>, <span class="kw">self</span>.code))</span></div>
+<div class="src-line" id="346"><a class="line-no" href="#346">346</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="347"><a class="line-no" href="#347">347</a><span class="line-code">            f.<span class="fn">write_fmt</span>(<span class="macro">format_args!</span>(<span class="string">&quot;status: {:?}, message: {:?}&quot;</span>, <span class="kw">self</span>.code, <span class="kw">self</span>.message))</span></div>
+<div class="src-line" id="348"><a class="line-no" href="#348">348</a><span class="line-code">        }</span></div>
+<div class="src-line" id="349"><a class="line-no" href="#349">349</a><span class="line-code">    }</span></div>
+<div class="src-line" id="350"><a class="line-no" href="#350">350</a><span class="line-code">}</span></div>
+<div class="src-line" id="351"><a class="line-no" href="#351">351</a><span class="line-code"></span></div>
+<div class="src-line" id="352"><a class="line-no" href="#352">352</a><span class="line-code"><span class="kw">impl</span> std::error::<span class="type">Error</span> <span class="kw-2">for</span> <span class="type">Status</span> {}</span></div>
+<div class="src-line" id="353"><a class="line-no" href="#353">353</a><span class="line-code"></span></div>
+<div class="src-line" id="354"><a class="line-no" href="#354">354</a><span class="line-code"><span class="kw">impl</span> <span class="type">From</span>&lt;protobuf::<span class="type">Error</span>&gt; <span class="kw-2">for</span> <span class="type">Status</span> {</span></div>
+<div class="src-line" id="355"><a class="line-no" href="#355">355</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(e: protobuf::<span class="type">Error</span>) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="356"><a class="line-no" href="#356">356</a><span class="line-code">        <span class="type">Status</span>::<span class="fn">internal</span>(<span class="macro">format!</span>(<span class="string">&quot;protobuf error: {}&quot;</span>, e))</span></div>
+<div class="src-line" id="357"><a class="line-no" href="#357">357</a><span class="line-code">    }</span></div>
+<div class="src-line" id="358"><a class="line-no" href="#358">358</a><span class="line-code">}</span></div>
+<div class="src-line" id="359"><a class="line-no" href="#359">359</a><span class="line-code"></span></div>
+<div class="src-line" id="360"><a class="line-no" href="#360">360</a><span class="line-code"><span class="kw">impl</span> <span class="type">From</span>&lt;http::<span class="type">Error</span>&gt; <span class="kw-2">for</span> <span class="type">Status</span> {</span></div>
+<div class="src-line" id="361"><a class="line-no" href="#361">361</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(e: http::<span class="type">Error</span>) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="362"><a class="line-no" href="#362">362</a><span class="line-code">        <span class="kw">let</span> msg = e.<span class="fn">to_string</span>();</span></div>
+<div class="src-line" id="363"><a class="line-no" href="#363">363</a><span class="line-code">        <span class="kw-2">if</span> e.<span class="fn">is_timeout</span>() {</span></div>
+<div class="src-line" id="364"><a class="line-no" href="#364">364</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Status</span>::<span class="fn">deadline_exceeded</span>(msg);</span></div>
+<div class="src-line" id="365"><a class="line-no" href="#365">365</a><span class="line-code">        }</span></div>
+<div class="src-line" id="366"><a class="line-no" href="#366">366</a><span class="line-code">        <span class="kw-2">if</span> e.<span class="fn">is_connect</span>() {</span></div>
+<div class="src-line" id="367"><a class="line-no" href="#367">367</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Status</span>::<span class="fn">unavailable</span>(msg);</span></div>
+<div class="src-line" id="368"><a class="line-no" href="#368">368</a><span class="line-code">        }</span></div>
+<div class="src-line" id="369"><a class="line-no" href="#369">369</a><span class="line-code">        <span class="kw-2">if</span> e.<span class="fn">is_builder</span>() {</span></div>
+<div class="src-line" id="370"><a class="line-no" href="#370">370</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Status</span>::<span class="fn">invalid_argument</span>(msg);</span></div>
+<div class="src-line" id="371"><a class="line-no" href="#371">371</a><span class="line-code">        }</span></div>
+<div class="src-line" id="372"><a class="line-no" href="#372">372</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(src) = std::error::<span class="type">Error</span>::<span class="fn">source</span>(&amp;e) {</span></div>
+<div class="src-line" id="373"><a class="line-no" href="#373">373</a><span class="line-code">            <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(ioe) = src.downcast_ref::&lt;io::<span class="type">Error</span>&gt;() {</span></div>
+<div class="src-line" id="374"><a class="line-no" href="#374">374</a><span class="line-code">                <span class="kw-2">return</span> <span class="fn">status_from_io_error</span>(ioe);</span></div>
+<div class="src-line" id="375"><a class="line-no" href="#375">375</a><span class="line-code">            }</span></div>
+<div class="src-line" id="376"><a class="line-no" href="#376">376</a><span class="line-code">        }</span></div>
+<div class="src-line" id="377"><a class="line-no" href="#377">377</a><span class="line-code">        <span class="fn">status_from_h2_message</span>(msg)</span></div>
+<div class="src-line" id="378"><a class="line-no" href="#378">378</a><span class="line-code">    }</span></div>
+<div class="src-line" id="379"><a class="line-no" href="#379">379</a><span class="line-code">}</span></div>
+<div class="src-line" id="380"><a class="line-no" href="#380">380</a><span class="line-code"></span></div>
+<div class="src-line" id="381"><a class="line-no" href="#381">381</a><span class="line-code"><span class="kw">impl</span> <span class="type">From</span>&lt;io::<span class="type">Error</span>&gt; <span class="kw-2">for</span> <span class="type">Status</span> {</span></div>
+<div class="src-line" id="382"><a class="line-no" href="#382">382</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(e: io::<span class="type">Error</span>) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="383"><a class="line-no" href="#383">383</a><span class="line-code">        <span class="fn">status_from_io_error</span>(&amp;e)</span></div>
+<div class="src-line" id="384"><a class="line-no" href="#384">384</a><span class="line-code">    }</span></div>
+<div class="src-line" id="385"><a class="line-no" href="#385">385</a><span class="line-code">}</span></div>
+<div class="src-line" id="386"><a class="line-no" href="#386">386</a><span class="line-code"></span></div>
+<div class="src-line" id="387"><a class="line-no" href="#387">387</a><span class="line-code"><span class="kw">fn</span> <span class="fn">status_from_io_error</span>(e: &amp;io::<span class="type">Error</span>) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="388"><a class="line-no" href="#388">388</a><span class="line-code">    <span class="kw">let</span> msg = e.<span class="fn">to_string</span>();</span></div>
+<div class="src-line" id="389"><a class="line-no" href="#389">389</a><span class="line-code">    <span class="kw-2">if</span> e.<span class="fn">kind</span>() == io::<span class="type">ErrorKind</span>::<span class="type">TimedOut</span> {</span></div>
+<div class="src-line" id="390"><a class="line-no" href="#390">390</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">Status</span>::<span class="fn">deadline_exceeded</span>(msg);</span></div>
+<div class="src-line" id="391"><a class="line-no" href="#391">391</a><span class="line-code">    }</span></div>
+<div class="src-line" id="392"><a class="line-no" href="#392">392</a><span class="line-code">    <span class="kw-2">if</span> msg.<span class="fn">contains</span>(<span class="string">&quot;(CANCEL)&quot;</span>) {</span></div>
+<div class="src-line" id="393"><a class="line-no" href="#393">393</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">Status</span>::<span class="fn">cancelled</span>(msg);</span></div>
+<div class="src-line" id="394"><a class="line-no" href="#394">394</a><span class="line-code">    }</span></div>
+<div class="src-line" id="395"><a class="line-no" href="#395">395</a><span class="line-code">    <span class="kw-2">if</span> msg.<span class="fn">contains</span>(<span class="string">&quot;(ENHANCE_YOUR_CALM)&quot;</span>) {</span></div>
+<div class="src-line" id="396"><a class="line-no" href="#396">396</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">Status</span>::<span class="fn">resource_exhausted</span>(msg);</span></div>
+<div class="src-line" id="397"><a class="line-no" href="#397">397</a><span class="line-code">    }</span></div>
+<div class="src-line" id="398"><a class="line-no" href="#398">398</a><span class="line-code">    <span class="kw-2">if</span> msg.<span class="fn">contains</span>(<span class="string">&quot;(INADEQUATE_SECURITY)&quot;</span>) {</span></div>
+<div class="src-line" id="399"><a class="line-no" href="#399">399</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">Status</span>::<span class="fn">permission_denied</span>(msg);</span></div>
+<div class="src-line" id="400"><a class="line-no" href="#400">400</a><span class="line-code">    }</span></div>
+<div class="src-line" id="401"><a class="line-no" href="#401">401</a><span class="line-code">    <span class="kw-2">if</span> msg.<span class="fn">contains</span>(<span class="string">&quot;(REFUSED_STREAM)&quot;</span>) {</span></div>
+<div class="src-line" id="402"><a class="line-no" href="#402">402</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">Status</span>::<span class="fn">unavailable</span>(msg);</span></div>
+<div class="src-line" id="403"><a class="line-no" href="#403">403</a><span class="line-code">    }</span></div>
+<div class="src-line" id="404"><a class="line-no" href="#404">404</a><span class="line-code">    <span class="kw-2">if</span> e.<span class="fn">kind</span>() == io::<span class="type">ErrorKind</span>::<span class="type">ConnectionRefused</span></span></div>
+<div class="src-line" id="405"><a class="line-no" href="#405">405</a><span class="line-code">        || e.<span class="fn">kind</span>() == io::<span class="type">ErrorKind</span>::<span class="type">ConnectionReset</span></span></div>
+<div class="src-line" id="406"><a class="line-no" href="#406">406</a><span class="line-code">        || e.<span class="fn">kind</span>() == io::<span class="type">ErrorKind</span>::<span class="type">ConnectionAborted</span></span></div>
+<div class="src-line" id="407"><a class="line-no" href="#407">407</a><span class="line-code">        || e.<span class="fn">kind</span>() == io::<span class="type">ErrorKind</span>::<span class="type">BrokenPipe</span></span></div>
+<div class="src-line" id="408"><a class="line-no" href="#408">408</a><span class="line-code">    {</span></div>
+<div class="src-line" id="409"><a class="line-no" href="#409">409</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">Status</span>::<span class="fn">unavailable</span>(msg);</span></div>
+<div class="src-line" id="410"><a class="line-no" href="#410">410</a><span class="line-code">    }</span></div>
+<div class="src-line" id="411"><a class="line-no" href="#411">411</a><span class="line-code">    <span class="type">Status</span>::<span class="fn">internal</span>(msg)</span></div>
+<div class="src-line" id="412"><a class="line-no" href="#412">412</a><span class="line-code">}</span></div>
+<div class="src-line" id="413"><a class="line-no" href="#413">413</a><span class="line-code"></span></div>
+<div class="src-line" id="414"><a class="line-no" href="#414">414</a><span class="line-code"><span class="kw">fn</span> <span class="fn">status_from_h2_message</span>(msg: <span class="type">String</span>) -&gt; <span class="type">Status</span> {</span></div>
+<div class="src-line" id="415"><a class="line-no" href="#415">415</a><span class="line-code">    <span class="kw-2">if</span> msg.<span class="fn">contains</span>(<span class="string">&quot;(CANCEL)&quot;</span>) {</span></div>
+<div class="src-line" id="416"><a class="line-no" href="#416">416</a><span class="line-code">        <span class="type">Status</span>::<span class="fn">cancelled</span>(msg)</span></div>
+<div class="src-line" id="417"><a class="line-no" href="#417">417</a><span class="line-code">    } <span class="kw-2">else</span> <span class="kw-2">if</span> msg.<span class="fn">contains</span>(<span class="string">&quot;(ENHANCE_YOUR_CALM)&quot;</span>) {</span></div>
+<div class="src-line" id="418"><a class="line-no" href="#418">418</a><span class="line-code">        <span class="type">Status</span>::<span class="fn">resource_exhausted</span>(msg)</span></div>
+<div class="src-line" id="419"><a class="line-no" href="#419">419</a><span class="line-code">    } <span class="kw-2">else</span> <span class="kw-2">if</span> msg.<span class="fn">contains</span>(<span class="string">&quot;(INADEQUATE_SECURITY)&quot;</span>) {</span></div>
+<div class="src-line" id="420"><a class="line-no" href="#420">420</a><span class="line-code">        <span class="type">Status</span>::<span class="fn">permission_denied</span>(msg)</span></div>
+<div class="src-line" id="421"><a class="line-no" href="#421">421</a><span class="line-code">    } <span class="kw-2">else</span> <span class="kw-2">if</span> msg.<span class="fn">contains</span>(<span class="string">&quot;(REFUSED_STREAM)&quot;</span>) {</span></div>
+<div class="src-line" id="422"><a class="line-no" href="#422">422</a><span class="line-code">        <span class="type">Status</span>::<span class="fn">unavailable</span>(msg)</span></div>
+<div class="src-line" id="423"><a class="line-no" href="#423">423</a><span class="line-code">    } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="424"><a class="line-no" href="#424">424</a><span class="line-code">        <span class="type">Status</span>::<span class="fn">internal</span>(msg)</span></div>
+<div class="src-line" id="425"><a class="line-no" href="#425">425</a><span class="line-code">    }</span></div>
+<div class="src-line" id="426"><a class="line-no" href="#426">426</a><span class="line-code">}</span></div>
+<div class="src-line" id="427"><a class="line-no" href="#427">427</a><span class="line-code"></span></div>
+<div class="src-line" id="428"><a class="line-no" href="#428">428</a><span class="line-code"><span class="doccomment">/// Percent-encodes a UTF-8 `grpc-message` per the gRPC over HTTP/2 spec:</span></span></div>
+<div class="src-line" id="429"><a class="line-no" href="#429">429</a><span class="line-code"><span class="doccomment">/// printable ASCII `0x20..=0x7E` except `%` (`0x25`) are emitted verbatim;</span></span></div>
+<div class="src-line" id="430"><a class="line-no" href="#430">430</a><span class="line-code"><span class="doccomment">/// all other bytes are encoded as `%XX`.</span></span></div>
+<div class="src-line" id="431"><a class="line-no" href="#431">431</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">percent_encode_grpc_message</span>(s: &amp;<span class="type">str</span>) -&gt; <span class="type">String</span> {</span></div>
+<div class="src-line" id="432"><a class="line-no" href="#432">432</a><span class="line-code">    <span class="kw">const</span> <span class="constant">HEX</span>: &amp;[<span class="type">u8</span>] = <span class="string">b&quot;0123456789ABCDEF&quot;</span>;</span></div>
+<div class="src-line" id="433"><a class="line-no" href="#433">433</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> out = <span class="type">String</span>::<span class="fn">with_capacity</span>(s.<span class="fn">len</span>());</span></div>
+<div class="src-line" id="434"><a class="line-no" href="#434">434</a><span class="line-code">    <span class="kw-2">for</span> &amp;b <span class="kw-2">in</span> s.<span class="fn">as_bytes</span>().<span class="fn">iter</span>() {</span></div>
+<div class="src-line" id="435"><a class="line-no" href="#435">435</a><span class="line-code">        <span class="kw-2">if</span> b &gt;= <span class="number">0x20</span> &amp;&amp; b &lt;= <span class="number">0x7e</span> &amp;&amp; b != <span class="string">b'%'</span> {</span></div>
+<div class="src-line" id="436"><a class="line-no" href="#436">436</a><span class="line-code">            out.<span class="fn">push</span>(b <span class="kw">as</span> <span class="type">char</span>);</span></div>
+<div class="src-line" id="437"><a class="line-no" href="#437">437</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="438"><a class="line-no" href="#438">438</a><span class="line-code">            out.<span class="fn">push</span>(<span class="string">'%'</span>);</span></div>
+<div class="src-line" id="439"><a class="line-no" href="#439">439</a><span class="line-code">            out.<span class="fn">push</span>(<span class="constant">HEX</span>[(b &gt;&gt; <span class="number">4</span>) <span class="kw">as</span> <span class="type">usize</span>] <span class="kw">as</span> <span class="type">char</span>);</span></div>
+<div class="src-line" id="440"><a class="line-no" href="#440">440</a><span class="line-code">            out.<span class="fn">push</span>(<span class="constant">HEX</span>[(b &amp; <span class="number">0x0f</span>) <span class="kw">as</span> <span class="type">usize</span>] <span class="kw">as</span> <span class="type">char</span>);</span></div>
+<div class="src-line" id="441"><a class="line-no" href="#441">441</a><span class="line-code">        }</span></div>
+<div class="src-line" id="442"><a class="line-no" href="#442">442</a><span class="line-code">    }</span></div>
+<div class="src-line" id="443"><a class="line-no" href="#443">443</a><span class="line-code">    out</span></div>
+<div class="src-line" id="444"><a class="line-no" href="#444">444</a><span class="line-code">}</span></div>
+<div class="src-line" id="445"><a class="line-no" href="#445">445</a><span class="line-code"></span></div>
+<div class="src-line" id="446"><a class="line-no" href="#446">446</a><span class="line-code"><span class="doccomment">/// Decodes a percent-encoded `grpc-message`, tolerating non-UTF-8 sequences via</span></span></div>
+<div class="src-line" id="447"><a class="line-no" href="#447">447</a><span class="line-code"><span class="doccomment">/// replacement characters and invalid `%` escapes verbatim.</span></span></div>
+<div class="src-line" id="448"><a class="line-no" href="#448">448</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">percent_decode_grpc_message</span>(s: &amp;<span class="type">str</span>) -&gt; <span class="type">String</span> {</span></div>
+<div class="src-line" id="449"><a class="line-no" href="#449">449</a><span class="line-code">    <span class="kw">let</span> bytes = s.<span class="fn">as_bytes</span>();</span></div>
+<div class="src-line" id="450"><a class="line-no" href="#450">450</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> out: <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt; = <span class="type">Vec</span>::<span class="fn">with_capacity</span>(bytes.<span class="fn">len</span>());</span></div>
+<div class="src-line" id="451"><a class="line-no" href="#451">451</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> i = <span class="number">0usize</span>;</span></div>
+<div class="src-line" id="452"><a class="line-no" href="#452">452</a><span class="line-code">    <span class="kw-2">while</span> i &lt; bytes.<span class="fn">len</span>() {</span></div>
+<div class="src-line" id="453"><a class="line-no" href="#453">453</a><span class="line-code">        <span class="kw-2">if</span> bytes[i] == <span class="string">b'%'</span> &amp;&amp; i + <span class="number">2</span> &lt; bytes.<span class="fn">len</span>() {</span></div>
+<div class="src-line" id="454"><a class="line-no" href="#454">454</a><span class="line-code">            <span class="kw-2">if</span> <span class="kw">let</span> (<span class="type">Some</span>(hi), <span class="type">Some</span>(lo)) = (<span class="fn">hex_val</span>(bytes[i + <span class="number">1</span>]), <span class="fn">hex_val</span>(bytes[i + <span class="number">2</span>])) {</span></div>
+<div class="src-line" id="455"><a class="line-no" href="#455">455</a><span class="line-code">                out.<span class="fn">push</span>((hi &lt;&lt; <span class="number">4</span>) | lo);</span></div>
+<div class="src-line" id="456"><a class="line-no" href="#456">456</a><span class="line-code">                i += <span class="number">3</span>;</span></div>
+<div class="src-line" id="457"><a class="line-no" href="#457">457</a><span class="line-code">                <span class="kw-2">continue</span>;</span></div>
+<div class="src-line" id="458"><a class="line-no" href="#458">458</a><span class="line-code">            }</span></div>
+<div class="src-line" id="459"><a class="line-no" href="#459">459</a><span class="line-code">        }</span></div>
+<div class="src-line" id="460"><a class="line-no" href="#460">460</a><span class="line-code">        out.<span class="fn">push</span>(bytes[i]);</span></div>
+<div class="src-line" id="461"><a class="line-no" href="#461">461</a><span class="line-code">        i += <span class="number">1</span>;</span></div>
+<div class="src-line" id="462"><a class="line-no" href="#462">462</a><span class="line-code">    }</span></div>
+<div class="src-line" id="463"><a class="line-no" href="#463">463</a><span class="line-code">    <span class="kw-2">match</span> <span class="type">String</span>::<span class="fn">from_utf8</span>(out) {</span></div>
+<div class="src-line" id="464"><a class="line-no" href="#464">464</a><span class="line-code">        <span class="type">Ok</span>(valid) =&gt; valid,</span></div>
+<div class="src-line" id="465"><a class="line-no" href="#465">465</a><span class="line-code">        <span class="type">Err</span>(e) =&gt; <span class="type">String</span>::<span class="fn">from_utf8_lossy</span>(e.<span class="fn">into_bytes</span>().<span class="fn">as_slice</span>()).<span class="fn">into_owned</span>(),</span></div>
+<div class="src-line" id="466"><a class="line-no" href="#466">466</a><span class="line-code">    }</span></div>
+<div class="src-line" id="467"><a class="line-no" href="#467">467</a><span class="line-code">}</span></div>
+<div class="src-line" id="468"><a class="line-no" href="#468">468</a><span class="line-code"></span></div>
+<div class="src-line" id="469"><a class="line-no" href="#469">469</a><span class="line-code"><span class="kw">fn</span> <span class="fn">hex_val</span>(b: <span class="type">u8</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">u8</span>&gt; {</span></div>
+<div class="src-line" id="470"><a class="line-no" href="#470">470</a><span class="line-code">    <span class="kw-2">if</span> b &gt;= <span class="string">b'0'</span> &amp;&amp; b &lt;= <span class="string">b'9'</span> {</span></div>
+<div class="src-line" id="471"><a class="line-no" href="#471">471</a><span class="line-code">        <span class="type">Some</span>(b - <span class="string">b'0'</span>)</span></div>
+<div class="src-line" id="472"><a class="line-no" href="#472">472</a><span class="line-code">    } <span class="kw-2">else</span> <span class="kw-2">if</span> b &gt;= <span class="string">b'a'</span> &amp;&amp; b &lt;= <span class="string">b'f'</span> {</span></div>
+<div class="src-line" id="473"><a class="line-no" href="#473">473</a><span class="line-code">        <span class="type">Some</span>(b - <span class="string">b'a'</span> + <span class="number">10</span>)</span></div>
+<div class="src-line" id="474"><a class="line-no" href="#474">474</a><span class="line-code">    } <span class="kw-2">else</span> <span class="kw-2">if</span> b &gt;= <span class="string">b'A'</span> &amp;&amp; b &lt;= <span class="string">b'F'</span> {</span></div>
+<div class="src-line" id="475"><a class="line-no" href="#475">475</a><span class="line-code">        <span class="type">Some</span>(b - <span class="string">b'A'</span> + <span class="number">10</span>)</span></div>
+<div class="src-line" id="476"><a class="line-no" href="#476">476</a><span class="line-code">    } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="477"><a class="line-no" href="#477">477</a><span class="line-code">        <span class="type">None</span></span></div>
+<div class="src-line" id="478"><a class="line-no" href="#478">478</a><span class="line-code">    }</span></div>
+<div class="src-line" id="479"><a class="line-no" href="#479">479</a><span class="line-code">}</span></div>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="grpc" data-fero-registry-vers="0.2.0" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body>
+</html>

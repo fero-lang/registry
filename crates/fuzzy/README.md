@@ -10,6 +10,15 @@ High-performance, zero-dependency, multi-threaded fuzzy matcher and scorer for f
 - **Extended multi-atom `Pattern` queries**: space-separated AND atoms with `!negation`, `^prefix`, `suffix$`, `'substring`, and `^exact$` modifiers plus backslash escapes.
 - **Built-in multi-threaded parallel search with cancellation**: `Matcher::match_list`, `Matcher::match_strings`, `Pattern::match_list`, `Pattern::match_strings`, and `ParallelMatcher` automatically parallelize across CPU cores above `PARALLEL_THRESHOLD` (4,096 items) with lock-free per-worker scratch buffers, exact Top-K pruning, and cooperative `AtomicBool` cancellation.
 
+## Installation
+
+Add `fuzzy` to your `fero.toml`:
+
+```toml
+[dependencies]
+fuzzy = "0.2.0"
+```
+
 ## Usage
 
 ```fero
@@ -44,3 +53,7 @@ fn main() {
     println!("best: {:?}", pm.get(top[0].index));
 }
 ```
+
+## License
+
+MIT

@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">sprite_anim</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.1.0</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.2.0</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Open 2D sprite animation state machine with semantic event frames, anchor sockets, and paper-doll palette swap layers</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/sprite_anim/0.1.0/sprite_anim/index.html">
+<sl-button variant="primary" size="small" href="../../docs/sprite_anim/0.2.0/sprite_anim/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">sprite_anim</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
+<span class="prop">sprite_anim</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-sprite_anim = &quot;0.1.0&quot;"></sl-copy-button>
+sprite_anim = &quot;0.2.0&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ sprite_anim = &quot;0.1.0&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/sprite_anim/0.1.0/sprite_anim/index.html">docs/sprite_anim/0.1.0</a></dd>
+<dd><a href="../../docs/sprite_anim/0.2.0/sprite_anim/index.html">docs/sprite_anim/0.2.0</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/sprite_anim" target="_blank" rel="noopener">https://github.com/fero-crates/sprite_anim</a></dd>
 <dt>License</dt>
@@ -162,17 +162,53 @@ sprite_anim = &quot;0.1.0&quot;"></sl-copy-button>
 <h2 class="section">README</h2>
 <div class="docblock"><h2 id="sprite_anim"><a class="anchor" href="#sprite_anim">§</a>sprite_anim</h2>
 <p>Open 2D sprite animation state machine with semantic event frames, anchor sockets, and paper-doll palette swapping for Fero games.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<ul>
+<li><code>AnimClip</code> and <code>FrameDef</code>: ordered sprite frames with validated positive durations, looping or one-shot playback, and semantic frame events.</li>
+<li><code>AnimPlayer</code>: stateful clip playback cursor with speed scaling, <code>play</code>/<code>restart</code> transitions, and safe frame-entry event dispatch.</li>
+<li><code>Socket</code>: named sprite-local anchor offsets for weapons, muzzles, hats, or particle emitters.</li>
+<li><code>PaletteRamp</code>: 4-shade RGBA8 in-place palette swapping for paper-doll recoloring.</li>
+</ul>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>sprite_anim</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">sprite_anim</span> = <span class="string">&quot;0.2&quot;</span></code></pre>
+<pre class="fero"><code><span class="kw">use</span> sprite_anim::{<span class="type">AnimClip</span>, <span class="type">AnimPlayer</span>, <span class="type">FrameDef</span>, <span class="type">Socket</span>};
+
+<span class="kw">let</span> clip = <span class="type">AnimClip</span>::<span class="fn">new</span>(<span class="string">&quot;attack&quot;</span>, <span class="constant">false</span>)
+    .<span class="fn">with_frame</span>(<span class="type">FrameDef</span>::<span class="fn">new</span>(<span class="number">0</span>, <span class="number">0.1</span>).<span class="fn">with_event</span>(<span class="string">&quot;windup&quot;</span>))
+    .<span class="fn">with_frame</span>(<span class="type">FrameDef</span>::<span class="fn">new</span>(<span class="number">1</span>, <span class="number">0.1</span>).<span class="fn">with_event</span>(<span class="string">&quot;hit&quot;</span>))
+    .<span class="fn">with_socket</span>(<span class="type">Socket</span>::<span class="fn">new</span>(<span class="string">&quot;muzzle&quot;</span>, <span class="number">0.5</span>, <span class="number">0.0</span>));
+
+<span class="kw">let</span> <span class="kw">mut</span> player = <span class="type">AnimPlayer</span>::<span class="fn">new</span>(<span class="number">0</span>);
+<span class="kw">let</span> <span class="kw">mut</span> events = <span class="type">Vec</span>::<span class="fn">new</span>();
+player.<span class="fn">advance</span>(&amp;clip, <span class="number">0.12</span>, |ev| events.<span class="fn">push</span>(ev.<span class="fn">to_string</span>()));
+<span class="macro">assert_eq!</span>(player.<span class="fn">frame</span>(), <span class="number">1</span>);
+<span class="macro">assert_eq!</span>(player.<span class="fn">sprite</span>(&amp;clip), <span class="type">Some</span>(<span class="number">1</span>));
+<span class="macro">assert_eq!</span>(events, <span class="macro">vec!</span>[<span class="string">&quot;windup&quot;</span>, <span class="string">&quot;hit&quot;</span>]);</code></pre>
+<p>Run the example:</p>
+<pre class="lang-sh"><code>fero run --example character_fsm</code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/sprite_anim.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 </section>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">1 release</span>
+<span class="panel-sub">2 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.2.0</code></td>
+<td><a class="table-link" href="../../docs/sprite_anim/0.2.0/sprite_anim/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/sprite_anim-0.2.0/sprite_anim-0.2.0.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-26T07:35:37Z" title="2026-12-26T07:35:37Z">2026-12-26 07:35 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.1.0</code></td>
 <td><a class="table-link" href="../../docs/sprite_anim/0.1.0/sprite_anim/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

@@ -48,6 +48,12 @@ let packed = PackOptions::default().pack(&items);
 assert_eq!(packed.pages.len(), 1);
 ```
 
+## Example
+
+```sh
+fero run --example sprite_pack
+```
+
 ## License
 
 MIT

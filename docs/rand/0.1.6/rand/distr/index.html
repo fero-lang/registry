@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rand::distr - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../rand/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">rand</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../rand/index.html">rand</a></h2>
+<h3 class="location">Module distr</h3>
+<ul class="block">
+<li><a href="#reexports">Re-exports</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#traits">Traits</a></li>
+<li><a href="#types">Type Aliases</a></li>
+</ul>
+<h3><a href="../../rand/index.html">In rand</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Module </span><a href="../../rand/index.html">rand</a>::<span class="mod">distr</span></h1><a class="src" href="../../src/rand/distr/mod.fr.html#1">source</a></div>
+<div class="docblock"><p>Probability distributions, as <code>rand::distr</code>.</p>
+<p>A <a href="../../rand/distr/trait.Distribution.html"><code>Distribution</code></a> draws values with a
+generator. This module has
+<a href="../../rand/distr/struct.StandardUniform.html"><code>StandardUniform</code></a> (the &quot;random
+value of type <code>T</code>&quot; behind <code>rng.random::&lt;T&gt;()</code>),
+<a href="../../rand/distr/uniform/struct.Uniform.html"><code>Uniform</code></a> (values in a range),
+<a href="../../rand/distr/struct.Bernoulli.html"><code>Bernoulli</code></a> (<code>true</code> with some
+probability), <a href="../../rand/distr/weighted/struct.WeightedIndex.html"><code>WeightedIndex</code></a>,
+<a href="../../rand/distr/struct.Open01.html"><code>Open01</code></a>,
+<a href="../../rand/distr/struct.OpenClosed01.html"><code>OpenClosed01</code></a> and
+<a href="../../rand/distr/struct.Alphanumeric.html"><code>Alphanumeric</code></a>.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> rand::{
+    <span class="kw">self</span>,
+    distr::{<span class="type">Bernoulli</span>, <span class="type">Distribution</span>, <span class="type">Uniform</span>},
+};
+
+<span class="kw">let</span> <span class="kw">mut</span> rng = rand::<span class="fn">rng</span>();
+<span class="kw">let</span> coin = <span class="type">Bernoulli</span>::<span class="fn">new</span>(<span class="number">0.5</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> _heads: <span class="type">bool</span> = coin.<span class="fn">sample</span>(&amp;<span class="kw">mut</span> rng);
+<span class="kw">let</span> digits: <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt; = <span class="type">Uniform</span>::<span class="fn">new</span>(<span class="number">0u8</span>, <span class="number">10</span>)
+    .<span class="fn">unwrap</span>()
+    .<span class="fn">sample_iter</span>(&amp;<span class="kw">mut</span> rng)
+    .<span class="fn">take</span>(<span class="number">4</span>)
+    .<span class="fn">collect</span>();
+<span class="macro">assert!</span>(digits.<span class="fn">iter</span>().<span class="fn">all</span>(|d: &amp;<span class="type">u8</span>| -&gt; <span class="type">bool</span> { *d &lt; <span class="number">10</span> }));</code></pre>
+</div>
+<h2 id="reexports" class="section">Re-exports</h2>
+<div class="surface-card list-card">
+<ul class="reexports">
+<li><code><span class="kw">pub use</span> self::uniform::<a class="struct" href="../../rand/distr/uniform/struct.Uniform.html" title="struct rand::rand::distr::uniform::Uniform">Uniform</a>;</code></li>
+<li><code><span class="kw">pub use</span> self::weighted::<a class="struct" href="../../rand/distr/weighted/struct.WeightedIndex.html" title="struct rand::rand::distr::weighted::WeightedIndex">WeightedIndex</a>;</code></li>
+</ul>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="uniform/index.html">uniform</a></dt><dd>Uniform sampling from a range, as <code>rand::distr::uniform</code>:
+<a href="../../rand/distr/uniform/struct.Uniform.html"><code>Uniform</code></a>, the
+<a href="../../rand/distr/uniform/trait.SampleUniform.html"><code>SampleUniform</code></a> types
+(integers, floats, <code>char</code>) and
+<a href="../../rand/distr/uniform/trait.SampleRange.html"><code>SampleRange</code></a> (<code>a..b</code> and
+<code>a..=b</code>, as <a href="../../rand/trait.Rng.html#method.random_range"><code>Rng::random_range</code></a>
+takes).</dd>
+<dt><a class="mod" href="weighted/index.html">weighted</a></dt><dd>Choosing indices by weight, as <code>rand::distr::weighted</code>.</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Alphanumeric.html">Alphanumeric</a></dt><dd>ASCII letters and digits: a <code>u8</code> uniform over <code>A-Z</code>, <code>a-z</code> and <code>0-9</code>.</dd>
+<dt><a class="struct" href="struct.Bernoulli.html">Bernoulli</a></dt><dd>The Bernoulli distribution: <code>true</code> with probability <code>p</code>.</dd>
+<dt><a class="struct" href="struct.DistIter.html">DistIter</a></dt><dd>The endless iterator returned by <a href="../../rand/distr/trait.Distribution.html#method.sample_iter"><code>Distribution::sample_iter</code></a> and
+<a href="../../rand/trait.Rng.html#method.sample_iter"><code>Rng::sample_iter</code></a>.</dd>
+<dt><a class="struct" href="struct.DistMap.html">DistMap</a></dt><dd>The distribution returned by <a href="../../rand/distr/trait.Distribution.html#method.map"><code>Distribution::map</code></a>.</dd>
+<dt><a class="struct" href="struct.Open01.html">Open01</a></dt><dd>Floats (<code>f32</code>, <code>f64</code>) uniform in the open interval <code>(0, 1)</code>: never 0,
+never 1.</dd>
+<dt><a class="struct" href="struct.OpenClosed01.html">OpenClosed01</a></dt><dd>Floats (<code>f32</code>, <code>f64</code>) uniform in the half-open interval <code>(0, 1]</code>:
+never 0, so its logarithm is finite.</dd>
+<dt><a class="struct" href="struct.StandardUniform.html">StandardUniform</a></dt><dd>The default distribution of each type, what <a href="../../rand/trait.Rng.html#method.random"><code>Rng::random</code></a> draws:
+integers uniform over all their values, floats uniform in <code>[0, 1)</code>,
+<code>bool</code> fair, <code>char</code> uniform over the Unicode scalar values; tuples,
+arrays and <code>Option</code> of such types element by element.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.BernoulliError.html">BernoulliError</a></dt><dd>The error returned by <a href="../../rand/distr/struct.Bernoulli.html#method.new"><code>Bernoulli::new</code></a> and <a href="../../rand/distr/struct.Bernoulli.html#method.from_ratio"><code>Bernoulli::from_ratio</code></a>
+for a probability outside <code>[0, 1]</code>.</dd>
+</dl>
+</div>
+<h2 id="traits" class="section">Traits</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="trait" href="trait.Distribution.html">Distribution</a></dt><dd>A probability distribution: something values of type <code>T</code> can be drawn
+from with a generator.</dd>
+<dt><a class="trait" href="trait.SampleString.html">SampleString</a></dt><dd>Random strings of a distribution's characters, for
+<a href="../../rand/distr/struct.Alphanumeric.html"><code>Alphanumeric</code></a> and <a href="../../rand/distr/struct.StandardUniform.html"><code>StandardUniform</code></a>.</dd>
+</dl>
+</div>
+<h2 id="types" class="section">Type Aliases</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="type" href="type.Standard.html">Standard</a></dt><dd>rand 0.8's name of <a href="../../rand/distr/struct.StandardUniform.html"><code>StandardUniform</code></a>.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="rand" data-fero-registry-vers="0.1.6" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body>
+</html>

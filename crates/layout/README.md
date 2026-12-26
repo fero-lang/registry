@@ -45,10 +45,11 @@ assert_eq!(rect.width, 568.0);
 assert_eq!(rect.height, 520.0);
 ```
 
-## Example
+## Examples
 
 ```sh
 fero run --example dashboard
+fero run --example custom_view
 ```
 
 ## License

@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">open</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.1.4</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.1.5</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Cross-platform utility to open URLs, files, and folders in the default web browser or application</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/open/0.1.4/open/index.html">
+<sl-button variant="primary" size="small" href="../../docs/open/0.1.5/open/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">open</span> = <span class="string">&quot;0.1.4&quot;</span></code></pre>
+<span class="prop">open</span> = <span class="string">&quot;0.1.5&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-open = &quot;0.1.4&quot;"></sl-copy-button>
+open = &quot;0.1.5&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ open = &quot;0.1.4&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/open/0.1.4/open/index.html">docs/open/0.1.4</a></dd>
+<dd><a href="../../docs/open/0.1.5/open/index.html">docs/open/0.1.5</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/open" target="_blank" rel="noopener">https://github.com/fero-crates/open</a></dd>
 <dt>License</dt>
@@ -165,16 +165,24 @@ open = &quot;0.1.4&quot;"></sl-copy-button>
 <p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
 <h3 id="platform-support"><a class="anchor" href="#platform-support">§</a>Platform Support</h3>
 <ul>
-<li><strong>Windows</strong>: calls Win32 <code>ShellExecuteW</code> directly via <code>shell32.dll</code> (no <code>cmd.exe</code> flash, no <code>explorer.exe</code> path quirks).</li>
+<li><strong>Windows</strong>: calls Win32 <code>ShellExecuteW</code> directly via <code>shell32.dll</code> (no <code>cmd.exe</code> flash, no <code>explorer.exe</code> path quirks); <code>reveal</code> canonicalizes relative paths for <code>explorer.exe /select</code>.</li>
 <li><strong>macOS</strong>: invokes <code>/usr/bin/open</code> (<code>-a</code> for a specific app, <code>-R</code> to reveal in Finder).</li>
-<li><strong>Linux / Unix / WSL</strong>: detects WSL (<code>wslview</code> / <code>cmd.exe /C start</code>), otherwise tries <code>xdg-open</code>, <code>gio open</code>, <code>gnome-open</code>, and <code>kde-open</code>.</li>
+<li><strong>Linux / Unix / WSL</strong>: detects WSL (<code>wslview</code>, escaped <code>cmd.exe /D /V:OFF /C start</code>, and <code>powershell.exe</code>), otherwise tries <code>xdg-open</code>, <code>gio open</code>, <code>gnome-open</code>, and <code>kde-open</code>. <code>with</code> / <code>with_async</code> spawn the target application detached.</li>
+<li><strong>WebAssembly (<code>wasm32</code>)</strong>: returns <code>std::io::ErrorKind::Unsupported</code>.</li>
 </ul>
 <h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
 <p>Add <code>open</code> to your <code>fero.toml</code>:</p>
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">open</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
+<span class="prop">open</span> = <span class="string">&quot;0.1.4&quot;</span></code></pre>
+<h4 id="synchronous-api"><a class="anchor" href="#synchronous-api">§</a>Synchronous API</h4>
 <pre class="fero"><code><span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
     open::<span class="fn">that</span>(<span class="string">&quot;https://fero-lang.github.io/registry/&quot;</span>)?;
+    <span class="type">Ok</span>(())
+}</code></pre>
+<h4 id="asynchronous-api"><a class="anchor" href="#asynchronous-api">§</a>Asynchronous API</h4>
+<p>When calling from async code, prefer <code>that_async</code>, <code>with_async</code>, and <code>reveal_async</code>:</p>
+<pre class="fero"><code><span class="kw">async</span> <span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    open::<span class="fn">that_async</span>(<span class="string">&quot;https://fero-lang.github.io/registry/&quot;</span>).<span class="kw-2">await</span>?;
     <span class="type">Ok</span>(())
 }</code></pre>
 <h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
@@ -186,12 +194,18 @@ open = &quot;0.1.4&quot;"></sl-copy-button>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">5 releases</span>
+<span class="panel-sub">6 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.1.5</code></td>
+<td><a class="table-link" href="../../docs/open/0.1.5/open/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/open-0.1.5/open-0.1.5.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-26T07:34:35Z" title="2026-12-26T07:34:35Z">2026-12-26 07:34 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.1.4</code></td>
 <td><a class="table-link" href="../../docs/open/0.1.4/open/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>http::hpack - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../http/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">http</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../http/index.html">http</a></h2>
+<h3 class="location">Module hpack</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+</ul>
+<h3><a href="../../http/index.html">In http</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Module </span><a href="../../http/index.html">http</a>::<span class="mod">hpack</span></h1><a class="src" href="../../src/http/hpack/mod.fr.html#1">source</a></div>
+<div class="docblock"><p>HPACK, the header compression format of HTTP/2 (RFC 7541).</p>
+<p>An <a href="../../http/hpack/struct.Encoder.html"><code>Encoder</code></a> writes header fields as header blocks and a <a href="../../http/hpack/struct.Decoder.html"><code>Decoder</code></a>
+reads them back; each keeps a dynamic table of recent fields, so one
+encoder and one decoder serve each direction of a connection. The HTTP/2
+client and server of <a href="../../http/index.html"><code>crate</code></a> use it; it is public for tools that
+speak HTTP/2 themselves.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> http::hpack::{<span class="type">Decoder</span>, <span class="type">Encoder</span>, <span class="type">HeaderField</span>};
+
+<span class="kw">let</span> <span class="kw">mut</span> e = <span class="type">Encoder</span>::<span class="fn">new</span>();
+<span class="kw">let</span> <span class="kw">mut</span> block: <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt; = <span class="type">Vec</span>::<span class="fn">new</span>();
+e.<span class="fn">write_field</span>(&amp;<span class="kw">mut</span> block, &amp;<span class="type">HeaderField</span>::<span class="fn">new</span>(<span class="string">&quot;:method&quot;</span>, <span class="string">&quot;GET&quot;</span>));
+e.<span class="fn">write_field</span>(&amp;<span class="kw">mut</span> block, &amp;<span class="type">HeaderField</span>::<span class="fn">new</span>(<span class="string">&quot;user-agent&quot;</span>, <span class="string">&quot;fero&quot;</span>));
+
+<span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">Decoder</span>::<span class="fn">new</span>(<span class="number">4096</span>);
+<span class="kw">let</span> fields = d.<span class="fn">decode_full</span>(block.<span class="fn">as_slice</span>()).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(fields.<span class="fn">len</span>(), <span class="number">2</span>);
+<span class="macro">assert_eq!</span>(&amp;fields[<span class="number">0</span>], &amp;<span class="type">HeaderField</span>::<span class="fn">new</span>(<span class="string">&quot;:method&quot;</span>, <span class="string">&quot;GET&quot;</span>));
+<span class="macro">assert_eq!</span>(fields[<span class="number">1</span>].value.<span class="fn">as_str</span>(), <span class="string">&quot;fero&quot;</span>);</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Decoder.html">Decoder</a></dt><dd>Reads header blocks, keeping its dynamic table as the peer's encoder
+does.</dd>
+<dt><a class="struct" href="struct.DecodingError.html">DecodingError</a></dt><dd>An error decoding a header block.</dd>
+<dt><a class="struct" href="struct.Encoder.html">Encoder</a></dt><dd>An HPACK encoder: writes header fields as header blocks, keeping its
+dynamic table as the peer's decoder will.</dd>
+<dt><a class="struct" href="struct.HeaderField.html">HeaderField</a></dt><dd>A header field: a name and a value.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="http" data-fero-registry-vers="0.2.2" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body>
+</html>

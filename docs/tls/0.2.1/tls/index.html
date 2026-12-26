@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tls - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../tls/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">tls</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../tls/index.html">tls</a></h2>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">tls</span></h1><a class="src" href="../src/tls/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="tls"><a class="anchor" href="#tls">§</a>tls</h2>
+<p>Pure-Fero async TLS 1.3 (RFC 8446) and TLS 1.2 (RFC 5246) client and server over <code>std::io::AsyncRead</code> and <code>std::io::AsyncWrite</code>.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>TLS 1.3 &amp; TLS 1.2</strong>: <code>TLS_AES_128_GCM_SHA256</code>, <code>TLS_AES_256_GCM_SHA384</code>, <code>TLS_CHACHA20_POLY1305_SHA256</code>, plus TLS 1.2 ECDHE suites with extended master secret.</li>
+<li><strong>Key exchange &amp; signatures</strong>: X25519, P-256, and P-384 key exchange; ECDSA (P-256, P-384), Ed25519, and RSA (PSS and PKCS#1 v1.5) certificates.</li>
+<li><strong>Client &amp; server support</strong>: SNI, ALPN negotiation, mutual TLS (client certificates), and ticket-based session resumption with LRU session caching.</li>
+<li><strong>Native verification</strong>: verifies server chains via <code>crypto::x509</code> using system roots (or platform verifiers on macOS and Windows), with custom root pool support.</li>
+</ul>
+<h3 id="installation"><a class="anchor" href="#installation">§</a>Installation</h3>
+<p>Add <code>tls</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">tls</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<h4 id="async-tls-client"><a class="anchor" href="#async-tls-client">§</a>Async TLS Client</h4>
+<pre class="fero"><code><span class="kw">use</span> std::{
+    io::{<span class="type">AsyncReadExt</span>, <span class="type">AsyncWriteExt</span>},
+    net::<span class="type">TcpStream</span>,
+};
+
+<span class="kw">use</span> tls::<span class="type">TlsConnector</span>;
+
+<span class="kw">async</span> <span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> connector = <span class="type">TlsConnector</span>::<span class="fn">new</span>()?;
+    <span class="kw">let</span> stream = <span class="type">TcpStream</span>::<span class="fn">connect</span>(<span class="string">&quot;example.com:443&quot;</span>).<span class="kw-2">await</span>?;
+    <span class="kw">let</span> <span class="kw">mut</span> tls = connector.<span class="fn">connect</span>(<span class="string">&quot;example.com&quot;</span>, stream).<span class="kw-2">await</span>?;
+
+    tls.<span class="fn">write_all</span>(<span class="string">b&quot;GET / HTTP/1.0</span><span class="escape">\r\n</span><span class="string">Host: example.com</span><span class="escape">\r\n\r\n</span><span class="string">&quot;</span>)
+        .<span class="kw-2">await</span>?;
+    <span class="kw">let</span> <span class="kw">mut</span> page = <span class="type">Vec</span>::<span class="fn">new</span>();
+    tls.<span class="fn">read_to_end</span>(&amp;<span class="kw">mut</span> page).<span class="kw-2">await</span>?;
+    <span class="macro">println!</span>(<span class="string">&quot;read {} bytes&quot;</span>, page.<span class="fn">len</span>());
+    <span class="type">Ok</span>(())
+}</code></pre>
+<h4 id="async-tls-server"><a class="anchor" href="#async-tls-server">§</a>Async TLS Server</h4>
+<pre class="fero"><code><span class="kw">use</span> std::{
+    fs,
+    io::{<span class="kw">self</span>, <span class="type">AsyncReadExt</span>, <span class="type">AsyncWriteExt</span>},
+    net::<span class="type">TcpListener</span>,
+    task,
+};
+
+<span class="kw">use</span> tls::{<span class="type">Identity</span>, <span class="type">TlsAcceptor</span>};
+
+<span class="kw">async</span> <span class="kw">fn</span> <span class="fn">main</span>() -&gt; io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> cert = fs::<span class="fn">read</span>(<span class="string">&quot;server.pem&quot;</span>)?;
+    <span class="kw">let</span> key = fs::<span class="fn">read</span>(<span class="string">&quot;server.key&quot;</span>)?;
+    <span class="kw">let</span> identity = <span class="type">Identity</span>::<span class="fn">from_pkcs8</span>(cert.<span class="fn">as_slice</span>(), key.<span class="fn">as_slice</span>())?;
+
+    <span class="kw">let</span> <span class="kw">mut</span> builder = <span class="type">TlsAcceptor</span>::<span class="fn">builder</span>(identity);
+    builder.<span class="fn">alpn_protocols</span>(&amp;[<span class="string">&quot;h2&quot;</span>, <span class="string">&quot;http/1.1&quot;</span>]);
+    <span class="kw">let</span> acceptor = builder.<span class="fn">build</span>()?;
+
+    <span class="kw">let</span> listener = <span class="type">TcpListener</span>::<span class="fn">bind</span>(<span class="string">&quot;127.0.0.1:8443&quot;</span>).<span class="kw-2">await</span>?;
+    <span class="kw-2">loop</span> {
+        <span class="kw">let</span> (stream, _) = listener.<span class="fn">accept</span>().<span class="kw-2">await</span>?;
+        <span class="kw">let</span> acceptor = acceptor.<span class="fn">clone</span>();
+        task::<span class="fn">spawn</span>(<span class="kw">async</span> <span class="kw">move</span> {
+            <span class="kw">let</span> <span class="type">Ok</span>(<span class="kw">mut</span> tls) = acceptor.<span class="fn">accept</span>(stream).<span class="kw-2">await</span> <span class="kw-2">else</span> {
+                <span class="kw-2">return</span>;
+            };
+            <span class="kw">let</span> <span class="kw">mut</span> buf = [<span class="number">0u8</span>; <span class="number">1024</span>];
+            <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Ok</span>(n) = tls.<span class="fn">read</span>(&amp;<span class="kw">mut</span> buf).<span class="kw-2">await</span> {
+                <span class="kw">let</span> _ = tls.<span class="fn">write_all</span>(&amp;buf[..n]).<span class="kw-2">await</span>;
+            }
+            <span class="kw">let</span> _ = tls.<span class="fn">shutdown</span>().<span class="kw-2">await</span>;
+        });
+    }
+}</code></pre>
+<p>See <a href="examples/"><code>examples/</code></a> for runnable client and self-contained loopback server examples:</p>
+<pre class="lang-sh"><code>fero run --example tls_server
+fero run --example tls_client -- example.com</code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/tls.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Certificate.html">Certificate</a></dt><dd>A parsed X.509 certificate, with its fields exposed as methods.</dd>
+<dt><a class="struct" href="struct.Error.html">Error</a></dt><dd>A TLS error: why the handshake or a record failed.</dd>
+<dt><a class="struct" href="struct.Identity.html">Identity</a></dt><dd>A certificate chain and its private key (native-tls's <code>Identity</code>): a
+server's, or a client's to send when the server asks.</dd>
+<dt><a class="struct" href="struct.TlsAcceptor.html">TlsAcceptor</a></dt><dd>Accepts TLS clients (native-tls's <code>TlsAcceptor</code>): it runs the server's
+async handshake over a connected stream.</dd>
+<dt><a class="struct" href="struct.TlsAcceptorBuilder.html">TlsAcceptorBuilder</a></dt><dd>A builder of <a href="../tls/struct.TlsAcceptor.html"><code>TlsAcceptor</code></a>s.</dd>
+<dt><a class="struct" href="struct.TlsConnector.html">TlsConnector</a></dt><dd>Connects TLS clients (native-tls's <code>TlsConnector</code>): it runs the
+client's async handshake over a connected stream.</dd>
+<dt><a class="struct" href="struct.TlsConnectorBuilder.html">TlsConnectorBuilder</a></dt><dd>A builder of <a href="../tls/struct.TlsConnector.html"><code>TlsConnector</code></a>s (native-tls's <code>TlsConnectorBuilder</code>).</dd>
+<dt><a class="struct" href="struct.TlsStream.html">TlsStream</a></dt><dd>An encrypted async stream over the stream <code>S</code> (implementing <code>AsyncRead</code> and
+<code>AsyncWrite</code> for plaintext).</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.ClientAuth.html">ClientAuth</a></dt><dd>Whether a server asks clients for certificates and verifies them.</dd>
+<dt><a class="enum" href="enum.Protocol.html">Protocol</a></dt><dd>TLS versions (native-tls's <code>Protocol</code>), for the builders'
+<code>min_protocol_version</code> and <code>max_protocol_version</code>.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="tls" data-fero-registry-vers="0.2.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

@@ -17,12 +17,12 @@ Pure-Fero async gRPC over HTTP/2 library with seamless [`http::Server`](https://
 ```toml
 # fero.toml
 [dependencies]
-grpc = "0.1.0"
+grpc = "0.2"
 http = "0.2.1"
 protobuf = "0.2.0"
 
 [build-dependencies]
-grpc = "0.1.0"
+grpc = "0.2"
 ```
 
 ```fero
@@ -57,7 +57,7 @@ impl greeter_server::Greeter for MyGreeter {
     }
 }
 
-async fn serve() -> std::io::Result<()> {
+async fn main() -> std::io::Result<()> {
     let mut router = http::Router::new();
     router.route("GET /health", async |_req| http::Response::from_string("ok"));
 
@@ -107,7 +107,7 @@ println!("{}", reply.into_inner().message);
 
 | Feature | Default | Description |
 | --- | --- | --- |
-| `codegen` | Yes | Enables `grpc::codegen` (reusing `protobuf::codegen::ServiceGenerator`) and `grpc-gen` CLI. |
+| `codegen` | Yes | Enables `grpc::codegen` (reusing `protobuf::codegen::ServiceGenerator`). |
 | `gzip` | Yes | Enables `gzip` message compression via `compress`. |
 
 ## License

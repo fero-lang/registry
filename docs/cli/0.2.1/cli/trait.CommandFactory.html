@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CommandFactory in cli - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../cli/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">cli</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../cli/index.html">cli</a></h2>
+<h3><a href="#required-methods">Required Methods</a></h3>
+<ul class="block"><li><a href="#tymethod.command" title="command">command</a></li></ul>
+<h3><a href="../cli/index.html">In cli</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Trait </span><a href="../cli/index.html">cli</a>::<span class="trait">CommandFactory</span></h1><a class="src" href="../src/cli/lib.fr.html#3239">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">trait</span> <span class="trait">CommandFactory</span> {
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.command">command</a>() -&gt; <a class="struct" href="../cli/struct.Command.html" title="struct cli::cli::Command">Command</a>;
+}</code></pre>
+<div class="docblock"><p>A type that has a <a href="../cli/struct.Command.html"><code>Command</code></a>.</p>
+<p><code>#[derive(Parser)]</code> implements it: the command is named by
+<code>#[command(name = &quot;...&quot;)]</code> (or the package's name), and has the
+struct's fields as arguments.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> cli::{<span class="type">CommandFactory</span>, <span class="type">Parser</span>};
+
+<span class="attr">#[derive(Parser)]</span>
+<span class="attr">#[command(name = &quot;greet&quot;)]</span>
+<span class="doccomment">/// Greets people.</span>
+<span class="kw">struct</span> <span class="type">Cli</span> {
+    <span class="doccomment">/// Who to greet</span>
+    name: <span class="type">String</span>,
+}
+
+<span class="kw">let</span> cmd = <span class="type">Cli</span>::<span class="fn">command</span>();
+<span class="macro">assert_eq!</span>(cmd.<span class="fn">get_name</span>(), <span class="string">&quot;greet&quot;</span>);
+<span class="macro">assert!</span>(cmd.<span class="fn">render_help</span>()
+        .<span class="fn">starts_with</span>(<span class="string">&quot;Greets people</span><span class="escape">\n\n</span><span class="string">Usage: greet&quot;</span>));
+<span class="macro">assert!</span>(cmd.<span class="fn">render_help</span>().<span class="fn">contains</span>(<span class="string">&quot;  &lt;NAME&gt;  Who to greet</span><span class="escape">\n</span><span class="string">&quot;</span>));</code></pre>
+</div>
+<h2 id="required-methods" class="section">Required Methods</h2>
+<div class="methods surface-card">
+<div class="method-block">
+<section id="tymethod.command" class="method"><a href="#tymethod.command" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.command">command</a>() -&gt; <a class="struct" href="../cli/struct.Command.html" title="struct cli::cli::Command">Command</a></h4><a class="src" href="../src/cli/lib.fr.html#3241">source</a></section>
+<div class="docblock"><p>Returns the type's command, with all its arguments and subcommands.</p>
+</div>
+</div>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="cli" data-fero-registry-vers="0.2.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

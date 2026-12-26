@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">json</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.1.7</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.1.8</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">JSON parser, serializer, streaming reader/writer, and Value DOM</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/json/0.1.7/json/index.html">
+<sl-button variant="primary" size="small" href="../../docs/json/0.1.8/json/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">json</span> = <span class="string">&quot;0.1.7&quot;</span></code></pre>
+<span class="prop">json</span> = <span class="string">&quot;0.1.8&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-json = &quot;0.1.7&quot;"></sl-copy-button>
+json = &quot;0.1.8&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ json = &quot;0.1.7&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/json/0.1.7/json/index.html">docs/json/0.1.7</a></dd>
+<dd><a href="../../docs/json/0.1.8/json/index.html">docs/json/0.1.8</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/json" target="_blank" rel="noopener">https://github.com/fero-crates/json</a></dd>
 <dt>License</dt>
@@ -161,12 +161,51 @@ json = &quot;0.1.7&quot;"></sl-copy-button>
 <section class="panel surface-card readme-panel">
 <h2 class="section">README</h2>
 <div class="docblock"><h2 id="json"><a class="anchor" href="#json">§</a>json</h2>
-<p>JSON parser, serializer, streaming reader/writer, and Value DOM.</p>
-<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
-<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
-<p>Add <code>json</code> to your <code>fero.toml</code>:</p>
+<p>JSON parser, serializer, streaming reader/writer, <code>json!</code> macro, and <code>Value</code> DOM for <a href="https://github.com/fero-lang/fero">Fero</a>, built on <code>serde</code>.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem.</p>
+<h3 id="installation"><a class="anchor" href="#installation">§</a>Installation</h3>
+<p>Add <code>json</code> (and <code>serde</code> for derive macros) to your <code>fero.toml</code>:</p>
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">json</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
+<span class="prop">json</span> = <span class="string">&quot;0.1.7&quot;</span>
+<span class="prop">serde</span> = <span class="string">&quot;0.1.6&quot;</span></code></pre>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<h4 id="typed-serialization-deserialization"><a class="anchor" href="#typed-serialization-deserialization">§</a>Typed Serialization &amp; Deserialization</h4>
+<pre class="fero"><code><span class="kw">use</span> serde::{<span class="type">Deserialize</span>, <span class="type">Serialize</span>};
+
+<span class="attr">#[derive(Serialize, Deserialize, Debug, PartialEq)]</span>
+<span class="kw">struct</span> <span class="type">Point</span> {
+    x: <span class="type">i32</span>,
+    y: <span class="type">f64</span>,
+}
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> p = <span class="type">Point</span> { x: <span class="number">1</span>, y: <span class="number">2.5</span> };
+    <span class="kw">let</span> text = json::<span class="fn">to_string</span>(&amp;p).<span class="fn">unwrap</span>();
+    <span class="macro">assert_eq!</span>(text.<span class="fn">as_str</span>(), <span class="string">&quot;{</span><span class="escape">\&quot;</span><span class="string">x</span><span class="escape">\&quot;</span><span class="string">:1,</span><span class="escape">\&quot;</span><span class="string">y</span><span class="escape">\&quot;</span><span class="string">:2.5}&quot;</span>);
+
+    <span class="kw">let</span> back: <span class="type">Point</span> = json::<span class="fn">from_str</span>(text.<span class="fn">as_str</span>()).<span class="fn">unwrap</span>();
+    <span class="macro">assert_eq!</span>(back, p);
+}</code></pre>
+<h4 id="dynamic-value-json-macro-and-json-pointer"><a class="anchor" href="#dynamic-value-json-macro-and-json-pointer">§</a>Dynamic <code>Value</code>, <code>json!</code> Macro, and JSON Pointer</h4>
+<pre class="fero"><code><span class="kw">use</span> json::json;
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> v = <span class="macro">json!</span>({
+        <span class="string">&quot;name&quot;</span>: <span class="string">&quot;Ada&quot;</span>,
+        <span class="string">&quot;scores&quot;</span>: [<span class="number">10</span>, <span class="number">20</span>, <span class="number">30</span>],
+        <span class="string">&quot;active&quot;</span>: <span class="constant">true</span>,
+    });
+    <span class="macro">assert_eq!</span>(v[<span class="string">&quot;name&quot;</span>].<span class="fn">as_str</span>(), <span class="type">Some</span>(<span class="string">&quot;Ada&quot;</span>));
+    <span class="macro">assert_eq!</span>(v.<span class="fn">pointer</span>(<span class="string">&quot;/scores/1&quot;</span>).<span class="fn">and_then</span>(|x| x.<span class="fn">as_i64</span>()), <span class="type">Some</span>(<span class="number">20</span>));
+}</code></pre>
+<h4 id="streaming-formatting"><a class="anchor" href="#streaming-formatting">§</a>Streaming &amp; Formatting</h4>
+<ul>
+<li><code>json::to_string_pretty</code> / <code>json::to_writer_pretty</code> / <code>PrettyFormatter</code> for indented output</li>
+<li><code>json::from_reader</code> and <code>json::Deserializer::into_iter</code> (<code>StreamDeserializer</code>) for streaming inputs</li>
+<li>Zero-copy deserialization of <code>&amp;'de str</code> and <code>#[serde(borrow)] Cow&lt;'de, str&gt;</code> from <code>from_str</code> / <code>from_slice</code></li>
+</ul>
+<h3 id="running-the-example"><a class="anchor" href="#running-the-example">§</a>Running the Example</h3>
+<pre class="lang-sh"><code>fero run --example basic</code></pre>
 <h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
 <p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/json.html">Fero Registry</a>.</p>
 <h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
@@ -176,12 +215,18 @@ json = &quot;0.1.7&quot;"></sl-copy-button>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">8 releases</span>
+<span class="panel-sub">9 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.1.8</code></td>
+<td><a class="table-link" href="../../docs/json/0.1.8/json/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/json-0.1.8/json-0.1.8.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-26T07:33:44Z" title="2026-12-26T07:33:44Z">2026-12-26 07:33 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.1.7</code></td>
 <td><a class="table-link" href="../../docs/json/0.1.7/json/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

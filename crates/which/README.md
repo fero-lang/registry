@@ -7,7 +7,8 @@ Part of the official [fero-crates](https://github.com/fero-crates) ecosystem for
 ## Platform Behavior
 
 - **Windows**: respects `PATHEXT` (defaulting to `.COM;.EXE;.BAT;.CMD` when unset). Candidates that already end with a `PATHEXT` entry (ASCII case-insensitive) or have a file extension are checked as-is first, followed by appending each `PATHEXT` entry. Requires the target to be a regular file, and treats `/`, `\`, and drive prefixes (such as `C:`) as direct paths.
-- **Unix (Linux / macOS)**: splits `PATH` on `:` and requires the target to be a regular file with at least one execute permission bit set (`mode & 0o111 != 0`). Treats `/` as a direct path separator.
+- **Unix (Linux / macOS)**: splits `PATH` on `:` (empty components in a non-empty `PATH` denote the current directory `.`, per POSIX) and requires the target to be a regular file executable by the current user (`access(X_OK)` and execute permission bit set). Treats `/` as a direct path separator.
+- **WebAssembly (`js-wasm32`)**: splits `PATH` on `:` (empty components in a non-empty `PATH` denote `.`) and requires the target to be a regular file (`metadata(path).is_file()`). Treats `/` as a direct path separator.
 
 ## Usage
 
@@ -15,7 +16,7 @@ Add `which` to your `fero.toml`:
 
 ```toml
 [dependencies]
-which = "0.1.0"
+which = "0.1.1"
 ```
 
 ```fero

@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">particles</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.1.0</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.1.1</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Pooled 2D pixel particle emitters, ground decals, and FIFO accelerated fade-out corpse pools</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/particles/0.1.0/particles/index.html">
+<sl-button variant="primary" size="small" href="../../docs/particles/0.1.1/particles/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">particles</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
+<span class="prop">particles</span> = <span class="string">&quot;0.1.1&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-particles = &quot;0.1.0&quot;"></sl-copy-button>
+particles = &quot;0.1.1&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ particles = &quot;0.1.0&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/particles/0.1.0/particles/index.html">docs/particles/0.1.0</a></dd>
+<dd><a href="../../docs/particles/0.1.1/particles/index.html">docs/particles/0.1.1</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/particles" target="_blank" rel="noopener">https://github.com/fero-crates/particles</a></dd>
 <dt>License</dt>
@@ -161,18 +161,54 @@ particles = &quot;0.1.0&quot;"></sl-copy-button>
 <section class="panel surface-card readme-panel">
 <h2 class="section">README</h2>
 <div class="docblock"><h2 id="particles"><a class="anchor" href="#particles">§</a>particles</h2>
-<p>Pooled 2D pixel particle emitters and FIFO smooth-fade <code>CorpsePool</code> for Fero games.</p>
+<p>Pooled 2D pixel particle emitters, persistent ground decals, and FIFO smooth-fade <code>CorpsePool</code> with bounded memory usage for Fero games.</p>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> particles::{<span class="type">CorpsePool</span>, <span class="type">Particle</span>, <span class="type">ParticlePool</span>};
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> <span class="kw">mut</span> fx = <span class="type">ParticlePool</span>::<span class="fn">new</span>(<span class="number">512</span>);
+    fx.<span class="fn">spawn</span>(<span class="type">Particle</span>::<span class="fn">new</span>(<span class="number">1</span>, <span class="number">10.0</span>, <span class="number">10.0</span>, <span class="number">0.5</span>, <span class="number">1.0</span>, <span class="number">0xfbbf24</span>).<span class="fn">with_secondary</span>(<span class="number">6.0</span>, -<span class="number">3.0</span>));
+    fx.<span class="fn">step_with</span>(<span class="number">0.1</span>, |p, dt| {
+        p.x += p.x2 * dt;
+        p.y += p.y2 * dt;
+    });
+    <span class="macro">assert_eq!</span>(fx.<span class="fn">len</span>(), <span class="number">1</span>);
+
+    <span class="kw">let</span> <span class="kw">mut</span> corpses = <span class="type">CorpsePool</span>::<span class="fn">new</span>(<span class="number">600</span>, <span class="number">12.0</span>).<span class="fn">with_hard_cap</span>(<span class="number">900</span>);
+    corpses.<span class="fn">push</span>(<span class="number">3</span>, <span class="number">5.0</span>, <span class="number">6.0</span>, <span class="number">0.0</span>);
+    corpses.<span class="fn">step</span>(<span class="number">1.0</span>);
+    <span class="macro">assert_eq!</span>(corpses.<span class="fn">len</span>(), <span class="number">1</span>);
+}</code></pre>
+<h3 id="api-overview"><a class="anchor" href="#api-overview">§</a>API Overview</h3>
+<ul>
+<li><strong><code>Particle</code></strong>: Compact copyable particle descriptor with primary position <code>(x, y)</code>, secondary endpoint or velocity <code>(x2, y2)</code>, lifetime tracking (<code>age</code>, <code>life</code>, <code>progress()</code>), scale, packed <code>0xRRGGBB</code> color, and deterministic <code>seed</code>.</li>
+<li><strong><code>ParticlePool</code></strong>: Capacity-bounded pool supporting deterministic auto-seeding on <code>spawn</code>, aging/expiration via <code>step(dt)</code>, integrated per-frame updates via <code>step_with(dt, update)</code>, direct mutable slice access (<code>items_mut</code>), and <code>clear()</code>.</li>
+<li><strong><code>Corpse</code> &amp; <code>CorpsePool</code></strong>: Static ground decal/corpse pool with smooth final-second fade (<code>alpha()</code>), soft-cap FIFO fade-out acceleration to <code>0.4s</code> in amortized O(1) per push, configurable <code>hard_cap</code> burst eviction, and <code>clear()</code>.</li>
+</ul>
+<h3 id="running-tests-benchmarks-and-examples"><a class="anchor" href="#running-tests-benchmarks-and-examples">§</a>Running Tests, Benchmarks, and Examples</h3>
+<pre class="lang-sh"><code>fero test
+fero bench
+fero run --example emitter_and_corpses
+fero doc --no-deps</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 </section>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">1 release</span>
+<span class="panel-sub">2 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.1.1</code></td>
+<td><a class="table-link" href="../../docs/particles/0.1.1/particles/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/particles-0.1.1/particles-0.1.1.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-26T07:34:39Z" title="2026-12-26T07:34:39Z">2026-12-26 07:34 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.1.0</code></td>
 <td><a class="table-link" href="../../docs/particles/0.1.0/particles/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Highlighter in syntax - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../syntax/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">syntax</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../syntax/index.html">syntax</a></h2>
+<h3><a href="#implementations">Methods</a></h3>
+<ul class="block"><li><a href="#method.grammar" title="grammar">grammar</a></li><li><a href="#method.highlight_document" title="highlight_document">highlight_document</a></li><li><a href="#method.highlight_line" title="highlight_line">highlight_line</a></li><li><a href="#method.highlight_line_with_symbols" title="highlight_line_with_symbols">highlight_line_with_symbols</a></li><li><a href="#method.new" title="new">new</a></li><li><a href="#method.outline_lines" title="outline_lines">outline_lines</a></li><li><a href="#method.outline_text" title="outline_text">outline_text</a></li><li><a href="#method.with_max_line_len" title="with_max_line_len">with_max_line_len</a></li><li><a href="#method.with_syntax_set" title="with_syntax_set">with_syntax_set</a></li></ul>
+<h3><a href="../syntax/index.html">In syntax</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Struct </span><a href="../syntax/index.html">syntax</a>::<span class="struct">Highlighter</span></h1><a class="src" href="../src/syntax/engine.fr.html#513">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">struct</span> <span class="struct">Highlighter</span>&lt;'a&gt; {
+    <span class="comment">/* private fields */</span>
+}</code></pre>
+<div class="docblock"><p>Line-by-line state-machine syntax highlighter.</p>
+</div>
+<h2 id="implementations" class="section">Implementations</h2>
+<details class="impl" open><summary><a class="src" href="../src/syntax/engine.fr.html#520">source</a><h3 class="code-header"><span class="kw">impl</span>&lt;'a&gt; <a class="struct" href="../syntax/struct.Highlighter.html" title="struct syntax::syntax::engine::Highlighter">Highlighter</a>&lt;'a&gt;</h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section id="method.new" class="method"><a href="#method.new" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.new">new</a>(grammar: &amp;'a <a class="struct" href="../syntax/struct.Grammar.html" title="struct syntax::syntax::grammar::Grammar">Grammar</a>) -&gt; <a class="struct" href="../syntax/struct.Highlighter.html" title="struct syntax::syntax::engine::Highlighter">Highlighter</a>&lt;'a&gt;</h4><a class="src" href="../src/syntax/engine.fr.html#526">source</a></section>
+<div class="docblock"><p>Creates a standalone highlighter for <code>grammar</code>.</p>
+<p>For cross-language injection (such as Markdown fenced code blocks or
+HTML <code>&lt;script&gt;</code>/<code>&lt;style&gt;</code>), construct via
+<a href="../syntax/struct.Highlighter.html#method.with_syntax_set"><code>Highlighter::with_syntax_set</code></a> or <a href="../syntax/struct.SyntaxSet.html#method.highlighter"><code>SyntaxSet::highlighter</code></a>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.with_syntax_set" class="method"><a href="#method.with_syntax_set" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.with_syntax_set">with_syntax_set</a>(syntax_set: &amp;'a <a class="struct" href="../syntax/struct.SyntaxSet.html" title="struct syntax::syntax::engine::SyntaxSet">SyntaxSet</a>, grammar: &amp;'a <a class="struct" href="../syntax/struct.Grammar.html" title="struct syntax::syntax::grammar::Grammar">Grammar</a>) -&gt; <a class="struct" href="../syntax/struct.Highlighter.html" title="struct syntax::syntax::engine::Highlighter">Highlighter</a>&lt;'a&gt;</h4><a class="src" href="../src/syntax/engine.fr.html#537">source</a></section>
+<div class="docblock"><p>Creates a highlighter for <code>grammar</code> backed by <code>syntax_set</code> for embedded
+language resolution.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.with_max_line_len" class="method"><a href="#method.with_max_line_len" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.with_max_line_len">with_max_line_len</a>(<span class="kw">mut</span> <span class="kw">self</span>, max_bytes: <span class="primitive">usize</span>) -&gt; <a class="struct" href="../syntax/struct.Highlighter.html" title="struct syntax::syntax::engine::Highlighter">Highlighter</a>&lt;'a&gt;</h4><a class="src" href="../src/syntax/engine.fr.html#554">source</a></section>
+<div class="docblock"><p>Overrides the maximum byte length actively scanned per line (default
+<a href="../syntax/constant.DEFAULT_MAX_LINE_LEN.html"><code>DEFAULT_MAX_LINE_LEN</code></a>, 16 KiB).</p>
+<p>Any trailing slice past this cap is emitted with the current context's
+default scope so huge minified single-line files remain responsive.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.grammar" class="method"><a href="#method.grammar" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.grammar">grammar</a>(&amp;<span class="kw">self</span>) -&gt; &amp;'a <a class="struct" href="../syntax/struct.Grammar.html" title="struct syntax::syntax::grammar::Grammar">Grammar</a></h4><a class="src" href="../src/syntax/engine.fr.html#560">source</a></section>
+<div class="docblock"><p>Returns the root <a href="../syntax/struct.Grammar.html"><code>Grammar</code></a> used by this highlighter.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.highlight_line" class="method"><a href="#method.highlight_line" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.highlight_line">highlight_line</a>(&amp;<span class="kw">self</span>, state: &amp;<a class="struct" href="../syntax/struct.LineState.html" title="struct syntax::syntax::engine::LineState">LineState</a>, line: &amp;<span class="primitive">str</span>) -&gt; (<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<a class="struct" href="../syntax/struct.Token.html" title="struct syntax::syntax::kind::Token">Token</a>&gt;, <a class="struct" href="../syntax/struct.LineState.html" title="struct syntax::syntax::engine::LineState">LineState</a>)</h4><a class="src" href="../src/syntax/engine.fr.html#605">source</a></section>
+<div class="docblock"><p>Highlights a single source line starting from <code>state</code>, returning the
+line's coalesced <a href="../syntax/struct.Token.html"><code>Token</code></a>s and the outgoing <a href="../syntax/struct.LineState.html"><code>LineState</code></a> for the next
+line.</p>
+<h2 id="panics"><a class="anchor" href="#panics">§</a>Panics</h2>
+<p>Panics on first use if the root or an injected grammar was created via
+<a href="../syntax/struct.Grammar.html#method.from_spec"><code>Grammar::from_spec</code></a> with an invalid <a href="../syntax/struct.GrammarSpec.html"><code>GrammarSpec</code></a>
+(for example, a missing <code>&quot;main&quot;</code> context, unknown context target, or
+invalid regular expression). Grammars created via <a href="../syntax/struct.Grammar.html#method.from_toml"><code>Grammar::from_toml</code></a>,
+<a href="../syntax/struct.Grammar.html#method.from_file"><code>Grammar::from_file</code></a>, <code>#[derive(Syntax)]</code>, or <a href="../syntax/struct.SyntaxSet.html#method.builtin"><code>SyntaxSet::builtin</code></a>
+are pre-validated and never panic here.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.highlight_line_with_symbols" class="method"><a href="#method.highlight_line_with_symbols" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.highlight_line_with_symbols">highlight_line_with_symbols</a>(
+    &amp;<span class="kw">self</span>,
+    state: &amp;<a class="struct" href="../syntax/struct.LineState.html" title="struct syntax::syntax::engine::LineState">LineState</a>,
+    line: &amp;<span class="primitive">str</span>,
+    line_idx: <span class="primitive">usize</span>,
+    symbols: &amp;mut <a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<a class="struct" href="../syntax/struct.Symbol.html" title="struct syntax::syntax::kind::Symbol">Symbol</a>&gt;,
+) -&gt; (<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<a class="struct" href="../syntax/struct.Token.html" title="struct syntax::syntax::kind::Token">Token</a>&gt;, <a class="struct" href="../syntax/struct.LineState.html" title="struct syntax::syntax::engine::LineState">LineState</a>)</h4><a class="src" href="../src/syntax/engine.fr.html#627">source</a></section>
+<div class="docblock"><p>Highlights a single source line and appends any outline <a href="../syntax/struct.Symbol.html"><code>Symbol</code></a>s
+discovered on <code>line_idx</code> into <code>symbols</code>.</p>
+<h2 id="panics"><a class="anchor" href="#panics">§</a>Panics</h2>
+<p>Panics on first use if the root or an injected grammar was created via
+<a href="../syntax/struct.Grammar.html#method.from_spec"><code>Grammar::from_spec</code></a> with an invalid <a href="../syntax/struct.GrammarSpec.html"><code>GrammarSpec</code></a>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.highlight_document" class="method"><a href="#method.highlight_document" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.highlight_document">highlight_document</a>&lt;L: <a class="trait" href="../syntax/trait.LineSource.html" title="trait syntax::syntax::engine::LineSource">LineSource</a> + ?<a class="trait" href="../../../std/std/marker/trait.Sized.html" title="trait std::std::marker::Sized">Sized</a>&gt;(&amp;<span class="kw">self</span>, lines: &amp;L) -&gt; <a class="struct" href="../syntax/struct.DocumentHighlight.html" title="struct syntax::syntax::engine::DocumentHighlight">DocumentHighlight</a></h4><a class="src" href="../src/syntax/engine.fr.html#640">source</a></section>
+<div class="docblock"><p>Highlights an entire <a href="../syntax/trait.LineSource.html"><code>LineSource</code></a> (such as <code>&amp;[&amp;str]</code>, <code>Vec&lt;String&gt;</code>,
+or a <code>Rope</code> adapter) into an incremental <a href="../syntax/struct.DocumentHighlight.html"><code>DocumentHighlight</code></a> cache.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.outline_text" class="method"><a href="#method.outline_text" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.outline_text">outline_text</a>(&amp;<span class="kw">self</span>, text: &amp;<span class="primitive">str</span>) -&gt; <a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<a class="struct" href="../syntax/struct.Symbol.html" title="struct syntax::syntax::kind::Symbol">Symbol</a>&gt;</h4><a class="src" href="../src/syntax/engine.fr.html#645">source</a></section>
+<div class="docblock"><p>Extracts lexical outline <a href="../syntax/struct.Symbol.html"><code>Symbol</code></a>s across every line of <code>text</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.outline_lines" class="method"><a href="#method.outline_lines" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.outline_lines">outline_lines</a>&lt;L: <a class="trait" href="../syntax/trait.LineSource.html" title="trait syntax::syntax::engine::LineSource">LineSource</a> + ?<a class="trait" href="../../../std/std/marker/trait.Sized.html" title="trait std::std::marker::Sized">Sized</a>&gt;(&amp;<span class="kw">self</span>, lines: &amp;L) -&gt; <a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<a class="struct" href="../syntax/struct.Symbol.html" title="struct syntax::syntax::kind::Symbol">Symbol</a>&gt;</h4><a class="src" href="../src/syntax/engine.fr.html#658">source</a></section>
+<div class="docblock"><p>Extracts lexical outline <a href="../syntax/struct.Symbol.html"><code>Symbol</code></a>s across any <a href="../syntax/trait.LineSource.html"><code>LineSource</code></a> without
+flattening the buffer into a single contiguous string.</p>
+</div>
+</div>
+</div></details>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="syntax" data-fero-registry-vers="0.3.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

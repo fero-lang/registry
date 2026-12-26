@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pem - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../pem/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">pem</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../pem/index.html">pem</a></h2>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">pem</span></h1><a class="src" href="../src/pem/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="pem"><a class="anchor" href="#pem">§</a>pem</h2>
+<p>PEM armored block encoding and decoding (RFC 7468).</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>pem</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">pem</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> pem::{<span class="kw">self</span>, <span class="type">EncodeConfig</span>, <span class="type">LineEnding</span>, <span class="type">Pem</span>};
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> block = <span class="type">Pem</span>::<span class="fn">new</span>(<span class="string">&quot;CERTIFICATE&quot;</span>, <span class="type">Vec</span>::<span class="fn">from</span>(<span class="string">b&quot;</span><span class="escape">\x01\x02\x03</span><span class="string">&quot;</span>));
+    <span class="kw">let</span> text = pem::<span class="fn">encode</span>(&amp;block);
+    <span class="kw">let</span> parsed = pem::<span class="fn">parse</span>(text.<span class="fn">as_bytes</span>()).<span class="fn">unwrap</span>();
+    <span class="macro">assert_eq!</span>(parsed.<span class="fn">tag</span>(), <span class="string">&quot;CERTIFICATE&quot;</span>);
+    <span class="macro">assert_eq!</span>(parsed.<span class="fn">contents</span>(), <span class="string">b&quot;</span><span class="escape">\x01\x02\x03</span><span class="string">&quot;</span>);
+
+    <span class="comment">// Customize line endings (LF instead of CRLF):</span>
+    <span class="kw">let</span> lf = pem::<span class="fn">encode_config</span>(&amp;block, <span class="type">EncodeConfig</span>::<span class="fn">new</span>().<span class="fn">set_line_ending</span>(<span class="type">LineEnding</span>::<span class="type">Lf</span>));
+    <span class="kw">let</span> blocks = pem::<span class="fn">parse_many</span>(lf.<span class="fn">as_bytes</span>()).<span class="fn">unwrap</span>();
+    <span class="macro">assert_eq!</span>(blocks.<span class="fn">len</span>(), <span class="number">1</span>);
+}</code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/pem.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.EncodeConfig.html">EncodeConfig</a></dt><dd>Configuration for <a href="../pem/fn.encode_config.html"><code>encode_config</code></a> and <a href="../pem/fn.encode_many_config.html"><code>encode_many_config</code></a>.</dd>
+<dt><a class="struct" href="struct.Pem.html">Pem</a></dt><dd>A PEM block: its tag (such as <code>&quot;CERTIFICATE&quot;</code>) and its decoded
+contents.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.LineEnding.html">LineEnding</a></dt><dd>Line ending style used when encoding PEM blocks with <a href="../pem/struct.EncodeConfig.html"><code>EncodeConfig</code></a>.</dd>
+<dt><a class="enum" href="enum.PemError.html">PemError</a></dt><dd>The error returned when PEM input cannot be read.</dd>
+</dl>
+</div>
+<h2 id="functions" class="section">Functions</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="fn" href="fn.encode.html">encode</a></dt><dd>Encodes a block as PEM text: 64 base64 characters per line, with <code>&quot;\r\n&quot;</code>
+line endings.</dd>
+<dt><a class="fn" href="fn.encode_config.html">encode_config</a></dt><dd>Encodes a block as PEM text using the given <a href="../pem/struct.EncodeConfig.html"><code>EncodeConfig</code></a>.</dd>
+<dt><a class="fn" href="fn.encode_many.html">encode_many</a></dt><dd>Encodes every block as PEM text, one after the other (see <a href="../pem/fn.encode.html"><code>encode</code></a>).</dd>
+<dt><a class="fn" href="fn.encode_many_config.html">encode_many_config</a></dt><dd>Encodes every block as PEM text using the given <a href="../pem/struct.EncodeConfig.html"><code>EncodeConfig</code></a>.</dd>
+<dt><a class="fn" href="fn.parse.html">parse</a></dt><dd>Parses the first PEM block in <code>input</code>.</dd>
+<dt><a class="fn" href="fn.parse_many.html">parse_many</a></dt><dd>Parses every PEM block in <code>input</code>, in order.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="pem" data-fero-registry-vers="0.2.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

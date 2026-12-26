@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">codegen</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.2.4</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.2.5</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Zero-dependency native code generation library: SSA IR, optimizer, greedy register allocator, ARM64/AMD64/Wasm32 emitters, Mach-O/ELF/PE/Wasm linkers, and cross-platform JIT runtime</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/codegen/0.2.4/codegen/index.html">
+<sl-button variant="primary" size="small" href="../../docs/codegen/0.2.5/codegen/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">codegen</span> = <span class="string">&quot;0.2.4&quot;</span></code></pre>
+<span class="prop">codegen</span> = <span class="string">&quot;0.2.5&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-codegen = &quot;0.2.4&quot;"></sl-copy-button>
+codegen = &quot;0.2.5&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ codegen = &quot;0.2.4&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/codegen/0.2.4/codegen/index.html">docs/codegen/0.2.4</a></dd>
+<dd><a href="../../docs/codegen/0.2.5/codegen/index.html">docs/codegen/0.2.5</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/codegen" target="_blank" rel="noopener">https://github.com/fero-crates/codegen</a></dd>
 <dt>License</dt>
@@ -164,9 +164,9 @@ codegen = &quot;0.2.4&quot;"></sl-copy-button>
 <p>Standalone, zero-dependency native code generation, SSA optimization, linking, and JIT execution library for Fero.</p>
 <h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
 <ul>
-<li><strong>High-Level IR Builder (<code>builder</code>)</strong>: Ergonomic <code>FunctionBuilder</code> with automatic SSA construction (<code>declare_var</code> / <code>def_var</code> / <code>use_var</code>), explicit phis, integer/float arithmetic, stack slots, memory ops, and direct/extern/indirect C-ABI calls.</li>
+<li><strong>High-Level IR Builder</strong> (<code>aot</code> / <code>jit</code> features, re-exported at the crate root and via <code>codegen::prelude</code>): Ergonomic <code>FunctionBuilder</code> with automatic SSA construction (<code>declare_var</code> / <code>def_var</code> / <code>use_var</code>), explicit phis, integer/float arithmetic, stack slots, memory/atomic ops, and direct/extern/indirect C-ABI calls.</li>
 <li><strong>In-Memory JIT (<code>jit</code> feature)</strong>: Cross-platform W^X executable memory (<code>ExecBuffer</code> for macOS <code>MAP_JIT</code>, Linux <code>mmap+mprotect</code>, Windows <code>VirtualAlloc+VirtualProtect</code>), in-memory relocation patching with automatic ARM64/AMD64 far-call veneers, and host <code>extern &quot;C&quot;</code> callback binding.</li>
-<li><strong>AOT Linking (<code>link</code> feature)</strong>: Built-in Mach-O, ELF, PE/COFF, and WebAssembly linkers — produce standalone native executables with zero external linker or C toolchain dependencies.</li>
+<li><strong>AOT Linking (<code>link</code> / <code>aot</code> features)</strong>: Built-in Mach-O, ELF, PE/COFF, and WebAssembly linkers — produce standalone native executables via <code>AotModule</code> with zero external linker or C toolchain dependencies.</li>
 <li><strong>SSA Backend &amp; Encoders (<code>ssa</code> feature)</strong>: Frontend-independent SSA IR, CSE/prove/LICM/unroll/SLP/vectorization passes, greedy register allocator, spill-slot sharing, ARM64/AMD64/Wasm code emitters, assemblers, and object model.</li>
 </ul>
 <h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
@@ -179,8 +179,7 @@ codegen = &quot;0.2.4&quot;"></sl-copy-button>
 <tr><td><code>jit</code></td><td>Yes</td><td>High-level <code>FunctionBuilder</code> + W^X <code>JitModule</code> (enables <code>ssa</code>)</td></tr>
 </tbody></table>
 <h3 id="quick-start-jit"><a class="anchor" href="#quick-start-jit">§</a>Quick Start (JIT)</h3>
-<pre class="fero"><code><span class="kw">use</span> codegen::{<span class="type">Function</span>, <span class="type">Signature</span>, <span class="type">Type</span>};
-<span class="kw">use</span> codegen::jit::<span class="type">JitModule</span>;
+<pre class="fero"><code><span class="kw">use</span> codegen::prelude::*;
 
 <span class="kw">let</span> <span class="kw">mut</span> fb = <span class="type">Function</span>::<span class="fn">builder</span>(<span class="string">&quot;add&quot;</span>, <span class="type">Signature</span>::<span class="fn">new</span>(<span class="macro">vec!</span>[<span class="type">Type</span>::<span class="constant">I64</span>, <span class="type">Type</span>::<span class="constant">I64</span>], <span class="type">Type</span>::<span class="constant">I64</span>));
 <span class="kw">let</span> sum = fb.<span class="fn">add</span>(fb.<span class="fn">param</span>(<span class="number">0</span>), fb.<span class="fn">param</span>(<span class="number">1</span>));
@@ -192,17 +191,27 @@ jit.<span class="fn">define_function</span>(fb.<span class="fn">build</span>());
 <span class="kw">let</span> add: <span class="kw">extern</span> <span class="string">&quot;C&quot;</span> <span class="kw">fn</span>(<span class="type">i64</span>, <span class="type">i64</span>) -&gt; <span class="type">i64</span> =
     <span class="kw">unsafe</span> { std::mem::<span class="fn">transmute</span>(code.<span class="fn">get_fn_ptr</span>(<span class="string">&quot;add&quot;</span>).<span class="fn">unwrap</span>()) };
 <span class="macro">assert_eq!</span>(<span class="fn">add</span>(<span class="number">20</span>, <span class="number">22</span>), <span class="number">42</span>);</code></pre>
+<h3 id="examples-benchmarks"><a class="anchor" href="#examples-benchmarks">§</a>Examples &amp; Benchmarks</h3>
+<pre class="lang-sh"><code>fero run --example jit_basic
+fero run --example aot_hello
+fero bench</code></pre>
 </div>
 </section>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">7 releases</span>
+<span class="panel-sub">8 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.2.5</code></td>
+<td><a class="table-link" href="../../docs/codegen/0.2.5/codegen/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/codegen-0.2.5/codegen-0.2.5.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-26T07:32:12Z" title="2026-12-26T07:32:12Z">2026-12-26 07:32 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.2.4</code></td>
 <td><a class="table-link" href="../../docs/codegen/0.2.4/codegen/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

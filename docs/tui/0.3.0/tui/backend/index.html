@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tui::backend - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../tui/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">tui</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../tui/index.html">tui</a></h2>
+<h3 class="location">Module backend</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#traits">Traits</a></li>
+</ul>
+<h3><a href="../../tui/index.html">In tui</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Module </span><a href="../../tui/index.html">tui</a>::<span class="mod">backend</span></h1><a class="src" href="../../src/tui/backend.fr.html#1">source</a></div>
+<div class="docblock"><p>Rendering backends: the <a href="../../tui/backend/trait.Backend.html"><code>Backend</code></a> trait, minimal-ANSI <code>TermBackend</code>
+(enabled by the default <code>term</code> feature), and deterministic in-memory
+<a href="../../tui/backend/struct.TestBackend.html"><code>TestBackend</code></a> for snapshot testing.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> tui::{
+    backend::{<span class="type">Backend</span>, <span class="type">TestBackend</span>},
+    buffer::<span class="type">Buffer</span>,
+    layout::<span class="type">Rect</span>,
+    style::{<span class="type">Color</span>, <span class="type">Style</span>},
+};
+
+<span class="kw">let</span> prev = <span class="type">Buffer</span>::<span class="fn">empty</span>(<span class="type">Rect</span>::<span class="fn">new</span>(<span class="number">0</span>, <span class="number">0</span>, <span class="number">10</span>, <span class="number">1</span>));
+<span class="kw">let</span> <span class="kw">mut</span> next = <span class="type">Buffer</span>::<span class="fn">empty</span>(<span class="type">Rect</span>::<span class="fn">new</span>(<span class="number">0</span>, <span class="number">0</span>, <span class="number">10</span>, <span class="number">1</span>));
+next.<span class="fn">set_string</span>(<span class="number">0</span>, <span class="number">0</span>, <span class="string">&quot;Hello&quot;</span>, <span class="type">Style</span>::<span class="fn">new</span>().<span class="fn">fg</span>(<span class="type">Color</span>::<span class="type">Green</span>));
+
+<span class="kw">let</span> updates = prev.<span class="fn">diff</span>(&amp;next);
+<span class="kw">let</span> <span class="kw">mut</span> backend = <span class="type">TestBackend</span>::<span class="fn">new</span>(<span class="number">10</span>, <span class="number">1</span>);
+backend.<span class="fn">draw</span>(&amp;updates).<span class="fn">unwrap</span>();
+backend.<span class="fn">flush</span>().<span class="fn">unwrap</span>();
+backend.<span class="fn">assert_buffer_lines</span>(&amp;[<span class="string">&quot;Hello     &quot;</span>]);</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.TermBackend.html">TermBackend</a> <span class="cfg-badge">term</span></dt><dd>ANSI terminal backend wrapping any <code>std::io::Write</code> sink.</dd>
+<dt><a class="struct" href="struct.TestBackend.html">TestBackend</a></dt><dd>Deterministic in-memory <a href="../../tui/backend/trait.Backend.html"><code>Backend</code></a> backed by a <a href="../../tui/buffer/struct.Buffer.html"><code>Buffer</code></a>, designed for
+unit and snapshot testing of widgets and full TUI applications.</dd>
+</dl>
+</div>
+<h2 id="traits" class="section">Traits</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="trait" href="trait.Backend.html">Backend</a></dt><dd>Abstraction over a cell-grid rendering target (ANSI terminal, in-memory test
+buffer, or custom frontend).</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="tui" data-fero-registry-vers="0.3.0" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body>
+</html>

@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">utility-ai</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.1.0</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.1.1</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Utility AI scoring curves, concurrent task reservation locks, L0 reflex hazard avoidance, and explainable decision traces for colony sims</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/utility-ai/0.1.0/utility_ai/index.html">
+<sl-button variant="primary" size="small" href="../../docs/utility-ai/0.1.1/utility_ai/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">utility-ai</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
+<span class="prop">utility-ai</span> = <span class="string">&quot;0.1.1&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-utility-ai = &quot;0.1.0&quot;"></sl-copy-button>
+utility-ai = &quot;0.1.1&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ utility-ai = &quot;0.1.0&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/utility-ai/0.1.0/utility_ai/index.html">docs/utility-ai/0.1.0</a></dd>
+<dd><a href="../../docs/utility-ai/0.1.1/utility_ai/index.html">docs/utility-ai/0.1.1</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/utility-ai" target="_blank" rel="noopener">https://github.com/fero-crates/utility-ai</a></dd>
 <dt>License</dt>
@@ -161,18 +161,55 @@ utility-ai = &quot;0.1.0&quot;"></sl-copy-button>
 <section class="panel surface-card readme-panel">
 <h2 class="section">README</h2>
 <div class="docblock"><h2 id="utility-ai"><a class="anchor" href="#utility-ai">§</a>utility-ai</h2>
-<p>Utility AI scoring curves, concurrent job reservation locks, L0 hazard reflex helpers, and explainable decision traces for Fero colony sims.</p>
+<p>Utility AI scoring curves, concurrent job reservation locks, L0 hazard reflex helpers, and explainable decision traces for Fero colony sims and autonomous agents.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<ul>
+<li><code>ResponseCurve</code>: normalized <code>0.0..=1.0</code> utility curves (<code>Linear</code>, <code>InverseLinear</code>, <code>Quadratic</code>, <code>InverseQuadratic</code>, <code>Logistic</code>) with <code>NaN</code>-safe evaluation.</li>
+<li><code>Scorer</code> &amp; <code>DecisionTrace</code>: zero-overhead best-candidate selection or ranked trace recording, automatically rejecting non-finite and non-positive scores.</li>
+<li><code>ReservationTable</code>: O(1) concurrent task claim table (<code>claim</code>, <code>owner</code>, <code>is_claimed_by_other</code>, <code>release_target</code>, <code>release_agent</code>).</li>
+<li><code>Hazard</code>: L0 emergency circular danger zone check and unit escape direction.</li>
+</ul>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>utility-ai</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">utility-ai</span> = <span class="string">&quot;0.1&quot;</span></code></pre>
+<pre class="fero"><code><span class="kw">use</span> utility_ai::{<span class="type">Hazard</span>, <span class="type">ReservationTable</span>, <span class="type">ResponseCurve</span>, <span class="type">Scorer</span>};
+
+<span class="kw">let</span> hunger_urgency = <span class="type">ResponseCurve</span>::<span class="type">InverseLinear</span>.<span class="fn">eval</span>(<span class="number">0.15</span>);
+<span class="kw">let</span> <span class="kw">mut</span> scorer = <span class="type">Scorer</span>::<span class="fn">new</span>();
+scorer.<span class="fn">offer</span>(<span class="string">&quot;eat&quot;</span>, hunger_urgency * <span class="number">400.0</span>);
+scorer.<span class="fn">offer</span>(<span class="string">&quot;mine&quot;</span>, <span class="number">120.0</span>);
+<span class="macro">assert_eq!</span>(scorer.<span class="fn">best</span>().<span class="fn">map</span>(|(k, _)| *k), <span class="type">Some</span>(<span class="string">&quot;eat&quot;</span>));
+
+<span class="kw">let</span> <span class="kw">mut</span> locks = <span class="type">ReservationTable</span>::<span class="fn">new</span>();
+<span class="macro">assert!</span>(locks.<span class="fn">claim</span>(<span class="number">1</span>, <span class="number">100</span>));
+<span class="macro">assert!</span>(!locks.<span class="fn">claim</span>(<span class="number">2</span>, <span class="number">100</span>));
+
+<span class="kw">let</span> h = <span class="type">Hazard</span>::<span class="fn">new</span>(<span class="number">10.0</span>, <span class="number">10.0</span>, <span class="number">1.5</span>);
+<span class="macro">assert!</span>(h.<span class="fn">threatens</span>(<span class="number">10.5</span>, <span class="number">10.0</span>));</code></pre>
+<p>Run the example:</p>
+<pre class="lang-sh"><code>fero run --example colony_tick</code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/utility-ai.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 </section>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">1 release</span>
+<span class="panel-sub">2 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.1.1</code></td>
+<td><a class="table-link" href="../../docs/utility-ai/0.1.1/utility_ai/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/utility-ai-0.1.1/utility-ai-0.1.1.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-26T07:36:29Z" title="2026-12-26T07:36:29Z">2026-12-26 07:36 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.1.0</code></td>
 <td><a class="table-link" href="../../docs/utility-ai/0.1.0/utility_ai/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">light2d</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.1.0</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.2.0</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">2D dynamic lighting descriptors, feathered segment lights, ambient day/night curves, tile raycast shadows, and Dual-Kawase bloom settings</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/light2d/0.1.0/light2d/index.html">
+<sl-button variant="primary" size="small" href="../../docs/light2d/0.2.0/light2d/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">light2d</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
+<span class="prop">light2d</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-light2d = &quot;0.1.0&quot;"></sl-copy-button>
+light2d = &quot;0.2.0&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ light2d = &quot;0.1.0&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/light2d/0.1.0/light2d/index.html">docs/light2d/0.1.0</a></dd>
+<dd><a href="../../docs/light2d/0.2.0/light2d/index.html">docs/light2d/0.2.0</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/light2d" target="_blank" rel="noopener">https://github.com/fero-crates/light2d</a></dd>
 <dt>License</dt>
@@ -161,18 +161,62 @@ light2d = &quot;0.1.0&quot;"></sl-copy-button>
 <section class="panel surface-card readme-panel">
 <h2 class="section">README</h2>
 <div class="docblock"><h2 id="light2d"><a class="anchor" href="#light2d">§</a>light2d</h2>
-<p>2D dynamic lighting descriptors, feathered segment lights, ambient day/night curves, Dual-Kawase bloom config, and tile-grid shadow raycasting for Fero games.</p>
+<p>2D dynamic lighting descriptors, feathered segment lights, ambient day/night curves, Dual-Kawase HDR bloom settings, sRGB-to-linear hex color helpers, and exact 2D supercover DDA tile-grid shadow raycasting for Fero games.</p>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> light2d::{<span class="type">AmbientLight</span>, <span class="type">BloomConfig</span>, <span class="type">Light2d</span>, <span class="type">LightKind</span>, shadow};
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="comment">// GPU-packed 48-byte light descriptors (3 x vec4&lt;f32&gt;)</span>
+    <span class="kw">let</span> torch = <span class="type">Light2d</span>::<span class="fn">point</span>(<span class="number">10.0</span>, <span class="number">10.0</span>, <span class="number">6.0</span>, <span class="number">0xfbbf24</span>, <span class="number">1.2</span>).<span class="fn">with_inner_falloff</span>(<span class="number">0.25</span>);
+    <span class="kw">let</span> beam = <span class="type">Light2d</span>::<span class="fn">segment</span>(<span class="number">0.0</span>, <span class="number">0.0</span>, <span class="number">5.0</span>, <span class="number">0.0</span>, <span class="number">2.0</span>, <span class="number">0x38bdf8</span>, <span class="number">1.5</span>);
+    <span class="macro">assert_eq!</span>(torch.<span class="fn">kind</span>(), <span class="type">LightKind</span>::<span class="type">Point</span>);
+    <span class="macro">assert_eq!</span>(beam.<span class="fn">kind</span>(), <span class="type">LightKind</span>::<span class="type">Segment</span>);
+
+    <span class="comment">// Day/night ambient tint with weather dimming</span>
+    <span class="kw">let</span> dusk = <span class="type">AmbientLight</span>::<span class="fn">daylight</span>(<span class="number">0.5</span>, <span class="number">0.9</span>);
+    <span class="kw">let</span> uniform_vec4 = dusk.<span class="fn">to_array</span>();
+    <span class="macro">assert!</span>(uniform_vec4[<span class="number">0</span>] &gt; <span class="number">0.5</span>);
+
+    <span class="comment">// Dual-Kawase bloom settings</span>
+    <span class="kw">let</span> bloom = <span class="type">BloomConfig</span>::<span class="fn">default</span>();
+    <span class="macro">assert_eq!</span>(bloom.passes, <span class="number">3</span>);
+
+    <span class="comment">// Supercover 2D DDA line-of-sight shadow test</span>
+    <span class="kw">let</span> visible = shadow::<span class="fn">has_line_of_sight</span>(<span class="number">0.5</span>, <span class="number">0.5</span>, <span class="number">5.5</span>, <span class="number">0.5</span>, |tx, _| tx == <span class="number">3</span>);
+    <span class="macro">assert!</span>(!visible);
+}</code></pre>
+<h3 id="api-overview"><a class="anchor" href="#api-overview">§</a>API Overview</h3>
+<ul>
+<li><strong><code>Light2d</code> &amp; <code>LightKind</code></strong>: <code>#[repr(C)]</code> 48-byte (<code>3 x [f32; 4]</code>) descriptors for point lights, directional searchlight cones, and feathered line-segment lights, with typed accessors, builders (<code>with_inner_falloff</code>, <code>with_linear_rgb</code>), and raw GPU register access (<code>to_raw</code>).</li>
+<li><strong><code>AmbientLight</code></strong>: Warm dawn/dusk and cool night ambient RGB curve with clamped <code>daylight</code> and <code>weather_dim</code> inputs (<code>AmbientLight::daylight</code>, <code>to_array</code>).</li>
+<li><strong><code>BloomConfig</code></strong>: Threshold, composite intensity, and pass count for Dual-Kawase HDR bloom.</li>
+<li><strong><code>color</code></strong>: <code>unpack_srgb</code>, <code>srgb_to_linear</code>, and <code>unpack_linear_rgb</code> (IEC 61966-2-1 gamma conversion).</li>
+<li><strong><code>shadow</code></strong>: Exact Amanatides–Woo supercover 2D DDA tile-grid <code>has_line_of_sight</code> without diagonal corner-cutting.</li>
+</ul>
+<h3 id="running-tests-benchmarks-and-examples"><a class="anchor" href="#running-tests-benchmarks-and-examples">§</a>Running Tests, Benchmarks, and Examples</h3>
+<pre class="lang-sh"><code>fero test
+fero bench
+fero run --example day_night_shadows
+fero doc --no-deps</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 </section>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">1 release</span>
+<span class="panel-sub">2 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.2.0</code></td>
+<td><a class="table-link" href="../../docs/light2d/0.2.0/light2d/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/light2d-0.2.0/light2d-0.2.0.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-26T07:33:56Z" title="2026-12-26T07:33:56Z">2026-12-26 07:33 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.1.0</code></td>
 <td><a class="table-link" href="../../docs/light2d/0.1.0/light2d/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

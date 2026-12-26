@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">compress</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.2.0</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.2.1</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">DEFLATE, zlib, and gzip compression and decompression streams</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/compress/0.2.0/compress/index.html">
+<sl-button variant="primary" size="small" href="../../docs/compress/0.2.1/compress/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">compress</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<span class="prop">compress</span> = <span class="string">&quot;0.2.1&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-compress = &quot;0.2.0&quot;"></sl-copy-button>
+compress = &quot;0.2.1&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ compress = &quot;0.2.0&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/compress/0.2.0/compress/index.html">docs/compress/0.2.0</a></dd>
+<dd><a href="../../docs/compress/0.2.1/compress/index.html">docs/compress/0.2.1</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/compress" target="_blank" rel="noopener">https://github.com/fero-crates/compress</a></dd>
 <dt>License</dt>
@@ -161,12 +161,32 @@ compress = &quot;0.2.0&quot;"></sl-copy-button>
 <section class="panel surface-card readme-panel">
 <h2 class="section">README</h2>
 <div class="docblock"><h2 id="compress"><a class="anchor" href="#compress">§</a>compress</h2>
-<p>DEFLATE, zlib, and gzip compression and decompression streams.</p>
+<p>Pure-Fero DEFLATE, zlib, and gzip compression and decompression streams.</p>
 <p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
 <h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
 <p>Add <code>compress</code> to your <code>fero.toml</code>:</p>
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">compress</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
+<span class="prop">compress</span> = <span class="string">&quot;0.2.0&quot;</span></code></pre>
+<pre class="fero"><code><span class="kw">use</span> std::io::{<span class="type">Read</span>, <span class="type">Write</span>};
+
+<span class="kw">use</span> compress::{<span class="type">Compression</span>, <span class="type">GzDecoder</span>, <span class="type">GzEncoder</span>};
+
+<span class="kw">let</span> <span class="kw">mut</span> enc = <span class="type">GzEncoder</span>::<span class="fn">new</span>(<span class="type">Vec</span>::<span class="fn">new</span>(), <span class="type">Compression</span>::<span class="fn">default</span>());
+enc.<span class="fn">write_all</span>(<span class="string">b&quot;hello, hello, hello&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> gz = enc.<span class="fn">finish</span>().<span class="fn">unwrap</span>();
+
+<span class="kw">let</span> <span class="kw">mut</span> dec = <span class="type">GzDecoder</span>::<span class="fn">new</span>(gz.<span class="fn">as_slice</span>());
+<span class="kw">let</span> <span class="kw">mut</span> out = <span class="type">String</span>::<span class="fn">new</span>();
+dec.<span class="fn">read_to_string</span>(&amp;<span class="kw">mut</span> out).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(out, <span class="string">&quot;hello, hello, hello&quot;</span>);</code></pre>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<table>
+<thead><tr><th>Feature</th><th>Default</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>zlib</code></td><td>yes</td><td>Zlib framing (<code>ZlibEncoder</code>, <code>ZlibDecoder</code>) via <code>adler32</code></td></tr>
+<tr><td><code>gzip</code></td><td>yes</td><td>Gzip framing (<code>GzEncoder</code>, <code>GzDecoder</code>, <code>MultiGzDecoder</code>, <code>GzBuilder</code>, <code>GzHeader</code>) via <code>crc32</code></td></tr>
+</tbody></table>
+<p>Disable default features (<code>default-features = false</code>) for raw DEFLATE (<code>DeflateEncoder</code>, <code>DeflateDecoder</code>) with zero external dependencies.</p>
 <h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
 <p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/compress.html">Fero Registry</a>.</p>
 <h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
@@ -176,12 +196,18 @@ compress = &quot;0.2.0&quot;"></sl-copy-button>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">9 releases</span>
+<span class="panel-sub">10 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.2.1</code></td>
+<td><a class="table-link" href="../../docs/compress/0.2.1/compress/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/compress-0.2.1/compress-0.2.1.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-26T07:32:17Z" title="2026-12-26T07:32:17Z">2026-12-26 07:32 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.2.0</code></td>
 <td><a class="table-link" href="../../docs/compress/0.2.0/compress/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

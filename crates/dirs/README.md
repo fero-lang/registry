@@ -9,6 +9,7 @@ Part of the official [fero-crates](https://github.com/fero-crates) ecosystem for
 - **Linux / Unix**: follows the [XDG Base Directory Specification](https://specifications.freedesktop.org/basedir-spec/latest/) and parses `$XDG_CONFIG_HOME/user-dirs.dirs` (`xdg-user-dirs`). Relative XDG environment variables are ignored per the specification.
 - **macOS**: follows Apple's Standard Directories (`~/Library/Application Support`, `~/Library/Caches`, `~/Library/Preferences`, `~/Library/Fonts`, `~/Desktop`, etc.).
 - **Windows**: queries the Windows Known Folder API (`SHGetKnownFolderPath` via `shell32.dll` / `CoTaskMemFree` via `ole32.dll`) with fallbacks to `USERPROFILE`, `APPDATA`, and `LOCALAPPDATA`.
+- **WebAssembly (`js-wasm32`) / other targets**: no standard user directories exist; all functions return `None`.
 
 ## Directory Locations
 
@@ -40,7 +41,7 @@ Add `dirs` to your `fero.toml`:
 
 ```toml
 [dependencies]
-dirs = "0.1.0"
+dirs = "0.1.2"
 ```
 
 ```fero

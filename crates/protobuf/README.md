@@ -2,6 +2,22 @@
 
 Pure-Fero Protocol Buffers (`proto2` and `proto3`) library with zero external `protoc` dependency.
 
+## Installation
+
+Add `protobuf` to your `fero.toml`:
+
+```toml
+[dependencies]
+protobuf = "0.2.0"
+```
+
+Optional features (`json`, `serde`, `chrono`) can be enabled as needed:
+
+```toml
+[dependencies]
+protobuf = { version = "0.2.0", features = ["json", "serde", "chrono"] }
+```
+
 ## Features
 
 - **Wire Codec (`wire`)**: Base-128 varints, ZigZag (`sint32`/`sint64`), fixed-width little-endian, length-delimited framing, legacy group skipping, configurable recursion limits, and `UnknownFields` preservation.
@@ -35,6 +51,10 @@ let bytes = p.encode_to_vec();
 let decoded = Person::decode(bytes.as_slice()).unwrap();
 assert_eq!(decoded, p);
 ```
+
+## Documentation
+
+API documentation is hosted on the [Fero Registry](https://fero-lang.github.io/registry/crates/protobuf.html).
 
 ## License
 

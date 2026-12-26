@@ -7,8 +7,8 @@ Part of the official [fero-crates](https://github.com/fero-crates) ecosystem for
 ## Features
 
 - **`TempDir`**: creates a uniquely named temporary directory and recursively removes it on drop, with `keep()` and `close()` controls.
-- **`NamedTempFile`**: creates an exclusively opened temporary file, supports reading/writing/seeking, and closes the handle before removing the path on drop. Supports `keep()`, `persist()`, and `close()`.
-- **`Builder`**: customize filename prefix, suffix, and random suffix length for both files and directories.
+- **`NamedTempFile`**: creates an exclusively opened temporary file, supports reading/writing/seeking, and closes the handle before removing the path on drop. Supports `keep()`, `persist()` (returning `Result<File, PersistError>` so callers can recover on failure), and `close()`. Note that cleanup runs on `Drop`, so abnormal termination (`SIGKILL` / `abort`) leaves named files on disk.
+- **`Builder`**: customize filename prefix, suffix, and random suffix length for both files and directories (validating that prefixes/suffixes cannot escape the target directory).
 - **Zero dependencies**: built entirely on `std`.
 
 ## Usage
@@ -17,7 +17,7 @@ Add `tempfile` to your `fero.toml`:
 
 ```toml
 [dependencies]
-tempfile = "0.1.0"
+tempfile = "0.2"
 ```
 
 ```fero

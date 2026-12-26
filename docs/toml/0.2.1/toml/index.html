@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toml - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../toml/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">toml</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../toml/index.html">toml</a></h2>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">toml</span></h1><a class="src" href="../src/toml/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="toml"><a class="anchor" href="#toml">§</a>toml</h2>
+<p>TOML 1.0 parser, serializer, and ordered DOM with <code>serde</code> support.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<p>Supports TOML 1.0 tables, arrays of tables (<code>[[items]]</code>), inline tables, dotted keys, basic/literal/multi-line strings, integers (decimal, hex, octal, binary), floats (<code>inf</code> and <code>nan</code>), and booleans.</p>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>toml</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">toml</span> = <span class="string">&quot;0.2&quot;</span></code></pre>
+<h4 id="serde-serialization-and-deserialization"><a class="anchor" href="#serde-serialization-and-deserialization">§</a>Serde serialization and deserialization</h4>
+<pre class="fero"><code><span class="kw">use</span> serde::{<span class="type">Deserialize</span>, <span class="type">Serialize</span>};
+
+<span class="attr">#[derive(Serialize, Deserialize, Debug, PartialEq)]</span>
+<span class="kw">struct</span> <span class="type">Config</span> {
+    name: <span class="type">String</span>,
+    port: <span class="type">u16</span>,
+    tags: <span class="type">Vec</span>&lt;<span class="type">String</span>&gt;,
+}
+
+<span class="kw">let</span> text = <span class="string">r#&quot;</span>
+<span class="string">name = &quot;demo&quot;</span>
+<span class="string">port = 8080</span>
+<span class="string">tags = [&quot;web&quot;, &quot;api&quot;]</span>
+<span class="string">&quot;#</span>;
+
+<span class="kw">let</span> cfg: <span class="type">Config</span> = toml::<span class="fn">from_str</span>(text).<span class="fn">unwrap</span>();
+<span class="kw">let</span> encoded = toml::<span class="fn">to_string</span>(&amp;cfg).<span class="fn">unwrap</span>();</code></pre>
+<h4 id="ordered-dom-inspection"><a class="anchor" href="#ordered-dom-inspection">§</a>Ordered DOM inspection</h4>
+<pre class="fero"><code><span class="kw">let</span> table = toml::<span class="fn">parse</span>(<span class="string">&quot;name = </span><span class="escape">\&quot;</span><span class="string">demo</span><span class="escape">\&quot;\n</span><span class="string">port = 8080</span><span class="escape">\n</span><span class="string">&quot;</span>).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(table.<span class="fn">str</span>(<span class="string">&quot;name&quot;</span>), <span class="type">Some</span>(<span class="string">&quot;demo&quot;</span>));
+<span class="kw-2">for</span> (key, value) <span class="kw-2">in</span> table.<span class="fn">iter</span>() {
+    <span class="macro">println!</span>(<span class="string">&quot;{} = {}&quot;</span>, key, value);
+}</code></pre>
+<h3 id="documentation"><a class="anchor" href="#documentation">§</a>Documentation</h3>
+<p>API documentation is hosted on the <a href="https://fero-lang.github.io/registry/crates/toml.html">Fero Registry</a>.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Error.html">Error</a></dt><dd>Error returned when parsing, deserializing, or serializing TOML.</dd>
+<dt><a class="struct" href="struct.Table.html">Table</a></dt><dd>An insertion-ordered TOML table preserving source line numbers for keys.</dd>
+<dt><a class="struct" href="struct.TableIntoIter.html">TableIntoIter</a></dt><dd>Owning iterator over the <code>(key, value)</code> entries of a <a href="../toml/struct.Table.html"><code>Table</code></a>.</dd>
+<dt><a class="struct" href="struct.TableIter.html">TableIter</a></dt><dd>Zero-allocation borrowing iterator over the <code>(key, value)</code> entries of a <a href="../toml/struct.Table.html"><code>Table</code></a>.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.Value.html">Value</a></dt><dd>A TOML value.</dd>
+</dl>
+</div>
+<h2 id="functions" class="section">Functions</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="fn" href="fn.from_str.html">from_str</a></dt><dd>Parses a TOML document string and deserializes it into <code>T</code>.</dd>
+<dt><a class="fn" href="fn.from_value.html">from_value</a></dt><dd>Deserializes a TOML <a href="../toml/enum.Value.html"><code>Value</code></a> into <code>T</code>.</dd>
+<dt><a class="fn" href="fn.parse.html">parse</a></dt><dd>Parses a TOML 1.0 document into a root <a href="../toml/struct.Table.html"><code>Table</code></a>.</dd>
+<dt><a class="fn" href="fn.to_string.html">to_string</a></dt><dd>Serializes any <code>Serialize</code> struct or map as a TOML document string.</dd>
+<dt><a class="fn" href="fn.to_string_pretty.html">to_string_pretty</a></dt><dd>Alias for <a href="../toml/fn.to_string.html"><code>to_string</code></a> (TOML output is always cleanly formatted).</dd>
+<dt><a class="fn" href="fn.to_value.html">to_value</a></dt><dd>Serializes any <code>Serialize</code> value into a <a href="../toml/enum.Value.html"><code>Value</code></a>.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="toml" data-fero-registry-vers="0.2.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

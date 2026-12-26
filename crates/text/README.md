@@ -1,6 +1,6 @@
 # text
 
-Cross-platform GPU text rendering for Fero built on [`font`](https://github.com/fero-crates/font), [`gpu`](https://github.com/fero-crates/gpu), [`lru`](https://github.com/fero-crates/lru), and [`math`](https://github.com/fero-crates/math).
+Cross-platform GPU text rendering for Fero built on [`atlas`](https://github.com/fero-crates/atlas), [`font`](https://github.com/fero-crates/font), [`gpu`](https://github.com/fero-crates/gpu), [`lru`](https://github.com/fero-crates/lru), and [`math`](https://github.com/fero-crates/math).
 
 ## Features
 
@@ -13,7 +13,7 @@ Cross-platform GPU text rendering for Fero built on [`font`](https://github.com/
 
 ```toml
 [dependencies]
-text = "0.3.0"
+text = "0.3.1"
 ```
 
 ```fero

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>unicode - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../unicode/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">unicode</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../unicode/index.html">unicode</a></h2>
+<ul class="block">
+<li><a href="#modules">Modules</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">unicode</span></h1><a class="src" href="../src/unicode/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="unicode"><a class="anchor" href="#unicode">§</a>unicode</h2>
+<p>Zero-dependency, table-driven Unicode text utilities for Fero editors, TUI cell grids, and terminal emulators.</p>
+<h3 id="modules"><a class="anchor" href="#modules">§</a>Modules</h3>
+<ul>
+<li><strong><code>unicode::width</code></strong> — Monospace display column width (<code>char_width</code>, <code>char_width_cjk</code>, <code>str_width</code>, <code>str_width_cjk</code>) with an ASCII fast path and full grapheme-cluster awareness (combining marks, East Asian Wide/Fullwidth/Ambiguous, ZWJ emoji sequences, regional-indicator flags, variation selectors <code>U+FE0F</code>/<code>U+FE0E</code>, keycaps, and skin-tone modifiers).</li>
+<li><strong><code>unicode::grapheme</code></strong> — UAX #29 Extended Grapheme Cluster segmentation (<code>graphemes</code>, <code>grapheme_indices</code>, <code>next_grapheme_boundary</code>, <code>prev_grapheme_boundary</code>, <code>is_grapheme_boundary</code>) with forward and reverse (<code>DoubleEndedIterator</code>) iteration.</li>
+<li><strong><code>unicode::linebreak</code></strong> — UAX #14 line breaking (<code>linebreaks</code>, <code>LineBreaks</code>, <code>BreakKind</code>) for soft-wrapping across English, CJK, Kana, punctuation, numbers, identifiers, URLs, and emoji clusters.</li>
+</ul>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<p>Add <code>unicode</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">unicode</span> = <span class="string">&quot;0.1&quot;</span></code></pre>
+<pre class="fero"><code><span class="kw">use</span> unicode::{
+    grapheme::graphemes,
+    linebreak::{<span class="type">BreakKind</span>, linebreaks},
+    width::{char_width, str_width},
+};
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="macro">assert_eq!</span>(<span class="fn">char_width</span>(<span class="string">'中'</span>), <span class="type">Some</span>(<span class="number">2</span>));
+    <span class="macro">assert_eq!</span>(<span class="fn">str_width</span>(<span class="string">&quot;Hello, 世界! 👨‍👩‍👧‍👦&quot;</span>), <span class="number">15</span>);
+
+    <span class="kw">let</span> clusters: <span class="type">Vec</span>&lt;&amp;<span class="type">str</span>&gt; = <span class="fn">graphemes</span>(<span class="string">&quot;e</span><span class="escape">\u{0301}</span><span class="string">🇨🇳&quot;</span>).<span class="fn">collect</span>();
+    <span class="macro">assert_eq!</span>(clusters, <span class="macro">vec!</span>[<span class="string">&quot;e</span><span class="escape">\u{0301}</span><span class="string">&quot;</span>, <span class="string">&quot;🇨🇳&quot;</span>]);
+
+    <span class="kw-2">for</span> (offset, kind) <span class="kw-2">in</span> <span class="fn">linebreaks</span>(<span class="string">&quot;你好，world!&quot;</span>) {
+        <span class="macro">println!</span>(<span class="string">&quot;{} {:?}&quot;</span>, offset, kind);
+    }
+}</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT — see LICENSE.</p>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="grapheme/index.html">grapheme</a></dt><dd>UAX #29 Extended Grapheme Cluster segmentation.</dd>
+<dt><a class="mod" href="linebreak/index.html">linebreak</a></dt><dd>UAX #14 Unicode Line Breaking for editor soft-wrapping.</dd>
+<dt><a class="mod" href="width/index.html">width</a></dt><dd>Display column width for terminals, editors, and TUI cell grids.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="unicode" data-fero-registry-vers="0.1.2" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>

@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">image</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.3.0</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.3.1</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Pure-Fero image decoding, encoding (PNG, JPEG, WebP, OpenEXR, HDR, QOI, BMP, TGA, PPM), color conversion, and resizing</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/image/0.3.0/image/index.html">
+<sl-button variant="primary" size="small" href="../../docs/image/0.3.1/image/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">image</span> = <span class="string">&quot;0.3.0&quot;</span></code></pre>
+<span class="prop">image</span> = <span class="string">&quot;0.3.1&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-image = &quot;0.3.0&quot;"></sl-copy-button>
+image = &quot;0.3.1&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ image = &quot;0.3.0&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/image/0.3.0/image/index.html">docs/image/0.3.0</a></dd>
+<dd><a href="../../docs/image/0.3.1/image/index.html">docs/image/0.3.1</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/image" target="_blank" rel="noopener">https://github.com/fero-crates/image</a></dd>
 <dt>License</dt>
@@ -170,7 +170,7 @@ image = &quot;0.3.0&quot;"></sl-copy-button>
 <tr><td><strong>JPEG</strong></td><td>Yes</td><td>Yes</td><td>Baseline (<code>SOF0</code>) &amp; Progressive (<code>SOF2</code>) decoding; Baseline DCT encoding with configurable quality</td></tr>
 <tr><td><strong>HDR</strong></td><td>Yes</td><td>Yes</td><td>Radiance RGBE (<code>.hdr</code>) floating-point decoding &amp; encoding</td></tr>
 <tr><td><strong>OpenEXR</strong></td><td>Yes</td><td>Yes</td><td>Scanline <code>NO_COMPRESSION</code> / <code>RLE</code> / <code>ZIPS</code> / <code>ZIP</code>, <code>HALF</code> (<code>f16</code>) / <code>FLOAT</code> / <code>UINT</code></td></tr>
-<tr><td><strong>WebP</strong></td><td>Yes</td><td>Yes</td><td>Lossless <code>VP8L</code> (RFC 9649) with all 4 spatial transforms, color cache &amp; LZ77</td></tr>
+<tr><td><strong>WebP</strong></td><td>Yes</td><td>Yes</td><td>Lossless <code>VP8L</code> (RFC 9649) decoding (all 4 transforms, color cache &amp; LZ77) and uncompressed lossless encoding</td></tr>
 <tr><td><strong>QOI</strong></td><td>Yes</td><td>Yes</td><td>Fast lossless RGB &amp; RGBA (Quite OK Image Format)</td></tr>
 <tr><td><strong>BMP</strong></td><td>Yes</td><td>Yes</td><td>24-bit RGB &amp; 32-bit BGRA, top-down &amp; bottom-up</td></tr>
 <tr><td><strong>TGA</strong></td><td>Yes</td><td>Yes</td><td>Uncompressed &amp; RLE, 8/24/32-bit</td></tr>
@@ -186,23 +186,33 @@ img.<span class="fn">put_pixel_rgba</span>(<span class="number">10</span>, <span
 <span class="kw">let</span> png_bytes = resized.<span class="fn">encode</span>(<span class="type">ImageFormat</span>::<span class="type">Png</span>).<span class="fn">unwrap</span>();
 <span class="kw">let</span> decoded = <span class="type">Image</span>::<span class="fn">from_memory</span>(&amp;png_bytes).<span class="fn">unwrap</span>();
 <span class="macro">assert_eq!</span>(decoded.<span class="fn">dimensions</span>(), (<span class="number">32</span>, <span class="number">32</span>));</code></pre>
-<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
-<p>MIT</p>
+<h3 id="examples"><a class="anchor" href="#examples">§</a>Examples</h3>
+<p>Run the included format conversion and HDR tone-mapping examples:</p>
+<pre class="lang-sh"><code>fero run --example convert_and_resize
+fero run --example hdr_tonemap</code></pre>
 <h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
-<p>All codecs are enabled by default (<code>default = [&quot;png&quot;, &quot;jpeg&quot;, &quot;webp&quot;, &quot;exr&quot;, &quot;hdr&quot;, &quot;qoi&quot;, &quot;bmp&quot;, &quot;tga&quot;, &quot;ppm&quot;]</code>). Disabling <code>png</code> and <code>exr</code> drops the optional <code>compress</code> and <code>crc32</code> dependencies completely:</p>
+<p>All codecs are enabled by default (<code>default = [&quot;png&quot;, &quot;jpeg&quot;, &quot;webp&quot;, &quot;exr&quot;, &quot;hdr&quot;, &quot;qoi&quot;, &quot;bmp&quot;, &quot;tga&quot;, &quot;ppm&quot;]</code>). Enabling <code>exr</code> automatically enables <code>hdr</code> for <code>ExrImage::to_hdr_image</code>. Disabling <code>png</code> and <code>exr</code> drops the optional <code>compress</code> and <code>crc32</code> dependencies completely:</p>
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
 <span class="prop">image</span> = { <span class="prop">version</span> = <span class="string">&quot;0.3.0&quot;</span>, <span class="prop">default-features</span> = <span class="constant">false</span>, <span class="prop">features</span> = [<span class="string">&quot;qoi&quot;</span>, <span class="string">&quot;jpeg&quot;</span>, <span class="string">&quot;webp&quot;</span>] }</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
 </div>
 </section>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">5 releases</span>
+<span class="panel-sub">6 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.3.1</code></td>
+<td><a class="table-link" href="../../docs/image/0.3.1/image/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/image-0.3.1/image-0.3.1.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-26T07:33:30Z" title="2026-12-26T07:33:30Z">2026-12-26 07:33 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.3.0</code></td>
 <td><a class="table-link" href="../../docs/image/0.3.0/image/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

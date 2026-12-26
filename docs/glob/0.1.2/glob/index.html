@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>glob - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../glob/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">glob</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../glob/index.html">glob</a></h2>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">glob</span></h1><a class="src" href="../src/glob/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="glob"><a class="anchor" href="#glob">§</a>glob</h2>
+<p>Fast, zero-dependency glob pattern compiler and multi-pattern <code>GlobSet</code> matcher for Fero.</p>
+<p>Designed for <code>.gitignore</code> rules, LSP file-watch globs, build tools, and general cross-platform path matching.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Full glob syntax</strong>:
+<ul>
+<li><code>?</code> matches any single character (excluding <code>/</code> when <code>literal_separator</code> is enabled, the default).</li>
+<li><code>*</code> matches zero or more characters (not crossing <code>/</code> when <code>literal_separator</code> is enabled).</li>
+<li><code>**</code> matches zero or more path segments (<code>**/foo</code>, <code>foo/**</code>, <code>a/**/b</code>).</li>
+<li><code>[abc]</code>, <code>[a-z]</code>, <code>[!a-z]</code> / <code>[^a-z]</code> character classes (with escaped <code>\]</code>, <code>\-</code>).</li>
+<li><code>{a,b,c}</code> alternation braces, including arbitrarily nested braces (<code>{src,lib}/**/*.{fr,rs}</code>).</li>
+<li>Configurable <code>\</code> escaping (<code>backslash_escape</code>), case-insensitivity (<code>case_insensitive</code>), and path-separator handling (<code>literal_separator</code>).</li>
+</ul></li>
+<li><strong>Seamless cross-platform path matching</strong>: Windows <code>\</code> separators in candidate paths are normalized to <code>/</code> automatically, so <code>src\main.fr</code> matches <code>src/*.fr</code>.</li>
+<li><strong>Fast-path dispatch</strong>: Common patterns (<code>*.rs</code>, <code>**/*.tmp</code>, <code>target</code>, <code>**/node_modules/**</code>, <code>src/*</code>, <code>src/**/*.fr</code>, <code>*.{fr,rs}</code>) hit O(1) hash maps or direct prefix/suffix checks without invoking the general engine.</li>
+<li><strong>Linear-time, ReDoS-proof fallback</strong>: General patterns compile to a bitset-accelerated Thompson NFA with zero catastrophic backtracking (<code>*a*a*a*a*a*a*b</code> runs in linear time).</li>
+<li><strong>Ordered multi-pattern matching</strong>: <code>GlobSet::matches</code> / <code>GlobSet::matches_into</code> return all matching pattern indices in ascending insertion order, ideal for <code>.gitignore</code> last-match-wins negation rules.</li>
+</ul>
+<h3 id="installation"><a class="anchor" href="#installation">§</a>Installation</h3>
+<p>Add <code>glob</code> to your <code>fero.toml</code>:</p>
+<pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
+<span class="prop">glob</span> = <span class="string">&quot;0.1.1&quot;</span></code></pre>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<pre class="fero"><code><span class="kw">use</span> glob::{<span class="type">Glob</span>, <span class="type">GlobOptions</span>, <span class="type">GlobSetBuilder</span>};
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> g = <span class="type">Glob</span>::<span class="fn">new</span>(<span class="string">&quot;{src,lib}/**/*.{fr,rs}&quot;</span>).<span class="fn">unwrap</span>();
+    <span class="macro">assert!</span>(g.<span class="fn">is_match</span>(<span class="string">&quot;src/main.fr&quot;</span>));
+    <span class="macro">assert!</span>(g.<span class="fn">is_match</span>(<span class="string">&quot;lib</span><span class="escape">\\</span><span class="string">sub</span><span class="escape">\\</span><span class="string">mod.rs&quot;</span>));
+
+    <span class="kw">let</span> <span class="kw">mut</span> builder = <span class="type">GlobSetBuilder</span>::<span class="fn">new</span>();
+    builder.<span class="fn">add</span>(<span class="type">Glob</span>::<span class="fn">new</span>(<span class="string">&quot;*.tmp&quot;</span>).<span class="fn">unwrap</span>());
+    builder.<span class="fn">add</span>(<span class="type">Glob</span>::<span class="fn">new</span>(<span class="string">&quot;target/**&quot;</span>).<span class="fn">unwrap</span>());
+    builder.<span class="fn">add</span>(<span class="type">Glob</span>::<span class="fn">new</span>(<span class="string">&quot;src/**/*.fr&quot;</span>).<span class="fn">unwrap</span>());
+    <span class="kw">let</span> set = builder.<span class="fn">build</span>().<span class="fn">unwrap</span>();
+
+    <span class="macro">assert!</span>(set.<span class="fn">is_match</span>(<span class="string">&quot;target/debug/app&quot;</span>));
+    <span class="macro">assert_eq!</span>(set.<span class="fn">matches</span>(<span class="string">&quot;src/parser/ast.fr&quot;</span>), <span class="macro">vec!</span>[<span class="number">2</span>]);
+
+    <span class="kw">let</span> ci = <span class="type">Glob</span>::<span class="fn">with_options</span>(
+        <span class="string">&quot;*.MD&quot;</span>,
+        <span class="type">GlobOptions</span> {
+            case_insensitive: <span class="constant">true</span>,
+            ..<span class="type">GlobOptions</span>::<span class="fn">default</span>()
+        },
+    )
+    .<span class="fn">unwrap</span>();
+    <span class="macro">assert!</span>(ci.<span class="fn">is_match</span>(<span class="string">&quot;readme.md&quot;</span>));
+}</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Error.html">Error</a></dt><dd>An error that occurred while parsing or compiling a glob pattern.</dd>
+<dt><a class="struct" href="struct.Glob.html">Glob</a></dt><dd>A compiled glob pattern.</dd>
+<dt><a class="struct" href="struct.GlobOptions.html">GlobOptions</a></dt><dd>Configuration options controlling glob syntax and matching behavior.</dd>
+<dt><a class="struct" href="struct.GlobSet.html">GlobSet</a></dt><dd>A compiled set of glob patterns that matches paths against all patterns in
+one pass.</dd>
+<dt><a class="struct" href="struct.GlobSetBuilder.html">GlobSetBuilder</a></dt><dd>A builder for constructing a <a href="../glob/struct.GlobSet.html"><code>GlobSet</code></a>.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="glob" data-fero-registry-vers="0.1.2" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>
