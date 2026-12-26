@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>codegen::mach::wasm - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../../..";</script>
+<script defer src="../../../search-index.js"></script>
+<script defer src="../../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../../codegen/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">codegen</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../../codegen/index.html">codegen</a></h2>
+<h3 class="location">Module wasm</h3>
+<ul class="block">
+<li><a href="#reexports">Re-exports</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#functions">Functions</a></li>
+</ul>
+<h3><a href="../../../codegen/mach/index.html">In codegen::mach</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Module </span><a href="../../../codegen/index.html">codegen</a>::<a href="../../../codegen/mach/index.html">mach</a>::<span class="mod">wasm</span> <span class="cfg-badge">ssa</span></h1><a class="src" href="../../../src/codegen/mach/wasm.fr.html#1">source</a></div>
+<div class="docblock"><p>WebAssembly code for js-wasm32 (docs/wasm.md, as Go's js/wasm): the
+Machine implementation and the runtime routines (RtRoutines).</p>
+<ul>
+<li>The machine's registers are wasm locals (i64, f64 for the floating point ones); SP, FP, the G
+and the registers calls pass (CTX, RET, LOC) are globals. Frames stay in linear memory as on
+the other targets, so stack maps, stack scanning, moving and unwinding are unchanged.</li>
+<li>Every function is <code>(resume: i32) -&gt; i32</code>. Its code is in blocks (a label or a call's return
+starts one); a block's number is a PC. The blocks are in segments, which the body's dispatch
+enters: a loop around nested wasm blocks with a br_table on the block number. A segment starts
+where the function is entered or resumed (its start, after calls) and where jumps from other
+segments land; within one, code is structured (wasm blocks for jumps forward, loops for jumps
+back), so a loop calling nothing is a wasm loop. A jump back to another segment sets the
+number and branches to the dispatch. A call passes the caller's PC (function index &lt;&lt; 16 | the
+block after the call) in G_RA, which the prologue keeps in the frame as a return address.</li>
+<li>A call returning 1 unwinds: its caller returns 1 too, up to the run loop (link::wasm), which
+then calls G_TARGET's function with its block. Context switches, longjmp and going back to JS
+unwind so; a frame resumed so returns 0 to the run loop, which goes on with G_RA_OUT (its
+caller's PC). Nothing lives in locals across a call (the register allocator gets no
+callee-saved registers).</li>
+</ul>
+</div>
+<h2 id="reexports" class="section">Re-exports</h2>
+<div class="surface-card list-card">
+<ul class="reexports">
+<li><code><span class="kw">pub use</span> crate::bits::<a class="constant" href="../../../codegen/bits/constant.G_CTX.html" title="constant codegen::codegen::bits::G_CTX">G_CTX</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::bits::<a class="constant" href="../../../codegen/bits/constant.G_DEPTH.html" title="constant codegen::codegen::bits::G_DEPTH">G_DEPTH</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::bits::<a class="constant" href="../../../codegen/bits/constant.G_FP.html" title="constant codegen::codegen::bits::G_FP">G_FP</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::bits::<a class="constant" href="../../../codegen/bits/constant.G_G.html" title="constant codegen::codegen::bits::G_G">G_G</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::bits::<a class="constant" href="../../../codegen/bits/constant.G_IDLE_FP.html" title="constant codegen::codegen::bits::G_IDLE_FP">G_IDLE_FP</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::bits::<a class="constant" href="../../../codegen/bits/constant.G_IDLE_PC.html" title="constant codegen::codegen::bits::G_IDLE_PC">G_IDLE_PC</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::bits::<a class="constant" href="../../../codegen/bits/constant.G_IDLE_SP.html" title="constant codegen::codegen::bits::G_IDLE_SP">G_IDLE_SP</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::bits::<a class="constant" href="../../../codegen/bits/constant.G_LOC.html" title="constant codegen::codegen::bits::G_LOC">G_LOC</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::bits::<a class="constant" href="../../../codegen/bits/constant.G_NEED.html" title="constant codegen::codegen::bits::G_NEED">G_NEED</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::bits::<a class="constant" href="../../../codegen/bits/constant.G_RA.html" title="constant codegen::codegen::bits::G_RA">G_RA</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::bits::<a class="constant" href="../../../codegen/bits/constant.G_RA_OUT.html" title="constant codegen::codegen::bits::G_RA_OUT">G_RA_OUT</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::bits::<a class="constant" href="../../../codegen/bits/constant.G_REASON.html" title="constant codegen::codegen::bits::G_REASON">G_REASON</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::bits::<a class="constant" href="../../../codegen/bits/constant.G_RET.html" title="constant codegen::codegen::bits::G_RET">G_RET</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::bits::<a class="constant" href="../../../codegen/bits/constant.G_RV.html" title="constant codegen::codegen::bits::G_RV">G_RV</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::bits::<a class="constant" href="../../../codegen/bits/constant.G_SP.html" title="constant codegen::codegen::bits::G_SP">G_SP</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::bits::<a class="constant" href="../../../codegen/bits/constant.G_TARGET.html" title="constant codegen::codegen::bits::G_TARGET">G_TARGET</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::bits::<a class="constant" href="../../../codegen/bits/constant.G_WAIT.html" title="constant codegen::codegen::bits::G_WAIT">G_WAIT</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::bits::<a class="constant" href="../../../codegen/bits/constant.NUM_GLOBALS.html" title="constant codegen::codegen::bits::NUM_GLOBALS">NUM_GLOBALS</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::bits::<a class="fn" href="../../../codegen/bits/fn.get_sleb_n.html" title="fn codegen::codegen::bits::get_sleb_n">get_sleb_n</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::bits::<a class="fn" href="../../../codegen/bits/fn.put_sleb_n.html" title="fn codegen::codegen::bits::put_sleb_n">put_sleb_n</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::bits::<a class="fn" href="../../../codegen/bits/fn.sleb.html" title="fn codegen::codegen::bits::sleb">sleb</a>;</code></li>
+<li><code><span class="kw">pub use</span> crate::bits::<a class="fn" href="../../../codegen/bits/fn.uleb.html" title="fn codegen::codegen::bits::uleb">uleb</a>;</code></li>
+</ul>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Wasm.html">Wasm</a></dt><dd></dd>
+<dt><a class="struct" href="struct.WasmConfig.html">WasmConfig</a></dt><dd>Runtime symbol configuration for the <a href="../../../codegen/mach/wasm/struct.Wasm.html"><code>Wasm</code></a> machine backend.</dd>
+</dl>
+</div>
+<h2 id="functions" class="section">Functions</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="fn" href="fn.new_machine.html">new_machine</a></dt><dd></dd>
+<dt><a class="fn" href="fn.new_machine_with.html">new_machine_with</a></dt><dd></dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="codegen" data-fero-registry-vers="0.2.6" data-fero-registry-depth="3" src="../../../../../versions.js"></script>
+</body>
+</html>

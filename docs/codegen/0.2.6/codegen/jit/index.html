@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>codegen::jit - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../codegen/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">codegen</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../codegen/index.html">codegen</a></h2>
+<h3 class="location">Module jit</h3>
+<ul class="block">
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+</ul>
+<h3><a href="../../codegen/index.html">In codegen</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Module </span><a href="../../codegen/index.html">codegen</a>::<span class="mod">jit</span> <span class="cfg-badge">jit</span></h1><a class="src" href="../../src/codegen/jit/mod.fr.html#1">source</a></div>
+<div class="docblock"><p>Cross-platform in-memory JIT compiler and runtime loader.</p>
+<p><a href="../../codegen/jit/struct.JitModule.html"><code>JitModule</code></a> compiles <a href="../../codegen/struct.Function.html"><code>crate::Function</code></a> values into native
+machine code for the host CPU, resolves internal and external host symbols
+(synthesizing far-call veneers automatically for ARM64 ±128 MiB / AMD64 ±2 GiB
+jumps), applies relocations in memory, switches pages to read+execute (W^X),
+and returns a <a href="../../codegen/jit/struct.JitCode.html"><code>JitCode</code></a> handle from which C-ABI function pointers can be
+retrieved and called directly.</p>
+<h2 id="example"><a class="anchor" href="#example">§</a>Example</h2>
+<pre class="fero"><code><span class="kw">use</span> codegen::{<span class="type">Function</span>, <span class="type">Signature</span>, <span class="type">Type</span>, jit::<span class="type">JitModule</span>};
+
+<span class="kw">let</span> <span class="kw">mut</span> fb = <span class="type">Function</span>::<span class="fn">builder</span>(<span class="string">&quot;add&quot;</span>, <span class="type">Signature</span>::<span class="fn">new</span>(<span class="macro">vec!</span>[<span class="type">Type</span>::<span class="constant">I64</span>, <span class="type">Type</span>::<span class="constant">I64</span>], <span class="type">Type</span>::<span class="constant">I64</span>));
+<span class="kw">let</span> sum = fb.<span class="fn">add</span>(fb.<span class="fn">param</span>(<span class="number">0</span>), fb.<span class="fn">param</span>(<span class="number">1</span>));
+fb.<span class="fn">ret</span>(sum);
+
+<span class="kw">let</span> <span class="kw">mut</span> jit = <span class="type">JitModule</span>::<span class="fn">new</span>();
+jit.<span class="fn">define_function</span>(fb.<span class="fn">build</span>());
+<span class="kw">let</span> code = jit.<span class="fn">finalize</span>().<span class="fn">unwrap</span>();
+<span class="kw">let</span> addr = code.<span class="fn">get_fn_ptr</span>(<span class="string">&quot;add&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> add: <span class="kw">extern</span> <span class="string">&quot;C&quot;</span> <span class="kw">fn</span>(<span class="type">i64</span>, <span class="type">i64</span>) -&gt; <span class="type">i64</span> = <span class="kw">unsafe</span> { std::mem::<span class="fn">transmute</span>(addr) };
+<span class="macro">assert_eq!</span>(<span class="fn">add</span>(<span class="number">20</span>, <span class="number">22</span>), <span class="number">42</span>);</code></pre>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="mem/index.html">mem</a></dt><dd>Cross-platform W^X executable and writable page-aligned memory buffers
+for in-memory JIT execution.</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.JitCode.html">JitCode</a></dt><dd>Compiled, executable JIT code held in memory.</dd>
+<dt><a class="struct" href="struct.JitModule.html">JitModule</a></dt><dd>Builder for compiling and linking a set of functions and data directly into
+executable host memory.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="codegen" data-fero-registry-vers="0.2.6" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body>
+</html>

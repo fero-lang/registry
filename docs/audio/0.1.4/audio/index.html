@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>audio - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../audio/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">audio</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../audio/index.html">audio</a></h2>
+<ul class="block">
+<li><a href="#features">Features</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#types">Type Aliases</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">audio</span></h1><a class="src" href="../src/audio/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="audio"><a class="anchor" href="#audio">§</a>audio</h2>
+<p>Cross-platform, pure-Fero real-time audio playback, multi-bus mixing, spatial sound, procedural synthesis, and audio codecs (<strong>WAV</strong>, <strong>QOA</strong>, <strong>FLAC</strong>) designed for games and interactive apps — with zero third-party C dependencies.</p>
+<h3 id="features"><a class="anchor" href="#features">§</a>Features</h3>
+<ul>
+<li><strong>Buffered SFX (<code>SoundData</code>) + Streaming BGM (<code>SoundStream</code>)</strong>:
+<ul>
+<li><code>SoundData</code> keeps short SFX decoded in <code>Arc&lt;Vec&lt;f32&gt;&gt;</code> for zero-latency polyphonic triggering.</li>
+<li><code>SoundStream</code> decodes long WAV / QOA / FLAC tracks incrementally frame-by-frame from disk or compressed bytes (~a few KB of RAM), with seamless looping, resampling, panning, and fading.</li>
+<li>Fire-and-forget SFX (<code>engine.play(&amp;sfx)</code>) and handle-controlled music (<code>PlayOptions</code>: volume, pitch/speed, equal-power stereo pan, seamless looping &amp; <code>loop_region</code>, click-free fade-in/fade-out, pause/resume).</li>
+<li><strong>Multi-bus mixing</strong> (<code>BusId::Master</code>, <code>BusId::Music</code>, <code>BusId::Sfx</code>, <code>BusId::Voice</code>, <code>BusId::Custom(u8)</code>) with per-bus volume, mute, pause, and stop.</li>
+<li><strong>Automatic linear resampling</strong> (play 22.05 / 44.1 / 48 kHz assets seamlessly at any pitch) and a transparent master soft-clipping limiter.</li>
+<li><strong>2D / 3D spatial sound</strong> (<code>SpatialParams</code>) for distance rolloff and stereo positioning.</li>
+</ul></li>
+<li><strong>Native OS audio backends</strong>:
+<ul>
+<li><strong>macOS</strong>: CoreAudio <code>AudioQueue</code> (<code>AudioToolbox.framework</code>), low-latency triple-buffered <code>f32</code> stereo.</li>
+<li><strong>Windows</strong>: Dynamic <code>winmm.dll</code> (<code>waveOut</code>), triple-buffered background audio thread.</li>
+<li><strong>Linux</strong>: Dynamic PulseAudio / PipeWire (<code>libpulse-simple.so.0</code>) with automatic ALSA (<code>libasound.so.2</code>) fallback.</li>
+<li><strong>Web (<code>js-wasm32</code>)</strong>: Web Audio API bridge.</li>
+<li><strong>Headless</strong>: Deterministic offline mixing (<code>AudioEngine::new_headless</code>) for CI and automated tests.</li>
+</ul></li>
+<li><strong>Pure-Fero audio codecs</strong> (auto-detected via <code>SoundData::from_bytes</code> / <code>from_file</code>):
+<ul>
+<li><strong>WAV</strong> (<code>wav</code>): PCM 8/16/24/32-bit &amp; IEEE Float32 decoder + encoder.</li>
+<li><strong>QOA</strong> (<code>qoa</code>): Quite OK Audio (~5× compression) decoder + encoder.</li>
+<li><strong>FLAC</strong> (<code>flac</code>): Lossless RFC 9639 decoder (<code>CONSTANT</code>, <code>VERBATIM</code>, <code>FIXED</code>, <code>LPC</code>, Rice/Rice2, stereo decorrelation) + encoder.</li>
+</ul></li>
+<li><strong>Procedural synthesizer (<code>audio::synth</code>)</strong>: Sine, square, sawtooth, triangle, white noise, ADSR envelopes, chords, and ready-to-use retro game SFX presets (<code>sfx_coin</code>, <code>sfx_jump</code>, <code>sfx_laser</code>, <code>sfx_explosion</code>, <code>sfx_click</code>).</li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> audio::{<span class="type">AudioEngine</span>, <span class="type">BusId</span>, <span class="type">PlayOptions</span>, <span class="type">SoundData</span>, <span class="type">SoundStream</span>};
+
+<span class="kw">let</span> engine = <span class="type">AudioEngine</span>::<span class="fn">new</span>().<span class="fn">unwrap</span>();
+<span class="comment">// Stream long BGM incrementally from disk (~a few KB RAM)</span>
+<span class="kw">let</span> bgm = <span class="type">SoundStream</span>::<span class="fn">from_file</span>(<span class="string">&quot;assets/theme.flac&quot;</span>).<span class="fn">unwrap</span>();
+<span class="comment">// Keep short SFX in memory for instant polyphonic triggering</span>
+<span class="kw">let</span> jump = <span class="type">SoundData</span>::<span class="fn">from_file</span>(<span class="string">&quot;assets/jump.wav&quot;</span>).<span class="fn">unwrap</span>();
+
+<span class="kw">let</span> bgm_id = engine.<span class="fn">play_stream_with</span>(
+    bgm,
+    <span class="type">PlayOptions</span>::<span class="fn">music</span>().<span class="fn">with_volume</span>(<span class="number">0.6</span>).<span class="fn">with_fade_in</span>(<span class="number">1.5</span>),
+);
+
+engine.<span class="fn">play_with</span>(&amp;jump, <span class="type">PlayOptions</span>::<span class="fn">sfx</span>().<span class="fn">with_pitch</span>(<span class="number">1.05</span>).<span class="fn">with_pan</span>(-<span class="number">0.2</span>));
+engine.<span class="fn">set_listener_2d</span>([<span class="number">0.0</span>, <span class="number">0.0</span>]);
+engine.<span class="fn">fade_out</span>(bgm_id, <span class="number">1.0</span>);</code></pre>
+<h3 id="example"><a class="anchor" href="#example">§</a>Example</h3>
+<p>Run the procedural arcade audio &amp; spatial panning showcase:</p>
+<pre class="lang-sh"><code>fero run --example arcade_sfx</code></pre>
+<h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
+<p>All codecs, the synthesizer, and native OS playback are enabled by default:</p>
+<pre class="lang-toml"><code><span class="prop">default</span> = [<span class="string">&quot;wav&quot;</span>, <span class="string">&quot;qoa&quot;</span>, <span class="string">&quot;flac&quot;</span>, <span class="string">&quot;synth&quot;</span>, <span class="string">&quot;playback&quot;</span>]</code></pre>
+<p>Disable unused features with <code>default-features = false</code> (for example <code>features = [&quot;wav&quot;, &quot;playback&quot;]</code>), or disable all features for pure offline <code>Mixer</code> usage.</p>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="features" class="section">Features</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><code>default</code></dt><dd>Enables <code>wav</code>, <code>qoa</code>, <code>flac</code>, <code>synth</code>, <code>playback</code></dd>
+<dt><code>flac</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>playback</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>qoa</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>synth</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>wav</code> <span class="cfg-badge">default</span></dt><dd></dd>
+</dl>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="codec/index.html">codec</a></dt><dd>Pure-Fero audio container decoders and encoders (WAV, QOA, FLAC).</dd>
+<dt><a class="mod" href="prelude/index.html">prelude</a></dt><dd>Curated imports for game and application audio playback.</dd>
+<dt><a class="mod" href="synth/index.html">synth</a> <span class="cfg-badge">synth</span></dt><dd>Procedural waveform synthesizer and retro game sound-effect presets.</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.AudioConfig.html">AudioConfig</a></dt><dd>Configuration used when initializing an <a href="../audio/struct.AudioEngine.html"><code>AudioEngine</code></a>.</dd>
+<dt><a class="struct" href="struct.AudioEngine.html">AudioEngine</a></dt><dd>Thread-safe game audio engine managing real-time playback, multi-bus mixing,
+fading, spatial sound, and OS output lifecycle.</dd>
+<dt><a class="struct" href="struct.EmitterParams.html">EmitterParams</a></dt><dd>2D/3D emitter positioning parameters evaluated relative to the mixer's global listener.</dd>
+<dt><a class="struct" href="struct.Mixer.html">Mixer</a></dt><dd>Real-time polyphonic stereo software mixer.</dd>
+<dt><a class="struct" href="struct.PlayOptions.html">PlayOptions</a></dt><dd>Playback configuration passed to <a href="../audio/struct.Mixer.html#method.play_with"><code>Mixer::play_with</code></a>, <a href="../audio/struct.Mixer.html#method.play_stream_with"><code>Mixer::play_stream_with</code></a>,
+<a href="../audio/struct.AudioEngine.html#method.play_with"><code>crate::AudioEngine::play_with</code></a>, and <a href="../audio/struct.AudioEngine.html#method.play_stream_with"><code>crate::AudioEngine::play_stream_with</code></a>.</dd>
+<dt><a class="struct" href="struct.SoundData.html">SoundData</a></dt><dd>Immutable, reference-counted PCM audio clip (<code>f32</code> samples in <code>[-1.0, 1.0]</code>).</dd>
+<dt><a class="struct" href="struct.SoundId.html">SoundId</a></dt><dd>Unique identifier for an active voice playing on a <a href="../audio/struct.Mixer.html"><code>Mixer</code></a> or <a href="../audio/struct.AudioEngine.html"><code>crate::AudioEngine</code></a>.</dd>
+<dt><a class="struct" href="struct.SoundStream.html">SoundStream</a></dt><dd>Incremental, low-memory audio stream decoded on demand (WAV, QOA, or FLAC).</dd>
+<dt><a class="struct" href="struct.SpatialParams.html">SpatialParams</a></dt><dd>Self-contained 2D/3D spatial positioning parameters (both listener and emitter).</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.AudioBackend.html">AudioBackend</a></dt><dd>Active audio output backend driving an <a href="../audio/struct.AudioEngine.html"><code>AudioEngine</code></a>.</dd>
+<dt><a class="enum" href="enum.AudioError.html">AudioError</a></dt><dd>Errors produced when decoding audio assets or opening an OS audio output device.</dd>
+<dt><a class="enum" href="enum.BusId.html">BusId</a></dt><dd>Logical mixing bus used to group sounds (for example music vs. sound effects).</dd>
+<dt><a class="enum" href="enum.ChannelLayout.html">ChannelLayout</a></dt><dd>Speaker channel layout of a <a href="../audio/struct.SoundData.html"><code>SoundData</code></a> clip.</dd>
+<dt><a class="enum" href="enum.PlaybackState.html">PlaybackState</a></dt><dd>Playback lifecycle state of a voice.</dd>
+</dl>
+</div>
+<h2 id="types" class="section">Type Aliases</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="type" href="type.AudioResult.html">AudioResult</a></dt><dd>Convenient result alias for fallible audio operations.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="audio" data-fero-registry-vers="0.1.4" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>
