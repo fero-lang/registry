@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commands in redis - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../redis/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">redis</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../redis/index.html">redis</a></h2>
+<h3><a href="#provided-methods">Provided Methods</a></h3>
+<ul class="block"><li><a href="#method.ping" title="ping">ping</a></li><li><a href="#method.echo" title="echo">echo</a></li><li><a href="#method.dbsize" title="dbsize">dbsize</a></li><li><a href="#method.flushdb" title="flushdb">flushdb</a></li><li><a href="#method.info" title="info">info</a></li><li><a href="#method.get" title="get">get</a></li><li><a href="#method.set" title="set">set</a></li><li><a href="#method.set_ex" title="set_ex">set_ex</a></li><li><a href="#method.set_px" title="set_px">set_px</a></li><li><a href="#method.set_nx" title="set_nx">set_nx</a></li><li><a href="#method.set_options" title="set_options">set_options</a></li><li><a href="#method.getdel" title="getdel">getdel</a></li><li><a href="#method.mget" title="mget">mget</a></li><li><a href="#method.mset" title="mset">mset</a></li><li><a href="#method.set_json" title="set_json">set_json</a></li><li><a href="#method.set_json_ex" title="set_json_ex">set_json_ex</a></li><li><a href="#method.get_json" title="get_json">get_json</a></li><li><a href="#method.incr" title="incr">incr</a></li><li><a href="#method.incr_float" title="incr_float">incr_float</a></li><li><a href="#method.decr" title="decr">decr</a></li><li><a href="#method.append" title="append">append</a></li><li><a href="#method.strlen" title="strlen">strlen</a></li><li><a href="#method.del" title="del">del</a></li><li><a href="#method.del_many" title="del_many">del_many</a></li><li><a href="#method.unlink" title="unlink">unlink</a></li><li><a href="#method.exists" title="exists">exists</a></li><li><a href="#method.expire" title="expire">expire</a></li><li><a href="#method.pexpire" title="pexpire">pexpire</a></li><li><a href="#method.persist" title="persist">persist</a></li><li><a href="#method.ttl" title="ttl">ttl</a></li><li><a href="#method.pttl" title="pttl">pttl</a></li><li><a href="#method.key_type" title="key_type">key_type</a></li><li><a href="#method.rename" title="rename">rename</a></li><li><a href="#method.keys" title="keys">keys</a></li><li><a href="#method.scan" title="scan">scan</a></li><li><a href="#method.watch" title="watch">watch</a></li><li><a href="#method.unwatch" title="unwatch">unwatch</a></li><li><a href="#method.hget" title="hget">hget</a></li><li><a href="#method.hset" title="hset">hset</a></li><li><a href="#method.hset_multiple" title="hset_multiple">hset_multiple</a></li><li><a href="#method.hset_nx" title="hset_nx">hset_nx</a></li><li><a href="#method.hdel" title="hdel">hdel</a></li><li><a href="#method.hexists" title="hexists">hexists</a></li><li><a href="#method.hlen" title="hlen">hlen</a></li><li><a href="#method.hgetall" title="hgetall">hgetall</a></li><li><a href="#method.hkeys" title="hkeys">hkeys</a></li><li><a href="#method.hvals" title="hvals">hvals</a></li><li><a href="#method.hincr" title="hincr">hincr</a></li><li><a href="#method.lpush" title="lpush">lpush</a></li><li><a href="#method.rpush" title="rpush">rpush</a></li><li><a href="#method.lpop" title="lpop">lpop</a></li><li><a href="#method.rpop" title="rpop">rpop</a></li><li><a href="#method.blpop" title="blpop">blpop</a></li><li><a href="#method.brpop" title="brpop">brpop</a></li><li><a href="#method.lrange" title="lrange">lrange</a></li><li><a href="#method.llen" title="llen">llen</a></li><li><a href="#method.ltrim" title="ltrim">ltrim</a></li><li><a href="#method.sadd" title="sadd">sadd</a></li><li><a href="#method.srem" title="srem">srem</a></li><li><a href="#method.smembers" title="smembers">smembers</a></li><li><a href="#method.sismember" title="sismember">sismember</a></li><li><a href="#method.scard" title="scard">scard</a></li><li><a href="#method.zadd" title="zadd">zadd</a></li><li><a href="#method.zrem" title="zrem">zrem</a></li><li><a href="#method.zscore" title="zscore">zscore</a></li><li><a href="#method.zrank" title="zrank">zrank</a></li><li><a href="#method.zrange" title="zrange">zrange</a></li><li><a href="#method.zrange_withscores" title="zrange_withscores">zrange_withscores</a></li><li><a href="#method.zcard" title="zcard">zcard</a></li><li><a href="#method.zincr" title="zincr">zincr</a></li><li><a href="#method.xadd" title="xadd">xadd</a></li><li><a href="#method.xlen" title="xlen">xlen</a></li><li><a href="#method.xrange" title="xrange">xrange</a></li><li><a href="#method.publish" title="publish">publish</a></li></ul>
+<h3><a href="#implementors">Implementors</a></h3>
+<h3><a href="../redis/index.html">In redis</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Trait </span><a href="../redis/index.html">redis</a>::<span class="trait">Commands</span></h1><a class="src" href="../src/redis/commands.fr.html#15">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">trait</span> <span class="trait">Commands</span>: <a class="trait" href="../redis/trait.RedisConn.html" title="trait redis::redis::cmd::RedisConn">RedisConn</a> + <a class="trait" href="../../../std/std/marker/trait.Sized.html" title="trait std::std::marker::Sized">Sized</a> {
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.ping">ping</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.echo">echo</a>&lt;M: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, message: M) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.dbsize">dbsize</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">u64</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.flushdb">flushdb</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;()&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.info">info</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, section: <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;&amp;<span class="primitive">str</span>&gt;) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.get">get</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;V&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.set">set</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, value: V) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;()&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.set_ex">set_ex</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, value: V, seconds: <span class="primitive">u64</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;()&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.set_px">set_px</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, value: V, millis: <span class="primitive">u64</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;()&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.set_nx">set_nx</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, value: V) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">bool</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.set_options">set_options</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, R: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(
+        &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+        key: K,
+        value: V,
+        options: <a class="struct" href="../redis/struct.SetOptions.html" title="struct redis::redis::types::SetOptions">SetOptions</a>,
+    ) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;R&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.getdel">getdel</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;V&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.mget">mget</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, keys: &amp;[K]) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;V&gt;&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.mset">mset</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, items: &amp;[(K, V)]) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;()&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.set_json">set_json</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: Serialize&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, value: &amp;V) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;()&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.set_json_ex">set_json_ex</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: Serialize&gt;(
+        &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+        key: K,
+        value: &amp;V,
+        seconds: <span class="primitive">u64</span>,
+    ) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;()&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.get_json">get_json</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: DeserializeOwned&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;V&gt;&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.incr">incr</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, delta: <span class="primitive">i64</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">i64</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.incr_float">incr_float</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, delta: <span class="primitive">f64</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">f64</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.decr">decr</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, delta: <span class="primitive">i64</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">i64</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.append">append</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, value: V) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.strlen">strlen</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.del">del</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.del_many">del_many</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, keys: &amp;[K]) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.unlink">unlink</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.exists">exists</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">bool</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.expire">expire</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, seconds: <span class="primitive">i64</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">bool</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.pexpire">pexpire</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, millis: <span class="primitive">i64</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">bool</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.persist">persist</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">bool</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.ttl">ttl</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">i64</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.pttl">pttl</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">i64</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.key_type">key_type</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.rename">rename</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, N: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, new_key: N) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;()&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.keys">keys</a>&lt;P: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, pattern: P) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>&gt;&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.scan">scan</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, cursor: <span class="primitive">u64</span>, pattern: <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;&amp;<span class="primitive">str</span>&gt;, count: <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<span class="primitive">usize</span>&gt;) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../redis/struct.ScanPage.html" title="struct redis::redis::types::ScanPage">ScanPage</a>&lt;<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>&gt;&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.watch">watch</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, keys: &amp;[K]) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;()&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.unwatch">unwatch</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;()&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.hget">hget</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, F: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(
+        &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+        key: K,
+        field: F,
+    ) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;V&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.hset">hset</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, F: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(
+        &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+        key: K,
+        field: F,
+        value: V,
+    ) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.hset_multiple">hset_multiple</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, F: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(
+        &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+        key: K,
+        items: &amp;[(F, V)],
+    ) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.hset_nx">hset_nx</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, F: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(
+        &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+        key: K,
+        field: F,
+        value: V,
+    ) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">bool</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.hdel">hdel</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, F: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, field: F) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.hexists">hexists</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, F: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, field: F) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">bool</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.hlen">hlen</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.hgetall">hgetall</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;V&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.hkeys">hkeys</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, F: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;F&gt;&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.hvals">hvals</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;V&gt;&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.hincr">hincr</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, F: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, field: F, delta: <span class="primitive">i64</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">i64</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.lpush">lpush</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, value: V) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.rpush">rpush</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, value: V) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.lpop">lpop</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;V&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.rpop">rpop</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;V&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.blpop">blpop</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, keys: &amp;[K], timeout_secs: <span class="primitive">f64</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;(<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>, V)&gt;&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.brpop">brpop</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, keys: &amp;[K], timeout_secs: <span class="primitive">f64</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;(<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>, V)&gt;&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.lrange">lrange</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(
+        &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+        key: K,
+        start: <span class="primitive">isize</span>,
+        stop: <span class="primitive">isize</span>,
+    ) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;V&gt;&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.llen">llen</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.ltrim">ltrim</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, start: <span class="primitive">isize</span>, stop: <span class="primitive">isize</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;()&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.sadd">sadd</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, member: M) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.srem">srem</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, member: M) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.smembers">smembers</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;M&gt;&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.sismember">sismember</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, member: M) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">bool</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.scard">scard</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.zadd">zadd</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, score: <span class="primitive">f64</span>, member: M) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.zrem">zrem</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, member: M) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.zscore">zscore</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, member: M) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<span class="primitive">f64</span>&gt;&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.zrank">zrank</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, member: M) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<span class="primitive">usize</span>&gt;&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.zrange">zrange</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(
+        &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+        key: K,
+        start: <span class="primitive">isize</span>,
+        stop: <span class="primitive">isize</span>,
+    ) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;M&gt;&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.zrange_withscores">zrange_withscores</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(
+        &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+        key: K,
+        start: <span class="primitive">isize</span>,
+        stop: <span class="primitive">isize</span>,
+    ) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;(M, <span class="primitive">f64</span>)&gt;&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.zcard">zcard</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.zincr">zincr</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, delta: <span class="primitive">f64</span>, member: M) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">f64</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.xadd">xadd</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, F: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(
+        &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+        key: K,
+        id: &amp;<span class="primitive">str</span>,
+        fields: &amp;[(F, V)],
+    ) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.xlen">xlen</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.xrange">xrange</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(
+        &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+        key: K,
+        start: &amp;<span class="primitive">str</span>,
+        end: &amp;<span class="primitive">str</span>,
+        count: <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<span class="primitive">usize</span>&gt;,
+    ) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<a class="struct" href="../redis/struct.StreamEntry.html" title="struct redis::redis::types::StreamEntry">StreamEntry</a>&gt;&gt; { ... }
+    <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.publish">publish</a>&lt;Ch: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, channel: Ch, message: M) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt; { ... }
+}</code></pre>
+<div class="docblock"><p>High-level async Redis commands automatically implemented for every <a href="../redis/trait.RedisConn.html"><code>RedisConn</code></a>
+(<a href="../redis/struct.Connection.html"><code>crate::Connection</code></a>, <a href="../redis/struct.MultiplexedConnection.html"><code>crate::MultiplexedConnection</code></a>, <a href="../redis/struct.PooledConnection.html"><code>crate::PooledConnection</code></a>,
+and <a href="../redis/cluster/struct.ClusterConnection.html"><code>crate::cluster::ClusterConnection</code></a>).</p>
+</div>
+<h2 id="provided-methods" class="section">Provided Methods</h2>
+<div class="methods surface-card">
+<div class="method-block">
+<section id="method.ping" class="method"><a href="#method.ping" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.ping">ping</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#21">source</a></section>
+<div class="docblock"><p>Sends <code>PING</code> and returns the server reply (usually <code>&quot;PONG&quot;</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.echo" class="method"><a href="#method.echo" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.echo">echo</a>&lt;M: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, message: M) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#26">source</a></section>
+<div class="docblock"><p>Sends <code>ECHO &lt;message&gt;</code> and returns the echoed string.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.dbsize" class="method"><a href="#method.dbsize" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.dbsize">dbsize</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">u64</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#31">source</a></section>
+<div class="docblock"><p>Returns the number of keys in the currently selected database (<code>DBSIZE</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.flushdb" class="method"><a href="#method.flushdb" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.flushdb">flushdb</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;()&gt;</h4><a class="src" href="../src/redis/commands.fr.html#36">source</a></section>
+<div class="docblock"><p>Deletes all keys in the currently selected database (<code>FLUSHDB</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.info" class="method"><a href="#method.info" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.info">info</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, section: <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;&amp;<span class="primitive">str</span>&gt;) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#41">source</a></section>
+<div class="docblock"><p>Returns server statistics (<code>INFO</code> or <code>INFO &lt;section&gt;</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.get" class="method"><a href="#method.get" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.get">get</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;V&gt;</h4><a class="src" href="../src/redis/commands.fr.html#54">source</a></section>
+<div class="docblock"><p>Gets the value of <code>key</code> (<code>GET</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.set" class="method"><a href="#method.set" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.set">set</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, value: V) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;()&gt;</h4><a class="src" href="../src/redis/commands.fr.html#59">source</a></section>
+<div class="docblock"><p>Sets <code>key</code> to <code>value</code> (<code>SET</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.set_ex" class="method"><a href="#method.set_ex" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.set_ex">set_ex</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, value: V, seconds: <span class="primitive">u64</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;()&gt;</h4><a class="src" href="../src/redis/commands.fr.html#64">source</a></section>
+<div class="docblock"><p>Sets <code>key</code> to <code>value</code> with an expiration in seconds (<code>SET ... EX</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.set_px" class="method"><a href="#method.set_px" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.set_px">set_px</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, value: V, millis: <span class="primitive">u64</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;()&gt;</h4><a class="src" href="../src/redis/commands.fr.html#80">source</a></section>
+<div class="docblock"><p>Sets <code>key</code> to <code>value</code> with an expiration in milliseconds (<code>SET ... PX</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.set_nx" class="method"><a href="#method.set_nx" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.set_nx">set_nx</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, value: V) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">bool</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#97">source</a></section>
+<div class="docblock"><p>Sets <code>key</code> to <code>value</code> only if <code>key</code> does not already exist (<code>SET ... NX</code>), returning
+<code>true</code> if set.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.set_options" class="method"><a href="#method.set_options" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.set_options">set_options</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, R: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(
+    &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+    key: K,
+    value: V,
+    options: <a class="struct" href="../redis/struct.SetOptions.html" title="struct redis::redis::types::SetOptions">SetOptions</a>,
+) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;R&gt;</h4><a class="src" href="../src/redis/commands.fr.html#111">source</a></section>
+<div class="docblock"><p>Executes <code>SET</code> with full <a href="../redis/struct.SetOptions.html"><code>SetOptions</code></a> (<code>EX</code>, <code>PX</code>, <code>EXAT</code>, <code>PXAT</code>, <code>KEEPTTL</code>, <code>NX</code>,
+<code>XX</code>, <code>GET</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.getdel" class="method"><a href="#method.getdel" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.getdel">getdel</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;V&gt;</h4><a class="src" href="../src/redis/commands.fr.html#140">source</a></section>
+<div class="docblock"><p>Gets the value of <code>key</code> and deletes it atomically (<code>GETDEL</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.mget" class="method"><a href="#method.mget" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.mget">mget</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, keys: &amp;[K]) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;V&gt;&gt;</h4><a class="src" href="../src/redis/commands.fr.html#145">source</a></section>
+<div class="docblock"><p>Gets multiple keys in one request (<code>MGET</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.mset" class="method"><a href="#method.mset" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.mset">mset</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, items: &amp;[(K, V)]) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;()&gt;</h4><a class="src" href="../src/redis/commands.fr.html#153">source</a></section>
+<div class="docblock"><p>Sets multiple <code>(key, value)</code> pairs atomically (<code>MSET</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.set_json" class="method"><a href="#method.set_json" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.set_json">set_json</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: Serialize&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, value: &amp;V) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;()&gt; <span class="cfg-badge">json</span></h4><a class="src" href="../src/redis/commands.fr.html#166">source</a></section>
+<div class="docblock"><p>Serializes <code>value</code> as JSON and stores it at <code>key</code> (<code>SET</code>, requires the <code>json</code> feature).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.set_json_ex" class="method"><a href="#method.set_json_ex" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.set_json_ex">set_json_ex</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: Serialize&gt;(
+    &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+    key: K,
+    value: &amp;V,
+    seconds: <span class="primitive">u64</span>,
+) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;()&gt; <span class="cfg-badge">json</span></h4><a class="src" href="../src/redis/commands.fr.html#179">source</a></section>
+<div class="docblock"><p>Serializes <code>value</code> as JSON and stores it at <code>key</code> with an expiration in seconds
+(<code>SET ... EX</code>, requires the <code>json</code> feature).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.get_json" class="method"><a href="#method.get_json" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.get_json">get_json</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: DeserializeOwned&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;V&gt;&gt; <span class="cfg-badge">json</span></h4><a class="src" href="../src/redis/commands.fr.html#199">source</a></section>
+<div class="docblock"><p>Reads <code>key</code> and deserializes its JSON string payload into <code>Option&lt;V&gt;</code> (<code>GET</code>, requires
+the <code>json</code> feature).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.incr" class="method"><a href="#method.incr" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.incr">incr</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, delta: <span class="primitive">i64</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">i64</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#215">source</a></section>
+<div class="docblock"><p>Increments the integer value of <code>key</code> by <code>delta</code> (<code>INCRBY</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.incr_float" class="method"><a href="#method.incr_float" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.incr_float">incr_float</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, delta: <span class="primitive">f64</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">f64</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#220">source</a></section>
+<div class="docblock"><p>Increments the floating-point value of <code>key</code> by <code>delta</code> (<code>INCRBYFLOAT</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.decr" class="method"><a href="#method.decr" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.decr">decr</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, delta: <span class="primitive">i64</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">i64</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#225">source</a></section>
+<div class="docblock"><p>Decrements the integer value of <code>key</code> by <code>delta</code> (<code>DECRBY</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.append" class="method"><a href="#method.append" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.append">append</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, value: V) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#230">source</a></section>
+<div class="docblock"><p>Appends <code>value</code> to the string stored at <code>key</code>, returning the new byte length (<code>APPEND</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.strlen" class="method"><a href="#method.strlen" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.strlen">strlen</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#239">source</a></section>
+<div class="docblock"><p>Returns the byte length of the string stored at <code>key</code> (<code>STRLEN</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.del" class="method"><a href="#method.del" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.del">del</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#248">source</a></section>
+<div class="docblock"><p>Deletes a single key, returning the number of keys removed (<code>DEL</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.del_many" class="method"><a href="#method.del_many" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.del_many">del_many</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, keys: &amp;[K]) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#253">source</a></section>
+<div class="docblock"><p>Deletes multiple keys, returning the number of keys removed (<code>DEL</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.unlink" class="method"><a href="#method.unlink" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.unlink">unlink</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#261">source</a></section>
+<div class="docblock"><p>Asynchronously unlinks a key (<code>UNLINK</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.exists" class="method"><a href="#method.exists" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.exists">exists</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">bool</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#266">source</a></section>
+<div class="docblock"><p>Returns <code>true</code> if <code>key</code> exists (<code>EXISTS</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.expire" class="method"><a href="#method.expire" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.expire">expire</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, seconds: <span class="primitive">i64</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">bool</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#272">source</a></section>
+<div class="docblock"><p>Sets a timeout on <code>key</code> in seconds (<code>EXPIRE</code>), returning <code>true</code> if set.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.pexpire" class="method"><a href="#method.pexpire" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.pexpire">pexpire</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, millis: <span class="primitive">i64</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">bool</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#277">source</a></section>
+<div class="docblock"><p>Sets a timeout on <code>key</code> in milliseconds (<code>PEXPIRE</code>), returning <code>true</code> if set.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.persist" class="method"><a href="#method.persist" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.persist">persist</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">bool</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#282">source</a></section>
+<div class="docblock"><p>Removes any expiration on <code>key</code> (<code>PERSIST</code>), returning <code>true</code> if removed.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.ttl" class="method"><a href="#method.ttl" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.ttl">ttl</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">i64</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#287">source</a></section>
+<div class="docblock"><p>Returns remaining time-to-live in seconds (<code>TTL</code>; <code>-1</code> no expiry, <code>-2</code> missing).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.pttl" class="method"><a href="#method.pttl" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.pttl">pttl</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">i64</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#292">source</a></section>
+<div class="docblock"><p>Returns remaining time-to-live in milliseconds (<code>PTTL</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.key_type" class="method"><a href="#method.key_type" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.key_type">key_type</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#297">source</a></section>
+<div class="docblock"><p>Returns the Redis data type stored at <code>key</code> (<code>TYPE</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.rename" class="method"><a href="#method.rename" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.rename">rename</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, N: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, new_key: N) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;()&gt;</h4><a class="src" href="../src/redis/commands.fr.html#302">source</a></section>
+<div class="docblock"><p>Renames <code>key</code> to <code>new_key</code> (<code>RENAME</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.keys" class="method"><a href="#method.keys" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.keys">keys</a>&lt;P: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, pattern: P) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>&gt;&gt;</h4><a class="src" href="../src/redis/commands.fr.html#311">source</a></section>
+<div class="docblock"><p>Returns all keys matching <code>pattern</code> (<code>KEYS</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.scan" class="method"><a href="#method.scan" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.scan">scan</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, cursor: <span class="primitive">u64</span>, pattern: <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;&amp;<span class="primitive">str</span>&gt;, count: <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<span class="primitive">usize</span>&gt;) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../redis/struct.ScanPage.html" title="struct redis::redis::types::ScanPage">ScanPage</a>&lt;<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>&gt;&gt;</h4><a class="src" href="../src/redis/commands.fr.html#316">source</a></section>
+<div class="docblock"><p>Incrementally iterates the keyspace (<code>SCAN &lt;cursor&gt; [MATCH pattern] [COUNT count]</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.watch" class="method"><a href="#method.watch" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.watch">watch</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, keys: &amp;[K]) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;()&gt;</h4><a class="src" href="../src/redis/commands.fr.html#337">source</a></section>
+<div class="docblock"><p>Watches <code>keys</code> for optimistic locking prior to an atomic <code>MULTI</code>/<code>EXEC</code> transaction.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.unwatch" class="method"><a href="#method.unwatch" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.unwatch">unwatch</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;()&gt;</h4><a class="src" href="../src/redis/commands.fr.html#345">source</a></section>
+<div class="docblock"><p>Flushes all previously watched keys (<code>UNWATCH</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.hget" class="method"><a href="#method.hget" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.hget">hget</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, F: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(
+    &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+    key: K,
+    field: F,
+) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;V&gt;</h4><a class="src" href="../src/redis/commands.fr.html#354">source</a></section>
+<div class="docblock"><p>Gets the value of <code>field</code> in hash <code>key</code> (<code>HGET</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.hset" class="method"><a href="#method.hset" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.hset">hset</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, F: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(
+    &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+    key: K,
+    field: F,
+    value: V,
+) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#363">source</a></section>
+<div class="docblock"><p>Sets <code>field</code> in hash <code>key</code> to <code>value</code>, returning number of new fields added (<code>HSET</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.hset_multiple" class="method"><a href="#method.hset_multiple" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.hset_multiple">hset_multiple</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, F: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(
+    &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+    key: K,
+    items: &amp;[(F, V)],
+) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#373">source</a></section>
+<div class="docblock"><p>Sets multiple <code>(field, value)</code> pairs in hash <code>key</code> (<code>HSET</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.hset_nx" class="method"><a href="#method.hset_nx" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.hset_nx">hset_nx</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, F: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(
+    &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+    key: K,
+    field: F,
+    value: V,
+) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">bool</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#389">source</a></section>
+<div class="docblock"><p>Sets <code>field</code> in hash <code>key</code> only if it does not exist (<code>HSETNX</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.hdel" class="method"><a href="#method.hdel" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.hdel">hdel</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, F: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, field: F) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#404">source</a></section>
+<div class="docblock"><p>Deletes <code>field</code> from hash <code>key</code>, returning the number of fields removed (<code>HDEL</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.hexists" class="method"><a href="#method.hexists" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.hexists">hexists</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, F: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, field: F) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">bool</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#413">source</a></section>
+<div class="docblock"><p>Returns <code>true</code> if <code>field</code> exists in hash <code>key</code> (<code>HEXISTS</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.hlen" class="method"><a href="#method.hlen" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.hlen">hlen</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#422">source</a></section>
+<div class="docblock"><p>Returns the number of fields in hash <code>key</code> (<code>HLEN</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.hgetall" class="method"><a href="#method.hgetall" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.hgetall">hgetall</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;V&gt;</h4><a class="src" href="../src/redis/commands.fr.html#427">source</a></section>
+<div class="docblock"><p>Returns all fields and values of hash <code>key</code> (<code>HGETALL</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.hkeys" class="method"><a href="#method.hkeys" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.hkeys">hkeys</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, F: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;F&gt;&gt;</h4><a class="src" href="../src/redis/commands.fr.html#432">source</a></section>
+<div class="docblock"><p>Returns all field names of hash <code>key</code> (<code>HKEYS</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.hvals" class="method"><a href="#method.hvals" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.hvals">hvals</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;V&gt;&gt;</h4><a class="src" href="../src/redis/commands.fr.html#437">source</a></section>
+<div class="docblock"><p>Returns all values of hash <code>key</code> (<code>HVALS</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.hincr" class="method"><a href="#method.hincr" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.hincr">hincr</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, F: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, field: F, delta: <span class="primitive">i64</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">i64</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#442">source</a></section>
+<div class="docblock"><p>Increments the integer value of <code>field</code> in hash <code>key</code> by <code>delta</code> (<code>HINCRBY</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.lpush" class="method"><a href="#method.lpush" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.lpush">lpush</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, value: V) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#461">source</a></section>
+<div class="docblock"><p>Prepends <code>value</code> to list <code>key</code>, returning the new length (<code>LPUSH</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.rpush" class="method"><a href="#method.rpush" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.rpush">rpush</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, value: V) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#470">source</a></section>
+<div class="docblock"><p>Appends <code>value</code> to list <code>key</code>, returning the new length (<code>RPUSH</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.lpop" class="method"><a href="#method.lpop" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.lpop">lpop</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;V&gt;</h4><a class="src" href="../src/redis/commands.fr.html#479">source</a></section>
+<div class="docblock"><p>Removes and returns the first element of list <code>key</code> (<code>LPOP</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.rpop" class="method"><a href="#method.rpop" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.rpop">rpop</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;V&gt;</h4><a class="src" href="../src/redis/commands.fr.html#484">source</a></section>
+<div class="docblock"><p>Removes and returns the last element of list <code>key</code> (<code>RPOP</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.blpop" class="method"><a href="#method.blpop" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.blpop">blpop</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, keys: &amp;[K], timeout_secs: <span class="primitive">f64</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;(<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>, V)&gt;&gt;</h4><a class="src" href="../src/redis/commands.fr.html#489">source</a></section>
+<div class="docblock"><p>Blocking pop from the head of the first non-empty list in <code>keys</code> (<code>BLPOP</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.brpop" class="method"><a href="#method.brpop" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.brpop">brpop</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, keys: &amp;[K], timeout_secs: <span class="primitive">f64</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;(<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>, V)&gt;&gt;</h4><a class="src" href="../src/redis/commands.fr.html#505">source</a></section>
+<div class="docblock"><p>Blocking pop from the tail of the first non-empty list in <code>keys</code> (<code>BRPOP</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.lrange" class="method"><a href="#method.lrange" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.lrange">lrange</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(
+    &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+    key: K,
+    start: <span class="primitive">isize</span>,
+    stop: <span class="primitive">isize</span>,
+) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;V&gt;&gt;</h4><a class="src" href="../src/redis/commands.fr.html#521">source</a></section>
+<div class="docblock"><p>Returns elements in inclusive range <code>[start, stop]</code> from list <code>key</code> (<code>LRANGE</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.llen" class="method"><a href="#method.llen" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.llen">llen</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#536">source</a></section>
+<div class="docblock"><p>Returns the length of list <code>key</code> (<code>LLEN</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.ltrim" class="method"><a href="#method.ltrim" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.ltrim">ltrim</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, start: <span class="primitive">isize</span>, stop: <span class="primitive">isize</span>) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;()&gt;</h4><a class="src" href="../src/redis/commands.fr.html#541">source</a></section>
+<div class="docblock"><p>Trims list <code>key</code> to <code>[start, stop]</code> (<code>LTRIM</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.sadd" class="method"><a href="#method.sadd" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.sadd">sadd</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, member: M) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#555">source</a></section>
+<div class="docblock"><p>Adds <code>member</code> to set <code>key</code>, returning the number of newly added elements (<code>SADD</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.srem" class="method"><a href="#method.srem" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.srem">srem</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, member: M) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#564">source</a></section>
+<div class="docblock"><p>Removes <code>member</code> from set <code>key</code>, returning the number removed (<code>SREM</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.smembers" class="method"><a href="#method.smembers" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.smembers">smembers</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;M&gt;&gt;</h4><a class="src" href="../src/redis/commands.fr.html#573">source</a></section>
+<div class="docblock"><p>Returns all members of set <code>key</code> (<code>SMEMBERS</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.sismember" class="method"><a href="#method.sismember" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.sismember">sismember</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, member: M) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">bool</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#578">source</a></section>
+<div class="docblock"><p>Returns <code>true</code> if <code>member</code> belongs to set <code>key</code> (<code>SISMEMBER</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.scard" class="method"><a href="#method.scard" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.scard">scard</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#587">source</a></section>
+<div class="docblock"><p>Returns the cardinality of set <code>key</code> (<code>SCARD</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.zadd" class="method"><a href="#method.zadd" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.zadd">zadd</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, score: <span class="primitive">f64</span>, member: M) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#596">source</a></section>
+<div class="docblock"><p>Adds <code>member</code> with <code>score</code> to sorted set <code>key</code> (<code>ZADD</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.zrem" class="method"><a href="#method.zrem" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.zrem">zrem</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, member: M) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#611">source</a></section>
+<div class="docblock"><p>Removes <code>member</code> from sorted set <code>key</code> (<code>ZREM</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.zscore" class="method"><a href="#method.zscore" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.zscore">zscore</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, member: M) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<span class="primitive">f64</span>&gt;&gt;</h4><a class="src" href="../src/redis/commands.fr.html#620">source</a></section>
+<div class="docblock"><p>Returns the score of <code>member</code> in sorted set <code>key</code> (<code>ZSCORE</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.zrank" class="method"><a href="#method.zrank" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.zrank">zrank</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, member: M) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<span class="primitive">usize</span>&gt;&gt;</h4><a class="src" href="../src/redis/commands.fr.html#629">source</a></section>
+<div class="docblock"><p>Returns the 0-based ascending rank of <code>member</code> in sorted set <code>key</code> (<code>ZRANK</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.zrange" class="method"><a href="#method.zrange" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.zrange">zrange</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(
+    &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+    key: K,
+    start: <span class="primitive">isize</span>,
+    stop: <span class="primitive">isize</span>,
+) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;M&gt;&gt;</h4><a class="src" href="../src/redis/commands.fr.html#638">source</a></section>
+<div class="docblock"><p>Returns members in <code>[start, stop]</code> by rank (<code>ZRANGE</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.zrange_withscores" class="method"><a href="#method.zrange_withscores" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.zrange_withscores">zrange_withscores</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.FromRedisValue.html" title="trait redis::redis::types::FromRedisValue">FromRedisValue</a>&gt;(
+    &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+    key: K,
+    start: <span class="primitive">isize</span>,
+    stop: <span class="primitive">isize</span>,
+) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;(M, <span class="primitive">f64</span>)&gt;&gt;</h4><a class="src" href="../src/redis/commands.fr.html#653">source</a></section>
+<div class="docblock"><p>Returns <code>(member, score)</code> pairs in <code>[start, stop]</code> (<code>ZRANGE ... WITHSCORES</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.zcard" class="method"><a href="#method.zcard" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.zcard">zcard</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#673">source</a></section>
+<div class="docblock"><p>Returns the cardinality of sorted set <code>key</code> (<code>ZCARD</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.zincr" class="method"><a href="#method.zincr" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.zincr">zincr</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K, delta: <span class="primitive">f64</span>, member: M) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">f64</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#678">source</a></section>
+<div class="docblock"><p>Increments the score of <code>member</code> by <code>delta</code> (<code>ZINCRBY</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.xadd" class="method"><a href="#method.xadd" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.xadd">xadd</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, F: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, V: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(
+    &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+    key: K,
+    id: &amp;<span class="primitive">str</span>,
+    fields: &amp;[(F, V)],
+) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/string/struct.String.html" title="struct std::std::string::String">String</a>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#698">source</a></section>
+<div class="docblock"><p>Appends an entry to stream <code>key</code> (<code>XADD &lt;key&gt; &lt;id&gt; field value ...</code>), returning the
+generated entry ID. Pass <code>&quot;*&quot;</code> for <code>id</code> to auto-generate.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.xlen" class="method"><a href="#method.xlen" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.xlen">xlen</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, key: K) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#717">source</a></section>
+<div class="docblock"><p>Returns the number of entries in stream <code>key</code> (<code>XLEN</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.xrange" class="method"><a href="#method.xrange" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.xrange">xrange</a>&lt;K: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(
+    &amp;<span class="kw">mut</span> <span class="kw">self</span>,
+    key: K,
+    start: &amp;<span class="primitive">str</span>,
+    end: &amp;<span class="primitive">str</span>,
+    count: <a class="enum" href="../../../std/std/option/enum.Option.html" title="enum std::std::option::Option">Option</a>&lt;<span class="primitive">usize</span>&gt;,
+) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<a class="struct" href="../redis/struct.StreamEntry.html" title="struct redis::redis::types::StreamEntry">StreamEntry</a>&gt;&gt;</h4><a class="src" href="../src/redis/commands.fr.html#722">source</a></section>
+<div class="docblock"><p>Reads entries in <code>[start, end]</code> from stream <code>key</code> (<code>XRANGE &lt;key&gt; &lt;start&gt; &lt;end&gt; [COUNT n]</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.publish" class="method"><a href="#method.publish" class="anchor">§</a><h4 class="code-header"><span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.publish">publish</a>&lt;Ch: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>, M: <a class="trait" href="../redis/trait.ToRedisArgs.html" title="trait redis::redis::types::ToRedisArgs">ToRedisArgs</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, channel: Ch, message: M) -&gt; <a class="type" href="../redis/type.RedisResult.html" title="type redis::redis::error::RedisResult">RedisResult</a>&lt;<span class="primitive">usize</span>&gt;</h4><a class="src" href="../src/redis/commands.fr.html#743">source</a></section>
+<div class="docblock"><p>Publishes <code>message</code> to <code>channel</code>, returning the number of subscribers that received it
+(<code>PUBLISH</code>).</p>
+</div>
+</div>
+</div>
+<h2 id="implementors" class="section">Implementors</h2>
+<div class="implementors surface-card">
+<h3 class="code-header impl"><span class="kw">impl</span>&lt;C: <a class="trait" href="../redis/trait.RedisConn.html" title="trait redis::redis::cmd::RedisConn">RedisConn</a>&gt; <a class="trait" href="../redis/trait.Commands.html" title="trait redis::redis::commands::Commands">Commands</a> <span class="kw">for</span> C</h3>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="redis" data-fero-registry-vers="0.1.1" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>
