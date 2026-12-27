@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">macho-sign</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.1.0</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.1.1</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Pure-Fero Mach-O 64-bit ad-hoc SHA-256 code signer for macOS (Apple Silicon &amp; Intel)</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/macho-sign/0.1.0/macho_sign/index.html">
+<sl-button variant="primary" size="small" href="../../docs/macho-sign/0.1.1/macho_sign/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">macho-sign</span> = <span class="string">&quot;0.1.0&quot;</span></code></pre>
+<span class="prop">macho-sign</span> = <span class="string">&quot;0.1.1&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-macho-sign = &quot;0.1.0&quot;"></sl-copy-button>
+macho-sign = &quot;0.1.1&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ macho-sign = &quot;0.1.0&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/macho-sign/0.1.0/macho_sign/index.html">docs/macho-sign/0.1.0</a></dd>
+<dd><a href="../../docs/macho-sign/0.1.1/macho_sign/index.html">docs/macho-sign/0.1.1</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/macho-sign" target="_blank" rel="noopener">https://github.com/fero-crates/macho-sign</a></dd>
 <dt>License</dt>
@@ -161,16 +161,22 @@ macho-sign = &quot;0.1.0&quot;"></sl-copy-button>
 <section class="panel surface-card readme-panel">
 <h2 class="section">README</h2>
 <div class="docblock"><h2 id="macho-sign"><a class="anchor" href="#macho-sign">§</a>macho-sign</h2>
-<p>Pure-Fero Mach-O 64-bit ad-hoc SHA-256 code signer for macOS (Apple Silicon &amp; Intel).</p>
+<p>Pure-Fero Mach-O 64-bit and Universal2 (Fat) ad-hoc SHA-256 code signer for macOS (Apple Silicon &amp; Intel).</p>
 <p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
 <h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
 <pre class="fero"><code><span class="kw">use</span> macho_sign::<span class="type">MachoSigner</span>;
 
 <span class="kw">let</span> raw = std::fs::<span class="fn">read</span>(<span class="string">&quot;target/my-app&quot;</span>).<span class="fn">unwrap</span>();
-<span class="kw-2">if</span> <span class="type">MachoSigner</span>::<span class="fn">is_macho64</span>(&amp;raw) {
+<span class="kw-2">if</span> <span class="type">MachoSigner</span>::<span class="fn">is_macho</span>(&amp;raw) {
     <span class="kw">let</span> signed = <span class="type">MachoSigner</span>::<span class="fn">adhoc_sign</span>(&amp;raw, <span class="string">&quot;com.example.my-app&quot;</span>).<span class="fn">unwrap</span>();
     std::fs::<span class="fn">write</span>(<span class="string">&quot;target/my-app-signed&quot;</span>, signed).<span class="fn">unwrap</span>();
-}</code></pre>
+}
+
+<span class="comment">// Combine x86_64 and arm64 slices into a Universal2 binary and sign both slices</span>
+<span class="kw">let</span> x64 = std::fs::<span class="fn">read</span>(<span class="string">&quot;target/macos-x64/my-app&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> arm64 = std::fs::<span class="fn">read</span>(<span class="string">&quot;target/macos-arm64/my-app&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> fat = <span class="type">MachoSigner</span>::<span class="fn">build_universal</span>(&amp;[x64.<span class="fn">as_slice</span>(), arm64.<span class="fn">as_slice</span>()]).<span class="fn">unwrap</span>();
+<span class="kw">let</span> signed_fat = <span class="type">MachoSigner</span>::<span class="fn">adhoc_sign</span>(&amp;fat, <span class="string">&quot;com.example.my-app&quot;</span>).<span class="fn">unwrap</span>();</code></pre>
 <h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
 <p>MIT</p>
 </div>
@@ -178,12 +184,18 @@ macho-sign = &quot;0.1.0&quot;"></sl-copy-button>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">1 release</span>
+<span class="panel-sub">2 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.1.1</code></td>
+<td><a class="table-link" href="../../docs/macho-sign/0.1.1/macho_sign/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/macho-sign-0.1.1/macho-sign-0.1.1.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-27T14:33:36Z" title="2026-12-27T14:33:36Z">2026-12-27 14:33 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.1.0</code></td>
 <td><a class="table-link" href="../../docs/macho-sign/0.1.0/macho_sign/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
