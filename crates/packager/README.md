@@ -12,7 +12,7 @@ All five installer features are enabled by default and are strictly additive:
 
 - `deb`: Debian/Ubuntu `.deb` (`ar` + `tar` + gzip)
 - `rpm`: Red Hat/Fedora `.rpm` v4 (`cpio` + gzip)
-- `dmg`: macOS `.dmg` (`hfsplus` + `udif` + `icns` + `macho-sign`)
+- `dmg`: macOS `.dmg` (`hfsplus` + `udif` + `icns` + `macho-sign`, including Universal2 `TargetArch::Universal`)
 - `appimage`: Linux `.AppImage` Type 2 (`squashfs` + ELF runtime)
 - `msi`: Windows `.msi` (`cfb` + `cab` + `ico` + `pe-res`)
 
