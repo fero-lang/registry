@@ -904,320 +904,321 @@
 <div class="src-line" id="723"><a class="line-no" href="#723">723</a><span class="line-code">        <span class="comment">// the values of an iterator that knows how many, else Vec's</span></span></div>
 <div class="src-line" id="724"><a class="line-no" href="#724">724</a><span class="line-code">        <span class="comment">// growth.)</span></span></div>
 <div class="src-line" id="725"><a class="line-no" href="#725">725</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> it = iter.<span class="fn">into_iter</span>();</span></div>
-<div class="src-line" id="726"><a class="line-no" href="#726">726</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">crate</span>::intrinsics::type_id::&lt;<span class="type">I</span>::<span class="type">IntoIter</span>&gt;()</span></div>
-<div class="src-line" id="727"><a class="line-no" href="#727">727</a><span class="line-code">            == <span class="kw">crate</span>::intrinsics::type_id::&lt;<span class="kw">crate</span>::vec::<span class="type">IntoIter</span>&lt;<span class="type">T</span>&gt;&gt;()</span></div>
-<div class="src-line" id="728"><a class="line-no" href="#728">728</a><span class="line-code">        {</span></div>
-<div class="src-line" id="729"><a class="line-no" href="#729">729</a><span class="line-code">            <span class="kw">let</span> it = mem::<span class="type">ManuallyDrop</span>::<span class="fn">new</span>(it);</span></div>
-<div class="src-line" id="730"><a class="line-no" href="#730">730</a><span class="line-code">            <span class="kw">let</span> v =</span></div>
-<div class="src-line" id="731"><a class="line-no" href="#731">731</a><span class="line-code">                <span class="kw">unsafe</span> { ptr::<span class="fn">read</span>(&amp;*it <span class="kw">as</span> *<span class="kw">const</span> <span class="constant">I</span>::<span class="type">IntoIter</span> <span class="kw">as</span> *<span class="kw">const</span> <span class="kw">crate</span>::vec::<span class="type">IntoIter</span>&lt;<span class="type">T</span>&gt;) };</span></div>
-<div class="src-line" id="732"><a class="line-no" href="#732">732</a><span class="line-code">            <span class="kw">let</span> (buf, cap, cur, end) = v.<span class="fn">into_raw_parts</span>();</span></div>
-<div class="src-line" id="733"><a class="line-no" href="#733">733</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">VecDeque</span>::<span class="fn">new</span>();</span></div>
-<div class="src-line" id="734"><a class="line-no" href="#734">734</a><span class="line-code">            d.len = end - cur;</span></div>
-<div class="src-line" id="735"><a class="line-no" href="#735">735</a><span class="line-code">            <span class="kw-2">if</span> mem::size_of::&lt;<span class="type">T</span>&gt;() != <span class="number">0</span> {</span></div>
-<div class="src-line" id="736"><a class="line-no" href="#736">736</a><span class="line-code">                d.buf = buf;</span></div>
-<div class="src-line" id="737"><a class="line-no" href="#737">737</a><span class="line-code">                d.cap = cap;</span></div>
-<div class="src-line" id="738"><a class="line-no" href="#738">738</a><span class="line-code">                d.head = <span class="kw-2">if</span> cur == cap { <span class="number">0</span> } <span class="kw-2">else</span> { cur };</span></div>
-<div class="src-line" id="739"><a class="line-no" href="#739">739</a><span class="line-code">            }</span></div>
-<div class="src-line" id="740"><a class="line-no" href="#740">740</a><span class="line-code">            <span class="kw-2">return</span> d;</span></div>
-<div class="src-line" id="741"><a class="line-no" href="#741">741</a><span class="line-code">        }</span></div>
-<div class="src-line" id="742"><a class="line-no" href="#742">742</a><span class="line-code">        <span class="kw">let</span> (lo, hi) = it.<span class="fn">size_hint</span>();</span></div>
-<div class="src-line" id="743"><a class="line-no" href="#743">743</a><span class="line-code">        <span class="kw-2">if</span> hi == <span class="type">Some</span>(lo) {</span></div>
-<div class="src-line" id="744"><a class="line-no" href="#744">744</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">VecDeque</span>::<span class="fn">with_capacity</span>(lo);</span></div>
-<div class="src-line" id="745"><a class="line-no" href="#745">745</a><span class="line-code">            <span class="kw-2">for</span> x <span class="kw-2">in</span> it {</span></div>
-<div class="src-line" id="746"><a class="line-no" href="#746">746</a><span class="line-code">                d.<span class="fn">push_back</span>(x);</span></div>
-<div class="src-line" id="747"><a class="line-no" href="#747">747</a><span class="line-code">            }</span></div>
-<div class="src-line" id="748"><a class="line-no" href="#748">748</a><span class="line-code">            <span class="kw-2">return</span> d;</span></div>
-<div class="src-line" id="749"><a class="line-no" href="#749">749</a><span class="line-code">        }</span></div>
-<div class="src-line" id="750"><a class="line-no" href="#750">750</a><span class="line-code">        <span class="kw">let</span> <span class="type">Some</span>(first) = it.<span class="fn">next</span>() <span class="kw-2">else</span> {</span></div>
-<div class="src-line" id="751"><a class="line-no" href="#751">751</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">VecDeque</span>::<span class="fn">new</span>();</span></div>
-<div class="src-line" id="752"><a class="line-no" href="#752">752</a><span class="line-code">        };</span></div>
-<div class="src-line" id="753"><a class="line-no" href="#753">753</a><span class="line-code">        <span class="kw">let</span> (lo, _) = it.<span class="fn">size_hint</span>();</span></div>
-<div class="src-line" id="754"><a class="line-no" href="#754">754</a><span class="line-code">        <span class="kw">let</span> min_cap = <span class="kw-2">if</span> mem::size_of::&lt;<span class="type">T</span>&gt;() == <span class="number">1</span> {</span></div>
-<div class="src-line" id="755"><a class="line-no" href="#755">755</a><span class="line-code">            <span class="number">8</span></span></div>
-<div class="src-line" id="756"><a class="line-no" href="#756">756</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> mem::size_of::&lt;<span class="type">T</span>&gt;() &lt;= <span class="number">1024</span> {</span></div>
-<div class="src-line" id="757"><a class="line-no" href="#757">757</a><span class="line-code">            <span class="number">4</span></span></div>
-<div class="src-line" id="758"><a class="line-no" href="#758">758</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
-<div class="src-line" id="759"><a class="line-no" href="#759">759</a><span class="line-code">            <span class="number">1</span></span></div>
-<div class="src-line" id="760"><a class="line-no" href="#760">760</a><span class="line-code">        };</span></div>
-<div class="src-line" id="761"><a class="line-no" href="#761">761</a><span class="line-code">        <span class="kw">let</span> n = lo.<span class="fn">saturating_add</span>(<span class="number">1</span>);</span></div>
-<div class="src-line" id="762"><a class="line-no" href="#762">762</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">VecDeque</span>::<span class="fn">with_capacity</span>(<span class="kw-2">if</span> n &lt; min_cap { min_cap } <span class="kw-2">else</span> { n });</span></div>
-<div class="src-line" id="763"><a class="line-no" href="#763">763</a><span class="line-code">        d.<span class="fn">push_back</span>(first);</span></div>
-<div class="src-line" id="764"><a class="line-no" href="#764">764</a><span class="line-code">        <span class="kw-2">while</span> <span class="kw">let</span> <span class="type">Some</span>(x) = it.<span class="fn">next</span>() {</span></div>
-<div class="src-line" id="765"><a class="line-no" href="#765">765</a><span class="line-code">            <span class="kw-2">if</span> d.len == d.cap {</span></div>
-<div class="src-line" id="766"><a class="line-no" href="#766">766</a><span class="line-code">                <span class="kw">let</span> (lo, _) = it.<span class="fn">size_hint</span>();</span></div>
-<div class="src-line" id="767"><a class="line-no" href="#767">767</a><span class="line-code">                d.<span class="fn">reserve</span>(lo.<span class="fn">saturating_add</span>(<span class="number">1</span>));</span></div>
-<div class="src-line" id="768"><a class="line-no" href="#768">768</a><span class="line-code">            }</span></div>
-<div class="src-line" id="769"><a class="line-no" href="#769">769</a><span class="line-code">            d.<span class="fn">push_back</span>(x);</span></div>
-<div class="src-line" id="770"><a class="line-no" href="#770">770</a><span class="line-code">        }</span></div>
-<div class="src-line" id="771"><a class="line-no" href="#771">771</a><span class="line-code">        d</span></div>
-<div class="src-line" id="772"><a class="line-no" href="#772">772</a><span class="line-code">    }</span></div>
-<div class="src-line" id="773"><a class="line-no" href="#773">773</a><span class="line-code">}</span></div>
-<div class="src-line" id="774"><a class="line-no" href="#774">774</a><span class="line-code"></span></div>
-<div class="src-line" id="775"><a class="line-no" href="#775">775</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>&gt; <span class="type">Extend</span>&lt;<span class="type">T</span>&gt; <span class="kw-2">for</span> <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="776"><a class="line-no" href="#776">776</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">extend</span>&lt;<span class="type">I</span>: <span class="type">IntoIterator</span>&lt;<span class="type">Item</span> = <span class="type">T</span>&gt;&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, iter: <span class="type">I</span>) {</span></div>
-<div class="src-line" id="777"><a class="line-no" href="#777">777</a><span class="line-code">        <span class="kw">let</span> it = iter.<span class="fn">into_iter</span>();</span></div>
-<div class="src-line" id="778"><a class="line-no" href="#778">778</a><span class="line-code">        <span class="kw">let</span> (lo, _) = it.<span class="fn">size_hint</span>();</span></div>
-<div class="src-line" id="779"><a class="line-no" href="#779">779</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">reserve</span>(lo);</span></div>
-<div class="src-line" id="780"><a class="line-no" href="#780">780</a><span class="line-code">        <span class="kw-2">for</span> x <span class="kw-2">in</span> it {</span></div>
-<div class="src-line" id="781"><a class="line-no" href="#781">781</a><span class="line-code">            <span class="kw">self</span>.<span class="fn">push_back</span>(x);</span></div>
-<div class="src-line" id="782"><a class="line-no" href="#782">782</a><span class="line-code">        }</span></div>
-<div class="src-line" id="783"><a class="line-no" href="#783">783</a><span class="line-code">    }</span></div>
-<div class="src-line" id="784"><a class="line-no" href="#784">784</a><span class="line-code">}</span></div>
-<div class="src-line" id="785"><a class="line-no" href="#785">785</a><span class="line-code"></span></div>
-<div class="src-line" id="786"><a class="line-no" href="#786">786</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>: <span class="kw">crate</span>::marker::<span class="type">Copy</span>&gt; <span class="type">Extend</span>&lt;&amp;<span class="lifetime">'a</span> <span class="type">T</span>&gt; <span class="kw-2">for</span> <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="787"><a class="line-no" href="#787">787</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">extend</span>&lt;<span class="type">I</span>: <span class="type">IntoIterator</span>&lt;<span class="type">Item</span> = &amp;<span class="lifetime">'a</span> <span class="type">T</span>&gt;&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, iter: <span class="type">I</span>) {</span></div>
-<div class="src-line" id="788"><a class="line-no" href="#788">788</a><span class="line-code">        <span class="kw">let</span> it = iter.<span class="fn">into_iter</span>();</span></div>
-<div class="src-line" id="789"><a class="line-no" href="#789">789</a><span class="line-code">        <span class="kw">let</span> (lo, _) = it.<span class="fn">size_hint</span>();</span></div>
-<div class="src-line" id="790"><a class="line-no" href="#790">790</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">reserve</span>(lo);</span></div>
-<div class="src-line" id="791"><a class="line-no" href="#791">791</a><span class="line-code">        <span class="kw-2">for</span> x <span class="kw-2">in</span> it {</span></div>
-<div class="src-line" id="792"><a class="line-no" href="#792">792</a><span class="line-code">            <span class="kw">self</span>.<span class="fn">push_back</span>(*x);</span></div>
-<div class="src-line" id="793"><a class="line-no" href="#793">793</a><span class="line-code">        }</span></div>
-<div class="src-line" id="794"><a class="line-no" href="#794">794</a><span class="line-code">    }</span></div>
-<div class="src-line" id="795"><a class="line-no" href="#795">795</a><span class="line-code">}</span></div>
-<div class="src-line" id="796"><a class="line-no" href="#796">796</a><span class="line-code"></span></div>
-<div class="src-line" id="797"><a class="line-no" href="#797">797</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>&gt; <span class="kw">crate</span>::convert::<span class="type">From</span>&lt;<span class="type">Vec</span>&lt;<span class="type">T</span>&gt;&gt; <span class="kw-2">for</span> <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="798"><a class="line-no" href="#798">798</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(v: <span class="type">Vec</span>&lt;<span class="type">T</span>&gt;) -&gt; <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="799"><a class="line-no" href="#799">799</a><span class="line-code">        <span class="comment">// (v's buffer, taken over.)</span></span></div>
-<div class="src-line" id="800"><a class="line-no" href="#800">800</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> v = mem::<span class="type">ManuallyDrop</span>::<span class="fn">new</span>(v);</span></div>
-<div class="src-line" id="801"><a class="line-no" href="#801">801</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">VecDeque</span>::<span class="fn">new</span>();</span></div>
-<div class="src-line" id="802"><a class="line-no" href="#802">802</a><span class="line-code">        d.len = v.<span class="fn">len</span>();</span></div>
-<div class="src-line" id="803"><a class="line-no" href="#803">803</a><span class="line-code">        <span class="kw-2">if</span> mem::size_of::&lt;<span class="type">T</span>&gt;() != <span class="number">0</span> {</span></div>
-<div class="src-line" id="804"><a class="line-no" href="#804">804</a><span class="line-code">            d.buf = v.<span class="fn">as_mut_ptr</span>();</span></div>
-<div class="src-line" id="805"><a class="line-no" href="#805">805</a><span class="line-code">            d.cap = v.<span class="fn">capacity</span>();</span></div>
-<div class="src-line" id="806"><a class="line-no" href="#806">806</a><span class="line-code">        }</span></div>
-<div class="src-line" id="807"><a class="line-no" href="#807">807</a><span class="line-code">        d</span></div>
-<div class="src-line" id="808"><a class="line-no" href="#808">808</a><span class="line-code">    }</span></div>
-<div class="src-line" id="809"><a class="line-no" href="#809">809</a><span class="line-code">}</span></div>
-<div class="src-line" id="810"><a class="line-no" href="#810">810</a><span class="line-code"></span></div>
-<div class="src-line" id="811"><a class="line-no" href="#811">811</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>&gt; <span class="kw">crate</span>::convert::<span class="type">From</span>&lt;<span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt;&gt; <span class="kw-2">for</span> <span class="type">Vec</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="812"><a class="line-no" href="#812">812</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(d: <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt;) -&gt; <span class="type">Vec</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="813"><a class="line-no" href="#813">813</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> v = <span class="type">Vec</span>::<span class="fn">with_capacity</span>(d.<span class="fn">len</span>());</span></div>
-<div class="src-line" id="814"><a class="line-no" href="#814">814</a><span class="line-code">        v.<span class="fn">extend</span>(d);</span></div>
-<div class="src-line" id="815"><a class="line-no" href="#815">815</a><span class="line-code">        v</span></div>
-<div class="src-line" id="816"><a class="line-no" href="#816">816</a><span class="line-code">    }</span></div>
-<div class="src-line" id="817"><a class="line-no" href="#817">817</a><span class="line-code">}</span></div>
-<div class="src-line" id="818"><a class="line-no" href="#818">818</a><span class="line-code"></span></div>
-<div class="src-line" id="819"><a class="line-no" href="#819">819</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>, <span class="kw">const</span> <span class="constant">N</span>: <span class="type">usize</span>&gt; <span class="kw">crate</span>::convert::<span class="type">From</span>&lt;[<span class="type">T</span>; <span class="type">N</span>]&gt; <span class="kw-2">for</span> <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="820"><a class="line-no" href="#820">820</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(a: [<span class="type">T</span>; <span class="type">N</span>]) -&gt; <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="821"><a class="line-no" href="#821">821</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">VecDeque</span>::<span class="fn">with_capacity</span>(<span class="type">N</span>);</span></div>
-<div class="src-line" id="822"><a class="line-no" href="#822">822</a><span class="line-code">        d.<span class="fn">extend</span>(a);</span></div>
-<div class="src-line" id="823"><a class="line-no" href="#823">823</a><span class="line-code">        d</span></div>
-<div class="src-line" id="824"><a class="line-no" href="#824">824</a><span class="line-code">    }</span></div>
-<div class="src-line" id="825"><a class="line-no" href="#825">825</a><span class="line-code">}</span></div>
-<div class="src-line" id="826"><a class="line-no" href="#826">826</a><span class="line-code"></span></div>
-<div class="src-line" id="827"><a class="line-no" href="#827">827</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>&gt; <span class="type">IntoIterator</span> <span class="kw-2">for</span> <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="828"><a class="line-no" href="#828">828</a><span class="line-code">    <span class="kw">type</span> <span class="type">Item</span> = <span class="type">T</span>;</span></div>
-<div class="src-line" id="829"><a class="line-no" href="#829">829</a><span class="line-code">    <span class="kw">type</span> <span class="type">IntoIter</span> = <span class="type">IntoIter</span>&lt;<span class="type">T</span>&gt;;</span></div>
-<div class="src-line" id="830"><a class="line-no" href="#830">830</a><span class="line-code"></span></div>
-<div class="src-line" id="831"><a class="line-no" href="#831">831</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">into_iter</span>(<span class="kw">self</span>) -&gt; <span class="type">IntoIter</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="832"><a class="line-no" href="#832">832</a><span class="line-code">        <span class="type">IntoIter</span> { inner: <span class="kw">self</span> }</span></div>
-<div class="src-line" id="833"><a class="line-no" href="#833">833</a><span class="line-code">    }</span></div>
-<div class="src-line" id="834"><a class="line-no" href="#834">834</a><span class="line-code">}</span></div>
-<div class="src-line" id="835"><a class="line-no" href="#835">835</a><span class="line-code"></span></div>
-<div class="src-line" id="836"><a class="line-no" href="#836">836</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">IntoIterator</span> <span class="kw-2">for</span> &amp;<span class="lifetime">'a</span> <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="837"><a class="line-no" href="#837">837</a><span class="line-code">    <span class="kw">type</span> <span class="type">Item</span> = &amp;<span class="lifetime">'a</span> <span class="type">T</span>;</span></div>
-<div class="src-line" id="838"><a class="line-no" href="#838">838</a><span class="line-code">    <span class="kw">type</span> <span class="type">IntoIter</span> = <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt;;</span></div>
-<div class="src-line" id="839"><a class="line-no" href="#839">839</a><span class="line-code"></span></div>
-<div class="src-line" id="840"><a class="line-no" href="#840">840</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">into_iter</span>(<span class="kw">self</span>) -&gt; <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="841"><a class="line-no" href="#841">841</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">iter</span>()</span></div>
-<div class="src-line" id="842"><a class="line-no" href="#842">842</a><span class="line-code">    }</span></div>
-<div class="src-line" id="843"><a class="line-no" href="#843">843</a><span class="line-code">}</span></div>
-<div class="src-line" id="844"><a class="line-no" href="#844">844</a><span class="line-code"></span></div>
-<div class="src-line" id="845"><a class="line-no" href="#845">845</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">IntoIterator</span> <span class="kw-2">for</span> &amp;<span class="lifetime">'a</span> <span class="kw">mut</span> <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="846"><a class="line-no" href="#846">846</a><span class="line-code">    <span class="kw">type</span> <span class="type">Item</span> = &amp;<span class="lifetime">'a</span> <span class="kw">mut</span> <span class="type">T</span>;</span></div>
-<div class="src-line" id="847"><a class="line-no" href="#847">847</a><span class="line-code">    <span class="kw">type</span> <span class="type">IntoIter</span> = <span class="type">IterMut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt;;</span></div>
-<div class="src-line" id="848"><a class="line-no" href="#848">848</a><span class="line-code"></span></div>
-<div class="src-line" id="849"><a class="line-no" href="#849">849</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">into_iter</span>(<span class="kw">self</span>) -&gt; <span class="type">IterMut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="850"><a class="line-no" href="#850">850</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">iter_mut</span>()</span></div>
-<div class="src-line" id="851"><a class="line-no" href="#851">851</a><span class="line-code">    }</span></div>
-<div class="src-line" id="852"><a class="line-no" href="#852">852</a><span class="line-code">}</span></div>
-<div class="src-line" id="853"><a class="line-no" href="#853">853</a><span class="line-code"></span></div>
-<div class="src-line" id="854"><a class="line-no" href="#854">854</a><span class="line-code"><span class="doccomment">/// VecDeque::iter's.</span></span></div>
-<div class="src-line" id="855"><a class="line-no" href="#855">855</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="856"><a class="line-no" href="#856">856</a><span class="line-code">    a: <span class="kw">crate</span>::slice::<span class="type">Iter</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt;,</span></div>
-<div class="src-line" id="857"><a class="line-no" href="#857">857</a><span class="line-code">    b: <span class="kw">crate</span>::slice::<span class="type">Iter</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt;,</span></div>
-<div class="src-line" id="858"><a class="line-no" href="#858">858</a><span class="line-code">}</span></div>
-<div class="src-line" id="859"><a class="line-no" href="#859">859</a><span class="line-code"></span></div>
-<div class="src-line" id="860"><a class="line-no" href="#860">860</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">Iterator</span> <span class="kw-2">for</span> <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="861"><a class="line-no" href="#861">861</a><span class="line-code">    <span class="kw">type</span> <span class="type">Item</span> = &amp;<span class="lifetime">'a</span> <span class="type">T</span>;</span></div>
-<div class="src-line" id="862"><a class="line-no" href="#862">862</a><span class="line-code"></span></div>
-<div class="src-line" id="863"><a class="line-no" href="#863">863</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">next</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Option</span>&lt;&amp;<span class="lifetime">'a</span> <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="864"><a class="line-no" href="#864">864</a><span class="line-code">        <span class="comment">// (Once the front part is used up the back part takes its place,</span></span></div>
-<div class="src-line" id="865"><a class="line-no" href="#865">865</a><span class="line-code">        <span class="comment">// as in Rust: Debug shows the parts.)</span></span></div>
-<div class="src-line" id="866"><a class="line-no" href="#866">866</a><span class="line-code">        <span class="kw-2">match</span> <span class="kw">self</span>.a.<span class="fn">next</span>() {</span></div>
-<div class="src-line" id="867"><a class="line-no" href="#867">867</a><span class="line-code">            <span class="type">Some</span>(x) =&gt; <span class="type">Some</span>(x),</span></div>
-<div class="src-line" id="868"><a class="line-no" href="#868">868</a><span class="line-code">            <span class="type">None</span> =&gt; {</span></div>
-<div class="src-line" id="869"><a class="line-no" href="#869">869</a><span class="line-code">                mem::<span class="fn">swap</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.a, &amp;<span class="kw">mut</span> <span class="kw">self</span>.b);</span></div>
-<div class="src-line" id="870"><a class="line-no" href="#870">870</a><span class="line-code">                <span class="kw">self</span>.a.<span class="fn">next</span>()</span></div>
-<div class="src-line" id="871"><a class="line-no" href="#871">871</a><span class="line-code">            }</span></div>
-<div class="src-line" id="872"><a class="line-no" href="#872">872</a><span class="line-code">        }</span></div>
-<div class="src-line" id="873"><a class="line-no" href="#873">873</a><span class="line-code">    }</span></div>
-<div class="src-line" id="874"><a class="line-no" href="#874">874</a><span class="line-code"></span></div>
-<div class="src-line" id="875"><a class="line-no" href="#875">875</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">size_hint</span>(&amp;<span class="kw">self</span>) -&gt; (<span class="type">usize</span>, <span class="type">Option</span>&lt;<span class="type">usize</span>&gt;) {</span></div>
-<div class="src-line" id="876"><a class="line-no" href="#876">876</a><span class="line-code">        <span class="kw">let</span> n = <span class="kw">self</span>.a.<span class="fn">len</span>() + <span class="kw">self</span>.b.<span class="fn">len</span>();</span></div>
-<div class="src-line" id="877"><a class="line-no" href="#877">877</a><span class="line-code">        (n, <span class="type">Some</span>(n))</span></div>
-<div class="src-line" id="878"><a class="line-no" href="#878">878</a><span class="line-code">    }</span></div>
-<div class="src-line" id="879"><a class="line-no" href="#879">879</a><span class="line-code">}</span></div>
-<div class="src-line" id="880"><a class="line-no" href="#880">880</a><span class="line-code"></span></div>
-<div class="src-line" id="881"><a class="line-no" href="#881">881</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">DoubleEndedIterator</span> <span class="kw-2">for</span> <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="882"><a class="line-no" href="#882">882</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">next_back</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Option</span>&lt;&amp;<span class="lifetime">'a</span> <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="883"><a class="line-no" href="#883">883</a><span class="line-code">        <span class="kw-2">match</span> <span class="kw">self</span>.b.<span class="fn">next_back</span>() {</span></div>
-<div class="src-line" id="884"><a class="line-no" href="#884">884</a><span class="line-code">            <span class="type">Some</span>(x) =&gt; <span class="type">Some</span>(x),</span></div>
-<div class="src-line" id="885"><a class="line-no" href="#885">885</a><span class="line-code">            <span class="type">None</span> =&gt; {</span></div>
-<div class="src-line" id="886"><a class="line-no" href="#886">886</a><span class="line-code">                mem::<span class="fn">swap</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.a, &amp;<span class="kw">mut</span> <span class="kw">self</span>.b);</span></div>
-<div class="src-line" id="887"><a class="line-no" href="#887">887</a><span class="line-code">                <span class="kw">self</span>.b.<span class="fn">next_back</span>()</span></div>
-<div class="src-line" id="888"><a class="line-no" href="#888">888</a><span class="line-code">            }</span></div>
-<div class="src-line" id="889"><a class="line-no" href="#889">889</a><span class="line-code">        }</span></div>
-<div class="src-line" id="890"><a class="line-no" href="#890">890</a><span class="line-code">    }</span></div>
-<div class="src-line" id="891"><a class="line-no" href="#891">891</a><span class="line-code">}</span></div>
-<div class="src-line" id="892"><a class="line-no" href="#892">892</a><span class="line-code"></span></div>
-<div class="src-line" id="893"><a class="line-no" href="#893">893</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">ExactSizeIterator</span> <span class="kw-2">for</span> <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {}</span></div>
-<div class="src-line" id="894"><a class="line-no" href="#894">894</a><span class="line-code"></span></div>
-<div class="src-line" id="895"><a class="line-no" href="#895">895</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>: fmt::<span class="type">Debug</span>&gt; fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="896"><a class="line-no" href="#896">896</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
-<div class="src-line" id="897"><a class="line-no" href="#897">897</a><span class="line-code">        f.<span class="fn">debug_tuple</span>(<span class="string">&quot;Iter&quot;</span>)</span></div>
-<div class="src-line" id="898"><a class="line-no" href="#898">898</a><span class="line-code">            .<span class="fn">field</span>(&amp;<span class="kw">self</span>.a.<span class="fn">as_slice</span>())</span></div>
-<div class="src-line" id="899"><a class="line-no" href="#899">899</a><span class="line-code">            .<span class="fn">field</span>(&amp;<span class="kw">self</span>.b.<span class="fn">as_slice</span>())</span></div>
-<div class="src-line" id="900"><a class="line-no" href="#900">900</a><span class="line-code">            .<span class="fn">finish</span>()</span></div>
-<div class="src-line" id="901"><a class="line-no" href="#901">901</a><span class="line-code">    }</span></div>
-<div class="src-line" id="902"><a class="line-no" href="#902">902</a><span class="line-code">}</span></div>
-<div class="src-line" id="903"><a class="line-no" href="#903">903</a><span class="line-code"></span></div>
-<div class="src-line" id="904"><a class="line-no" href="#904">904</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">Clone</span> <span class="kw-2">for</span> <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="905"><a class="line-no" href="#905">905</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">clone</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="906"><a class="line-no" href="#906">906</a><span class="line-code">        <span class="type">Iter</span> {</span></div>
-<div class="src-line" id="907"><a class="line-no" href="#907">907</a><span class="line-code">            a: <span class="kw">self</span>.a.<span class="fn">clone</span>(),</span></div>
-<div class="src-line" id="908"><a class="line-no" href="#908">908</a><span class="line-code">            b: <span class="kw">self</span>.b.<span class="fn">clone</span>(),</span></div>
-<div class="src-line" id="909"><a class="line-no" href="#909">909</a><span class="line-code">        }</span></div>
-<div class="src-line" id="910"><a class="line-no" href="#910">910</a><span class="line-code">    }</span></div>
-<div class="src-line" id="911"><a class="line-no" href="#911">911</a><span class="line-code">}</span></div>
-<div class="src-line" id="912"><a class="line-no" href="#912">912</a><span class="line-code"></span></div>
-<div class="src-line" id="913"><a class="line-no" href="#913">913</a><span class="line-code"><span class="doccomment">/// VecDeque::iter_mut's.</span></span></div>
-<div class="src-line" id="914"><a class="line-no" href="#914">914</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">IterMut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="915"><a class="line-no" href="#915">915</a><span class="line-code">    a: <span class="kw">crate</span>::slice::<span class="type">IterMut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt;,</span></div>
-<div class="src-line" id="916"><a class="line-no" href="#916">916</a><span class="line-code">    b: <span class="kw">crate</span>::slice::<span class="type">IterMut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt;,</span></div>
-<div class="src-line" id="917"><a class="line-no" href="#917">917</a><span class="line-code">}</span></div>
-<div class="src-line" id="918"><a class="line-no" href="#918">918</a><span class="line-code"></span></div>
-<div class="src-line" id="919"><a class="line-no" href="#919">919</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">Iterator</span> <span class="kw-2">for</span> <span class="type">IterMut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="920"><a class="line-no" href="#920">920</a><span class="line-code">    <span class="kw">type</span> <span class="type">Item</span> = &amp;<span class="lifetime">'a</span> <span class="kw">mut</span> <span class="type">T</span>;</span></div>
-<div class="src-line" id="921"><a class="line-no" href="#921">921</a><span class="line-code"></span></div>
-<div class="src-line" id="922"><a class="line-no" href="#922">922</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">next</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Option</span>&lt;&amp;<span class="lifetime">'a</span> <span class="kw">mut</span> <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="923"><a class="line-no" href="#923">923</a><span class="line-code">        <span class="kw-2">match</span> <span class="kw">self</span>.a.<span class="fn">next</span>() {</span></div>
-<div class="src-line" id="924"><a class="line-no" href="#924">924</a><span class="line-code">            <span class="type">Some</span>(x) =&gt; <span class="type">Some</span>(x),</span></div>
-<div class="src-line" id="925"><a class="line-no" href="#925">925</a><span class="line-code">            <span class="type">None</span> =&gt; {</span></div>
-<div class="src-line" id="926"><a class="line-no" href="#926">926</a><span class="line-code">                mem::<span class="fn">swap</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.a, &amp;<span class="kw">mut</span> <span class="kw">self</span>.b);</span></div>
-<div class="src-line" id="927"><a class="line-no" href="#927">927</a><span class="line-code">                <span class="kw">self</span>.a.<span class="fn">next</span>()</span></div>
-<div class="src-line" id="928"><a class="line-no" href="#928">928</a><span class="line-code">            }</span></div>
-<div class="src-line" id="929"><a class="line-no" href="#929">929</a><span class="line-code">        }</span></div>
-<div class="src-line" id="930"><a class="line-no" href="#930">930</a><span class="line-code">    }</span></div>
-<div class="src-line" id="931"><a class="line-no" href="#931">931</a><span class="line-code"></span></div>
-<div class="src-line" id="932"><a class="line-no" href="#932">932</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">size_hint</span>(&amp;<span class="kw">self</span>) -&gt; (<span class="type">usize</span>, <span class="type">Option</span>&lt;<span class="type">usize</span>&gt;) {</span></div>
-<div class="src-line" id="933"><a class="line-no" href="#933">933</a><span class="line-code">        <span class="kw">let</span> n = <span class="kw">self</span>.a.<span class="fn">len</span>() + <span class="kw">self</span>.b.<span class="fn">len</span>();</span></div>
-<div class="src-line" id="934"><a class="line-no" href="#934">934</a><span class="line-code">        (n, <span class="type">Some</span>(n))</span></div>
-<div class="src-line" id="935"><a class="line-no" href="#935">935</a><span class="line-code">    }</span></div>
-<div class="src-line" id="936"><a class="line-no" href="#936">936</a><span class="line-code">}</span></div>
-<div class="src-line" id="937"><a class="line-no" href="#937">937</a><span class="line-code"></span></div>
-<div class="src-line" id="938"><a class="line-no" href="#938">938</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">DoubleEndedIterator</span> <span class="kw-2">for</span> <span class="type">IterMut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="939"><a class="line-no" href="#939">939</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">next_back</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Option</span>&lt;&amp;<span class="lifetime">'a</span> <span class="kw">mut</span> <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="940"><a class="line-no" href="#940">940</a><span class="line-code">        <span class="kw-2">match</span> <span class="kw">self</span>.b.<span class="fn">next_back</span>() {</span></div>
-<div class="src-line" id="941"><a class="line-no" href="#941">941</a><span class="line-code">            <span class="type">Some</span>(x) =&gt; <span class="type">Some</span>(x),</span></div>
-<div class="src-line" id="942"><a class="line-no" href="#942">942</a><span class="line-code">            <span class="type">None</span> =&gt; {</span></div>
-<div class="src-line" id="943"><a class="line-no" href="#943">943</a><span class="line-code">                mem::<span class="fn">swap</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.a, &amp;<span class="kw">mut</span> <span class="kw">self</span>.b);</span></div>
-<div class="src-line" id="944"><a class="line-no" href="#944">944</a><span class="line-code">                <span class="kw">self</span>.b.<span class="fn">next_back</span>()</span></div>
-<div class="src-line" id="945"><a class="line-no" href="#945">945</a><span class="line-code">            }</span></div>
-<div class="src-line" id="946"><a class="line-no" href="#946">946</a><span class="line-code">        }</span></div>
-<div class="src-line" id="947"><a class="line-no" href="#947">947</a><span class="line-code">    }</span></div>
-<div class="src-line" id="948"><a class="line-no" href="#948">948</a><span class="line-code">}</span></div>
-<div class="src-line" id="949"><a class="line-no" href="#949">949</a><span class="line-code"></span></div>
-<div class="src-line" id="950"><a class="line-no" href="#950">950</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">ExactSizeIterator</span> <span class="kw-2">for</span> <span class="type">IterMut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {}</span></div>
-<div class="src-line" id="951"><a class="line-no" href="#951">951</a><span class="line-code"></span></div>
-<div class="src-line" id="952"><a class="line-no" href="#952">952</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>: fmt::<span class="type">Debug</span>&gt; fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">IterMut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="953"><a class="line-no" href="#953">953</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
-<div class="src-line" id="954"><a class="line-no" href="#954">954</a><span class="line-code">        f.<span class="fn">debug_tuple</span>(<span class="string">&quot;IterMut&quot;</span>)</span></div>
-<div class="src-line" id="955"><a class="line-no" href="#955">955</a><span class="line-code">            .<span class="fn">field</span>(&amp;<span class="kw">self</span>.a.<span class="fn">as_slice</span>())</span></div>
-<div class="src-line" id="956"><a class="line-no" href="#956">956</a><span class="line-code">            .<span class="fn">field</span>(&amp;<span class="kw">self</span>.b.<span class="fn">as_slice</span>())</span></div>
-<div class="src-line" id="957"><a class="line-no" href="#957">957</a><span class="line-code">            .<span class="fn">finish</span>()</span></div>
-<div class="src-line" id="958"><a class="line-no" href="#958">958</a><span class="line-code">    }</span></div>
-<div class="src-line" id="959"><a class="line-no" href="#959">959</a><span class="line-code">}</span></div>
-<div class="src-line" id="960"><a class="line-no" href="#960">960</a><span class="line-code"></span></div>
-<div class="src-line" id="961"><a class="line-no" href="#961">961</a><span class="line-code"><span class="doccomment">/// VecDeque's into_iter.</span></span></div>
-<div class="src-line" id="962"><a class="line-no" href="#962">962</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">IntoIter</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="963"><a class="line-no" href="#963">963</a><span class="line-code">    inner: <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt;,</span></div>
-<div class="src-line" id="964"><a class="line-no" href="#964">964</a><span class="line-code">}</span></div>
-<div class="src-line" id="965"><a class="line-no" href="#965">965</a><span class="line-code"></span></div>
-<div class="src-line" id="966"><a class="line-no" href="#966">966</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>&gt; <span class="type">Iterator</span> <span class="kw-2">for</span> <span class="type">IntoIter</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="967"><a class="line-no" href="#967">967</a><span class="line-code">    <span class="kw">type</span> <span class="type">Item</span> = <span class="type">T</span>;</span></div>
-<div class="src-line" id="968"><a class="line-no" href="#968">968</a><span class="line-code"></span></div>
-<div class="src-line" id="969"><a class="line-no" href="#969">969</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">next</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="970"><a class="line-no" href="#970">970</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">pop_front</span>()</span></div>
-<div class="src-line" id="971"><a class="line-no" href="#971">971</a><span class="line-code">    }</span></div>
-<div class="src-line" id="972"><a class="line-no" href="#972">972</a><span class="line-code"></span></div>
-<div class="src-line" id="973"><a class="line-no" href="#973">973</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">size_hint</span>(&amp;<span class="kw">self</span>) -&gt; (<span class="type">usize</span>, <span class="type">Option</span>&lt;<span class="type">usize</span>&gt;) {</span></div>
-<div class="src-line" id="974"><a class="line-no" href="#974">974</a><span class="line-code">        (<span class="kw">self</span>.inner.len, <span class="type">Some</span>(<span class="kw">self</span>.inner.len))</span></div>
-<div class="src-line" id="975"><a class="line-no" href="#975">975</a><span class="line-code">    }</span></div>
-<div class="src-line" id="976"><a class="line-no" href="#976">976</a><span class="line-code">}</span></div>
-<div class="src-line" id="977"><a class="line-no" href="#977">977</a><span class="line-code"></span></div>
-<div class="src-line" id="978"><a class="line-no" href="#978">978</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>&gt; <span class="type">DoubleEndedIterator</span> <span class="kw-2">for</span> <span class="type">IntoIter</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="979"><a class="line-no" href="#979">979</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">next_back</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="980"><a class="line-no" href="#980">980</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">pop_back</span>()</span></div>
-<div class="src-line" id="981"><a class="line-no" href="#981">981</a><span class="line-code">    }</span></div>
-<div class="src-line" id="982"><a class="line-no" href="#982">982</a><span class="line-code">}</span></div>
-<div class="src-line" id="983"><a class="line-no" href="#983">983</a><span class="line-code"></span></div>
-<div class="src-line" id="984"><a class="line-no" href="#984">984</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>&gt; <span class="type">ExactSizeIterator</span> <span class="kw-2">for</span> <span class="type">IntoIter</span>&lt;<span class="type">T</span>&gt; {}</span></div>
-<div class="src-line" id="985"><a class="line-no" href="#985">985</a><span class="line-code"></span></div>
-<div class="src-line" id="986"><a class="line-no" href="#986">986</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>&gt; <span class="type">IntoIter</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="987"><a class="line-no" href="#987">987</a><span class="line-code">    <span class="comment">// The elements left (for BTreeMap's IntoIter's Debug).</span></span></div>
-<div class="src-line" id="988"><a class="line-no" href="#988">988</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">deque</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="989"><a class="line-no" href="#989">989</a><span class="line-code">        &amp;<span class="kw">self</span>.inner</span></div>
-<div class="src-line" id="990"><a class="line-no" href="#990">990</a><span class="line-code">    }</span></div>
-<div class="src-line" id="991"><a class="line-no" href="#991">991</a><span class="line-code">}</span></div>
-<div class="src-line" id="992"><a class="line-no" href="#992">992</a><span class="line-code"></span></div>
-<div class="src-line" id="993"><a class="line-no" href="#993">993</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>: fmt::<span class="type">Debug</span>&gt; fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">IntoIter</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="994"><a class="line-no" href="#994">994</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
-<div class="src-line" id="995"><a class="line-no" href="#995">995</a><span class="line-code">        f.<span class="fn">debug_tuple</span>(<span class="string">&quot;IntoIter&quot;</span>).<span class="fn">field</span>(&amp;<span class="kw">self</span>.inner).<span class="fn">finish</span>()</span></div>
-<div class="src-line" id="996"><a class="line-no" href="#996">996</a><span class="line-code">    }</span></div>
-<div class="src-line" id="997"><a class="line-no" href="#997">997</a><span class="line-code">}</span></div>
-<div class="src-line" id="998"><a class="line-no" href="#998">998</a><span class="line-code"></span></div>
-<div class="src-line" id="999"><a class="line-no" href="#999">999</a><span class="line-code"><span class="doccomment">/// VecDeque::drain's.</span></span></div>
-<div class="src-line" id="1000"><a class="line-no" href="#1000">1000</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">Drain</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="1001"><a class="line-no" href="#1001">1001</a><span class="line-code">    inner: <span class="type">IntoIter</span>&lt;<span class="type">T</span>&gt;,</span></div>
-<div class="src-line" id="1002"><a class="line-no" href="#1002">1002</a><span class="line-code">    <span class="comment">// What Rust's Drain prints: how many were removed, the index of the</span></span></div>
-<div class="src-line" id="1003"><a class="line-no" href="#1003">1003</a><span class="line-code">    <span class="comment">// next to take from the front, and how many come after the range.</span></span></div>
-<div class="src-line" id="1004"><a class="line-no" href="#1004">1004</a><span class="line-code">    drain_len: <span class="type">usize</span>,</span></div>
-<div class="src-line" id="1005"><a class="line-no" href="#1005">1005</a><span class="line-code">    idx: <span class="type">usize</span>,</span></div>
-<div class="src-line" id="1006"><a class="line-no" href="#1006">1006</a><span class="line-code">    tail_len: <span class="type">usize</span>,</span></div>
-<div class="src-line" id="1007"><a class="line-no" href="#1007">1007</a><span class="line-code">    _a: <span class="type">PhantomData</span>&lt;&amp;<span class="lifetime">'a</span> <span class="kw">mut</span> <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt;&gt;,</span></div>
-<div class="src-line" id="1008"><a class="line-no" href="#1008">1008</a><span class="line-code">}</span></div>
-<div class="src-line" id="1009"><a class="line-no" href="#1009">1009</a><span class="line-code"></span></div>
-<div class="src-line" id="1010"><a class="line-no" href="#1010">1010</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>: fmt::<span class="type">Debug</span>&gt; fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">Drain</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="1011"><a class="line-no" href="#1011">1011</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
-<div class="src-line" id="1012"><a class="line-no" href="#1012">1012</a><span class="line-code">        f.<span class="fn">debug_tuple</span>(<span class="string">&quot;Drain&quot;</span>)</span></div>
-<div class="src-line" id="1013"><a class="line-no" href="#1013">1013</a><span class="line-code">            .<span class="fn">field</span>(&amp;<span class="kw">self</span>.drain_len)</span></div>
-<div class="src-line" id="1014"><a class="line-no" href="#1014">1014</a><span class="line-code">            .<span class="fn">field</span>(&amp;<span class="kw">self</span>.idx)</span></div>
-<div class="src-line" id="1015"><a class="line-no" href="#1015">1015</a><span class="line-code">            .<span class="fn">field</span>(&amp;<span class="kw">self</span>.tail_len)</span></div>
-<div class="src-line" id="1016"><a class="line-no" href="#1016">1016</a><span class="line-code">            .<span class="fn">field</span>(&amp;<span class="kw">self</span>.inner.inner.len)</span></div>
-<div class="src-line" id="1017"><a class="line-no" href="#1017">1017</a><span class="line-code">            .<span class="fn">finish</span>()</span></div>
-<div class="src-line" id="1018"><a class="line-no" href="#1018">1018</a><span class="line-code">    }</span></div>
-<div class="src-line" id="1019"><a class="line-no" href="#1019">1019</a><span class="line-code">}</span></div>
-<div class="src-line" id="1020"><a class="line-no" href="#1020">1020</a><span class="line-code"></span></div>
-<div class="src-line" id="1021"><a class="line-no" href="#1021">1021</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">Iterator</span> <span class="kw-2">for</span> <span class="type">Drain</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="1022"><a class="line-no" href="#1022">1022</a><span class="line-code">    <span class="kw">type</span> <span class="type">Item</span> = <span class="type">T</span>;</span></div>
-<div class="src-line" id="1023"><a class="line-no" href="#1023">1023</a><span class="line-code"></span></div>
-<div class="src-line" id="1024"><a class="line-no" href="#1024">1024</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">next</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="1025"><a class="line-no" href="#1025">1025</a><span class="line-code">        <span class="kw">let</span> x = <span class="kw">self</span>.inner.<span class="fn">next</span>()?;</span></div>
-<div class="src-line" id="1026"><a class="line-no" href="#1026">1026</a><span class="line-code">        <span class="kw">self</span>.idx += <span class="number">1</span>;</span></div>
-<div class="src-line" id="1027"><a class="line-no" href="#1027">1027</a><span class="line-code">        <span class="type">Some</span>(x)</span></div>
-<div class="src-line" id="1028"><a class="line-no" href="#1028">1028</a><span class="line-code">    }</span></div>
-<div class="src-line" id="1029"><a class="line-no" href="#1029">1029</a><span class="line-code"></span></div>
-<div class="src-line" id="1030"><a class="line-no" href="#1030">1030</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">size_hint</span>(&amp;<span class="kw">self</span>) -&gt; (<span class="type">usize</span>, <span class="type">Option</span>&lt;<span class="type">usize</span>&gt;) {</span></div>
-<div class="src-line" id="1031"><a class="line-no" href="#1031">1031</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">size_hint</span>()</span></div>
-<div class="src-line" id="1032"><a class="line-no" href="#1032">1032</a><span class="line-code">    }</span></div>
-<div class="src-line" id="1033"><a class="line-no" href="#1033">1033</a><span class="line-code">}</span></div>
-<div class="src-line" id="1034"><a class="line-no" href="#1034">1034</a><span class="line-code"></span></div>
-<div class="src-line" id="1035"><a class="line-no" href="#1035">1035</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">DoubleEndedIterator</span> <span class="kw-2">for</span> <span class="type">Drain</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="1036"><a class="line-no" href="#1036">1036</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">next_back</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="1037"><a class="line-no" href="#1037">1037</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">next_back</span>()</span></div>
-<div class="src-line" id="1038"><a class="line-no" href="#1038">1038</a><span class="line-code">    }</span></div>
-<div class="src-line" id="1039"><a class="line-no" href="#1039">1039</a><span class="line-code">}</span></div>
+<div class="src-line" id="726"><a class="line-no" href="#726">726</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">unsafe</span> {</span></div>
+<div class="src-line" id="727"><a class="line-no" href="#727">727</a><span class="line-code">            <span class="kw">crate</span>::intrinsics::type_id::&lt;<span class="type">I</span>::<span class="type">IntoIter</span>&gt;()</span></div>
+<div class="src-line" id="728"><a class="line-no" href="#728">728</a><span class="line-code">                == <span class="kw">crate</span>::intrinsics::type_id::&lt;<span class="kw">crate</span>::vec::<span class="type">IntoIter</span>&lt;<span class="type">T</span>&gt;&gt;()</span></div>
+<div class="src-line" id="729"><a class="line-no" href="#729">729</a><span class="line-code">        } {</span></div>
+<div class="src-line" id="730"><a class="line-no" href="#730">730</a><span class="line-code">            <span class="kw">let</span> it = mem::<span class="type">ManuallyDrop</span>::<span class="fn">new</span>(it);</span></div>
+<div class="src-line" id="731"><a class="line-no" href="#731">731</a><span class="line-code">            <span class="kw">let</span> v =</span></div>
+<div class="src-line" id="732"><a class="line-no" href="#732">732</a><span class="line-code">                <span class="kw">unsafe</span> { ptr::<span class="fn">read</span>(&amp;*it <span class="kw">as</span> *<span class="kw">const</span> <span class="constant">I</span>::<span class="type">IntoIter</span> <span class="kw">as</span> *<span class="kw">const</span> <span class="kw">crate</span>::vec::<span class="type">IntoIter</span>&lt;<span class="type">T</span>&gt;) };</span></div>
+<div class="src-line" id="733"><a class="line-no" href="#733">733</a><span class="line-code">            <span class="kw">let</span> (buf, cap, cur, end) = v.<span class="fn">into_raw_parts</span>();</span></div>
+<div class="src-line" id="734"><a class="line-no" href="#734">734</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">VecDeque</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="735"><a class="line-no" href="#735">735</a><span class="line-code">            d.len = end - cur;</span></div>
+<div class="src-line" id="736"><a class="line-no" href="#736">736</a><span class="line-code">            <span class="kw-2">if</span> mem::size_of::&lt;<span class="type">T</span>&gt;() != <span class="number">0</span> {</span></div>
+<div class="src-line" id="737"><a class="line-no" href="#737">737</a><span class="line-code">                d.buf = buf;</span></div>
+<div class="src-line" id="738"><a class="line-no" href="#738">738</a><span class="line-code">                d.cap = cap;</span></div>
+<div class="src-line" id="739"><a class="line-no" href="#739">739</a><span class="line-code">                d.head = <span class="kw-2">if</span> cur == cap { <span class="number">0</span> } <span class="kw-2">else</span> { cur };</span></div>
+<div class="src-line" id="740"><a class="line-no" href="#740">740</a><span class="line-code">            }</span></div>
+<div class="src-line" id="741"><a class="line-no" href="#741">741</a><span class="line-code">            <span class="kw-2">return</span> d;</span></div>
+<div class="src-line" id="742"><a class="line-no" href="#742">742</a><span class="line-code">        }</span></div>
+<div class="src-line" id="743"><a class="line-no" href="#743">743</a><span class="line-code">        <span class="kw">let</span> (lo, hi) = it.<span class="fn">size_hint</span>();</span></div>
+<div class="src-line" id="744"><a class="line-no" href="#744">744</a><span class="line-code">        <span class="kw-2">if</span> hi == <span class="type">Some</span>(lo) {</span></div>
+<div class="src-line" id="745"><a class="line-no" href="#745">745</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">VecDeque</span>::<span class="fn">with_capacity</span>(lo);</span></div>
+<div class="src-line" id="746"><a class="line-no" href="#746">746</a><span class="line-code">            <span class="kw-2">for</span> x <span class="kw-2">in</span> it {</span></div>
+<div class="src-line" id="747"><a class="line-no" href="#747">747</a><span class="line-code">                d.<span class="fn">push_back</span>(x);</span></div>
+<div class="src-line" id="748"><a class="line-no" href="#748">748</a><span class="line-code">            }</span></div>
+<div class="src-line" id="749"><a class="line-no" href="#749">749</a><span class="line-code">            <span class="kw-2">return</span> d;</span></div>
+<div class="src-line" id="750"><a class="line-no" href="#750">750</a><span class="line-code">        }</span></div>
+<div class="src-line" id="751"><a class="line-no" href="#751">751</a><span class="line-code">        <span class="kw">let</span> <span class="type">Some</span>(first) = it.<span class="fn">next</span>() <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="752"><a class="line-no" href="#752">752</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">VecDeque</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="753"><a class="line-no" href="#753">753</a><span class="line-code">        };</span></div>
+<div class="src-line" id="754"><a class="line-no" href="#754">754</a><span class="line-code">        <span class="kw">let</span> (lo, _) = it.<span class="fn">size_hint</span>();</span></div>
+<div class="src-line" id="755"><a class="line-no" href="#755">755</a><span class="line-code">        <span class="kw">let</span> min_cap = <span class="kw-2">if</span> mem::size_of::&lt;<span class="type">T</span>&gt;() == <span class="number">1</span> {</span></div>
+<div class="src-line" id="756"><a class="line-no" href="#756">756</a><span class="line-code">            <span class="number">8</span></span></div>
+<div class="src-line" id="757"><a class="line-no" href="#757">757</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> mem::size_of::&lt;<span class="type">T</span>&gt;() &lt;= <span class="number">1024</span> {</span></div>
+<div class="src-line" id="758"><a class="line-no" href="#758">758</a><span class="line-code">            <span class="number">4</span></span></div>
+<div class="src-line" id="759"><a class="line-no" href="#759">759</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="760"><a class="line-no" href="#760">760</a><span class="line-code">            <span class="number">1</span></span></div>
+<div class="src-line" id="761"><a class="line-no" href="#761">761</a><span class="line-code">        };</span></div>
+<div class="src-line" id="762"><a class="line-no" href="#762">762</a><span class="line-code">        <span class="kw">let</span> n = lo.<span class="fn">saturating_add</span>(<span class="number">1</span>);</span></div>
+<div class="src-line" id="763"><a class="line-no" href="#763">763</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">VecDeque</span>::<span class="fn">with_capacity</span>(<span class="kw-2">if</span> n &lt; min_cap { min_cap } <span class="kw-2">else</span> { n });</span></div>
+<div class="src-line" id="764"><a class="line-no" href="#764">764</a><span class="line-code">        d.<span class="fn">push_back</span>(first);</span></div>
+<div class="src-line" id="765"><a class="line-no" href="#765">765</a><span class="line-code">        <span class="kw-2">while</span> <span class="kw">let</span> <span class="type">Some</span>(x) = it.<span class="fn">next</span>() {</span></div>
+<div class="src-line" id="766"><a class="line-no" href="#766">766</a><span class="line-code">            <span class="kw-2">if</span> d.len == d.cap {</span></div>
+<div class="src-line" id="767"><a class="line-no" href="#767">767</a><span class="line-code">                <span class="kw">let</span> (lo, _) = it.<span class="fn">size_hint</span>();</span></div>
+<div class="src-line" id="768"><a class="line-no" href="#768">768</a><span class="line-code">                d.<span class="fn">reserve</span>(lo.<span class="fn">saturating_add</span>(<span class="number">1</span>));</span></div>
+<div class="src-line" id="769"><a class="line-no" href="#769">769</a><span class="line-code">            }</span></div>
+<div class="src-line" id="770"><a class="line-no" href="#770">770</a><span class="line-code">            d.<span class="fn">push_back</span>(x);</span></div>
+<div class="src-line" id="771"><a class="line-no" href="#771">771</a><span class="line-code">        }</span></div>
+<div class="src-line" id="772"><a class="line-no" href="#772">772</a><span class="line-code">        d</span></div>
+<div class="src-line" id="773"><a class="line-no" href="#773">773</a><span class="line-code">    }</span></div>
+<div class="src-line" id="774"><a class="line-no" href="#774">774</a><span class="line-code">}</span></div>
+<div class="src-line" id="775"><a class="line-no" href="#775">775</a><span class="line-code"></span></div>
+<div class="src-line" id="776"><a class="line-no" href="#776">776</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>&gt; <span class="type">Extend</span>&lt;<span class="type">T</span>&gt; <span class="kw-2">for</span> <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="777"><a class="line-no" href="#777">777</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">extend</span>&lt;<span class="type">I</span>: <span class="type">IntoIterator</span>&lt;<span class="type">Item</span> = <span class="type">T</span>&gt;&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, iter: <span class="type">I</span>) {</span></div>
+<div class="src-line" id="778"><a class="line-no" href="#778">778</a><span class="line-code">        <span class="kw">let</span> it = iter.<span class="fn">into_iter</span>();</span></div>
+<div class="src-line" id="779"><a class="line-no" href="#779">779</a><span class="line-code">        <span class="kw">let</span> (lo, _) = it.<span class="fn">size_hint</span>();</span></div>
+<div class="src-line" id="780"><a class="line-no" href="#780">780</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">reserve</span>(lo);</span></div>
+<div class="src-line" id="781"><a class="line-no" href="#781">781</a><span class="line-code">        <span class="kw-2">for</span> x <span class="kw-2">in</span> it {</span></div>
+<div class="src-line" id="782"><a class="line-no" href="#782">782</a><span class="line-code">            <span class="kw">self</span>.<span class="fn">push_back</span>(x);</span></div>
+<div class="src-line" id="783"><a class="line-no" href="#783">783</a><span class="line-code">        }</span></div>
+<div class="src-line" id="784"><a class="line-no" href="#784">784</a><span class="line-code">    }</span></div>
+<div class="src-line" id="785"><a class="line-no" href="#785">785</a><span class="line-code">}</span></div>
+<div class="src-line" id="786"><a class="line-no" href="#786">786</a><span class="line-code"></span></div>
+<div class="src-line" id="787"><a class="line-no" href="#787">787</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>: <span class="kw">crate</span>::marker::<span class="type">Copy</span>&gt; <span class="type">Extend</span>&lt;&amp;<span class="lifetime">'a</span> <span class="type">T</span>&gt; <span class="kw-2">for</span> <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="788"><a class="line-no" href="#788">788</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">extend</span>&lt;<span class="type">I</span>: <span class="type">IntoIterator</span>&lt;<span class="type">Item</span> = &amp;<span class="lifetime">'a</span> <span class="type">T</span>&gt;&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, iter: <span class="type">I</span>) {</span></div>
+<div class="src-line" id="789"><a class="line-no" href="#789">789</a><span class="line-code">        <span class="kw">let</span> it = iter.<span class="fn">into_iter</span>();</span></div>
+<div class="src-line" id="790"><a class="line-no" href="#790">790</a><span class="line-code">        <span class="kw">let</span> (lo, _) = it.<span class="fn">size_hint</span>();</span></div>
+<div class="src-line" id="791"><a class="line-no" href="#791">791</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">reserve</span>(lo);</span></div>
+<div class="src-line" id="792"><a class="line-no" href="#792">792</a><span class="line-code">        <span class="kw-2">for</span> x <span class="kw-2">in</span> it {</span></div>
+<div class="src-line" id="793"><a class="line-no" href="#793">793</a><span class="line-code">            <span class="kw">self</span>.<span class="fn">push_back</span>(*x);</span></div>
+<div class="src-line" id="794"><a class="line-no" href="#794">794</a><span class="line-code">        }</span></div>
+<div class="src-line" id="795"><a class="line-no" href="#795">795</a><span class="line-code">    }</span></div>
+<div class="src-line" id="796"><a class="line-no" href="#796">796</a><span class="line-code">}</span></div>
+<div class="src-line" id="797"><a class="line-no" href="#797">797</a><span class="line-code"></span></div>
+<div class="src-line" id="798"><a class="line-no" href="#798">798</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>&gt; <span class="kw">crate</span>::convert::<span class="type">From</span>&lt;<span class="type">Vec</span>&lt;<span class="type">T</span>&gt;&gt; <span class="kw-2">for</span> <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="799"><a class="line-no" href="#799">799</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(v: <span class="type">Vec</span>&lt;<span class="type">T</span>&gt;) -&gt; <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="800"><a class="line-no" href="#800">800</a><span class="line-code">        <span class="comment">// (v's buffer, taken over.)</span></span></div>
+<div class="src-line" id="801"><a class="line-no" href="#801">801</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> v = mem::<span class="type">ManuallyDrop</span>::<span class="fn">new</span>(v);</span></div>
+<div class="src-line" id="802"><a class="line-no" href="#802">802</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">VecDeque</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="803"><a class="line-no" href="#803">803</a><span class="line-code">        d.len = v.<span class="fn">len</span>();</span></div>
+<div class="src-line" id="804"><a class="line-no" href="#804">804</a><span class="line-code">        <span class="kw-2">if</span> mem::size_of::&lt;<span class="type">T</span>&gt;() != <span class="number">0</span> {</span></div>
+<div class="src-line" id="805"><a class="line-no" href="#805">805</a><span class="line-code">            d.buf = v.<span class="fn">as_mut_ptr</span>();</span></div>
+<div class="src-line" id="806"><a class="line-no" href="#806">806</a><span class="line-code">            d.cap = v.<span class="fn">capacity</span>();</span></div>
+<div class="src-line" id="807"><a class="line-no" href="#807">807</a><span class="line-code">        }</span></div>
+<div class="src-line" id="808"><a class="line-no" href="#808">808</a><span class="line-code">        d</span></div>
+<div class="src-line" id="809"><a class="line-no" href="#809">809</a><span class="line-code">    }</span></div>
+<div class="src-line" id="810"><a class="line-no" href="#810">810</a><span class="line-code">}</span></div>
+<div class="src-line" id="811"><a class="line-no" href="#811">811</a><span class="line-code"></span></div>
+<div class="src-line" id="812"><a class="line-no" href="#812">812</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>&gt; <span class="kw">crate</span>::convert::<span class="type">From</span>&lt;<span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt;&gt; <span class="kw-2">for</span> <span class="type">Vec</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="813"><a class="line-no" href="#813">813</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(d: <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt;) -&gt; <span class="type">Vec</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="814"><a class="line-no" href="#814">814</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> v = <span class="type">Vec</span>::<span class="fn">with_capacity</span>(d.<span class="fn">len</span>());</span></div>
+<div class="src-line" id="815"><a class="line-no" href="#815">815</a><span class="line-code">        v.<span class="fn">extend</span>(d);</span></div>
+<div class="src-line" id="816"><a class="line-no" href="#816">816</a><span class="line-code">        v</span></div>
+<div class="src-line" id="817"><a class="line-no" href="#817">817</a><span class="line-code">    }</span></div>
+<div class="src-line" id="818"><a class="line-no" href="#818">818</a><span class="line-code">}</span></div>
+<div class="src-line" id="819"><a class="line-no" href="#819">819</a><span class="line-code"></span></div>
+<div class="src-line" id="820"><a class="line-no" href="#820">820</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>, <span class="kw">const</span> <span class="constant">N</span>: <span class="type">usize</span>&gt; <span class="kw">crate</span>::convert::<span class="type">From</span>&lt;[<span class="type">T</span>; <span class="type">N</span>]&gt; <span class="kw-2">for</span> <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="821"><a class="line-no" href="#821">821</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">from</span>(a: [<span class="type">T</span>; <span class="type">N</span>]) -&gt; <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="822"><a class="line-no" href="#822">822</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">VecDeque</span>::<span class="fn">with_capacity</span>(<span class="type">N</span>);</span></div>
+<div class="src-line" id="823"><a class="line-no" href="#823">823</a><span class="line-code">        d.<span class="fn">extend</span>(a);</span></div>
+<div class="src-line" id="824"><a class="line-no" href="#824">824</a><span class="line-code">        d</span></div>
+<div class="src-line" id="825"><a class="line-no" href="#825">825</a><span class="line-code">    }</span></div>
+<div class="src-line" id="826"><a class="line-no" href="#826">826</a><span class="line-code">}</span></div>
+<div class="src-line" id="827"><a class="line-no" href="#827">827</a><span class="line-code"></span></div>
+<div class="src-line" id="828"><a class="line-no" href="#828">828</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>&gt; <span class="type">IntoIterator</span> <span class="kw-2">for</span> <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="829"><a class="line-no" href="#829">829</a><span class="line-code">    <span class="kw">type</span> <span class="type">Item</span> = <span class="type">T</span>;</span></div>
+<div class="src-line" id="830"><a class="line-no" href="#830">830</a><span class="line-code">    <span class="kw">type</span> <span class="type">IntoIter</span> = <span class="type">IntoIter</span>&lt;<span class="type">T</span>&gt;;</span></div>
+<div class="src-line" id="831"><a class="line-no" href="#831">831</a><span class="line-code"></span></div>
+<div class="src-line" id="832"><a class="line-no" href="#832">832</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">into_iter</span>(<span class="kw">self</span>) -&gt; <span class="type">IntoIter</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="833"><a class="line-no" href="#833">833</a><span class="line-code">        <span class="type">IntoIter</span> { inner: <span class="kw">self</span> }</span></div>
+<div class="src-line" id="834"><a class="line-no" href="#834">834</a><span class="line-code">    }</span></div>
+<div class="src-line" id="835"><a class="line-no" href="#835">835</a><span class="line-code">}</span></div>
+<div class="src-line" id="836"><a class="line-no" href="#836">836</a><span class="line-code"></span></div>
+<div class="src-line" id="837"><a class="line-no" href="#837">837</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">IntoIterator</span> <span class="kw-2">for</span> &amp;<span class="lifetime">'a</span> <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="838"><a class="line-no" href="#838">838</a><span class="line-code">    <span class="kw">type</span> <span class="type">Item</span> = &amp;<span class="lifetime">'a</span> <span class="type">T</span>;</span></div>
+<div class="src-line" id="839"><a class="line-no" href="#839">839</a><span class="line-code">    <span class="kw">type</span> <span class="type">IntoIter</span> = <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt;;</span></div>
+<div class="src-line" id="840"><a class="line-no" href="#840">840</a><span class="line-code"></span></div>
+<div class="src-line" id="841"><a class="line-no" href="#841">841</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">into_iter</span>(<span class="kw">self</span>) -&gt; <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="842"><a class="line-no" href="#842">842</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">iter</span>()</span></div>
+<div class="src-line" id="843"><a class="line-no" href="#843">843</a><span class="line-code">    }</span></div>
+<div class="src-line" id="844"><a class="line-no" href="#844">844</a><span class="line-code">}</span></div>
+<div class="src-line" id="845"><a class="line-no" href="#845">845</a><span class="line-code"></span></div>
+<div class="src-line" id="846"><a class="line-no" href="#846">846</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">IntoIterator</span> <span class="kw-2">for</span> &amp;<span class="lifetime">'a</span> <span class="kw">mut</span> <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="847"><a class="line-no" href="#847">847</a><span class="line-code">    <span class="kw">type</span> <span class="type">Item</span> = &amp;<span class="lifetime">'a</span> <span class="kw">mut</span> <span class="type">T</span>;</span></div>
+<div class="src-line" id="848"><a class="line-no" href="#848">848</a><span class="line-code">    <span class="kw">type</span> <span class="type">IntoIter</span> = <span class="type">IterMut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt;;</span></div>
+<div class="src-line" id="849"><a class="line-no" href="#849">849</a><span class="line-code"></span></div>
+<div class="src-line" id="850"><a class="line-no" href="#850">850</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">into_iter</span>(<span class="kw">self</span>) -&gt; <span class="type">IterMut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="851"><a class="line-no" href="#851">851</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">iter_mut</span>()</span></div>
+<div class="src-line" id="852"><a class="line-no" href="#852">852</a><span class="line-code">    }</span></div>
+<div class="src-line" id="853"><a class="line-no" href="#853">853</a><span class="line-code">}</span></div>
+<div class="src-line" id="854"><a class="line-no" href="#854">854</a><span class="line-code"></span></div>
+<div class="src-line" id="855"><a class="line-no" href="#855">855</a><span class="line-code"><span class="doccomment">/// VecDeque::iter's.</span></span></div>
+<div class="src-line" id="856"><a class="line-no" href="#856">856</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="857"><a class="line-no" href="#857">857</a><span class="line-code">    a: <span class="kw">crate</span>::slice::<span class="type">Iter</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt;,</span></div>
+<div class="src-line" id="858"><a class="line-no" href="#858">858</a><span class="line-code">    b: <span class="kw">crate</span>::slice::<span class="type">Iter</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt;,</span></div>
+<div class="src-line" id="859"><a class="line-no" href="#859">859</a><span class="line-code">}</span></div>
+<div class="src-line" id="860"><a class="line-no" href="#860">860</a><span class="line-code"></span></div>
+<div class="src-line" id="861"><a class="line-no" href="#861">861</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">Iterator</span> <span class="kw-2">for</span> <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="862"><a class="line-no" href="#862">862</a><span class="line-code">    <span class="kw">type</span> <span class="type">Item</span> = &amp;<span class="lifetime">'a</span> <span class="type">T</span>;</span></div>
+<div class="src-line" id="863"><a class="line-no" href="#863">863</a><span class="line-code"></span></div>
+<div class="src-line" id="864"><a class="line-no" href="#864">864</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">next</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Option</span>&lt;&amp;<span class="lifetime">'a</span> <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="865"><a class="line-no" href="#865">865</a><span class="line-code">        <span class="comment">// (Once the front part is used up the back part takes its place,</span></span></div>
+<div class="src-line" id="866"><a class="line-no" href="#866">866</a><span class="line-code">        <span class="comment">// as in Rust: Debug shows the parts.)</span></span></div>
+<div class="src-line" id="867"><a class="line-no" href="#867">867</a><span class="line-code">        <span class="kw-2">match</span> <span class="kw">self</span>.a.<span class="fn">next</span>() {</span></div>
+<div class="src-line" id="868"><a class="line-no" href="#868">868</a><span class="line-code">            <span class="type">Some</span>(x) =&gt; <span class="type">Some</span>(x),</span></div>
+<div class="src-line" id="869"><a class="line-no" href="#869">869</a><span class="line-code">            <span class="type">None</span> =&gt; {</span></div>
+<div class="src-line" id="870"><a class="line-no" href="#870">870</a><span class="line-code">                mem::<span class="fn">swap</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.a, &amp;<span class="kw">mut</span> <span class="kw">self</span>.b);</span></div>
+<div class="src-line" id="871"><a class="line-no" href="#871">871</a><span class="line-code">                <span class="kw">self</span>.a.<span class="fn">next</span>()</span></div>
+<div class="src-line" id="872"><a class="line-no" href="#872">872</a><span class="line-code">            }</span></div>
+<div class="src-line" id="873"><a class="line-no" href="#873">873</a><span class="line-code">        }</span></div>
+<div class="src-line" id="874"><a class="line-no" href="#874">874</a><span class="line-code">    }</span></div>
+<div class="src-line" id="875"><a class="line-no" href="#875">875</a><span class="line-code"></span></div>
+<div class="src-line" id="876"><a class="line-no" href="#876">876</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">size_hint</span>(&amp;<span class="kw">self</span>) -&gt; (<span class="type">usize</span>, <span class="type">Option</span>&lt;<span class="type">usize</span>&gt;) {</span></div>
+<div class="src-line" id="877"><a class="line-no" href="#877">877</a><span class="line-code">        <span class="kw">let</span> n = <span class="kw">self</span>.a.<span class="fn">len</span>() + <span class="kw">self</span>.b.<span class="fn">len</span>();</span></div>
+<div class="src-line" id="878"><a class="line-no" href="#878">878</a><span class="line-code">        (n, <span class="type">Some</span>(n))</span></div>
+<div class="src-line" id="879"><a class="line-no" href="#879">879</a><span class="line-code">    }</span></div>
+<div class="src-line" id="880"><a class="line-no" href="#880">880</a><span class="line-code">}</span></div>
+<div class="src-line" id="881"><a class="line-no" href="#881">881</a><span class="line-code"></span></div>
+<div class="src-line" id="882"><a class="line-no" href="#882">882</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">DoubleEndedIterator</span> <span class="kw-2">for</span> <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="883"><a class="line-no" href="#883">883</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">next_back</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Option</span>&lt;&amp;<span class="lifetime">'a</span> <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="884"><a class="line-no" href="#884">884</a><span class="line-code">        <span class="kw-2">match</span> <span class="kw">self</span>.b.<span class="fn">next_back</span>() {</span></div>
+<div class="src-line" id="885"><a class="line-no" href="#885">885</a><span class="line-code">            <span class="type">Some</span>(x) =&gt; <span class="type">Some</span>(x),</span></div>
+<div class="src-line" id="886"><a class="line-no" href="#886">886</a><span class="line-code">            <span class="type">None</span> =&gt; {</span></div>
+<div class="src-line" id="887"><a class="line-no" href="#887">887</a><span class="line-code">                mem::<span class="fn">swap</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.a, &amp;<span class="kw">mut</span> <span class="kw">self</span>.b);</span></div>
+<div class="src-line" id="888"><a class="line-no" href="#888">888</a><span class="line-code">                <span class="kw">self</span>.b.<span class="fn">next_back</span>()</span></div>
+<div class="src-line" id="889"><a class="line-no" href="#889">889</a><span class="line-code">            }</span></div>
+<div class="src-line" id="890"><a class="line-no" href="#890">890</a><span class="line-code">        }</span></div>
+<div class="src-line" id="891"><a class="line-no" href="#891">891</a><span class="line-code">    }</span></div>
+<div class="src-line" id="892"><a class="line-no" href="#892">892</a><span class="line-code">}</span></div>
+<div class="src-line" id="893"><a class="line-no" href="#893">893</a><span class="line-code"></span></div>
+<div class="src-line" id="894"><a class="line-no" href="#894">894</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">ExactSizeIterator</span> <span class="kw-2">for</span> <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {}</span></div>
+<div class="src-line" id="895"><a class="line-no" href="#895">895</a><span class="line-code"></span></div>
+<div class="src-line" id="896"><a class="line-no" href="#896">896</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>: fmt::<span class="type">Debug</span>&gt; fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="897"><a class="line-no" href="#897">897</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
+<div class="src-line" id="898"><a class="line-no" href="#898">898</a><span class="line-code">        f.<span class="fn">debug_tuple</span>(<span class="string">&quot;Iter&quot;</span>)</span></div>
+<div class="src-line" id="899"><a class="line-no" href="#899">899</a><span class="line-code">            .<span class="fn">field</span>(&amp;<span class="kw">self</span>.a.<span class="fn">as_slice</span>())</span></div>
+<div class="src-line" id="900"><a class="line-no" href="#900">900</a><span class="line-code">            .<span class="fn">field</span>(&amp;<span class="kw">self</span>.b.<span class="fn">as_slice</span>())</span></div>
+<div class="src-line" id="901"><a class="line-no" href="#901">901</a><span class="line-code">            .<span class="fn">finish</span>()</span></div>
+<div class="src-line" id="902"><a class="line-no" href="#902">902</a><span class="line-code">    }</span></div>
+<div class="src-line" id="903"><a class="line-no" href="#903">903</a><span class="line-code">}</span></div>
+<div class="src-line" id="904"><a class="line-no" href="#904">904</a><span class="line-code"></span></div>
+<div class="src-line" id="905"><a class="line-no" href="#905">905</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">Clone</span> <span class="kw-2">for</span> <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="906"><a class="line-no" href="#906">906</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">clone</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">Iter</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="907"><a class="line-no" href="#907">907</a><span class="line-code">        <span class="type">Iter</span> {</span></div>
+<div class="src-line" id="908"><a class="line-no" href="#908">908</a><span class="line-code">            a: <span class="kw">self</span>.a.<span class="fn">clone</span>(),</span></div>
+<div class="src-line" id="909"><a class="line-no" href="#909">909</a><span class="line-code">            b: <span class="kw">self</span>.b.<span class="fn">clone</span>(),</span></div>
+<div class="src-line" id="910"><a class="line-no" href="#910">910</a><span class="line-code">        }</span></div>
+<div class="src-line" id="911"><a class="line-no" href="#911">911</a><span class="line-code">    }</span></div>
+<div class="src-line" id="912"><a class="line-no" href="#912">912</a><span class="line-code">}</span></div>
+<div class="src-line" id="913"><a class="line-no" href="#913">913</a><span class="line-code"></span></div>
+<div class="src-line" id="914"><a class="line-no" href="#914">914</a><span class="line-code"><span class="doccomment">/// VecDeque::iter_mut's.</span></span></div>
+<div class="src-line" id="915"><a class="line-no" href="#915">915</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">IterMut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="916"><a class="line-no" href="#916">916</a><span class="line-code">    a: <span class="kw">crate</span>::slice::<span class="type">IterMut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt;,</span></div>
+<div class="src-line" id="917"><a class="line-no" href="#917">917</a><span class="line-code">    b: <span class="kw">crate</span>::slice::<span class="type">IterMut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt;,</span></div>
+<div class="src-line" id="918"><a class="line-no" href="#918">918</a><span class="line-code">}</span></div>
+<div class="src-line" id="919"><a class="line-no" href="#919">919</a><span class="line-code"></span></div>
+<div class="src-line" id="920"><a class="line-no" href="#920">920</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">Iterator</span> <span class="kw-2">for</span> <span class="type">IterMut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="921"><a class="line-no" href="#921">921</a><span class="line-code">    <span class="kw">type</span> <span class="type">Item</span> = &amp;<span class="lifetime">'a</span> <span class="kw">mut</span> <span class="type">T</span>;</span></div>
+<div class="src-line" id="922"><a class="line-no" href="#922">922</a><span class="line-code"></span></div>
+<div class="src-line" id="923"><a class="line-no" href="#923">923</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">next</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Option</span>&lt;&amp;<span class="lifetime">'a</span> <span class="kw">mut</span> <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="924"><a class="line-no" href="#924">924</a><span class="line-code">        <span class="kw-2">match</span> <span class="kw">self</span>.a.<span class="fn">next</span>() {</span></div>
+<div class="src-line" id="925"><a class="line-no" href="#925">925</a><span class="line-code">            <span class="type">Some</span>(x) =&gt; <span class="type">Some</span>(x),</span></div>
+<div class="src-line" id="926"><a class="line-no" href="#926">926</a><span class="line-code">            <span class="type">None</span> =&gt; {</span></div>
+<div class="src-line" id="927"><a class="line-no" href="#927">927</a><span class="line-code">                mem::<span class="fn">swap</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.a, &amp;<span class="kw">mut</span> <span class="kw">self</span>.b);</span></div>
+<div class="src-line" id="928"><a class="line-no" href="#928">928</a><span class="line-code">                <span class="kw">self</span>.a.<span class="fn">next</span>()</span></div>
+<div class="src-line" id="929"><a class="line-no" href="#929">929</a><span class="line-code">            }</span></div>
+<div class="src-line" id="930"><a class="line-no" href="#930">930</a><span class="line-code">        }</span></div>
+<div class="src-line" id="931"><a class="line-no" href="#931">931</a><span class="line-code">    }</span></div>
+<div class="src-line" id="932"><a class="line-no" href="#932">932</a><span class="line-code"></span></div>
+<div class="src-line" id="933"><a class="line-no" href="#933">933</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">size_hint</span>(&amp;<span class="kw">self</span>) -&gt; (<span class="type">usize</span>, <span class="type">Option</span>&lt;<span class="type">usize</span>&gt;) {</span></div>
+<div class="src-line" id="934"><a class="line-no" href="#934">934</a><span class="line-code">        <span class="kw">let</span> n = <span class="kw">self</span>.a.<span class="fn">len</span>() + <span class="kw">self</span>.b.<span class="fn">len</span>();</span></div>
+<div class="src-line" id="935"><a class="line-no" href="#935">935</a><span class="line-code">        (n, <span class="type">Some</span>(n))</span></div>
+<div class="src-line" id="936"><a class="line-no" href="#936">936</a><span class="line-code">    }</span></div>
+<div class="src-line" id="937"><a class="line-no" href="#937">937</a><span class="line-code">}</span></div>
+<div class="src-line" id="938"><a class="line-no" href="#938">938</a><span class="line-code"></span></div>
+<div class="src-line" id="939"><a class="line-no" href="#939">939</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">DoubleEndedIterator</span> <span class="kw-2">for</span> <span class="type">IterMut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="940"><a class="line-no" href="#940">940</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">next_back</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Option</span>&lt;&amp;<span class="lifetime">'a</span> <span class="kw">mut</span> <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="941"><a class="line-no" href="#941">941</a><span class="line-code">        <span class="kw-2">match</span> <span class="kw">self</span>.b.<span class="fn">next_back</span>() {</span></div>
+<div class="src-line" id="942"><a class="line-no" href="#942">942</a><span class="line-code">            <span class="type">Some</span>(x) =&gt; <span class="type">Some</span>(x),</span></div>
+<div class="src-line" id="943"><a class="line-no" href="#943">943</a><span class="line-code">            <span class="type">None</span> =&gt; {</span></div>
+<div class="src-line" id="944"><a class="line-no" href="#944">944</a><span class="line-code">                mem::<span class="fn">swap</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.a, &amp;<span class="kw">mut</span> <span class="kw">self</span>.b);</span></div>
+<div class="src-line" id="945"><a class="line-no" href="#945">945</a><span class="line-code">                <span class="kw">self</span>.b.<span class="fn">next_back</span>()</span></div>
+<div class="src-line" id="946"><a class="line-no" href="#946">946</a><span class="line-code">            }</span></div>
+<div class="src-line" id="947"><a class="line-no" href="#947">947</a><span class="line-code">        }</span></div>
+<div class="src-line" id="948"><a class="line-no" href="#948">948</a><span class="line-code">    }</span></div>
+<div class="src-line" id="949"><a class="line-no" href="#949">949</a><span class="line-code">}</span></div>
+<div class="src-line" id="950"><a class="line-no" href="#950">950</a><span class="line-code"></span></div>
+<div class="src-line" id="951"><a class="line-no" href="#951">951</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">ExactSizeIterator</span> <span class="kw-2">for</span> <span class="type">IterMut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {}</span></div>
+<div class="src-line" id="952"><a class="line-no" href="#952">952</a><span class="line-code"></span></div>
+<div class="src-line" id="953"><a class="line-no" href="#953">953</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>: fmt::<span class="type">Debug</span>&gt; fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">IterMut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="954"><a class="line-no" href="#954">954</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
+<div class="src-line" id="955"><a class="line-no" href="#955">955</a><span class="line-code">        f.<span class="fn">debug_tuple</span>(<span class="string">&quot;IterMut&quot;</span>)</span></div>
+<div class="src-line" id="956"><a class="line-no" href="#956">956</a><span class="line-code">            .<span class="fn">field</span>(&amp;<span class="kw">self</span>.a.<span class="fn">as_slice</span>())</span></div>
+<div class="src-line" id="957"><a class="line-no" href="#957">957</a><span class="line-code">            .<span class="fn">field</span>(&amp;<span class="kw">self</span>.b.<span class="fn">as_slice</span>())</span></div>
+<div class="src-line" id="958"><a class="line-no" href="#958">958</a><span class="line-code">            .<span class="fn">finish</span>()</span></div>
+<div class="src-line" id="959"><a class="line-no" href="#959">959</a><span class="line-code">    }</span></div>
+<div class="src-line" id="960"><a class="line-no" href="#960">960</a><span class="line-code">}</span></div>
+<div class="src-line" id="961"><a class="line-no" href="#961">961</a><span class="line-code"></span></div>
+<div class="src-line" id="962"><a class="line-no" href="#962">962</a><span class="line-code"><span class="doccomment">/// VecDeque's into_iter.</span></span></div>
+<div class="src-line" id="963"><a class="line-no" href="#963">963</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">IntoIter</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="964"><a class="line-no" href="#964">964</a><span class="line-code">    inner: <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt;,</span></div>
+<div class="src-line" id="965"><a class="line-no" href="#965">965</a><span class="line-code">}</span></div>
+<div class="src-line" id="966"><a class="line-no" href="#966">966</a><span class="line-code"></span></div>
+<div class="src-line" id="967"><a class="line-no" href="#967">967</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>&gt; <span class="type">Iterator</span> <span class="kw-2">for</span> <span class="type">IntoIter</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="968"><a class="line-no" href="#968">968</a><span class="line-code">    <span class="kw">type</span> <span class="type">Item</span> = <span class="type">T</span>;</span></div>
+<div class="src-line" id="969"><a class="line-no" href="#969">969</a><span class="line-code"></span></div>
+<div class="src-line" id="970"><a class="line-no" href="#970">970</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">next</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="971"><a class="line-no" href="#971">971</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">pop_front</span>()</span></div>
+<div class="src-line" id="972"><a class="line-no" href="#972">972</a><span class="line-code">    }</span></div>
+<div class="src-line" id="973"><a class="line-no" href="#973">973</a><span class="line-code"></span></div>
+<div class="src-line" id="974"><a class="line-no" href="#974">974</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">size_hint</span>(&amp;<span class="kw">self</span>) -&gt; (<span class="type">usize</span>, <span class="type">Option</span>&lt;<span class="type">usize</span>&gt;) {</span></div>
+<div class="src-line" id="975"><a class="line-no" href="#975">975</a><span class="line-code">        (<span class="kw">self</span>.inner.len, <span class="type">Some</span>(<span class="kw">self</span>.inner.len))</span></div>
+<div class="src-line" id="976"><a class="line-no" href="#976">976</a><span class="line-code">    }</span></div>
+<div class="src-line" id="977"><a class="line-no" href="#977">977</a><span class="line-code">}</span></div>
+<div class="src-line" id="978"><a class="line-no" href="#978">978</a><span class="line-code"></span></div>
+<div class="src-line" id="979"><a class="line-no" href="#979">979</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>&gt; <span class="type">DoubleEndedIterator</span> <span class="kw-2">for</span> <span class="type">IntoIter</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="980"><a class="line-no" href="#980">980</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">next_back</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="981"><a class="line-no" href="#981">981</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">pop_back</span>()</span></div>
+<div class="src-line" id="982"><a class="line-no" href="#982">982</a><span class="line-code">    }</span></div>
+<div class="src-line" id="983"><a class="line-no" href="#983">983</a><span class="line-code">}</span></div>
+<div class="src-line" id="984"><a class="line-no" href="#984">984</a><span class="line-code"></span></div>
+<div class="src-line" id="985"><a class="line-no" href="#985">985</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>&gt; <span class="type">ExactSizeIterator</span> <span class="kw-2">for</span> <span class="type">IntoIter</span>&lt;<span class="type">T</span>&gt; {}</span></div>
+<div class="src-line" id="986"><a class="line-no" href="#986">986</a><span class="line-code"></span></div>
+<div class="src-line" id="987"><a class="line-no" href="#987">987</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>&gt; <span class="type">IntoIter</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="988"><a class="line-no" href="#988">988</a><span class="line-code">    <span class="comment">// The elements left (for BTreeMap's IntoIter's Debug).</span></span></div>
+<div class="src-line" id="989"><a class="line-no" href="#989">989</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">deque</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="990"><a class="line-no" href="#990">990</a><span class="line-code">        &amp;<span class="kw">self</span>.inner</span></div>
+<div class="src-line" id="991"><a class="line-no" href="#991">991</a><span class="line-code">    }</span></div>
+<div class="src-line" id="992"><a class="line-no" href="#992">992</a><span class="line-code">}</span></div>
+<div class="src-line" id="993"><a class="line-no" href="#993">993</a><span class="line-code"></span></div>
+<div class="src-line" id="994"><a class="line-no" href="#994">994</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>: fmt::<span class="type">Debug</span>&gt; fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">IntoIter</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="995"><a class="line-no" href="#995">995</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
+<div class="src-line" id="996"><a class="line-no" href="#996">996</a><span class="line-code">        f.<span class="fn">debug_tuple</span>(<span class="string">&quot;IntoIter&quot;</span>).<span class="fn">field</span>(&amp;<span class="kw">self</span>.inner).<span class="fn">finish</span>()</span></div>
+<div class="src-line" id="997"><a class="line-no" href="#997">997</a><span class="line-code">    }</span></div>
+<div class="src-line" id="998"><a class="line-no" href="#998">998</a><span class="line-code">}</span></div>
+<div class="src-line" id="999"><a class="line-no" href="#999">999</a><span class="line-code"></span></div>
+<div class="src-line" id="1000"><a class="line-no" href="#1000">1000</a><span class="line-code"><span class="doccomment">/// VecDeque::drain's.</span></span></div>
+<div class="src-line" id="1001"><a class="line-no" href="#1001">1001</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">Drain</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="1002"><a class="line-no" href="#1002">1002</a><span class="line-code">    inner: <span class="type">IntoIter</span>&lt;<span class="type">T</span>&gt;,</span></div>
+<div class="src-line" id="1003"><a class="line-no" href="#1003">1003</a><span class="line-code">    <span class="comment">// What Rust's Drain prints: how many were removed, the index of the</span></span></div>
+<div class="src-line" id="1004"><a class="line-no" href="#1004">1004</a><span class="line-code">    <span class="comment">// next to take from the front, and how many come after the range.</span></span></div>
+<div class="src-line" id="1005"><a class="line-no" href="#1005">1005</a><span class="line-code">    drain_len: <span class="type">usize</span>,</span></div>
+<div class="src-line" id="1006"><a class="line-no" href="#1006">1006</a><span class="line-code">    idx: <span class="type">usize</span>,</span></div>
+<div class="src-line" id="1007"><a class="line-no" href="#1007">1007</a><span class="line-code">    tail_len: <span class="type">usize</span>,</span></div>
+<div class="src-line" id="1008"><a class="line-no" href="#1008">1008</a><span class="line-code">    _a: <span class="type">PhantomData</span>&lt;&amp;<span class="lifetime">'a</span> <span class="kw">mut</span> <span class="type">VecDeque</span>&lt;<span class="type">T</span>&gt;&gt;,</span></div>
+<div class="src-line" id="1009"><a class="line-no" href="#1009">1009</a><span class="line-code">}</span></div>
+<div class="src-line" id="1010"><a class="line-no" href="#1010">1010</a><span class="line-code"></span></div>
+<div class="src-line" id="1011"><a class="line-no" href="#1011">1011</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>: fmt::<span class="type">Debug</span>&gt; fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">Drain</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="1012"><a class="line-no" href="#1012">1012</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
+<div class="src-line" id="1013"><a class="line-no" href="#1013">1013</a><span class="line-code">        f.<span class="fn">debug_tuple</span>(<span class="string">&quot;Drain&quot;</span>)</span></div>
+<div class="src-line" id="1014"><a class="line-no" href="#1014">1014</a><span class="line-code">            .<span class="fn">field</span>(&amp;<span class="kw">self</span>.drain_len)</span></div>
+<div class="src-line" id="1015"><a class="line-no" href="#1015">1015</a><span class="line-code">            .<span class="fn">field</span>(&amp;<span class="kw">self</span>.idx)</span></div>
+<div class="src-line" id="1016"><a class="line-no" href="#1016">1016</a><span class="line-code">            .<span class="fn">field</span>(&amp;<span class="kw">self</span>.tail_len)</span></div>
+<div class="src-line" id="1017"><a class="line-no" href="#1017">1017</a><span class="line-code">            .<span class="fn">field</span>(&amp;<span class="kw">self</span>.inner.inner.len)</span></div>
+<div class="src-line" id="1018"><a class="line-no" href="#1018">1018</a><span class="line-code">            .<span class="fn">finish</span>()</span></div>
+<div class="src-line" id="1019"><a class="line-no" href="#1019">1019</a><span class="line-code">    }</span></div>
+<div class="src-line" id="1020"><a class="line-no" href="#1020">1020</a><span class="line-code">}</span></div>
+<div class="src-line" id="1021"><a class="line-no" href="#1021">1021</a><span class="line-code"></span></div>
+<div class="src-line" id="1022"><a class="line-no" href="#1022">1022</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">Iterator</span> <span class="kw-2">for</span> <span class="type">Drain</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="1023"><a class="line-no" href="#1023">1023</a><span class="line-code">    <span class="kw">type</span> <span class="type">Item</span> = <span class="type">T</span>;</span></div>
+<div class="src-line" id="1024"><a class="line-no" href="#1024">1024</a><span class="line-code"></span></div>
+<div class="src-line" id="1025"><a class="line-no" href="#1025">1025</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">next</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="1026"><a class="line-no" href="#1026">1026</a><span class="line-code">        <span class="kw">let</span> x = <span class="kw">self</span>.inner.<span class="fn">next</span>()?;</span></div>
+<div class="src-line" id="1027"><a class="line-no" href="#1027">1027</a><span class="line-code">        <span class="kw">self</span>.idx += <span class="number">1</span>;</span></div>
+<div class="src-line" id="1028"><a class="line-no" href="#1028">1028</a><span class="line-code">        <span class="type">Some</span>(x)</span></div>
+<div class="src-line" id="1029"><a class="line-no" href="#1029">1029</a><span class="line-code">    }</span></div>
+<div class="src-line" id="1030"><a class="line-no" href="#1030">1030</a><span class="line-code"></span></div>
+<div class="src-line" id="1031"><a class="line-no" href="#1031">1031</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">size_hint</span>(&amp;<span class="kw">self</span>) -&gt; (<span class="type">usize</span>, <span class="type">Option</span>&lt;<span class="type">usize</span>&gt;) {</span></div>
+<div class="src-line" id="1032"><a class="line-no" href="#1032">1032</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">size_hint</span>()</span></div>
+<div class="src-line" id="1033"><a class="line-no" href="#1033">1033</a><span class="line-code">    }</span></div>
+<div class="src-line" id="1034"><a class="line-no" href="#1034">1034</a><span class="line-code">}</span></div>
+<div class="src-line" id="1035"><a class="line-no" href="#1035">1035</a><span class="line-code"></span></div>
+<div class="src-line" id="1036"><a class="line-no" href="#1036">1036</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">DoubleEndedIterator</span> <span class="kw-2">for</span> <span class="type">Drain</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="1037"><a class="line-no" href="#1037">1037</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">next_back</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="1038"><a class="line-no" href="#1038">1038</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">next_back</span>()</span></div>
+<div class="src-line" id="1039"><a class="line-no" href="#1039">1039</a><span class="line-code">    }</span></div>
+<div class="src-line" id="1040"><a class="line-no" href="#1040">1040</a><span class="line-code">}</span></div>
 </div>
 
 </section>
@@ -1227,6 +1228,6 @@
 </footer>
 </main>
 </div>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.15.3" data-fero-registry-depth="3" src="../../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.16.1" data-fero-registry-depth="3" src="../../../../versions.js"></script>
 </body>
 </html>

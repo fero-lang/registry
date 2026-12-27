@@ -484,30 +484,41 @@
 <div class="src-line" id="303"><a class="line-no" href="#303">303</a><span class="line-code">    }</span></div>
 <div class="src-line" id="304"><a class="line-no" href="#304">304</a><span class="line-code"></span></div>
 <div class="src-line" id="305"><a class="line-no" href="#305">305</a><span class="line-code">    <span class="doccomment">/// The value, f's if it is not set yet.</span></span></div>
-<div class="src-line" id="306"><a class="line-no" href="#306">306</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">get_or_init</span>&lt;<span class="type">F</span>: <span class="kw">crate</span>::ops::<span class="type">FnOnce</span>() -&gt; <span class="type">T</span>&gt;(&amp;<span class="kw">self</span>, f: <span class="type">F</span>) -&gt; &amp;<span class="type">T</span> {</span></div>
-<div class="src-line" id="307"><a class="line-no" href="#307">307</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">self</span>.<span class="fn">get</span>().<span class="fn">is_none</span>() {</span></div>
-<div class="src-line" id="308"><a class="line-no" href="#308">308</a><span class="line-code">            <span class="kw">let</span> v = <span class="fn">f</span>();</span></div>
-<div class="src-line" id="309"><a class="line-no" href="#309">309</a><span class="line-code">            <span class="kw">unsafe</span> { *<span class="kw">self</span>.inner.<span class="fn">get</span>() = <span class="type">Some</span>(v) };</span></div>
-<div class="src-line" id="310"><a class="line-no" href="#310">310</a><span class="line-code">        }</span></div>
-<div class="src-line" id="311"><a class="line-no" href="#311">311</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">get</span>().<span class="fn">unwrap</span>()</span></div>
-<div class="src-line" id="312"><a class="line-no" href="#312">312</a><span class="line-code">    }</span></div>
-<div class="src-line" id="313"><a class="line-no" href="#313">313</a><span class="line-code"></span></div>
-<div class="src-line" id="314"><a class="line-no" href="#314">314</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">into_inner</span>(<span class="kw">self</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="315"><a class="line-no" href="#315">315</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">into_inner</span>()</span></div>
-<div class="src-line" id="316"><a class="line-no" href="#316">316</a><span class="line-code">    }</span></div>
-<div class="src-line" id="317"><a class="line-no" href="#317">317</a><span class="line-code">}</span></div>
-<div class="src-line" id="318"><a class="line-no" href="#318">318</a><span class="line-code"></span></div>
-<div class="src-line" id="319"><a class="line-no" href="#319">319</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'b</span>, <span class="type">T</span>: ?<span class="type">Sized</span> + <span class="kw">crate</span>::fmt::<span class="type">Debug</span>&gt; <span class="kw">crate</span>::fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">Ref</span>&lt;<span class="lifetime">'b</span>, <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="320"><a class="line-no" href="#320">320</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> <span class="kw">crate</span>::fmt::<span class="type">Formatter</span>) -&gt; <span class="kw">crate</span>::fmt::<span class="type">Result</span> {</span></div>
-<div class="src-line" id="321"><a class="line-no" href="#321">321</a><span class="line-code">        (**<span class="kw">self</span>).<span class="fn">fmt</span>(f)</span></div>
-<div class="src-line" id="322"><a class="line-no" href="#322">322</a><span class="line-code">    }</span></div>
-<div class="src-line" id="323"><a class="line-no" href="#323">323</a><span class="line-code">}</span></div>
+<div class="src-line" id="306"><a class="line-no" href="#306">306</a><span class="line-code">    <span class="doccomment">///</span></span></div>
+<div class="src-line" id="307"><a class="line-no" href="#307">307</a><span class="line-code">    <span class="doccomment">/// # Panics</span></span></div>
+<div class="src-line" id="308"><a class="line-no" href="#308">308</a><span class="line-code">    <span class="doccomment">///</span></span></div>
+<div class="src-line" id="309"><a class="line-no" href="#309">309</a><span class="line-code">    <span class="doccomment">/// Panics if `f` re-entrantly initializes this `OnceCell`.</span></span></div>
+<div class="src-line" id="310"><a class="line-no" href="#310">310</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">get_or_init</span>&lt;<span class="type">F</span>: <span class="kw">crate</span>::ops::<span class="type">FnOnce</span>() -&gt; <span class="type">T</span>&gt;(&amp;<span class="kw">self</span>, f: <span class="type">F</span>) -&gt; &amp;<span class="type">T</span> {</span></div>
+<div class="src-line" id="311"><a class="line-no" href="#311">311</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(v) = <span class="kw">self</span>.<span class="fn">get</span>() {</span></div>
+<div class="src-line" id="312"><a class="line-no" href="#312">312</a><span class="line-code">            <span class="kw-2">return</span> v;</span></div>
+<div class="src-line" id="313"><a class="line-no" href="#313">313</a><span class="line-code">        }</span></div>
+<div class="src-line" id="314"><a class="line-no" href="#314">314</a><span class="line-code">        <span class="kw">let</span> v = <span class="fn">f</span>();</span></div>
+<div class="src-line" id="315"><a class="line-no" href="#315">315</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">self</span>.<span class="fn">get</span>().<span class="fn">is_some</span>() {</span></div>
+<div class="src-line" id="316"><a class="line-no" href="#316">316</a><span class="line-code">            <span class="kw">crate</span>::panicking::<span class="fn">panic_str</span>(</span></div>
+<div class="src-line" id="317"><a class="line-no" href="#317">317</a><span class="line-code">                <span class="string">&quot;OnceCell::get_or_init reentrant initialization&quot;</span>,</span></div>
+<div class="src-line" id="318"><a class="line-no" href="#318">318</a><span class="line-code">                <span class="kw">crate</span>::panic::<span class="type">Location</span>::<span class="fn">caller</span>(),</span></div>
+<div class="src-line" id="319"><a class="line-no" href="#319">319</a><span class="line-code">            );</span></div>
+<div class="src-line" id="320"><a class="line-no" href="#320">320</a><span class="line-code">        }</span></div>
+<div class="src-line" id="321"><a class="line-no" href="#321">321</a><span class="line-code">        <span class="kw">unsafe</span> { *<span class="kw">self</span>.inner.<span class="fn">get</span>() = <span class="type">Some</span>(v) };</span></div>
+<div class="src-line" id="322"><a class="line-no" href="#322">322</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">get</span>().<span class="fn">unwrap</span>()</span></div>
+<div class="src-line" id="323"><a class="line-no" href="#323">323</a><span class="line-code">    }</span></div>
 <div class="src-line" id="324"><a class="line-no" href="#324">324</a><span class="line-code"></span></div>
-<div class="src-line" id="325"><a class="line-no" href="#325">325</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'b</span>, <span class="type">T</span>: ?<span class="type">Sized</span> + <span class="kw">crate</span>::fmt::<span class="type">Debug</span>&gt; <span class="kw">crate</span>::fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">RefMut</span>&lt;<span class="lifetime">'b</span>, <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="326"><a class="line-no" href="#326">326</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> <span class="kw">crate</span>::fmt::<span class="type">Formatter</span>) -&gt; <span class="kw">crate</span>::fmt::<span class="type">Result</span> {</span></div>
-<div class="src-line" id="327"><a class="line-no" href="#327">327</a><span class="line-code">        (**<span class="kw">self</span>).<span class="fn">fmt</span>(f)</span></div>
-<div class="src-line" id="328"><a class="line-no" href="#328">328</a><span class="line-code">    }</span></div>
-<div class="src-line" id="329"><a class="line-no" href="#329">329</a><span class="line-code">}</span></div>
+<div class="src-line" id="325"><a class="line-no" href="#325">325</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">into_inner</span>(<span class="kw">self</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="326"><a class="line-no" href="#326">326</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">into_inner</span>()</span></div>
+<div class="src-line" id="327"><a class="line-no" href="#327">327</a><span class="line-code">    }</span></div>
+<div class="src-line" id="328"><a class="line-no" href="#328">328</a><span class="line-code">}</span></div>
+<div class="src-line" id="329"><a class="line-no" href="#329">329</a><span class="line-code"></span></div>
+<div class="src-line" id="330"><a class="line-no" href="#330">330</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'b</span>, <span class="type">T</span>: ?<span class="type">Sized</span> + <span class="kw">crate</span>::fmt::<span class="type">Debug</span>&gt; <span class="kw">crate</span>::fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">Ref</span>&lt;<span class="lifetime">'b</span>, <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="331"><a class="line-no" href="#331">331</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> <span class="kw">crate</span>::fmt::<span class="type">Formatter</span>) -&gt; <span class="kw">crate</span>::fmt::<span class="type">Result</span> {</span></div>
+<div class="src-line" id="332"><a class="line-no" href="#332">332</a><span class="line-code">        (**<span class="kw">self</span>).<span class="fn">fmt</span>(f)</span></div>
+<div class="src-line" id="333"><a class="line-no" href="#333">333</a><span class="line-code">    }</span></div>
+<div class="src-line" id="334"><a class="line-no" href="#334">334</a><span class="line-code">}</span></div>
+<div class="src-line" id="335"><a class="line-no" href="#335">335</a><span class="line-code"></span></div>
+<div class="src-line" id="336"><a class="line-no" href="#336">336</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'b</span>, <span class="type">T</span>: ?<span class="type">Sized</span> + <span class="kw">crate</span>::fmt::<span class="type">Debug</span>&gt; <span class="kw">crate</span>::fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">RefMut</span>&lt;<span class="lifetime">'b</span>, <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="337"><a class="line-no" href="#337">337</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> <span class="kw">crate</span>::fmt::<span class="type">Formatter</span>) -&gt; <span class="kw">crate</span>::fmt::<span class="type">Result</span> {</span></div>
+<div class="src-line" id="338"><a class="line-no" href="#338">338</a><span class="line-code">        (**<span class="kw">self</span>).<span class="fn">fmt</span>(f)</span></div>
+<div class="src-line" id="339"><a class="line-no" href="#339">339</a><span class="line-code">    }</span></div>
+<div class="src-line" id="340"><a class="line-no" href="#340">340</a><span class="line-code">}</span></div>
 </div>
 
 </section>
@@ -517,6 +528,6 @@
 </footer>
 </main>
 </div>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.15.3" data-fero-registry-depth="2" src="../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.16.1" data-fero-registry-depth="2" src="../../../versions.js"></script>
 </body>
 </html>

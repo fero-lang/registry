@@ -2824,7 +2824,7 @@
 <div class="src-line" id="2643"><a class="line-no" href="#2643">2643</a><span class="line-code">    <span class="kw">let</span> _ = out.<span class="fn">flush</span>();</span></div>
 <div class="src-line" id="2644"><a class="line-no" href="#2644">2644</a><span class="line-code">}</span></div>
 <div class="src-line" id="2645"><a class="line-no" href="#2645">2645</a><span class="line-code"></span></div>
-<div class="src-line" id="2646"><a class="line-no" href="#2646">2646</a><span class="line-code"><span class="kw">static</span> <span class="kw">mut</span> <span class="constant">TRACKED_FILES</span>: <span class="type">Vec</span>&lt;<span class="type">String</span>&gt; = <span class="type">Vec</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="2646"><a class="line-no" href="#2646">2646</a><span class="line-code"><span class="kw">static</span> <span class="constant">TRACKED_FILES</span>: <span class="kw">crate</span>::sync::<span class="type">Mutex</span>&lt;<span class="type">Vec</span>&lt;<span class="type">String</span>&gt;&gt; = <span class="kw">crate</span>::sync::<span class="type">Mutex</span>::<span class="fn">new</span>(<span class="type">Vec</span>::<span class="fn">new</span>());</span></div>
 <div class="src-line" id="2647"><a class="line-no" href="#2647">2647</a><span class="line-code"></span></div>
 <div class="src-line" id="2648"><a class="line-no" href="#2648">2648</a><span class="line-code"><span class="kw">fn</span> <span class="fn">resolve_macro_path</span>(path: &amp;<span class="type">str</span>) -&gt; <span class="type">String</span> {</span></div>
 <div class="src-line" id="2649"><a class="line-no" href="#2649">2649</a><span class="line-code">    <span class="kw">let</span> p = <span class="kw">crate</span>::path::<span class="type">Path</span>::<span class="fn">new</span>(path);</span></div>
@@ -2846,112 +2846,112 @@
 <div class="src-line" id="2665"><a class="line-no" href="#2665">2665</a><span class="line-code"><span class="doccomment">/// against `FERO_MANIFEST_DIR`).</span></span></div>
 <div class="src-line" id="2666"><a class="line-no" href="#2666">2666</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">track_file</span>(path: &amp;<span class="type">str</span>) {</span></div>
 <div class="src-line" id="2667"><a class="line-no" href="#2667">2667</a><span class="line-code">    <span class="kw">let</span> full = <span class="fn">resolve_macro_path</span>(path);</span></div>
-<div class="src-line" id="2668"><a class="line-no" href="#2668">2668</a><span class="line-code">    <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="2669"><a class="line-no" href="#2669">2669</a><span class="line-code">        <span class="kw-2">for</span> p <span class="kw-2">in</span> <span class="constant">TRACKED_FILES</span>.<span class="fn">iter</span>() {</span></div>
-<div class="src-line" id="2670"><a class="line-no" href="#2670">2670</a><span class="line-code">            <span class="kw-2">if</span> *p == full {</span></div>
-<div class="src-line" id="2671"><a class="line-no" href="#2671">2671</a><span class="line-code">                <span class="kw-2">return</span>;</span></div>
-<div class="src-line" id="2672"><a class="line-no" href="#2672">2672</a><span class="line-code">            }</span></div>
-<div class="src-line" id="2673"><a class="line-no" href="#2673">2673</a><span class="line-code">        }</span></div>
-<div class="src-line" id="2674"><a class="line-no" href="#2674">2674</a><span class="line-code">        <span class="constant">TRACKED_FILES</span>.<span class="fn">push</span>(full);</span></div>
-<div class="src-line" id="2675"><a class="line-no" href="#2675">2675</a><span class="line-code">    }</span></div>
-<div class="src-line" id="2676"><a class="line-no" href="#2676">2676</a><span class="line-code">}</span></div>
-<div class="src-line" id="2677"><a class="line-no" href="#2677">2677</a><span class="line-code"></span></div>
-<div class="src-line" id="2678"><a class="line-no" href="#2678">2678</a><span class="line-code"><span class="doccomment">/// Reads a UTF-8 external file relative to `FERO_MANIFEST_DIR` (or an absolute</span></span></div>
-<div class="src-line" id="2679"><a class="line-no" href="#2679">2679</a><span class="line-code"><span class="doccomment">/// path) and automatically registers it with [`track_file`] for incremental</span></span></div>
-<div class="src-line" id="2680"><a class="line-no" href="#2680">2680</a><span class="line-code"><span class="doccomment">/// cache invalidation.</span></span></div>
-<div class="src-line" id="2681"><a class="line-no" href="#2681">2681</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">read_file</span>(path: &amp;<span class="type">str</span>) -&gt; <span class="type">Result</span>&lt;<span class="type">String</span>, <span class="type">Error</span>&gt; {</span></div>
-<div class="src-line" id="2682"><a class="line-no" href="#2682">2682</a><span class="line-code">    <span class="kw">let</span> full = <span class="fn">resolve_macro_path</span>(path);</span></div>
-<div class="src-line" id="2683"><a class="line-no" href="#2683">2683</a><span class="line-code">    <span class="fn">track_file</span>(full.<span class="fn">as_str</span>());</span></div>
-<div class="src-line" id="2684"><a class="line-no" href="#2684">2684</a><span class="line-code">    <span class="kw-2">match</span> <span class="kw">crate</span>::fs::<span class="fn">read_to_string</span>(full.<span class="fn">as_str</span>()) {</span></div>
-<div class="src-line" id="2685"><a class="line-no" href="#2685">2685</a><span class="line-code">        <span class="type">Ok</span>(s) =&gt; <span class="type">Ok</span>(s),</span></div>
-<div class="src-line" id="2686"><a class="line-no" href="#2686">2686</a><span class="line-code">        <span class="type">Err</span>(e) =&gt; <span class="type">Err</span>(<span class="type">Error</span>::<span class="fn">new</span>(</span></div>
-<div class="src-line" id="2687"><a class="line-no" href="#2687">2687</a><span class="line-code">            <span class="kw">crate</span>::<span class="macro">format!</span>(<span class="string">&quot;cannot read {}: {}&quot;</span>, full, e).<span class="fn">as_str</span>(),</span></div>
-<div class="src-line" id="2688"><a class="line-no" href="#2688">2688</a><span class="line-code">        )),</span></div>
-<div class="src-line" id="2689"><a class="line-no" href="#2689">2689</a><span class="line-code">    }</span></div>
-<div class="src-line" id="2690"><a class="line-no" href="#2690">2690</a><span class="line-code">}</span></div>
-<div class="src-line" id="2691"><a class="line-no" href="#2691">2691</a><span class="line-code"></span></div>
-<div class="src-line" id="2692"><a class="line-no" href="#2692">2692</a><span class="line-code"><span class="kw">fn</span> <span class="fn">encode_result</span>(out: &amp;<span class="kw">mut</span> <span class="type">Enc</span>, r: <span class="type">Result</span>&lt;<span class="type">Code</span>, <span class="type">Error</span>&gt;) {</span></div>
-<div class="src-line" id="2693"><a class="line-no" href="#2693">2693</a><span class="line-code">    <span class="kw-2">match</span> r {</span></div>
-<div class="src-line" id="2694"><a class="line-no" href="#2694">2694</a><span class="line-code">        <span class="type">Ok</span>(c) =&gt; {</span></div>
-<div class="src-line" id="2695"><a class="line-no" href="#2695">2695</a><span class="line-code">            out.s.<span class="fn">push</span>(<span class="string">'o'</span>);</span></div>
-<div class="src-line" id="2696"><a class="line-no" href="#2696">2696</a><span class="line-code">            out.<span class="fn">str</span>(c.text.<span class="fn">as_str</span>());</span></div>
-<div class="src-line" id="2697"><a class="line-no" href="#2697">2697</a><span class="line-code">            out.s.<span class="fn">push</span>(<span class="string">'['</span>);</span></div>
-<div class="src-line" id="2698"><a class="line-no" href="#2698">2698</a><span class="line-code">            <span class="kw-2">for</span> s <span class="kw-2">in</span> c.spans.<span class="fn">iter</span>() {</span></div>
-<div class="src-line" id="2699"><a class="line-no" href="#2699">2699</a><span class="line-code">                out.<span class="fn">int</span>(s.start <span class="kw">as</span> <span class="type">i64</span>);</span></div>
-<div class="src-line" id="2700"><a class="line-no" href="#2700">2700</a><span class="line-code">                out.<span class="fn">int</span>(s.end <span class="kw">as</span> <span class="type">i64</span>);</span></div>
-<div class="src-line" id="2701"><a class="line-no" href="#2701">2701</a><span class="line-code">                out.<span class="fn">int</span>(s.pos <span class="kw">as</span> <span class="type">i64</span>);</span></div>
-<div class="src-line" id="2702"><a class="line-no" href="#2702">2702</a><span class="line-code">            }</span></div>
-<div class="src-line" id="2703"><a class="line-no" href="#2703">2703</a><span class="line-code">            out.s.<span class="fn">push</span>(<span class="string">']'</span>);</span></div>
-<div class="src-line" id="2704"><a class="line-no" href="#2704">2704</a><span class="line-code">        }</span></div>
-<div class="src-line" id="2705"><a class="line-no" href="#2705">2705</a><span class="line-code">        <span class="type">Err</span>(e) =&gt; {</span></div>
-<div class="src-line" id="2706"><a class="line-no" href="#2706">2706</a><span class="line-code">            out.s.<span class="fn">push</span>(<span class="string">'e'</span>);</span></div>
-<div class="src-line" id="2707"><a class="line-no" href="#2707">2707</a><span class="line-code">            out.<span class="fn">int</span>(e.pos <span class="kw">as</span> <span class="type">i64</span>);</span></div>
-<div class="src-line" id="2708"><a class="line-no" href="#2708">2708</a><span class="line-code">            out.<span class="fn">str</span>(e.msg.<span class="fn">as_str</span>());</span></div>
-<div class="src-line" id="2709"><a class="line-no" href="#2709">2709</a><span class="line-code">        }</span></div>
-<div class="src-line" id="2710"><a class="line-no" href="#2710">2710</a><span class="line-code">    }</span></div>
-<div class="src-line" id="2711"><a class="line-no" href="#2711">2711</a><span class="line-code">    <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="2712"><a class="line-no" href="#2712">2712</a><span class="line-code">        <span class="kw-2">if</span> !<span class="constant">TRACKED_FILES</span>.<span class="fn">is_empty</span>() {</span></div>
-<div class="src-line" id="2713"><a class="line-no" href="#2713">2713</a><span class="line-code">            out.s.<span class="fn">push</span>(<span class="string">'d'</span>);</span></div>
-<div class="src-line" id="2714"><a class="line-no" href="#2714">2714</a><span class="line-code">            out.s.<span class="fn">push</span>(<span class="string">'['</span>);</span></div>
-<div class="src-line" id="2715"><a class="line-no" href="#2715">2715</a><span class="line-code">            <span class="kw-2">for</span> p <span class="kw-2">in</span> <span class="constant">TRACKED_FILES</span>.<span class="fn">iter</span>() {</span></div>
-<div class="src-line" id="2716"><a class="line-no" href="#2716">2716</a><span class="line-code">                out.<span class="fn">str</span>(p.<span class="fn">as_str</span>());</span></div>
-<div class="src-line" id="2717"><a class="line-no" href="#2717">2717</a><span class="line-code">            }</span></div>
-<div class="src-line" id="2718"><a class="line-no" href="#2718">2718</a><span class="line-code">            out.s.<span class="fn">push</span>(<span class="string">']'</span>);</span></div>
-<div class="src-line" id="2719"><a class="line-no" href="#2719">2719</a><span class="line-code">            <span class="constant">TRACKED_FILES</span>.<span class="fn">clear</span>();</span></div>
-<div class="src-line" id="2720"><a class="line-no" href="#2720">2720</a><span class="line-code">        }</span></div>
-<div class="src-line" id="2721"><a class="line-no" href="#2721">2721</a><span class="line-code">    }</span></div>
-<div class="src-line" id="2722"><a class="line-no" href="#2722">2722</a><span class="line-code">}</span></div>
-<div class="src-line" id="2723"><a class="line-no" href="#2723">2723</a><span class="line-code"></span></div>
-<div class="src-line" id="2724"><a class="line-no" href="#2724">2724</a><span class="line-code"><span class="doccomment">/// The main of a derive macro program (the compiler makes it): reads the</span></span></div>
-<div class="src-line" id="2725"><a class="line-no" href="#2725">2725</a><span class="line-code"><span class="doccomment">/// requests (a macro's name and a `TypeInfo` each) from the file its argument</span></span></div>
-<div class="src-line" id="2726"><a class="line-no" href="#2726">2726</a><span class="line-code"><span class="doccomment">/// names (or from standard input if none is given) and writes each one's code</span></span></div>
-<div class="src-line" id="2727"><a class="line-no" href="#2727">2727</a><span class="line-code"><span class="doccomment">/// or error to standard output.</span></span></div>
-<div class="src-line" id="2728"><a class="line-no" href="#2728">2728</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">serve</span>&lt;<span class="type">F</span>: <span class="type">FnMut</span>(&amp;<span class="type">str</span>, &amp;<span class="type">TypeInfo</span>) -&gt; <span class="type">Result</span>&lt;<span class="type">Code</span>, <span class="type">Error</span>&gt;&gt;(<span class="kw">mut</span> f: <span class="type">F</span>) {</span></div>
-<div class="src-line" id="2729"><a class="line-no" href="#2729">2729</a><span class="line-code">    <span class="kw">let</span> input = <span class="fn">read_requests</span>(<span class="string">&quot;derive macro&quot;</span>);</span></div>
-<div class="src-line" id="2730"><a class="line-no" href="#2730">2730</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">Dec</span> {</span></div>
-<div class="src-line" id="2731"><a class="line-no" href="#2731">2731</a><span class="line-code">        b: input.<span class="fn">as_bytes</span>(),</span></div>
-<div class="src-line" id="2732"><a class="line-no" href="#2732">2732</a><span class="line-code">        i: <span class="number">0</span>,</span></div>
-<div class="src-line" id="2733"><a class="line-no" href="#2733">2733</a><span class="line-code">    };</span></div>
-<div class="src-line" id="2734"><a class="line-no" href="#2734">2734</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> out = <span class="type">Enc</span> { s: <span class="type">String</span>::<span class="fn">new</span>() };</span></div>
-<div class="src-line" id="2735"><a class="line-no" href="#2735">2735</a><span class="line-code">    d.<span class="fn">open</span>();</span></div>
-<div class="src-line" id="2736"><a class="line-no" href="#2736">2736</a><span class="line-code">    <span class="kw-2">while</span> !d.<span class="fn">at_close</span>() {</span></div>
-<div class="src-line" id="2737"><a class="line-no" href="#2737">2737</a><span class="line-code">        d.<span class="fn">open</span>();</span></div>
-<div class="src-line" id="2738"><a class="line-no" href="#2738">2738</a><span class="line-code">        <span class="kw">let</span> name = d.<span class="fn">str</span>();</span></div>
-<div class="src-line" id="2739"><a class="line-no" href="#2739">2739</a><span class="line-code">        <span class="kw">let</span> t = d.<span class="fn">type_info</span>();</span></div>
-<div class="src-line" id="2740"><a class="line-no" href="#2740">2740</a><span class="line-code">        d.<span class="fn">close</span>();</span></div>
-<div class="src-line" id="2741"><a class="line-no" href="#2741">2741</a><span class="line-code">        <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="2742"><a class="line-no" href="#2742">2742</a><span class="line-code">            <span class="constant">TRACKED_FILES</span>.<span class="fn">clear</span>();</span></div>
-<div class="src-line" id="2743"><a class="line-no" href="#2743">2743</a><span class="line-code">        }</span></div>
-<div class="src-line" id="2744"><a class="line-no" href="#2744">2744</a><span class="line-code">        <span class="fn">encode_result</span>(&amp;<span class="kw">mut</span> out, <span class="fn">f</span>(name.<span class="fn">as_str</span>(), &amp;t));</span></div>
-<div class="src-line" id="2745"><a class="line-no" href="#2745">2745</a><span class="line-code">    }</span></div>
-<div class="src-line" id="2746"><a class="line-no" href="#2746">2746</a><span class="line-code">    <span class="fn">write_response</span>(out.s.<span class="fn">as_str</span>());</span></div>
-<div class="src-line" id="2747"><a class="line-no" href="#2747">2747</a><span class="line-code">}</span></div>
-<div class="src-line" id="2748"><a class="line-no" href="#2748">2748</a><span class="line-code"></span></div>
-<div class="src-line" id="2749"><a class="line-no" href="#2749">2749</a><span class="line-code"><span class="doccomment">/// The main of a macro program of derive and attribute macros (the</span></span></div>
-<div class="src-line" id="2750"><a class="line-no" href="#2750">2750</a><span class="line-code"><span class="doccomment">/// compiler makes it): as [`serve`], with each request a derive's (`d`, a</span></span></div>
-<div class="src-line" id="2751"><a class="line-no" href="#2751">2751</a><span class="line-code"><span class="doccomment">/// name and a `TypeInfo`) or an attribute macro's (`a`, a name, the attribute</span></span></div>
-<div class="src-line" id="2752"><a class="line-no" href="#2752">2752</a><span class="line-code"><span class="doccomment">/// and the item).</span></span></div>
-<div class="src-line" id="2753"><a class="line-no" href="#2753">2753</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">serve_all</span>&lt;</span></div>
-<div class="src-line" id="2754"><a class="line-no" href="#2754">2754</a><span class="line-code">    <span class="type">D</span>: <span class="type">FnMut</span>(&amp;<span class="type">str</span>, &amp;<span class="type">TypeInfo</span>) -&gt; <span class="type">Result</span>&lt;<span class="type">Code</span>, <span class="type">Error</span>&gt;,</span></div>
-<div class="src-line" id="2755"><a class="line-no" href="#2755">2755</a><span class="line-code">    <span class="type">A</span>: <span class="type">FnMut</span>(&amp;<span class="type">str</span>, &amp;<span class="type">Attr</span>, &amp;<span class="type">Item</span>) -&gt; <span class="type">Result</span>&lt;<span class="type">Code</span>, <span class="type">Error</span>&gt;,</span></div>
-<div class="src-line" id="2756"><a class="line-no" href="#2756">2756</a><span class="line-code">&gt;(</span></div>
-<div class="src-line" id="2757"><a class="line-no" href="#2757">2757</a><span class="line-code">    <span class="kw">mut</span> derive: <span class="type">D</span>,</span></div>
-<div class="src-line" id="2758"><a class="line-no" href="#2758">2758</a><span class="line-code">    <span class="kw">mut</span> attr: <span class="type">A</span>,</span></div>
-<div class="src-line" id="2759"><a class="line-no" href="#2759">2759</a><span class="line-code">) {</span></div>
-<div class="src-line" id="2760"><a class="line-no" href="#2760">2760</a><span class="line-code">    <span class="kw">let</span> input = <span class="fn">read_requests</span>(<span class="string">&quot;macro&quot;</span>);</span></div>
-<div class="src-line" id="2761"><a class="line-no" href="#2761">2761</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">Dec</span> {</span></div>
-<div class="src-line" id="2762"><a class="line-no" href="#2762">2762</a><span class="line-code">        b: input.<span class="fn">as_bytes</span>(),</span></div>
-<div class="src-line" id="2763"><a class="line-no" href="#2763">2763</a><span class="line-code">        i: <span class="number">0</span>,</span></div>
-<div class="src-line" id="2764"><a class="line-no" href="#2764">2764</a><span class="line-code">    };</span></div>
-<div class="src-line" id="2765"><a class="line-no" href="#2765">2765</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> out = <span class="type">Enc</span> { s: <span class="type">String</span>::<span class="fn">new</span>() };</span></div>
-<div class="src-line" id="2766"><a class="line-no" href="#2766">2766</a><span class="line-code">    d.<span class="fn">open</span>();</span></div>
-<div class="src-line" id="2767"><a class="line-no" href="#2767">2767</a><span class="line-code">    <span class="kw-2">while</span> !d.<span class="fn">at_close</span>() {</span></div>
-<div class="src-line" id="2768"><a class="line-no" href="#2768">2768</a><span class="line-code">        d.<span class="fn">open</span>();</span></div>
-<div class="src-line" id="2769"><a class="line-no" href="#2769">2769</a><span class="line-code">        <span class="kw">let</span> kind = d.<span class="fn">str</span>();</span></div>
-<div class="src-line" id="2770"><a class="line-no" href="#2770">2770</a><span class="line-code">        <span class="kw">let</span> name = d.<span class="fn">str</span>();</span></div>
-<div class="src-line" id="2771"><a class="line-no" href="#2771">2771</a><span class="line-code">        <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="2772"><a class="line-no" href="#2772">2772</a><span class="line-code">            <span class="constant">TRACKED_FILES</span>.<span class="fn">clear</span>();</span></div>
-<div class="src-line" id="2773"><a class="line-no" href="#2773">2773</a><span class="line-code">        }</span></div>
+<div class="src-line" id="2668"><a class="line-no" href="#2668">2668</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> files = <span class="constant">TRACKED_FILES</span>.<span class="fn">lock</span>().<span class="fn">unwrap_or_else</span>(|e| e.<span class="fn">into_inner</span>());</span></div>
+<div class="src-line" id="2669"><a class="line-no" href="#2669">2669</a><span class="line-code">    <span class="kw-2">for</span> p <span class="kw-2">in</span> files.<span class="fn">iter</span>() {</span></div>
+<div class="src-line" id="2670"><a class="line-no" href="#2670">2670</a><span class="line-code">        <span class="kw-2">if</span> *p == full {</span></div>
+<div class="src-line" id="2671"><a class="line-no" href="#2671">2671</a><span class="line-code">            <span class="kw-2">return</span>;</span></div>
+<div class="src-line" id="2672"><a class="line-no" href="#2672">2672</a><span class="line-code">        }</span></div>
+<div class="src-line" id="2673"><a class="line-no" href="#2673">2673</a><span class="line-code">    }</span></div>
+<div class="src-line" id="2674"><a class="line-no" href="#2674">2674</a><span class="line-code">    files.<span class="fn">push</span>(full);</span></div>
+<div class="src-line" id="2675"><a class="line-no" href="#2675">2675</a><span class="line-code">}</span></div>
+<div class="src-line" id="2676"><a class="line-no" href="#2676">2676</a><span class="line-code"></span></div>
+<div class="src-line" id="2677"><a class="line-no" href="#2677">2677</a><span class="line-code"><span class="doccomment">/// Reads a UTF-8 external file relative to `FERO_MANIFEST_DIR` (or an absolute</span></span></div>
+<div class="src-line" id="2678"><a class="line-no" href="#2678">2678</a><span class="line-code"><span class="doccomment">/// path) and automatically registers it with [`track_file`] for incremental</span></span></div>
+<div class="src-line" id="2679"><a class="line-no" href="#2679">2679</a><span class="line-code"><span class="doccomment">/// cache invalidation.</span></span></div>
+<div class="src-line" id="2680"><a class="line-no" href="#2680">2680</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">read_file</span>(path: &amp;<span class="type">str</span>) -&gt; <span class="type">Result</span>&lt;<span class="type">String</span>, <span class="type">Error</span>&gt; {</span></div>
+<div class="src-line" id="2681"><a class="line-no" href="#2681">2681</a><span class="line-code">    <span class="kw">let</span> full = <span class="fn">resolve_macro_path</span>(path);</span></div>
+<div class="src-line" id="2682"><a class="line-no" href="#2682">2682</a><span class="line-code">    <span class="fn">track_file</span>(full.<span class="fn">as_str</span>());</span></div>
+<div class="src-line" id="2683"><a class="line-no" href="#2683">2683</a><span class="line-code">    <span class="kw-2">match</span> <span class="kw">crate</span>::fs::<span class="fn">read_to_string</span>(full.<span class="fn">as_str</span>()) {</span></div>
+<div class="src-line" id="2684"><a class="line-no" href="#2684">2684</a><span class="line-code">        <span class="type">Ok</span>(s) =&gt; <span class="type">Ok</span>(s),</span></div>
+<div class="src-line" id="2685"><a class="line-no" href="#2685">2685</a><span class="line-code">        <span class="type">Err</span>(e) =&gt; <span class="type">Err</span>(<span class="type">Error</span>::<span class="fn">new</span>(</span></div>
+<div class="src-line" id="2686"><a class="line-no" href="#2686">2686</a><span class="line-code">            <span class="kw">crate</span>::<span class="macro">format!</span>(<span class="string">&quot;cannot read {}: {}&quot;</span>, full, e).<span class="fn">as_str</span>(),</span></div>
+<div class="src-line" id="2687"><a class="line-no" href="#2687">2687</a><span class="line-code">        )),</span></div>
+<div class="src-line" id="2688"><a class="line-no" href="#2688">2688</a><span class="line-code">    }</span></div>
+<div class="src-line" id="2689"><a class="line-no" href="#2689">2689</a><span class="line-code">}</span></div>
+<div class="src-line" id="2690"><a class="line-no" href="#2690">2690</a><span class="line-code"></span></div>
+<div class="src-line" id="2691"><a class="line-no" href="#2691">2691</a><span class="line-code"><span class="kw">fn</span> <span class="fn">encode_result</span>(out: &amp;<span class="kw">mut</span> <span class="type">Enc</span>, r: <span class="type">Result</span>&lt;<span class="type">Code</span>, <span class="type">Error</span>&gt;) {</span></div>
+<div class="src-line" id="2692"><a class="line-no" href="#2692">2692</a><span class="line-code">    <span class="kw-2">match</span> r {</span></div>
+<div class="src-line" id="2693"><a class="line-no" href="#2693">2693</a><span class="line-code">        <span class="type">Ok</span>(c) =&gt; {</span></div>
+<div class="src-line" id="2694"><a class="line-no" href="#2694">2694</a><span class="line-code">            out.s.<span class="fn">push</span>(<span class="string">'o'</span>);</span></div>
+<div class="src-line" id="2695"><a class="line-no" href="#2695">2695</a><span class="line-code">            out.<span class="fn">str</span>(c.text.<span class="fn">as_str</span>());</span></div>
+<div class="src-line" id="2696"><a class="line-no" href="#2696">2696</a><span class="line-code">            out.s.<span class="fn">push</span>(<span class="string">'['</span>);</span></div>
+<div class="src-line" id="2697"><a class="line-no" href="#2697">2697</a><span class="line-code">            <span class="kw-2">for</span> s <span class="kw-2">in</span> c.spans.<span class="fn">iter</span>() {</span></div>
+<div class="src-line" id="2698"><a class="line-no" href="#2698">2698</a><span class="line-code">                out.<span class="fn">int</span>(s.start <span class="kw">as</span> <span class="type">i64</span>);</span></div>
+<div class="src-line" id="2699"><a class="line-no" href="#2699">2699</a><span class="line-code">                out.<span class="fn">int</span>(s.end <span class="kw">as</span> <span class="type">i64</span>);</span></div>
+<div class="src-line" id="2700"><a class="line-no" href="#2700">2700</a><span class="line-code">                out.<span class="fn">int</span>(s.pos <span class="kw">as</span> <span class="type">i64</span>);</span></div>
+<div class="src-line" id="2701"><a class="line-no" href="#2701">2701</a><span class="line-code">            }</span></div>
+<div class="src-line" id="2702"><a class="line-no" href="#2702">2702</a><span class="line-code">            out.s.<span class="fn">push</span>(<span class="string">']'</span>);</span></div>
+<div class="src-line" id="2703"><a class="line-no" href="#2703">2703</a><span class="line-code">        }</span></div>
+<div class="src-line" id="2704"><a class="line-no" href="#2704">2704</a><span class="line-code">        <span class="type">Err</span>(e) =&gt; {</span></div>
+<div class="src-line" id="2705"><a class="line-no" href="#2705">2705</a><span class="line-code">            out.s.<span class="fn">push</span>(<span class="string">'e'</span>);</span></div>
+<div class="src-line" id="2706"><a class="line-no" href="#2706">2706</a><span class="line-code">            out.<span class="fn">int</span>(e.pos <span class="kw">as</span> <span class="type">i64</span>);</span></div>
+<div class="src-line" id="2707"><a class="line-no" href="#2707">2707</a><span class="line-code">            out.<span class="fn">str</span>(e.msg.<span class="fn">as_str</span>());</span></div>
+<div class="src-line" id="2708"><a class="line-no" href="#2708">2708</a><span class="line-code">        }</span></div>
+<div class="src-line" id="2709"><a class="line-no" href="#2709">2709</a><span class="line-code">    }</span></div>
+<div class="src-line" id="2710"><a class="line-no" href="#2710">2710</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> files = <span class="constant">TRACKED_FILES</span>.<span class="fn">lock</span>().<span class="fn">unwrap_or_else</span>(|e| e.<span class="fn">into_inner</span>());</span></div>
+<div class="src-line" id="2711"><a class="line-no" href="#2711">2711</a><span class="line-code">    <span class="kw-2">if</span> !files.<span class="fn">is_empty</span>() {</span></div>
+<div class="src-line" id="2712"><a class="line-no" href="#2712">2712</a><span class="line-code">        out.s.<span class="fn">push</span>(<span class="string">'d'</span>);</span></div>
+<div class="src-line" id="2713"><a class="line-no" href="#2713">2713</a><span class="line-code">        out.s.<span class="fn">push</span>(<span class="string">'['</span>);</span></div>
+<div class="src-line" id="2714"><a class="line-no" href="#2714">2714</a><span class="line-code">        <span class="kw-2">for</span> p <span class="kw-2">in</span> files.<span class="fn">iter</span>() {</span></div>
+<div class="src-line" id="2715"><a class="line-no" href="#2715">2715</a><span class="line-code">            out.<span class="fn">str</span>(p.<span class="fn">as_str</span>());</span></div>
+<div class="src-line" id="2716"><a class="line-no" href="#2716">2716</a><span class="line-code">        }</span></div>
+<div class="src-line" id="2717"><a class="line-no" href="#2717">2717</a><span class="line-code">        out.s.<span class="fn">push</span>(<span class="string">']'</span>);</span></div>
+<div class="src-line" id="2718"><a class="line-no" href="#2718">2718</a><span class="line-code">        files.<span class="fn">clear</span>();</span></div>
+<div class="src-line" id="2719"><a class="line-no" href="#2719">2719</a><span class="line-code">    }</span></div>
+<div class="src-line" id="2720"><a class="line-no" href="#2720">2720</a><span class="line-code">}</span></div>
+<div class="src-line" id="2721"><a class="line-no" href="#2721">2721</a><span class="line-code"></span></div>
+<div class="src-line" id="2722"><a class="line-no" href="#2722">2722</a><span class="line-code"><span class="doccomment">/// The main of a derive macro program (the compiler makes it): reads the</span></span></div>
+<div class="src-line" id="2723"><a class="line-no" href="#2723">2723</a><span class="line-code"><span class="doccomment">/// requests (a macro's name and a `TypeInfo` each) from the file its argument</span></span></div>
+<div class="src-line" id="2724"><a class="line-no" href="#2724">2724</a><span class="line-code"><span class="doccomment">/// names (or from standard input if none is given) and writes each one's code</span></span></div>
+<div class="src-line" id="2725"><a class="line-no" href="#2725">2725</a><span class="line-code"><span class="doccomment">/// or error to standard output.</span></span></div>
+<div class="src-line" id="2726"><a class="line-no" href="#2726">2726</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">serve</span>&lt;<span class="type">F</span>: <span class="type">FnMut</span>(&amp;<span class="type">str</span>, &amp;<span class="type">TypeInfo</span>) -&gt; <span class="type">Result</span>&lt;<span class="type">Code</span>, <span class="type">Error</span>&gt;&gt;(<span class="kw">mut</span> f: <span class="type">F</span>) {</span></div>
+<div class="src-line" id="2727"><a class="line-no" href="#2727">2727</a><span class="line-code">    <span class="kw">let</span> input = <span class="fn">read_requests</span>(<span class="string">&quot;derive macro&quot;</span>);</span></div>
+<div class="src-line" id="2728"><a class="line-no" href="#2728">2728</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">Dec</span> {</span></div>
+<div class="src-line" id="2729"><a class="line-no" href="#2729">2729</a><span class="line-code">        b: input.<span class="fn">as_bytes</span>(),</span></div>
+<div class="src-line" id="2730"><a class="line-no" href="#2730">2730</a><span class="line-code">        i: <span class="number">0</span>,</span></div>
+<div class="src-line" id="2731"><a class="line-no" href="#2731">2731</a><span class="line-code">    };</span></div>
+<div class="src-line" id="2732"><a class="line-no" href="#2732">2732</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> out = <span class="type">Enc</span> { s: <span class="type">String</span>::<span class="fn">new</span>() };</span></div>
+<div class="src-line" id="2733"><a class="line-no" href="#2733">2733</a><span class="line-code">    d.<span class="fn">open</span>();</span></div>
+<div class="src-line" id="2734"><a class="line-no" href="#2734">2734</a><span class="line-code">    <span class="kw-2">while</span> !d.<span class="fn">at_close</span>() {</span></div>
+<div class="src-line" id="2735"><a class="line-no" href="#2735">2735</a><span class="line-code">        d.<span class="fn">open</span>();</span></div>
+<div class="src-line" id="2736"><a class="line-no" href="#2736">2736</a><span class="line-code">        <span class="kw">let</span> name = d.<span class="fn">str</span>();</span></div>
+<div class="src-line" id="2737"><a class="line-no" href="#2737">2737</a><span class="line-code">        <span class="kw">let</span> t = d.<span class="fn">type_info</span>();</span></div>
+<div class="src-line" id="2738"><a class="line-no" href="#2738">2738</a><span class="line-code">        d.<span class="fn">close</span>();</span></div>
+<div class="src-line" id="2739"><a class="line-no" href="#2739">2739</a><span class="line-code">        <span class="constant">TRACKED_FILES</span></span></div>
+<div class="src-line" id="2740"><a class="line-no" href="#2740">2740</a><span class="line-code">            .<span class="fn">lock</span>()</span></div>
+<div class="src-line" id="2741"><a class="line-no" href="#2741">2741</a><span class="line-code">            .<span class="fn">unwrap_or_else</span>(|e| e.<span class="fn">into_inner</span>())</span></div>
+<div class="src-line" id="2742"><a class="line-no" href="#2742">2742</a><span class="line-code">            .<span class="fn">clear</span>();</span></div>
+<div class="src-line" id="2743"><a class="line-no" href="#2743">2743</a><span class="line-code">        <span class="fn">encode_result</span>(&amp;<span class="kw">mut</span> out, <span class="fn">f</span>(name.<span class="fn">as_str</span>(), &amp;t));</span></div>
+<div class="src-line" id="2744"><a class="line-no" href="#2744">2744</a><span class="line-code">    }</span></div>
+<div class="src-line" id="2745"><a class="line-no" href="#2745">2745</a><span class="line-code">    <span class="fn">write_response</span>(out.s.<span class="fn">as_str</span>());</span></div>
+<div class="src-line" id="2746"><a class="line-no" href="#2746">2746</a><span class="line-code">}</span></div>
+<div class="src-line" id="2747"><a class="line-no" href="#2747">2747</a><span class="line-code"></span></div>
+<div class="src-line" id="2748"><a class="line-no" href="#2748">2748</a><span class="line-code"><span class="doccomment">/// The main of a macro program of derive and attribute macros (the</span></span></div>
+<div class="src-line" id="2749"><a class="line-no" href="#2749">2749</a><span class="line-code"><span class="doccomment">/// compiler makes it): as [`serve`], with each request a derive's (`d`, a</span></span></div>
+<div class="src-line" id="2750"><a class="line-no" href="#2750">2750</a><span class="line-code"><span class="doccomment">/// name and a `TypeInfo`) or an attribute macro's (`a`, a name, the attribute</span></span></div>
+<div class="src-line" id="2751"><a class="line-no" href="#2751">2751</a><span class="line-code"><span class="doccomment">/// and the item).</span></span></div>
+<div class="src-line" id="2752"><a class="line-no" href="#2752">2752</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">serve_all</span>&lt;</span></div>
+<div class="src-line" id="2753"><a class="line-no" href="#2753">2753</a><span class="line-code">    <span class="type">D</span>: <span class="type">FnMut</span>(&amp;<span class="type">str</span>, &amp;<span class="type">TypeInfo</span>) -&gt; <span class="type">Result</span>&lt;<span class="type">Code</span>, <span class="type">Error</span>&gt;,</span></div>
+<div class="src-line" id="2754"><a class="line-no" href="#2754">2754</a><span class="line-code">    <span class="type">A</span>: <span class="type">FnMut</span>(&amp;<span class="type">str</span>, &amp;<span class="type">Attr</span>, &amp;<span class="type">Item</span>) -&gt; <span class="type">Result</span>&lt;<span class="type">Code</span>, <span class="type">Error</span>&gt;,</span></div>
+<div class="src-line" id="2755"><a class="line-no" href="#2755">2755</a><span class="line-code">&gt;(</span></div>
+<div class="src-line" id="2756"><a class="line-no" href="#2756">2756</a><span class="line-code">    <span class="kw">mut</span> derive: <span class="type">D</span>,</span></div>
+<div class="src-line" id="2757"><a class="line-no" href="#2757">2757</a><span class="line-code">    <span class="kw">mut</span> attr: <span class="type">A</span>,</span></div>
+<div class="src-line" id="2758"><a class="line-no" href="#2758">2758</a><span class="line-code">) {</span></div>
+<div class="src-line" id="2759"><a class="line-no" href="#2759">2759</a><span class="line-code">    <span class="kw">let</span> input = <span class="fn">read_requests</span>(<span class="string">&quot;macro&quot;</span>);</span></div>
+<div class="src-line" id="2760"><a class="line-no" href="#2760">2760</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> d = <span class="type">Dec</span> {</span></div>
+<div class="src-line" id="2761"><a class="line-no" href="#2761">2761</a><span class="line-code">        b: input.<span class="fn">as_bytes</span>(),</span></div>
+<div class="src-line" id="2762"><a class="line-no" href="#2762">2762</a><span class="line-code">        i: <span class="number">0</span>,</span></div>
+<div class="src-line" id="2763"><a class="line-no" href="#2763">2763</a><span class="line-code">    };</span></div>
+<div class="src-line" id="2764"><a class="line-no" href="#2764">2764</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> out = <span class="type">Enc</span> { s: <span class="type">String</span>::<span class="fn">new</span>() };</span></div>
+<div class="src-line" id="2765"><a class="line-no" href="#2765">2765</a><span class="line-code">    d.<span class="fn">open</span>();</span></div>
+<div class="src-line" id="2766"><a class="line-no" href="#2766">2766</a><span class="line-code">    <span class="kw-2">while</span> !d.<span class="fn">at_close</span>() {</span></div>
+<div class="src-line" id="2767"><a class="line-no" href="#2767">2767</a><span class="line-code">        d.<span class="fn">open</span>();</span></div>
+<div class="src-line" id="2768"><a class="line-no" href="#2768">2768</a><span class="line-code">        <span class="kw">let</span> kind = d.<span class="fn">str</span>();</span></div>
+<div class="src-line" id="2769"><a class="line-no" href="#2769">2769</a><span class="line-code">        <span class="kw">let</span> name = d.<span class="fn">str</span>();</span></div>
+<div class="src-line" id="2770"><a class="line-no" href="#2770">2770</a><span class="line-code">        <span class="constant">TRACKED_FILES</span></span></div>
+<div class="src-line" id="2771"><a class="line-no" href="#2771">2771</a><span class="line-code">            .<span class="fn">lock</span>()</span></div>
+<div class="src-line" id="2772"><a class="line-no" href="#2772">2772</a><span class="line-code">            .<span class="fn">unwrap_or_else</span>(|e| e.<span class="fn">into_inner</span>())</span></div>
+<div class="src-line" id="2773"><a class="line-no" href="#2773">2773</a><span class="line-code">            .<span class="fn">clear</span>();</span></div>
 <div class="src-line" id="2774"><a class="line-no" href="#2774">2774</a><span class="line-code">        <span class="kw">let</span> r = <span class="kw-2">if</span> kind == <span class="string">&quot;a&quot;</span> {</span></div>
 <div class="src-line" id="2775"><a class="line-no" href="#2775">2775</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> list = d.<span class="fn">attrs</span>();</span></div>
 <div class="src-line" id="2776"><a class="line-no" href="#2776">2776</a><span class="line-code">            <span class="kw">let</span> <span class="type">Some</span>(a) = list.<span class="fn">pop</span>() <span class="kw-2">else</span> {</span></div>
@@ -3413,6 +3413,6 @@
 </footer>
 </main>
 </div>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.15.3" data-fero-registry-depth="2" src="../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.16.1" data-fero-registry-depth="2" src="../../../versions.js"></script>
 </body>
 </html>

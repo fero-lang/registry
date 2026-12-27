@@ -544,138 +544,140 @@
 <div class="src-line" id="363"><a class="line-no" href="#363">363</a><span class="line-code"><span class="kw">impl</span> <span class="type">CStr</span> {</span></div>
 <div class="src-line" id="364"><a class="line-no" href="#364">364</a><span class="line-code">    <span class="doccomment">/// The C string at p (up to its nul).</span></span></div>
 <div class="src-line" id="365"><a class="line-no" href="#365">365</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">unsafe</span> <span class="kw">fn</span> <span class="fn">from_ptr</span>&lt;<span class="lifetime">'a</span>&gt;(p: *<span class="kw">const</span> <span class="type">u8</span>) -&gt; &amp;<span class="lifetime">'a</span> <span class="type">CStr</span> {</span></div>
-<div class="src-line" id="366"><a class="line-no" href="#366">366</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> n = <span class="number">0</span>;</span></div>
-<div class="src-line" id="367"><a class="line-no" href="#367">367</a><span class="line-code">        <span class="kw-2">while</span> *p.<span class="fn">add</span>(n) != <span class="number">0</span> {</span></div>
-<div class="src-line" id="368"><a class="line-no" href="#368">368</a><span class="line-code">            n += <span class="number">1</span>;</span></div>
-<div class="src-line" id="369"><a class="line-no" href="#369">369</a><span class="line-code">        }</span></div>
-<div class="src-line" id="370"><a class="line-no" href="#370">370</a><span class="line-code">        <span class="kw">let</span> b = <span class="kw">crate</span>::intrinsics::<span class="fn">slice_from_raw</span>(p, n + <span class="number">1</span>);</span></div>
-<div class="src-line" id="371"><a class="line-no" href="#371">371</a><span class="line-code">        &amp;*(b <span class="kw">as</span> *<span class="kw">const</span> [<span class="type">u8</span>] <span class="kw">as</span> *<span class="kw">const</span> <span class="constant">CS</span>tr)</span></div>
-<div class="src-line" id="372"><a class="line-no" href="#372">372</a><span class="line-code">    }</span></div>
-<div class="src-line" id="373"><a class="line-no" href="#373">373</a><span class="line-code"></span></div>
-<div class="src-line" id="374"><a class="line-no" href="#374">374</a><span class="line-code">    <span class="doccomment">/// bytes (ending in its only nul) as a CStr.</span></span></div>
-<div class="src-line" id="375"><a class="line-no" href="#375">375</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">from_bytes_with_nul</span>(bytes: &amp;[<span class="type">u8</span>]) -&gt; <span class="type">Result</span>&lt;&amp;<span class="type">CStr</span>, <span class="type">FromBytesWithNulError</span>&gt; {</span></div>
-<div class="src-line" id="376"><a class="line-no" href="#376">376</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> i = <span class="number">0</span>;</span></div>
-<div class="src-line" id="377"><a class="line-no" href="#377">377</a><span class="line-code">        <span class="kw-2">while</span> i &lt; bytes.<span class="fn">len</span>() &amp;&amp; bytes[i] != <span class="number">0</span> {</span></div>
-<div class="src-line" id="378"><a class="line-no" href="#378">378</a><span class="line-code">            i += <span class="number">1</span>;</span></div>
-<div class="src-line" id="379"><a class="line-no" href="#379">379</a><span class="line-code">        }</span></div>
-<div class="src-line" id="380"><a class="line-no" href="#380">380</a><span class="line-code">        <span class="kw-2">if</span> i + <span class="number">1</span> != bytes.<span class="fn">len</span>() {</span></div>
-<div class="src-line" id="381"><a class="line-no" href="#381">381</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">FromBytesWithNulError</span> { _p: () });</span></div>
-<div class="src-line" id="382"><a class="line-no" href="#382">382</a><span class="line-code">        }</span></div>
-<div class="src-line" id="383"><a class="line-no" href="#383">383</a><span class="line-code">        <span class="type">Ok</span>(<span class="kw">unsafe</span> { &amp;*(bytes <span class="kw">as</span> *<span class="kw">const</span> [<span class="type">u8</span>] <span class="kw">as</span> *<span class="kw">const</span> <span class="constant">CS</span>tr) })</span></div>
-<div class="src-line" id="384"><a class="line-no" href="#384">384</a><span class="line-code">    }</span></div>
-<div class="src-line" id="385"><a class="line-no" href="#385">385</a><span class="line-code"></span></div>
-<div class="src-line" id="386"><a class="line-no" href="#386">386</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">as_ptr</span>(&amp;<span class="kw">self</span>) -&gt; *<span class="kw">const</span> <span class="type">u8</span> {</span></div>
-<div class="src-line" id="387"><a class="line-no" href="#387">387</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">as_ptr</span>()</span></div>
-<div class="src-line" id="388"><a class="line-no" href="#388">388</a><span class="line-code">    }</span></div>
-<div class="src-line" id="389"><a class="line-no" href="#389">389</a><span class="line-code"></span></div>
-<div class="src-line" id="390"><a class="line-no" href="#390">390</a><span class="line-code">    <span class="doccomment">/// The bytes without the nul.</span></span></div>
-<div class="src-line" id="391"><a class="line-no" href="#391">391</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">to_bytes</span>(&amp;<span class="kw">self</span>) -&gt; &amp;[<span class="type">u8</span>] {</span></div>
-<div class="src-line" id="392"><a class="line-no" href="#392">392</a><span class="line-code">        &amp;<span class="kw">self</span>.inner[..<span class="kw">self</span>.inner.<span class="fn">len</span>() - <span class="number">1</span>]</span></div>
-<div class="src-line" id="393"><a class="line-no" href="#393">393</a><span class="line-code">    }</span></div>
-<div class="src-line" id="394"><a class="line-no" href="#394">394</a><span class="line-code"></span></div>
-<div class="src-line" id="395"><a class="line-no" href="#395">395</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">to_bytes_with_nul</span>(&amp;<span class="kw">self</span>) -&gt; &amp;[<span class="type">u8</span>] {</span></div>
-<div class="src-line" id="396"><a class="line-no" href="#396">396</a><span class="line-code">        &amp;<span class="kw">self</span>.inner</span></div>
-<div class="src-line" id="397"><a class="line-no" href="#397">397</a><span class="line-code">    }</span></div>
-<div class="src-line" id="398"><a class="line-no" href="#398">398</a><span class="line-code"></span></div>
-<div class="src-line" id="399"><a class="line-no" href="#399">399</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">to_str</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">Result</span>&lt;&amp;<span class="type">str</span>, <span class="kw">crate</span>::<span class="type">str</span>::<span class="type">Utf8Error</span>&gt; {</span></div>
-<div class="src-line" id="400"><a class="line-no" href="#400">400</a><span class="line-code">        <span class="kw">crate</span>::<span class="type">str</span>::<span class="fn">from_utf8</span>(<span class="kw">self</span>.<span class="fn">to_bytes</span>())</span></div>
-<div class="src-line" id="401"><a class="line-no" href="#401">401</a><span class="line-code">    }</span></div>
-<div class="src-line" id="402"><a class="line-no" href="#402">402</a><span class="line-code"></span></div>
-<div class="src-line" id="403"><a class="line-no" href="#403">403</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">to_string_lossy</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">Cow</span>&lt;<span class="type">str</span>&gt; {</span></div>
-<div class="src-line" id="404"><a class="line-no" href="#404">404</a><span class="line-code">        <span class="type">String</span>::<span class="fn">from_utf8_lossy</span>(<span class="kw">self</span>.<span class="fn">to_bytes</span>())</span></div>
-<div class="src-line" id="405"><a class="line-no" href="#405">405</a><span class="line-code">    }</span></div>
-<div class="src-line" id="406"><a class="line-no" href="#406">406</a><span class="line-code"></span></div>
-<div class="src-line" id="407"><a class="line-no" href="#407">407</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">count_bytes</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">usize</span> {</span></div>
-<div class="src-line" id="408"><a class="line-no" href="#408">408</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">len</span>() - <span class="number">1</span></span></div>
-<div class="src-line" id="409"><a class="line-no" href="#409">409</a><span class="line-code">    }</span></div>
-<div class="src-line" id="410"><a class="line-no" href="#410">410</a><span class="line-code"></span></div>
-<div class="src-line" id="411"><a class="line-no" href="#411">411</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">is_empty</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">bool</span> {</span></div>
-<div class="src-line" id="412"><a class="line-no" href="#412">412</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">len</span>() == <span class="number">1</span></span></div>
-<div class="src-line" id="413"><a class="line-no" href="#413">413</a><span class="line-code">    }</span></div>
-<div class="src-line" id="414"><a class="line-no" href="#414">414</a><span class="line-code"></span></div>
-<div class="src-line" id="415"><a class="line-no" href="#415">415</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">to_owned</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">CString</span> {</span></div>
-<div class="src-line" id="416"><a class="line-no" href="#416">416</a><span class="line-code">        <span class="type">CString</span> {</span></div>
-<div class="src-line" id="417"><a class="line-no" href="#417">417</a><span class="line-code">            inner: <span class="kw">self</span>.inner.<span class="fn">to_vec</span>(),</span></div>
-<div class="src-line" id="418"><a class="line-no" href="#418">418</a><span class="line-code">        }</span></div>
-<div class="src-line" id="419"><a class="line-no" href="#419">419</a><span class="line-code">    }</span></div>
-<div class="src-line" id="420"><a class="line-no" href="#420">420</a><span class="line-code">}</span></div>
-<div class="src-line" id="421"><a class="line-no" href="#421">421</a><span class="line-code"></span></div>
-<div class="src-line" id="422"><a class="line-no" href="#422">422</a><span class="line-code"><span class="doccomment">/// CStr::from_bytes_with_nul's error.</span></span></div>
-<div class="src-line" id="423"><a class="line-no" href="#423">423</a><span class="line-code"><span class="attr">#[derive(Clone, PartialEq, Eq, Debug)]</span></span></div>
-<div class="src-line" id="424"><a class="line-no" href="#424">424</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">FromBytesWithNulError</span> {</span></div>
-<div class="src-line" id="425"><a class="line-no" href="#425">425</a><span class="line-code">    _p: (),</span></div>
-<div class="src-line" id="426"><a class="line-no" href="#426">426</a><span class="line-code">}</span></div>
-<div class="src-line" id="427"><a class="line-no" href="#427">427</a><span class="line-code"></span></div>
-<div class="src-line" id="428"><a class="line-no" href="#428">428</a><span class="line-code"><span class="kw">impl</span> fmt::<span class="type">Display</span> <span class="kw-2">for</span> <span class="type">FromBytesWithNulError</span> {</span></div>
-<div class="src-line" id="429"><a class="line-no" href="#429">429</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
-<div class="src-line" id="430"><a class="line-no" href="#430">430</a><span class="line-code">        f.<span class="fn">write_str</span>(<span class="string">&quot;data provided is not nul terminated or contains an interior nul byte&quot;</span>)</span></div>
-<div class="src-line" id="431"><a class="line-no" href="#431">431</a><span class="line-code">    }</span></div>
-<div class="src-line" id="432"><a class="line-no" href="#432">432</a><span class="line-code">}</span></div>
-<div class="src-line" id="433"><a class="line-no" href="#433">433</a><span class="line-code"></span></div>
-<div class="src-line" id="434"><a class="line-no" href="#434">434</a><span class="line-code"><span class="kw">impl</span> <span class="type">CString</span> {</span></div>
-<div class="src-line" id="435"><a class="line-no" href="#435">435</a><span class="line-code">    <span class="doccomment">/// The C string of t's bytes (Err if one is a nul).</span></span></div>
-<div class="src-line" id="436"><a class="line-no" href="#436">436</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">new</span>&lt;<span class="type">T</span>: <span class="kw">crate</span>::convert::<span class="type">Into</span>&lt;<span class="type">Vec</span>&lt;<span class="type">u8</span>&gt;&gt;&gt;(t: <span class="type">T</span>) -&gt; <span class="type">Result</span>&lt;<span class="type">CString</span>, <span class="type">NulError</span>&gt; {</span></div>
-<div class="src-line" id="437"><a class="line-no" href="#437">437</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> v: <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt; = t.<span class="fn">into</span>();</span></div>
-<div class="src-line" id="438"><a class="line-no" href="#438">438</a><span class="line-code">        <span class="kw-2">for</span> i <span class="kw-2">in</span> <span class="number">0</span>..v.<span class="fn">len</span>() {</span></div>
-<div class="src-line" id="439"><a class="line-no" href="#439">439</a><span class="line-code">            <span class="kw-2">if</span> v[i] == <span class="number">0</span> {</span></div>
-<div class="src-line" id="440"><a class="line-no" href="#440">440</a><span class="line-code">                <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">NulError</span>(i, v));</span></div>
-<div class="src-line" id="441"><a class="line-no" href="#441">441</a><span class="line-code">            }</span></div>
-<div class="src-line" id="442"><a class="line-no" href="#442">442</a><span class="line-code">        }</span></div>
-<div class="src-line" id="443"><a class="line-no" href="#443">443</a><span class="line-code">        v.<span class="fn">push</span>(<span class="number">0</span>);</span></div>
-<div class="src-line" id="444"><a class="line-no" href="#444">444</a><span class="line-code">        <span class="type">Ok</span>(<span class="type">CString</span> { inner: v })</span></div>
-<div class="src-line" id="445"><a class="line-no" href="#445">445</a><span class="line-code">    }</span></div>
-<div class="src-line" id="446"><a class="line-no" href="#446">446</a><span class="line-code"></span></div>
-<div class="src-line" id="447"><a class="line-no" href="#447">447</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">as_c_str</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">CStr</span> {</span></div>
-<div class="src-line" id="448"><a class="line-no" href="#448">448</a><span class="line-code">        <span class="kw">unsafe</span> { &amp;*(<span class="kw">self</span>.inner.<span class="fn">as_slice</span>() <span class="kw">as</span> *<span class="kw">const</span> [<span class="type">u8</span>] <span class="kw">as</span> *<span class="kw">const</span> <span class="constant">CS</span>tr) }</span></div>
-<div class="src-line" id="449"><a class="line-no" href="#449">449</a><span class="line-code">    }</span></div>
-<div class="src-line" id="450"><a class="line-no" href="#450">450</a><span class="line-code"></span></div>
-<div class="src-line" id="451"><a class="line-no" href="#451">451</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">as_ptr</span>(&amp;<span class="kw">self</span>) -&gt; *<span class="kw">const</span> <span class="type">u8</span> {</span></div>
-<div class="src-line" id="452"><a class="line-no" href="#452">452</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">as_ptr</span>()</span></div>
-<div class="src-line" id="453"><a class="line-no" href="#453">453</a><span class="line-code">    }</span></div>
-<div class="src-line" id="454"><a class="line-no" href="#454">454</a><span class="line-code"></span></div>
-<div class="src-line" id="455"><a class="line-no" href="#455">455</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">into_bytes</span>(<span class="kw">self</span>) -&gt; <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt; {</span></div>
-<div class="src-line" id="456"><a class="line-no" href="#456">456</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> v = <span class="kw">self</span>.inner;</span></div>
-<div class="src-line" id="457"><a class="line-no" href="#457">457</a><span class="line-code">        v.<span class="fn">pop</span>();</span></div>
-<div class="src-line" id="458"><a class="line-no" href="#458">458</a><span class="line-code">        v</span></div>
-<div class="src-line" id="459"><a class="line-no" href="#459">459</a><span class="line-code">    }</span></div>
-<div class="src-line" id="460"><a class="line-no" href="#460">460</a><span class="line-code"></span></div>
-<div class="src-line" id="461"><a class="line-no" href="#461">461</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">into_bytes_with_nul</span>(<span class="kw">self</span>) -&gt; <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt; {</span></div>
-<div class="src-line" id="462"><a class="line-no" href="#462">462</a><span class="line-code">        <span class="kw">self</span>.inner</span></div>
-<div class="src-line" id="463"><a class="line-no" href="#463">463</a><span class="line-code">    }</span></div>
-<div class="src-line" id="464"><a class="line-no" href="#464">464</a><span class="line-code"></span></div>
-<div class="src-line" id="465"><a class="line-no" href="#465">465</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">into_string</span>(<span class="kw">self</span>) -&gt; <span class="type">Result</span>&lt;<span class="type">String</span>, <span class="type">IntoStringError</span>&gt; {</span></div>
-<div class="src-line" id="466"><a class="line-no" href="#466">466</a><span class="line-code">        <span class="kw-2">match</span> <span class="type">String</span>::<span class="fn">from_utf8</span>(<span class="kw">self</span>.<span class="fn">into_bytes</span>()) {</span></div>
-<div class="src-line" id="467"><a class="line-no" href="#467">467</a><span class="line-code">            <span class="type">Ok</span>(s) =&gt; <span class="type">Ok</span>(s),</span></div>
-<div class="src-line" id="468"><a class="line-no" href="#468">468</a><span class="line-code">            <span class="type">Err</span>(_) =&gt; <span class="type">Err</span>(<span class="type">IntoStringError</span> { _p: () }),</span></div>
-<div class="src-line" id="469"><a class="line-no" href="#469">469</a><span class="line-code">        }</span></div>
-<div class="src-line" id="470"><a class="line-no" href="#470">470</a><span class="line-code">    }</span></div>
-<div class="src-line" id="471"><a class="line-no" href="#471">471</a><span class="line-code">}</span></div>
-<div class="src-line" id="472"><a class="line-no" href="#472">472</a><span class="line-code"></span></div>
-<div class="src-line" id="473"><a class="line-no" href="#473">473</a><span class="line-code"><span class="doccomment">/// CString::into_string's error.</span></span></div>
-<div class="src-line" id="474"><a class="line-no" href="#474">474</a><span class="line-code"><span class="attr">#[derive(Clone, PartialEq, Eq, Debug)]</span></span></div>
-<div class="src-line" id="475"><a class="line-no" href="#475">475</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">IntoStringError</span> {</span></div>
-<div class="src-line" id="476"><a class="line-no" href="#476">476</a><span class="line-code">    _p: (),</span></div>
-<div class="src-line" id="477"><a class="line-no" href="#477">477</a><span class="line-code">}</span></div>
-<div class="src-line" id="478"><a class="line-no" href="#478">478</a><span class="line-code"></span></div>
-<div class="src-line" id="479"><a class="line-no" href="#479">479</a><span class="line-code"><span class="kw">impl</span> <span class="type">Deref</span> <span class="kw-2">for</span> <span class="type">CString</span> {</span></div>
-<div class="src-line" id="480"><a class="line-no" href="#480">480</a><span class="line-code">    <span class="kw">type</span> <span class="type">Target</span> = <span class="type">CStr</span>;</span></div>
-<div class="src-line" id="481"><a class="line-no" href="#481">481</a><span class="line-code"></span></div>
-<div class="src-line" id="482"><a class="line-no" href="#482">482</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">deref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">CStr</span> {</span></div>
-<div class="src-line" id="483"><a class="line-no" href="#483">483</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">as_c_str</span>()</span></div>
-<div class="src-line" id="484"><a class="line-no" href="#484">484</a><span class="line-code">    }</span></div>
-<div class="src-line" id="485"><a class="line-no" href="#485">485</a><span class="line-code">}</span></div>
-<div class="src-line" id="486"><a class="line-no" href="#486">486</a><span class="line-code"></span></div>
-<div class="src-line" id="487"><a class="line-no" href="#487">487</a><span class="line-code"><span class="kw">impl</span> fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">CStr</span> {</span></div>
-<div class="src-line" id="488"><a class="line-no" href="#488">488</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
-<div class="src-line" id="489"><a class="line-no" href="#489">489</a><span class="line-code">        fmt::<span class="type">Debug</span>::<span class="fn">fmt</span>(&amp;*<span class="kw">self</span>.<span class="fn">to_string_lossy</span>(), f)</span></div>
-<div class="src-line" id="490"><a class="line-no" href="#490">490</a><span class="line-code">    }</span></div>
-<div class="src-line" id="491"><a class="line-no" href="#491">491</a><span class="line-code">}</span></div>
-<div class="src-line" id="492"><a class="line-no" href="#492">492</a><span class="line-code"></span></div>
-<div class="src-line" id="493"><a class="line-no" href="#493">493</a><span class="line-code"><span class="kw">impl</span> fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">CString</span> {</span></div>
-<div class="src-line" id="494"><a class="line-no" href="#494">494</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
-<div class="src-line" id="495"><a class="line-no" href="#495">495</a><span class="line-code">        fmt::<span class="type">Debug</span>::<span class="fn">fmt</span>(<span class="kw">self</span>.<span class="fn">as_c_str</span>(), f)</span></div>
-<div class="src-line" id="496"><a class="line-no" href="#496">496</a><span class="line-code">    }</span></div>
-<div class="src-line" id="497"><a class="line-no" href="#497">497</a><span class="line-code">}</span></div>
+<div class="src-line" id="366"><a class="line-no" href="#366">366</a><span class="line-code">        <span class="kw">unsafe</span> {</span></div>
+<div class="src-line" id="367"><a class="line-no" href="#367">367</a><span class="line-code">            <span class="kw">let</span> <span class="kw">mut</span> n = <span class="number">0</span>;</span></div>
+<div class="src-line" id="368"><a class="line-no" href="#368">368</a><span class="line-code">            <span class="kw-2">while</span> *p.<span class="fn">add</span>(n) != <span class="number">0</span> {</span></div>
+<div class="src-line" id="369"><a class="line-no" href="#369">369</a><span class="line-code">                n += <span class="number">1</span>;</span></div>
+<div class="src-line" id="370"><a class="line-no" href="#370">370</a><span class="line-code">            }</span></div>
+<div class="src-line" id="371"><a class="line-no" href="#371">371</a><span class="line-code">            <span class="kw">let</span> b = <span class="kw">crate</span>::intrinsics::<span class="fn">slice_from_raw</span>(p, n + <span class="number">1</span>);</span></div>
+<div class="src-line" id="372"><a class="line-no" href="#372">372</a><span class="line-code">            &amp;*(b <span class="kw">as</span> *<span class="kw">const</span> [<span class="type">u8</span>] <span class="kw">as</span> *<span class="kw">const</span> <span class="constant">CS</span>tr)</span></div>
+<div class="src-line" id="373"><a class="line-no" href="#373">373</a><span class="line-code">        }</span></div>
+<div class="src-line" id="374"><a class="line-no" href="#374">374</a><span class="line-code">    }</span></div>
+<div class="src-line" id="375"><a class="line-no" href="#375">375</a><span class="line-code"></span></div>
+<div class="src-line" id="376"><a class="line-no" href="#376">376</a><span class="line-code">    <span class="doccomment">/// bytes (ending in its only nul) as a CStr.</span></span></div>
+<div class="src-line" id="377"><a class="line-no" href="#377">377</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">from_bytes_with_nul</span>(bytes: &amp;[<span class="type">u8</span>]) -&gt; <span class="type">Result</span>&lt;&amp;<span class="type">CStr</span>, <span class="type">FromBytesWithNulError</span>&gt; {</span></div>
+<div class="src-line" id="378"><a class="line-no" href="#378">378</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> i = <span class="number">0</span>;</span></div>
+<div class="src-line" id="379"><a class="line-no" href="#379">379</a><span class="line-code">        <span class="kw-2">while</span> i &lt; bytes.<span class="fn">len</span>() &amp;&amp; bytes[i] != <span class="number">0</span> {</span></div>
+<div class="src-line" id="380"><a class="line-no" href="#380">380</a><span class="line-code">            i += <span class="number">1</span>;</span></div>
+<div class="src-line" id="381"><a class="line-no" href="#381">381</a><span class="line-code">        }</span></div>
+<div class="src-line" id="382"><a class="line-no" href="#382">382</a><span class="line-code">        <span class="kw-2">if</span> i + <span class="number">1</span> != bytes.<span class="fn">len</span>() {</span></div>
+<div class="src-line" id="383"><a class="line-no" href="#383">383</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">FromBytesWithNulError</span> { _p: () });</span></div>
+<div class="src-line" id="384"><a class="line-no" href="#384">384</a><span class="line-code">        }</span></div>
+<div class="src-line" id="385"><a class="line-no" href="#385">385</a><span class="line-code">        <span class="type">Ok</span>(<span class="kw">unsafe</span> { &amp;*(bytes <span class="kw">as</span> *<span class="kw">const</span> [<span class="type">u8</span>] <span class="kw">as</span> *<span class="kw">const</span> <span class="constant">CS</span>tr) })</span></div>
+<div class="src-line" id="386"><a class="line-no" href="#386">386</a><span class="line-code">    }</span></div>
+<div class="src-line" id="387"><a class="line-no" href="#387">387</a><span class="line-code"></span></div>
+<div class="src-line" id="388"><a class="line-no" href="#388">388</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">as_ptr</span>(&amp;<span class="kw">self</span>) -&gt; *<span class="kw">const</span> <span class="type">u8</span> {</span></div>
+<div class="src-line" id="389"><a class="line-no" href="#389">389</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">as_ptr</span>()</span></div>
+<div class="src-line" id="390"><a class="line-no" href="#390">390</a><span class="line-code">    }</span></div>
+<div class="src-line" id="391"><a class="line-no" href="#391">391</a><span class="line-code"></span></div>
+<div class="src-line" id="392"><a class="line-no" href="#392">392</a><span class="line-code">    <span class="doccomment">/// The bytes without the nul.</span></span></div>
+<div class="src-line" id="393"><a class="line-no" href="#393">393</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">to_bytes</span>(&amp;<span class="kw">self</span>) -&gt; &amp;[<span class="type">u8</span>] {</span></div>
+<div class="src-line" id="394"><a class="line-no" href="#394">394</a><span class="line-code">        &amp;<span class="kw">self</span>.inner[..<span class="kw">self</span>.inner.<span class="fn">len</span>() - <span class="number">1</span>]</span></div>
+<div class="src-line" id="395"><a class="line-no" href="#395">395</a><span class="line-code">    }</span></div>
+<div class="src-line" id="396"><a class="line-no" href="#396">396</a><span class="line-code"></span></div>
+<div class="src-line" id="397"><a class="line-no" href="#397">397</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">to_bytes_with_nul</span>(&amp;<span class="kw">self</span>) -&gt; &amp;[<span class="type">u8</span>] {</span></div>
+<div class="src-line" id="398"><a class="line-no" href="#398">398</a><span class="line-code">        &amp;<span class="kw">self</span>.inner</span></div>
+<div class="src-line" id="399"><a class="line-no" href="#399">399</a><span class="line-code">    }</span></div>
+<div class="src-line" id="400"><a class="line-no" href="#400">400</a><span class="line-code"></span></div>
+<div class="src-line" id="401"><a class="line-no" href="#401">401</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">to_str</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">Result</span>&lt;&amp;<span class="type">str</span>, <span class="kw">crate</span>::<span class="type">str</span>::<span class="type">Utf8Error</span>&gt; {</span></div>
+<div class="src-line" id="402"><a class="line-no" href="#402">402</a><span class="line-code">        <span class="kw">crate</span>::<span class="type">str</span>::<span class="fn">from_utf8</span>(<span class="kw">self</span>.<span class="fn">to_bytes</span>())</span></div>
+<div class="src-line" id="403"><a class="line-no" href="#403">403</a><span class="line-code">    }</span></div>
+<div class="src-line" id="404"><a class="line-no" href="#404">404</a><span class="line-code"></span></div>
+<div class="src-line" id="405"><a class="line-no" href="#405">405</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">to_string_lossy</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">Cow</span>&lt;<span class="type">str</span>&gt; {</span></div>
+<div class="src-line" id="406"><a class="line-no" href="#406">406</a><span class="line-code">        <span class="type">String</span>::<span class="fn">from_utf8_lossy</span>(<span class="kw">self</span>.<span class="fn">to_bytes</span>())</span></div>
+<div class="src-line" id="407"><a class="line-no" href="#407">407</a><span class="line-code">    }</span></div>
+<div class="src-line" id="408"><a class="line-no" href="#408">408</a><span class="line-code"></span></div>
+<div class="src-line" id="409"><a class="line-no" href="#409">409</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">count_bytes</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">usize</span> {</span></div>
+<div class="src-line" id="410"><a class="line-no" href="#410">410</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">len</span>() - <span class="number">1</span></span></div>
+<div class="src-line" id="411"><a class="line-no" href="#411">411</a><span class="line-code">    }</span></div>
+<div class="src-line" id="412"><a class="line-no" href="#412">412</a><span class="line-code"></span></div>
+<div class="src-line" id="413"><a class="line-no" href="#413">413</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">is_empty</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">bool</span> {</span></div>
+<div class="src-line" id="414"><a class="line-no" href="#414">414</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">len</span>() == <span class="number">1</span></span></div>
+<div class="src-line" id="415"><a class="line-no" href="#415">415</a><span class="line-code">    }</span></div>
+<div class="src-line" id="416"><a class="line-no" href="#416">416</a><span class="line-code"></span></div>
+<div class="src-line" id="417"><a class="line-no" href="#417">417</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">to_owned</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">CString</span> {</span></div>
+<div class="src-line" id="418"><a class="line-no" href="#418">418</a><span class="line-code">        <span class="type">CString</span> {</span></div>
+<div class="src-line" id="419"><a class="line-no" href="#419">419</a><span class="line-code">            inner: <span class="kw">self</span>.inner.<span class="fn">to_vec</span>(),</span></div>
+<div class="src-line" id="420"><a class="line-no" href="#420">420</a><span class="line-code">        }</span></div>
+<div class="src-line" id="421"><a class="line-no" href="#421">421</a><span class="line-code">    }</span></div>
+<div class="src-line" id="422"><a class="line-no" href="#422">422</a><span class="line-code">}</span></div>
+<div class="src-line" id="423"><a class="line-no" href="#423">423</a><span class="line-code"></span></div>
+<div class="src-line" id="424"><a class="line-no" href="#424">424</a><span class="line-code"><span class="doccomment">/// CStr::from_bytes_with_nul's error.</span></span></div>
+<div class="src-line" id="425"><a class="line-no" href="#425">425</a><span class="line-code"><span class="attr">#[derive(Clone, PartialEq, Eq, Debug)]</span></span></div>
+<div class="src-line" id="426"><a class="line-no" href="#426">426</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">FromBytesWithNulError</span> {</span></div>
+<div class="src-line" id="427"><a class="line-no" href="#427">427</a><span class="line-code">    _p: (),</span></div>
+<div class="src-line" id="428"><a class="line-no" href="#428">428</a><span class="line-code">}</span></div>
+<div class="src-line" id="429"><a class="line-no" href="#429">429</a><span class="line-code"></span></div>
+<div class="src-line" id="430"><a class="line-no" href="#430">430</a><span class="line-code"><span class="kw">impl</span> fmt::<span class="type">Display</span> <span class="kw-2">for</span> <span class="type">FromBytesWithNulError</span> {</span></div>
+<div class="src-line" id="431"><a class="line-no" href="#431">431</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
+<div class="src-line" id="432"><a class="line-no" href="#432">432</a><span class="line-code">        f.<span class="fn">write_str</span>(<span class="string">&quot;data provided is not nul terminated or contains an interior nul byte&quot;</span>)</span></div>
+<div class="src-line" id="433"><a class="line-no" href="#433">433</a><span class="line-code">    }</span></div>
+<div class="src-line" id="434"><a class="line-no" href="#434">434</a><span class="line-code">}</span></div>
+<div class="src-line" id="435"><a class="line-no" href="#435">435</a><span class="line-code"></span></div>
+<div class="src-line" id="436"><a class="line-no" href="#436">436</a><span class="line-code"><span class="kw">impl</span> <span class="type">CString</span> {</span></div>
+<div class="src-line" id="437"><a class="line-no" href="#437">437</a><span class="line-code">    <span class="doccomment">/// The C string of t's bytes (Err if one is a nul).</span></span></div>
+<div class="src-line" id="438"><a class="line-no" href="#438">438</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">new</span>&lt;<span class="type">T</span>: <span class="kw">crate</span>::convert::<span class="type">Into</span>&lt;<span class="type">Vec</span>&lt;<span class="type">u8</span>&gt;&gt;&gt;(t: <span class="type">T</span>) -&gt; <span class="type">Result</span>&lt;<span class="type">CString</span>, <span class="type">NulError</span>&gt; {</span></div>
+<div class="src-line" id="439"><a class="line-no" href="#439">439</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> v: <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt; = t.<span class="fn">into</span>();</span></div>
+<div class="src-line" id="440"><a class="line-no" href="#440">440</a><span class="line-code">        <span class="kw-2">for</span> i <span class="kw-2">in</span> <span class="number">0</span>..v.<span class="fn">len</span>() {</span></div>
+<div class="src-line" id="441"><a class="line-no" href="#441">441</a><span class="line-code">            <span class="kw-2">if</span> v[i] == <span class="number">0</span> {</span></div>
+<div class="src-line" id="442"><a class="line-no" href="#442">442</a><span class="line-code">                <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">NulError</span>(i, v));</span></div>
+<div class="src-line" id="443"><a class="line-no" href="#443">443</a><span class="line-code">            }</span></div>
+<div class="src-line" id="444"><a class="line-no" href="#444">444</a><span class="line-code">        }</span></div>
+<div class="src-line" id="445"><a class="line-no" href="#445">445</a><span class="line-code">        v.<span class="fn">push</span>(<span class="number">0</span>);</span></div>
+<div class="src-line" id="446"><a class="line-no" href="#446">446</a><span class="line-code">        <span class="type">Ok</span>(<span class="type">CString</span> { inner: v })</span></div>
+<div class="src-line" id="447"><a class="line-no" href="#447">447</a><span class="line-code">    }</span></div>
+<div class="src-line" id="448"><a class="line-no" href="#448">448</a><span class="line-code"></span></div>
+<div class="src-line" id="449"><a class="line-no" href="#449">449</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">as_c_str</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">CStr</span> {</span></div>
+<div class="src-line" id="450"><a class="line-no" href="#450">450</a><span class="line-code">        <span class="kw">unsafe</span> { &amp;*(<span class="kw">self</span>.inner.<span class="fn">as_slice</span>() <span class="kw">as</span> *<span class="kw">const</span> [<span class="type">u8</span>] <span class="kw">as</span> *<span class="kw">const</span> <span class="constant">CS</span>tr) }</span></div>
+<div class="src-line" id="451"><a class="line-no" href="#451">451</a><span class="line-code">    }</span></div>
+<div class="src-line" id="452"><a class="line-no" href="#452">452</a><span class="line-code"></span></div>
+<div class="src-line" id="453"><a class="line-no" href="#453">453</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">as_ptr</span>(&amp;<span class="kw">self</span>) -&gt; *<span class="kw">const</span> <span class="type">u8</span> {</span></div>
+<div class="src-line" id="454"><a class="line-no" href="#454">454</a><span class="line-code">        <span class="kw">self</span>.inner.<span class="fn">as_ptr</span>()</span></div>
+<div class="src-line" id="455"><a class="line-no" href="#455">455</a><span class="line-code">    }</span></div>
+<div class="src-line" id="456"><a class="line-no" href="#456">456</a><span class="line-code"></span></div>
+<div class="src-line" id="457"><a class="line-no" href="#457">457</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">into_bytes</span>(<span class="kw">self</span>) -&gt; <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt; {</span></div>
+<div class="src-line" id="458"><a class="line-no" href="#458">458</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> v = <span class="kw">self</span>.inner;</span></div>
+<div class="src-line" id="459"><a class="line-no" href="#459">459</a><span class="line-code">        v.<span class="fn">pop</span>();</span></div>
+<div class="src-line" id="460"><a class="line-no" href="#460">460</a><span class="line-code">        v</span></div>
+<div class="src-line" id="461"><a class="line-no" href="#461">461</a><span class="line-code">    }</span></div>
+<div class="src-line" id="462"><a class="line-no" href="#462">462</a><span class="line-code"></span></div>
+<div class="src-line" id="463"><a class="line-no" href="#463">463</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">into_bytes_with_nul</span>(<span class="kw">self</span>) -&gt; <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt; {</span></div>
+<div class="src-line" id="464"><a class="line-no" href="#464">464</a><span class="line-code">        <span class="kw">self</span>.inner</span></div>
+<div class="src-line" id="465"><a class="line-no" href="#465">465</a><span class="line-code">    }</span></div>
+<div class="src-line" id="466"><a class="line-no" href="#466">466</a><span class="line-code"></span></div>
+<div class="src-line" id="467"><a class="line-no" href="#467">467</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">into_string</span>(<span class="kw">self</span>) -&gt; <span class="type">Result</span>&lt;<span class="type">String</span>, <span class="type">IntoStringError</span>&gt; {</span></div>
+<div class="src-line" id="468"><a class="line-no" href="#468">468</a><span class="line-code">        <span class="kw-2">match</span> <span class="type">String</span>::<span class="fn">from_utf8</span>(<span class="kw">self</span>.<span class="fn">into_bytes</span>()) {</span></div>
+<div class="src-line" id="469"><a class="line-no" href="#469">469</a><span class="line-code">            <span class="type">Ok</span>(s) =&gt; <span class="type">Ok</span>(s),</span></div>
+<div class="src-line" id="470"><a class="line-no" href="#470">470</a><span class="line-code">            <span class="type">Err</span>(_) =&gt; <span class="type">Err</span>(<span class="type">IntoStringError</span> { _p: () }),</span></div>
+<div class="src-line" id="471"><a class="line-no" href="#471">471</a><span class="line-code">        }</span></div>
+<div class="src-line" id="472"><a class="line-no" href="#472">472</a><span class="line-code">    }</span></div>
+<div class="src-line" id="473"><a class="line-no" href="#473">473</a><span class="line-code">}</span></div>
+<div class="src-line" id="474"><a class="line-no" href="#474">474</a><span class="line-code"></span></div>
+<div class="src-line" id="475"><a class="line-no" href="#475">475</a><span class="line-code"><span class="doccomment">/// CString::into_string's error.</span></span></div>
+<div class="src-line" id="476"><a class="line-no" href="#476">476</a><span class="line-code"><span class="attr">#[derive(Clone, PartialEq, Eq, Debug)]</span></span></div>
+<div class="src-line" id="477"><a class="line-no" href="#477">477</a><span class="line-code"><span class="kw">pub</span> <span class="kw">struct</span> <span class="type">IntoStringError</span> {</span></div>
+<div class="src-line" id="478"><a class="line-no" href="#478">478</a><span class="line-code">    _p: (),</span></div>
+<div class="src-line" id="479"><a class="line-no" href="#479">479</a><span class="line-code">}</span></div>
+<div class="src-line" id="480"><a class="line-no" href="#480">480</a><span class="line-code"></span></div>
+<div class="src-line" id="481"><a class="line-no" href="#481">481</a><span class="line-code"><span class="kw">impl</span> <span class="type">Deref</span> <span class="kw-2">for</span> <span class="type">CString</span> {</span></div>
+<div class="src-line" id="482"><a class="line-no" href="#482">482</a><span class="line-code">    <span class="kw">type</span> <span class="type">Target</span> = <span class="type">CStr</span>;</span></div>
+<div class="src-line" id="483"><a class="line-no" href="#483">483</a><span class="line-code"></span></div>
+<div class="src-line" id="484"><a class="line-no" href="#484">484</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">deref</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="type">CStr</span> {</span></div>
+<div class="src-line" id="485"><a class="line-no" href="#485">485</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">as_c_str</span>()</span></div>
+<div class="src-line" id="486"><a class="line-no" href="#486">486</a><span class="line-code">    }</span></div>
+<div class="src-line" id="487"><a class="line-no" href="#487">487</a><span class="line-code">}</span></div>
+<div class="src-line" id="488"><a class="line-no" href="#488">488</a><span class="line-code"></span></div>
+<div class="src-line" id="489"><a class="line-no" href="#489">489</a><span class="line-code"><span class="kw">impl</span> fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">CStr</span> {</span></div>
+<div class="src-line" id="490"><a class="line-no" href="#490">490</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
+<div class="src-line" id="491"><a class="line-no" href="#491">491</a><span class="line-code">        fmt::<span class="type">Debug</span>::<span class="fn">fmt</span>(&amp;*<span class="kw">self</span>.<span class="fn">to_string_lossy</span>(), f)</span></div>
+<div class="src-line" id="492"><a class="line-no" href="#492">492</a><span class="line-code">    }</span></div>
+<div class="src-line" id="493"><a class="line-no" href="#493">493</a><span class="line-code">}</span></div>
+<div class="src-line" id="494"><a class="line-no" href="#494">494</a><span class="line-code"></span></div>
+<div class="src-line" id="495"><a class="line-no" href="#495">495</a><span class="line-code"><span class="kw">impl</span> fmt::<span class="type">Debug</span> <span class="kw-2">for</span> <span class="type">CString</span> {</span></div>
+<div class="src-line" id="496"><a class="line-no" href="#496">496</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">fmt</span>(&amp;<span class="kw">self</span>, f: &amp;<span class="kw">mut</span> fmt::<span class="type">Formatter</span>) -&gt; fmt::<span class="type">Result</span> {</span></div>
+<div class="src-line" id="497"><a class="line-no" href="#497">497</a><span class="line-code">        fmt::<span class="type">Debug</span>::<span class="fn">fmt</span>(<span class="kw">self</span>.<span class="fn">as_c_str</span>(), f)</span></div>
+<div class="src-line" id="498"><a class="line-no" href="#498">498</a><span class="line-code">    }</span></div>
+<div class="src-line" id="499"><a class="line-no" href="#499">499</a><span class="line-code">}</span></div>
 </div>
 
 </section>
@@ -685,6 +687,6 @@
 </footer>
 </main>
 </div>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.15.3" data-fero-registry-depth="2" src="../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.16.1" data-fero-registry-depth="2" src="../../../versions.js"></script>
 </body>
 </html>

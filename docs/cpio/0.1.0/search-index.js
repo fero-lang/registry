@@ -1,0 +1,17 @@
+var SEARCH_INDEX = [
+["cpio","mod","","Pure-Fero deterministic SVR4 newc (070701) CPIO archive reader and writer.","cpio/index.html"],
+["CpioError","enum","cpio","Error returned while reading or writing a CPIO archive.","cpio/enum.CpioError.html"],
+["Result","type","cpio","Result alias for CPIO operations.","cpio/type.Result.html"],
+["CpioEntry","struct","cpio","A parsed SVR4 newc CPIO archive entry.","cpio/struct.CpioEntry.html"],
+["CpioArchive","struct","cpio","Parsed SVR4 newc CPIO archive.","cpio/struct.CpioArchive.html"],
+["parse","method","cpio::CpioArchive","Parses all entries (excluding the TRAILER!!! sentinel) from an SVR4 newc CPIO byte slice.","cpio/struct.CpioArchive.html#method.parse"],
+["entries","method","cpio::CpioArchive","Returns all parsed entries in archive order.","cpio/struct.CpioArchive.html#method.entries"],
+["get","method","cpio::CpioArchive","Looks up the first entry matching path.","cpio/struct.CpioArchive.html#method.get"],
+["into_entries","method","cpio::CpioArchive","Consumes the archive and returns its owned entries.","cpio/struct.CpioArchive.html#method.into_entries"],
+["CpioWriter","struct","cpio","Deterministic SVR4 newc (070701) CPIO archive writer.","cpio/struct.CpioWriter.html"],
+["new","method","cpio::CpioWriter","Creates an empty SVR4 newc CPIO writer.","cpio/struct.CpioWriter.html#method.new"],
+["add_dir","method","cpio::CpioWriter","Appends a directory entry (0o040000 | mode).","cpio/struct.CpioWriter.html#method.add_dir"],
+["add_file","method","cpio::CpioWriter","Appends a regular file entry (0o100000 | mode).","cpio/struct.CpioWriter.html#method.add_file"],
+["add_symlink","method","cpio::CpioWriter","Appends a symbolic link entry (0o120777).","cpio/struct.CpioWriter.html#method.add_symlink"],
+["finish","method","cpio::CpioWriter","Writes the TRAILER!!! record and returns the finalized CPIO archive bytes.","cpio/struct.CpioWriter.html#method.finish"],
+];

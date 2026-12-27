@@ -351,22 +351,22 @@
 <div class="src-line" id="170"><a class="line-no" href="#170">170</a><span class="line-code">                ::std::js::<span class="fn">class_to_js_owned</span>(<span class="kw">self</span>)</span></div>
 <div class="src-line" id="171"><a class="line-no" href="#171">171</a><span class="line-code">            }</span></div>
 <div class="src-line" id="172"><a class="line-no" href="#172">172</a><span class="line-code">            <span class="kw">fn</span> <span class="fn">ref_to_js</span>(x: &amp;#name) -&gt; ::std::js::<span class="type">Value</span> {</span></div>
-<div class="src-line" id="173"><a class="line-no" href="#173">173</a><span class="line-code">                ::std::js::<span class="fn">class_to_js_ref</span>(x <span class="kw">as</span> *<span class="kw">const</span> #name <span class="kw">as</span> *<span class="kw">mut</span> #name)</span></div>
+<div class="src-line" id="173"><a class="line-no" href="#173">173</a><span class="line-code">                <span class="kw">unsafe</span> { ::std::js::<span class="fn">class_to_js_ref</span>(x <span class="kw">as</span> *<span class="kw">const</span> #name <span class="kw">as</span> *<span class="kw">mut</span> #name) }</span></div>
 <div class="src-line" id="174"><a class="line-no" href="#174">174</a><span class="line-code">            }</span></div>
 <div class="src-line" id="175"><a class="line-no" href="#175">175</a><span class="line-code">        }</span></div>
 <div class="src-line" id="176"><a class="line-no" href="#176">176</a><span class="line-code">        <span class="attr">#[cfg(target_os = &quot;js&quot;)]</span></span></div>
 <div class="src-line" id="177"><a class="line-no" href="#177">177</a><span class="line-code">        <span class="kw">impl</span> ::std::js::<span class="type">FromJs</span> <span class="kw-2">for</span> #name {</span></div>
 <div class="src-line" id="178"><a class="line-no" href="#178">178</a><span class="line-code">            <span class="kw">fn</span> <span class="fn">from_js</span>(v: ::std::js::<span class="type">Value</span>) -&gt; ::std::result::<span class="type">Result</span>&lt;#name, ::std::js::<span class="type">JsError</span>&gt; {</span></div>
-<div class="src-line" id="179"><a class="line-no" href="#179">179</a><span class="line-code">                <span class="kw">let</span> x = ::std::js::class_from_js::&lt;#name&gt;(&amp;v)?;</span></div>
+<div class="src-line" id="179"><a class="line-no" href="#179">179</a><span class="line-code">                <span class="kw">let</span> x = <span class="kw">unsafe</span> { ::std::js::class_from_js::&lt;#name&gt;(&amp;v)? };</span></div>
 <div class="src-line" id="180"><a class="line-no" href="#180">180</a><span class="line-code">                ::std::result::<span class="type">Result</span>::<span class="type">Ok</span>(::std::clone::<span class="type">Clone</span>::<span class="fn">clone</span>(x))</span></div>
 <div class="src-line" id="181"><a class="line-no" href="#181">181</a><span class="line-code">            }</span></div>
-<div class="src-line" id="182"><a class="line-no" href="#182">182</a><span class="line-code">            <span class="kw">fn</span> <span class="fn">ref_from_js</span>(v: ::std::js::<span class="type">Value</span>) -&gt; ::std::result::<span class="type">Result</span>&lt;&amp;<span class="lifetime">'static</span> <span class="kw">mut</span> #name, ::std::js::<span class="type">JsError</span>&gt; {</span></div>
+<div class="src-line" id="182"><a class="line-no" href="#182">182</a><span class="line-code">            <span class="kw">unsafe</span> <span class="kw">fn</span> <span class="fn">ref_from_js</span>(v: ::std::js::<span class="type">Value</span>) -&gt; ::std::result::<span class="type">Result</span>&lt;&amp;<span class="lifetime">'static</span> <span class="kw">mut</span> #name, ::std::js::<span class="type">JsError</span>&gt; {</span></div>
 <div class="src-line" id="183"><a class="line-no" href="#183">183</a><span class="line-code">                ::std::js::class_from_js::&lt;#name&gt;(&amp;v)</span></div>
 <div class="src-line" id="184"><a class="line-no" href="#184">184</a><span class="line-code">            }</span></div>
 <div class="src-line" id="185"><a class="line-no" href="#185">185</a><span class="line-code">        }</span></div>
 <div class="src-line" id="186"><a class="line-no" href="#186">186</a><span class="line-code">        <span class="attr">#[cfg(target_os = &quot;js&quot;)]</span></span></div>
 <div class="src-line" id="187"><a class="line-no" href="#187">187</a><span class="line-code">        <span class="kw">fn</span> #<span class="fn">free</span>(args: ::std::vec::<span class="type">Vec</span>&lt;::std::js::<span class="type">Value</span>&gt;) -&gt; ::std::result::<span class="type">Result</span>&lt;::std::js::<span class="type">Value</span>, ::std::js::<span class="type">JsError</span>&gt; {</span></div>
-<div class="src-line" id="188"><a class="line-no" href="#188">188</a><span class="line-code">            ::std::js::free_class::&lt;#name&gt;(args)</span></div>
+<div class="src-line" id="188"><a class="line-no" href="#188">188</a><span class="line-code">            <span class="kw">unsafe</span> { ::std::js::free_class::&lt;#name&gt;(args) }</span></div>
 <div class="src-line" id="189"><a class="line-no" href="#189">189</a><span class="line-code">        }</span></div>
 <div class="src-line" id="190"><a class="line-no" href="#190">190</a><span class="line-code">        <span class="attr">#[cfg(target_os = &quot;js&quot;)]</span></span></div>
 <div class="src-line" id="191"><a class="line-no" href="#191">191</a><span class="line-code">        <span class="attr">#[register(::std::js::EXPORTS)]</span></span></div>
@@ -494,7 +494,7 @@
 <div class="src-line" id="313"><a class="line-no" href="#313">313</a><span class="line-code">            <span class="kw">let</span> t = ty;</span></div>
 <div class="src-line" id="314"><a class="line-no" href="#314">314</a><span class="line-code">            lets.<span class="fn">insert</span>(</span></div>
 <div class="src-line" id="315"><a class="line-no" href="#315">315</a><span class="line-code">                <span class="number">0</span>,</span></div>
-<div class="src-line" id="316"><a class="line-no" href="#316">316</a><span class="line-code">                <span class="macro">quote!</span> { <span class="kw">let</span> this: &amp;<span class="kw">mut</span> #t = ::std::js::this_arg::&lt;#t&gt;(&amp;args)?; },</span></div>
+<div class="src-line" id="316"><a class="line-no" href="#316">316</a><span class="line-code">                <span class="macro">quote!</span> { <span class="kw">let</span> this: &amp;<span class="kw">mut</span> #t = <span class="kw">unsafe</span> { ::std::js::this_arg::&lt;#t&gt;(&amp;args)? }; },</span></div>
 <div class="src-line" id="317"><a class="line-no" href="#317">317</a><span class="line-code">            );</span></div>
 <div class="src-line" id="318"><a class="line-no" href="#318">318</a><span class="line-code">            <span class="kw">let</span> recv = <span class="kw-2">if</span> f.<span class="fn">receiver</span>() == <span class="type">Receiver</span>::<span class="type">Value</span> {</span></div>
 <div class="src-line" id="319"><a class="line-no" href="#319">319</a><span class="line-code">                <span class="macro">quote!</span> { ::std::clone::<span class="type">Clone</span>::<span class="fn">clone</span>(this), }</span></div>
@@ -805,7 +805,7 @@
 <div class="src-line" id="624"><a class="line-no" href="#624">624</a><span class="line-code">                            ps.lets.<span class="fn">push</span>(<span class="macro">quote!</span> { <span class="kw">let</span> <span class="kw">mut</span> #id: ::std::string::<span class="type">String</span> = ::std::js::<span class="fn">arg</span>(&amp;args, #i, #pname)?; });</span></div>
 <div class="src-line" id="625"><a class="line-no" href="#625">625</a><span class="line-code">                            ps.args.<span class="fn">push</span>(<span class="macro">quote!</span> { #how#id, });</span></div>
 <div class="src-line" id="626"><a class="line-no" href="#626">626</a><span class="line-code">                        } <span class="kw-2">else</span> {</span></div>
-<div class="src-line" id="627"><a class="line-no" href="#627">627</a><span class="line-code">                            ps.lets.<span class="fn">push</span>(<span class="macro">quote!</span> { <span class="kw">let</span> #id: &amp;<span class="kw">mut</span> #x = ::std::js::arg_ref::&lt;#x&gt;(&amp;args, #i, #pname)?; });</span></div>
+<div class="src-line" id="627"><a class="line-no" href="#627">627</a><span class="line-code">                            ps.lets.<span class="fn">push</span>(<span class="macro">quote!</span> { <span class="kw">let</span> #id: &amp;<span class="kw">mut</span> #x = <span class="kw">unsafe</span> { ::std::js::arg_ref::&lt;#x&gt;(&amp;args, #i, #pname)? }; });</span></div>
 <div class="src-line" id="628"><a class="line-no" href="#628">628</a><span class="line-code">                            ps.args.<span class="fn">push</span>(<span class="macro">quote!</span> { #id, });</span></div>
 <div class="src-line" id="629"><a class="line-no" href="#629">629</a><span class="line-code">                        }</span></div>
 <div class="src-line" id="630"><a class="line-no" href="#630">630</a><span class="line-code">                    }</span></div>
@@ -1035,6 +1035,6 @@
 </footer>
 </main>
 </div>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.15.3" data-fero-registry-depth="3" src="../../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.16.1" data-fero-registry-depth="3" src="../../../../versions.js"></script>
 </body>
 </html>
