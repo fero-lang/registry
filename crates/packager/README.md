@@ -1,0 +1,37 @@
+# packager
+
+Pure-Fero cross-platform application packager supporting Windows (`.msi`), macOS (`.dmg`), and Linux (`.deb`, `.rpm`, `.AppImage`).
+
+Built strictly on top of reusable pure-Fero ecosystem crates (`ar`, `tar`, `cpio`, `cfb`, `cab`, `squashfs`, `hfsplus`, `udif`, `ico`, `icns`, `macho-sign`, `pe-res`) with zero external packaging tool dependencies.
+
+Part of the official [fero-crates](https://github.com/fero-crates) ecosystem for the [Fero](https://github.com/fero-lang/fero) programming language.
+
+## Features
+
+All five installer features are enabled by default and are strictly additive:
+
+- `deb`: Debian/Ubuntu `.deb` (`ar` + `tar` + gzip)
+- `rpm`: Red Hat/Fedora `.rpm` v4 (`cpio` + gzip)
+- `dmg`: macOS `.dmg` (`hfsplus` + `udif` + `icns` + `macho-sign`)
+- `appimage`: Linux `.AppImage` Type 2 (`squashfs` + ELF runtime)
+- `msi`: Windows `.msi` (`cfb` + `cab` + `ico` + `pe-res`)
+
+## Usage
+
+```fero
+use packager::prelude::*;
+
+let spec = PackageSpec::new("hello-app", "0.1.0", b"#!/bin/sh\necho hi\n".to_vec())
+    .with_display_name("Hello App")
+    .with_identifier("com.example.hello-app")
+    .with_gui(true)
+    .add_resource("data/config.txt", b"mode=release\n".to_vec());
+
+let deb = Packager::build(&spec, PackageFormat::Deb).unwrap();
+let dmg = Packager::build(&spec, PackageFormat::Dmg).unwrap();
+let msi = Packager::build(&spec, PackageFormat::Msi).unwrap();
+```
+
+## License
+
+MIT
