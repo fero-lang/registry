@@ -200,23 +200,80 @@ pub(crate) fn publish_pending(
                 crates[ci].versions[vi].has_lib = Some(false);
             }
             if has_lib {
-                let _ = fs::remove_dir_all(doc_dest.as_str());
-                fs::create_dir_all(doc_dest.as_str())
-                    .map_err(|e| format!("{}: {}", doc_dest.as_str(), e))?;
-                run_cmd(
-                    fero_bin,
-                    &[
-                        "doc",
-                        "--no-deps",
-                        "--std-url",
-                        "../../std",
-                        "-o",
-                        doc_dest.as_str(),
-                        pkg_dir.as_str(),
-                    ],
-                    None,
-                )?;
-                inject_version_switcher(doc_dest.as_str(), cname.as_str(), vers.as_str())?;
+                if is_pending {
+                    let _ = fs::remove_dir_all(doc_dest.as_str());
+                    fs::create_dir_all(doc_dest.as_str())
+                        .map_err(|e| format!("{}: {}", doc_dest.as_str(), e))?;
+                    run_cmd(
+                        fero_bin,
+                        &[
+                            "doc",
+                            "--no-deps",
+                            "--std-url",
+                            "../../std",
+                            "-o",
+                            doc_dest.as_str(),
+                            pkg_dir.as_str(),
+                        ],
+                        None,
+                    )?;
+                    inject_version_switcher(doc_dest.as_str(), cname.as_str(), vers.as_str())?;
+                } else {
+                    let doc_tmp = join_path(work.as_str(), "doc-out");
+                    let _ = fs::remove_dir_all(doc_tmp.as_str());
+                    fs::create_dir_all(doc_tmp.as_str())
+                        .map_err(|e| format!("{}: {}", doc_tmp.as_str(), e))?;
+                    match run_cmd(
+                        fero_bin,
+                        &[
+                            "doc",
+                            "--no-deps",
+                            "--std-url",
+                            "../../std",
+                            "-o",
+                            doc_tmp.as_str(),
+                            pkg_dir.as_str(),
+                        ],
+                        None,
+                    ) {
+                        Ok(_) => {
+                            let _ = fs::remove_dir_all(doc_dest.as_str());
+                            if let Some(parent) = Path::new(doc_dest.as_str()).parent() {
+                                if let Some(ps) = parent.to_str() {
+                                    let _ = fs::create_dir_all(ps);
+                                }
+                            }
+                            if fs::rename(doc_tmp.as_str(), doc_dest.as_str()).is_err() {
+                                fs::create_dir_all(doc_dest.as_str())
+                                    .map_err(|e| format!("{}: {}", doc_dest.as_str(), e))?;
+                                run_cmd(
+                                    fero_bin,
+                                    &[
+                                        "doc",
+                                        "--no-deps",
+                                        "--std-url",
+                                        "../../std",
+                                        "-o",
+                                        doc_dest.as_str(),
+                                        pkg_dir.as_str(),
+                                    ],
+                                    None,
+                                )?;
+                            }
+                            inject_version_switcher(
+                                doc_dest.as_str(),
+                                cname.as_str(),
+                                vers.as_str(),
+                            )?;
+                        }
+                        Err(e) => {
+                            eprintln!(
+                                "warning: skipping doc rebuild for {} {} (keeping existing docs): {}",
+                                cname, vers, e
+                            );
+                        }
+                    }
+                }
             }
 
             let _ = fs::remove_dir_all(work.as_str());
