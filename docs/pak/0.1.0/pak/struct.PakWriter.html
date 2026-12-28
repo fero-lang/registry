@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PakWriter in pak - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../pak/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">pak</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../pak/index.html">pak</a></h2>
+<h3><a href="#implementations">Methods</a></h3>
+<ul class="block"><li><a href="#method.add_bytes" title="add_bytes">add_bytes</a></li><li><a href="#method.add_reader" title="add_reader">add_reader</a></li><li><a href="#method.add_stored" title="add_stored">add_stored</a></li><li><a href="#method.add_with_options" title="add_with_options">add_with_options</a></li><li><a href="#method.create" title="create">create</a></li><li><a href="#method.create_with_format" title="create_with_format">create_with_format</a></li><li><a href="#method.finish" title="finish">finish</a></li><li><a href="#method.finish_bytes" title="finish_bytes">finish_bytes</a></li><li><a href="#method.in_memory" title="in_memory">in_memory</a></li><li><a href="#method.in_memory_with_format" title="in_memory_with_format">in_memory_with_format</a></li><li><a href="#method.new" title="new">new</a></li><li><a href="#method.with_format" title="with_format">with_format</a></li><li><a href="#method.with_shared_transform" title="with_shared_transform">with_shared_transform</a></li><li><a href="#method.with_transform" title="with_transform">with_transform</a></li></ul>
+<h3><a href="../pak/index.html">In pak</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Struct </span><a href="../pak/index.html">pak</a>::<span class="struct">PakWriter</span></h1><a class="src" href="../src/pak/writer.fr.html#44">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">struct</span> <span class="struct">PakWriter</span>&lt;W: <a class="trait" href="../../../std/std/io/trait.Write.html" title="trait std::std::io::Write">Write</a> + <a class="trait" href="../../../std/std/io/trait.Seek.html" title="trait std::std::io::Seek">Seek</a>&gt; {
+    <span class="comment">/* private fields */</span>
+}</code></pre>
+<div class="docblock"><p>Streaming, deterministic <code>.pak</code> archive writer.</p>
+<p>Entries are streamed sequentially to the underlying <code>Write + Seek</code> destination while their
+offsets, sizes, and CRC-32 checksums are recorded in memory. Calling <a href="../pak/struct.PakWriter.html#method.finish"><code>PakWriter::finish</code></a>
+writes the sorted central directory at the end of the archive and patches the 32-byte header.</p>
+<h2 id="example"><a class="anchor" href="#example">§</a>Example</h2>
+<pre class="fero"><code><span class="kw">use</span> pak::{<span class="type">EntryOptions</span>, <span class="type">PakArchive</span>, <span class="type">PakFormat</span>, <span class="type">PakWriter</span>};
+
+<span class="kw">let</span> fmt = <span class="type">PakFormat</span>::<span class="fn">new</span>([<span class="string">b'D'</span>, <span class="string">b'E'</span>, <span class="string">b'M'</span>, <span class="string">b'O'</span>, <span class="string">b'P'</span>, <span class="string">b'A'</span>, <span class="string">b'K'</span>, <span class="number">1</span>]).<span class="fn">with_alignment</span>(<span class="number">16</span>);
+<span class="kw">let</span> <span class="kw">mut</span> w = <span class="type">PakWriter</span>::<span class="fn">in_memory_with_format</span>(fmt);
+w.<span class="fn">add_bytes</span>(<span class="string">&quot;data/rules.json5&quot;</span>, <span class="string">b&quot;{ speed: 1.5 }&quot;</span>).<span class="fn">unwrap</span>();
+w.<span class="fn">add_with_options</span>(<span class="string">&quot;audio/bgm.qoa&quot;</span>, <span class="string">b&quot;qoaf_data&quot;</span>, <span class="type">EntryOptions</span>::<span class="fn">stored</span>())
+    .<span class="fn">unwrap</span>();
+<span class="kw">let</span> bytes = w.<span class="fn">finish_bytes</span>().<span class="fn">unwrap</span>();
+
+<span class="kw">let</span> archive = <span class="type">PakArchive</span>::<span class="fn">from_bytes_with_format</span>(bytes, fmt).<span class="fn">unwrap</span>();
+<span class="macro">assert_eq!</span>(archive.<span class="fn">len</span>(), <span class="number">2</span>);
+<span class="macro">assert_eq!</span>(archive.<span class="fn">entry</span>(<span class="string">&quot;audio/bgm.qoa&quot;</span>).<span class="fn">unwrap</span>().<span class="fn">offset</span>() % <span class="number">16</span>, <span class="number">0</span>);</code></pre>
+</div>
+<h2 id="implementations" class="section">Implementations</h2>
+<details class="impl" open><summary><a class="src" href="../src/pak/writer.fr.html#54">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../pak/struct.PakWriter.html" title="struct pak::pak::writer::PakWriter">PakWriter</a>&lt;<a class="struct" href="../../../std/std/io/struct.Cursor.html" title="struct std::std::io::cursor::Cursor">Cursor</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<span class="primitive">u8</span>&gt;&gt;&gt;</h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section id="method.in_memory" class="method"><a href="#method.in_memory" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.in_memory">in_memory</a>() -&gt; <a class="struct" href="../pak/struct.PakWriter.html" title="struct pak::pak::writer::PakWriter">PakWriter</a>&lt;<a class="struct" href="../../../std/std/io/struct.Cursor.html" title="struct std::std::io::cursor::Cursor">Cursor</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<span class="primitive">u8</span>&gt;&gt;&gt;</h4><a class="src" href="../src/pak/writer.fr.html#56">source</a></section>
+<div class="docblock"><p>Creates an in-memory <code>.pak</code> writer using <a href="../pak/struct.PakFormat.html#method.default"><code>PakFormat::default</code></a>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.in_memory_with_format" class="method"><a href="#method.in_memory_with_format" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.in_memory_with_format">in_memory_with_format</a>(format: <a class="struct" href="../pak/struct.PakFormat.html" title="struct pak::pak::format::PakFormat">PakFormat</a>) -&gt; <a class="struct" href="../pak/struct.PakWriter.html" title="struct pak::pak::writer::PakWriter">PakWriter</a>&lt;<a class="struct" href="../../../std/std/io/struct.Cursor.html" title="struct std::std::io::cursor::Cursor">Cursor</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<span class="primitive">u8</span>&gt;&gt;&gt;</h4><a class="src" href="../src/pak/writer.fr.html#61">source</a></section>
+<div class="docblock"><p>Creates an in-memory <code>.pak</code> writer with a custom <a href="../pak/struct.PakFormat.html"><code>PakFormat</code></a>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.finish_bytes" class="method"><a href="#method.finish_bytes" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.finish_bytes">finish_bytes</a>(<span class="kw">self</span>) -&gt; <a class="type" href="../pak/type.Result.html" title="type pak::pak::error::Result">Result</a>&lt;<a class="struct" href="../../../std/std/vec/struct.Vec.html" title="struct std::std::vec::Vec">Vec</a>&lt;<span class="primitive">u8</span>&gt;&gt;</h4><a class="src" href="../src/pak/writer.fr.html#67">source</a></section>
+<div class="docblock"><p>Finalizes the archive and returns the complete <code>.pak</code> byte buffer.</p>
+</div>
+</div>
+</div></details>
+<details class="impl" open><summary><a class="src" href="../src/pak/writer.fr.html#74">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../pak/struct.PakWriter.html" title="struct pak::pak::writer::PakWriter">PakWriter</a>&lt;<a class="struct" href="../../../std/std/fs/struct.File.html" title="struct std::std::fs::File">File</a>&gt; <span class="cfg-badge">Native</span></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section id="method.create" class="method"><a href="#method.create" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.create">create</a>&lt;P: <a class="trait" href="../../../std/std/convert/trait.AsRef.html" title="trait std::std::convert::AsRef">AsRef</a>&lt;<a class="struct" href="../../../std/std/path/struct.Path.html" title="struct std::std::path::Path">Path</a>&gt;&gt;(path: P) -&gt; <a class="type" href="../pak/type.Result.html" title="type pak::pak::error::Result">Result</a>&lt;<a class="struct" href="../pak/struct.PakWriter.html" title="struct pak::pak::writer::PakWriter">PakWriter</a>&lt;<a class="struct" href="../../../std/std/fs/struct.File.html" title="struct std::std::fs::File">File</a>&gt;&gt;</h4><a class="src" href="../src/pak/writer.fr.html#76">source</a></section>
+<div class="docblock"><p>Creates a new <code>.pak</code> file on disk using <a href="../pak/struct.PakFormat.html#method.default"><code>PakFormat::default</code></a>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.create_with_format" class="method"><a href="#method.create_with_format" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.create_with_format">create_with_format</a>&lt;P: <a class="trait" href="../../../std/std/convert/trait.AsRef.html" title="trait std::std::convert::AsRef">AsRef</a>&lt;<a class="struct" href="../../../std/std/path/struct.Path.html" title="struct std::std::path::Path">Path</a>&gt;&gt;(path: P, format: <a class="struct" href="../pak/struct.PakFormat.html" title="struct pak::pak::format::PakFormat">PakFormat</a>) -&gt; <a class="type" href="../pak/type.Result.html" title="type pak::pak::error::Result">Result</a>&lt;<a class="struct" href="../pak/struct.PakWriter.html" title="struct pak::pak::writer::PakWriter">PakWriter</a>&lt;<a class="struct" href="../../../std/std/fs/struct.File.html" title="struct std::std::fs::File">File</a>&gt;&gt;</h4><a class="src" href="../src/pak/writer.fr.html#81">source</a></section>
+<div class="docblock"><p>Creates a new <code>.pak</code> file on disk with a custom <a href="../pak/struct.PakFormat.html"><code>PakFormat</code></a>.</p>
+</div>
+</div>
+</div></details>
+<details class="impl" open><summary><a class="src" href="../src/pak/writer.fr.html#90">source</a><h3 class="code-header"><span class="kw">impl</span>&lt;W: <a class="trait" href="../../../std/std/io/trait.Write.html" title="trait std::std::io::Write">Write</a> + <a class="trait" href="../../../std/std/io/trait.Seek.html" title="trait std::std::io::Seek">Seek</a>&gt; <a class="struct" href="../pak/struct.PakWriter.html" title="struct pak::pak::writer::PakWriter">PakWriter</a>&lt;W&gt;</h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section id="method.new" class="method"><a href="#method.new" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.new">new</a>(writer: W) -&gt; <a class="type" href="../pak/type.Result.html" title="type pak::pak::error::Result">Result</a>&lt;<a class="struct" href="../pak/struct.PakWriter.html" title="struct pak::pak::writer::PakWriter">PakWriter</a>&lt;W&gt;&gt;</h4><a class="src" href="../src/pak/writer.fr.html#92">source</a></section>
+<div class="docblock"><p>Creates a <code>.pak</code> writer over any <code>Write + Seek</code> sink using <a href="../pak/struct.PakFormat.html#method.default"><code>PakFormat::default</code></a>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.with_format" class="method"><a href="#method.with_format" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.with_format">with_format</a>(<span class="kw">mut</span> writer: W, format: <a class="struct" href="../pak/struct.PakFormat.html" title="struct pak::pak::format::PakFormat">PakFormat</a>) -&gt; <a class="type" href="../pak/type.Result.html" title="type pak::pak::error::Result">Result</a>&lt;<a class="struct" href="../pak/struct.PakWriter.html" title="struct pak::pak::writer::PakWriter">PakWriter</a>&lt;W&gt;&gt;</h4><a class="src" href="../src/pak/writer.fr.html#97">source</a></section>
+<div class="docblock"><p>Creates a <code>.pak</code> writer over any <code>Write + Seek</code> sink with a custom <a href="../pak/struct.PakFormat.html"><code>PakFormat</code></a>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.with_transform" class="method"><a href="#method.with_transform" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.with_transform">with_transform</a>&lt;T: <a class="trait" href="../pak/trait.Transform.html" title="trait pak::pak::format::Transform">Transform</a> + 'static&gt;(<span class="kw">mut</span> <span class="kw">self</span>, transform: T) -&gt; <a class="struct" href="../pak/struct.PakWriter.html" title="struct pak::pak::writer::PakWriter">PakWriter</a>&lt;W&gt;</h4><a class="src" href="../src/pak/writer.fr.html#118">source</a></section>
+<div class="docblock"><p>Attaches a seekable <a href="../pak/trait.Transform.html"><code>Transform</code></a> to encode entry payloads and the central directory.</p>
+<p>Must be called before adding any entries.</p>
+<h2 id="panics"><a class="anchor" href="#panics">§</a>Panics</h2>
+<p>Panics if called after entries have already been written.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.with_shared_transform" class="method"><a href="#method.with_shared_transform" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.with_shared_transform">with_shared_transform</a>(<span class="kw">mut</span> <span class="kw">self</span>, transform: <a class="struct" href="../../../std/std/sync/struct.Arc.html" title="struct std::std::sync::arc::Arc">Arc</a>&lt;<span class="kw">dyn</span> <a class="trait" href="../pak/trait.Transform.html" title="trait pak::pak::format::Transform">Transform</a>&gt;) -&gt; <a class="struct" href="../pak/struct.PakWriter.html" title="struct pak::pak::writer::PakWriter">PakWriter</a>&lt;W&gt;</h4><a class="src" href="../src/pak/writer.fr.html#132">source</a></section>
+<div class="docblock"><p>Attaches a shared <a href="../pak/trait.Transform.html"><code>Transform</code></a> handle to encode entry payloads and the central directory.</p>
+<h2 id="panics"><a class="anchor" href="#panics">§</a>Panics</h2>
+<p>Panics if called after entries have already been written.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.add_bytes" class="method"><a href="#method.add_bytes" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.add_bytes">add_bytes</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, path: &amp;<span class="primitive">str</span>, data: &amp;[<span class="primitive">u8</span>]) -&gt; <a class="type" href="../pak/type.Result.html" title="type pak::pak::error::Result">Result</a>&lt;()&gt;</h4><a class="src" href="../src/pak/writer.fr.html#143">source</a></section>
+<div class="docblock"><p>Adds a byte slice using default compression (DEFLATE when the <code>deflate</code> feature is enabled
+and compression reduces size, otherwise <code>Compression::Store</code>).</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.add_stored" class="method"><a href="#method.add_stored" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.add_stored">add_stored</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, path: &amp;<span class="primitive">str</span>, data: &amp;[<span class="primitive">u8</span>]) -&gt; <a class="type" href="../pak/type.Result.html" title="type pak::pak::error::Result">Result</a>&lt;()&gt;</h4><a class="src" href="../src/pak/writer.fr.html#179">source</a></section>
+<div class="docblock"><p>Adds an uncompressed (<code>Compression::Store</code>) byte slice with <code>kind = 0</code> and <code>flags = 0</code>.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.add_with_options" class="method"><a href="#method.add_with_options" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.add_with_options">add_with_options</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, path: &amp;<span class="primitive">str</span>, data: &amp;[<span class="primitive">u8</span>], options: <a class="struct" href="../pak/struct.EntryOptions.html" title="struct pak::pak::format::EntryOptions">EntryOptions</a>) -&gt; <a class="type" href="../pak/type.Result.html" title="type pak::pak::error::Result">Result</a>&lt;()&gt;</h4><a class="src" href="../src/pak/writer.fr.html#184">source</a></section>
+<div class="docblock"><p>Adds a byte slice with explicit compression, <code>kind</code>, and <code>flags</code> metadata.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.add_reader" class="method"><a href="#method.add_reader" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.add_reader">add_reader</a>&lt;R: <a class="trait" href="../../../std/std/io/trait.Read.html" title="trait std::std::io::Read">Read</a>&gt;(&amp;<span class="kw">mut</span> <span class="kw">self</span>, path: &amp;<span class="primitive">str</span>, reader: &amp;mut R, options: <a class="struct" href="../pak/struct.EntryOptions.html" title="struct pak::pak::format::EntryOptions">EntryOptions</a>) -&gt; <a class="type" href="../pak/type.Result.html" title="type pak::pak::error::Result">Result</a>&lt;()&gt;</h4><a class="src" href="../src/pak/writer.fr.html#233">source</a></section>
+<div class="docblock"><p>Streams an entry from any <code>std::io::Read</code> source into the archive.</p>
+<p>For <code>Compression::Store</code>, data is copied in 16 KiB chunks directly to the output sink
+while computing CRC-32 and applying any configured <a href="../pak/trait.Transform.html"><code>Transform</code></a> incrementally, avoiding
+loading large media files into RAM.</p>
+</div>
+</div>
+<div class="method-block">
+<section id="method.finish" class="method"><a href="#method.finish" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.finish">finish</a>(<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <a class="type" href="../pak/type.Result.html" title="type pak::pak::error::Result">Result</a>&lt;W&gt;</h4><a class="src" href="../src/pak/writer.fr.html#290">source</a></section>
+<div class="docblock"><p>Writes the sorted central directory, patches the 32-byte header, flushes, and returns the
+underlying sink.</p>
+</div>
+</div>
+</div></details>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="pak" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>
