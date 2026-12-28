@@ -25,6 +25,13 @@ let spec = PackageSpec::new("hello-app", "0.1.0", b"#!/bin/sh\necho hi\n".to_vec
     .with_display_name("Hello App")
     .with_identifier("com.example.hello-app")
     .with_gui(true)
+    .with_default_locale("en")
+    .with_localization(
+        "zh-CN",
+        LocalizedMetadata::new()
+            .with_name("你好应用")
+            .with_description("纯 Fero 打包的示例应用"),
+    )
     .add_resource("data/config.txt", b"mode=release\n".to_vec());
 
 let deb = Packager::build(&spec, PackageFormat::Deb).unwrap();
