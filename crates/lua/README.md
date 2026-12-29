@@ -40,6 +40,14 @@ fn main() -> LuaResult<()> {
 }
 ```
 
+## Limits and Differences from PUC-Rio Lua
+
+- Lua functions may recurse about 200000 levels deep, as in PUC-Rio Lua. Calls that go through the host (metamethods called by a library function, `sort` and `gsub` callbacks, nested coroutines) are limited to 200, or less on a thread with a small stack, and then fail with `C stack overflow`.
+- A function that yields may not be called through a metamethod, or directly by `pcall` as in `pcall(coroutine.yield, x)`: `attempt to yield across a C-call boundary`. Yielding inside `pcall(function() ... end)` works.
+- `os.date` and `os.time` use UTC, with or without `!`, and the names of the C locale.
+- With a memory limit the heap may be over it by up to a quarter for a short time, see `Lua::set_memory_limit`.
+- There are no finalizers: `__gc` is never called. Use `<close>`.
+
 ## Performance (`--features jit` vs Official LuaJIT 2.1)
 
 Measured on Apple Silicon (`macos-arm64`) against official `LuaJIT 2.1` (`arm64`):

@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">gpu</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.3.14</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.4.0</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Cross-platform safe GPU compute and rendering library for Fero (Metal, Direct3D 12, Vulkan, WebGPU, WebGL2)</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/gpu/0.3.14/gpu/index.html">
+<sl-button variant="primary" size="small" href="../../docs/gpu/0.4.0/gpu/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">gpu</span> = <span class="string">&quot;0.3.14&quot;</span></code></pre>
+<span class="prop">gpu</span> = <span class="string">&quot;0.4.0&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-gpu = &quot;0.3.14&quot;"></sl-copy-button>
+gpu = &quot;0.4.0&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ gpu = &quot;0.3.14&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/gpu/0.3.14/gpu/index.html">docs/gpu/0.3.14</a></dd>
+<dd><a href="../../docs/gpu/0.4.0/gpu/index.html">docs/gpu/0.4.0</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/gpu" target="_blank" rel="noopener">https://github.com/fero-crates/gpu</a></dd>
 <dt>License</dt>
@@ -171,10 +171,16 @@ gpu = &quot;0.3.14&quot;"></sl-copy-button>
 <li><strong>macOS</strong>: Native <code>Metal.framework</code> + <code>QuartzCore.framework</code> (<code>CAMetalLayer</code>) via Objective-C runtime.</li>
 <li><strong>Windows</strong>: Native Direct3D 12 (<code>d3d12.dll</code> / <code>dxgi.dll</code> / <code>d3dcompiler_47.dll</code>) and dynamic Vulkan 1.1 (<code>vulkan-1.dll</code>) with runtime backend selection (<code>Backends::DX12</code>, <code>Backends::VULKAN</code>).</li>
 <li><strong>Linux / Android</strong>: Dynamic Vulkan 1.1 (<code>libvulkan.so.1</code>) loader.</li>
-<li><strong>Web (<code>js-wasm32</code>)</strong>: Browser WebGPU (<code>navigator.gpu</code>) and WebGL2 (<code>canvas.getContext(&quot;webgl2&quot;)</code>) backends.</li>
+<li><strong>Web (<code>js-wasm32</code>)</strong>: Browser WebGPU (<code>navigator.gpu</code>) and, where the browser has none, WebGL2 (<code>canvas.getContext(&quot;webgl2&quot;)</code>). Create the <code>Surface</code> before the adapter. WebGL2 has no compute shaders, storage buffers or textures, multisampling, queries and compressed textures; asking for them gives <code>GpuError::Unsupported</code>. A shader there sees a texture only as a whole, not a view of some of its layers.</li>
 </ul></li>
-<li><strong>Modern GPU capabilities</strong>: MSAA resolve, depth &amp; stencil testing, blend constants, dynamic uniform offsets, indirect draw/dispatch, BC1–BC7 / ETC2 / ASTC 4×4 block-compressed textures, occlusion &amp; timestamp <code>QuerySet</code>s, reusable <code>RenderBundle</code>s, async <code>Future</code> buffer readback (<code>Buffer::read_async</code>), compute shader subgroups (<code>enable subgroups;</code>), bindless resource arrays (<code>binding_array&lt;...&gt;</code>), and hardware ray tracing (<code>Blas</code>, <code>Tlas</code>, <code>build_acceleration_structures</code>).</li>
+<li><strong>Modern GPU capabilities</strong>: MSAA resolve, depth &amp; stencil testing, blend constants, dynamic uniform offsets, indirect draw/dispatch, BC1–BC7 / ETC2 / ASTC 4×4 block-compressed textures, occlusion &amp; timestamp <code>QuerySet</code>s, reusable <code>RenderBundle</code>s, async <code>Future</code> buffer readback (<code>Buffer::read_async</code>), compute shader subgroups (<code>enable subgroups;</code>), bindless resource arrays (<code>binding_array&lt;...&gt;</code>), and hardware ray tracing (<code>Blas</code>, <code>Tlas</code>, <code>build_acceleration_structures</code>). Not every device has all of them: ask <code>Adapter::features</code>. Ray tracing is only there on Metal, subgroups are not on Direct3D 12, and ETC2 / ASTC textures are on Apple Silicon and mobile GPUs.</li>
 <li><strong>Window-agnostic surfaces</strong>: Decoupled from any windowing crate via <code>SurfaceTarget</code> raw handles (pairs seamlessly with <code>window</code>, <code>math</code>, and <code>image</code>).</li>
+</ul>
+<h3 id="limits-to-know"><a class="anchor" href="#limits-to-know">§</a>Limits to know</h3>
+<ul>
+<li>What the API or a device cannot do is an error (<code>GpuError::Validation</code> or <code>GpuError::Unsupported</code>), not a silent wrong result. WGSL with type errors is refused, also where a driver would accept the generated code.</li>
+<li>On Direct3D 12 the GPU cannot copy into a <code>UNIFORM</code> or <code>MAP_WRITE</code> buffer (use <code>Queue::write_buffer</code>), and <code>@builtin(vertex_index)</code> and <code>@builtin(instance_index)</code> start at 0, without <code>first_vertex</code>, <code>base_vertex</code> and <code>first_instance</code>.</li>
+<li>Timestamps are in ticks of the device on Vulkan and Direct3D 12, and the length of a tick is not available yet.</li>
 </ul>
 <h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
 <pre class="fero"><code><span class="kw">use</span> gpu::{<span class="type">Backends</span>, <span class="type">DeviceDescriptor</span>, <span class="type">Instance</span>, <span class="type">PowerPreference</span>, <span class="type">RequestAdapterOptions</span>};
@@ -239,7 +245,7 @@ says so and runs unvalidated).</li>
 <li><strong>Metal</strong>: <code>MTL_DEBUG_LAYER=1</code> is set before the first Metal call, with errors and warnings
 logged instead of aborting. Metal reads these variables when the framework initialises, so
 if nothing shows up, export <code>MTL_DEBUG_LAYER=1</code> in the shell before launching.</li>
-<li><strong>WebGPU</strong>: nothing to enable; the browser reports validation errors in its console.</li>
+<li><strong>WebGPU</strong>: nothing to enable; the browser reports validation errors in its console. <code>fero test --target js-wasm32</code> runs the tests in a headless browser.</li>
 </ul>
 <p>Validation adds CPU overhead to every call: use it while developing, not in release builds.</p>
 <p>On Windows the crate picks Direct3D 12 first and falls back to Vulkan. Set
@@ -256,12 +262,18 @@ the Vulkan SDK.</p>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">20 releases</span>
+<span class="panel-sub">21 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.4.0</code></td>
+<td><a class="table-link" href="../../docs/gpu/0.4.0/gpu/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/gpu-0.4.0/gpu-0.4.0.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-29T16:09:55Z" title="2026-12-29T16:09:55Z">2026-12-29 16:09 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.3.14</code></td>
 <td><a class="table-link" href="../../docs/gpu/0.3.14/gpu/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

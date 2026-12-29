@@ -27,6 +27,12 @@ protobuf = { version = "0.2.0", features = ["json", "serde", "chrono"] }
 - **Build-Time Codegen (`codegen`, default)**: Call `protobuf::codegen::Config` inside `build.fr` to generate `.fr` modules into `$OUT_DIR` (loaded via `#[path = "$OUT_DIR/<package>.fr"] mod ...;`).
 - **Optional Features**: `json` (Proto3 canonical JSON / ProtoJSON), `serde` (WKT serialization), and `chrono` (`Timestamp` <-> `chrono::DateTime<chrono::Utc>`).
 
+## Limits
+
+- Proto2 groups and files with an `edition` are not supported; they give an error. Extensions are read over.
+- Proto2 `[default = ...]` values are not applied; the generated doc comments name them.
+- An enum value that the reader does not know becomes the default value and is lost when the message is written again, unless the enum has a variant for it: `#[proto(unknown)] Unrecognized(i32)` in derived enums, `Config::open_enums(true)` or `protobuf-gen --open-enums` in generated ones. `DynamicMessage` always keeps the number.
+
 ## Quick Start
 
 ```fero

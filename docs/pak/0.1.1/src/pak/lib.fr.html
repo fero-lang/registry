@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lib.fr - source - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../pak/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">pak</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../pak/index.html">pak</a></h2>
+<h3>Source Files</h3>
+<ul class="block">
+<li><a href="../../src/pak/error.fr.html">error.fr</a></li>
+<li><a href="../../src/pak/format.fr.html">format.fr</a></li>
+<li><a class="current" href="../../src/pak/lib.fr.html">lib.fr</a></li>
+<li><a href="../../src/pak/reader.fr.html">reader.fr</a></li>
+<li><a href="../../src/pak/writer.fr.html">writer.fr</a></li>
+</ul>
+
+</nav>
+<main class="src-main">
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Source </span><a class="mod" href="../../pak/index.html">pak</a><span class="crumb-sep">/</span><a class="mod" href="../../pak/index.html" title="View module documentation">lib.fr</a></h1><a class="src" href="../../pak/index.html">docs</a></div>
+<div class="src-view surface-card">
+<div class="src-line" id="1"><a class="line-no" href="#1">1</a><span class="line-code"><span class="doccomment">//! Customizable binary asset pack (`.pak`) archive engine with private format headers,</span></span></div>
+<div class="src-line" id="2"><a class="line-no" href="#2">2</a><span class="line-code"><span class="doccomment">//! O(1) central directory lookup, seekable stream transforms, multi-pack overlays, and zero-copy</span></span></div>
+<div class="src-line" id="3"><a class="line-no" href="#3">3</a><span class="line-code"><span class="doccomment">//! streaming `Read + Seek`.</span></span></div>
+<div class="src-line" id="4"><a class="line-no" href="#4">4</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="5"><a class="line-no" href="#5">5</a><span class="line-code"><span class="doccomment">//! Designed for games and desktop applications that want their own private binary asset format</span></span></div>
+<div class="src-line" id="6"><a class="line-no" href="#6">6</a><span class="line-code"><span class="doccomment">//! (custom 8-byte magic, user format version, payload alignment, per-entry asset `kind`/`flags`,</span></span></div>
+<div class="src-line" id="7"><a class="line-no" href="#7">7</a><span class="line-code"><span class="doccomment">//! and optional stream transforms) without reinventing indexed archive I/O.</span></span></div>
+<div class="src-line" id="8"><a class="line-no" href="#8">8</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="9"><a class="line-no" href="#9">9</a><span class="line-code"><span class="doccomment">//! # Quick Start</span></span></div>
+<div class="src-line" id="10"><a class="line-no" href="#10">10</a><span class="line-code"><span class="doccomment">//! ```fero</span></span></div>
+<div class="src-line" id="11"><a class="line-no" href="#11">11</a><span class="line-code"><span class="doccomment">//! use std::io::{Read, Seek, SeekFrom};</span></span></div>
+<div class="src-line" id="12"><a class="line-no" href="#12">12</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="13"><a class="line-no" href="#13">13</a><span class="line-code"><span class="doccomment">//! use pak::{EntryOptions, PakArchive, PakFormat, PakWriter, XorTransform};</span></span></div>
+<div class="src-line" id="14"><a class="line-no" href="#14">14</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="15"><a class="line-no" href="#15">15</a><span class="line-code"><span class="doccomment">//! let fmt = PakFormat::new([b'M', b'Y', b'G', b'M', b'P', b'K', b'0', b'1'])</span></span></div>
+<div class="src-line" id="16"><a class="line-no" href="#16">16</a><span class="line-code"><span class="doccomment">//!     .with_user_version(2)</span></span></div>
+<div class="src-line" id="17"><a class="line-no" href="#17">17</a><span class="line-code"><span class="doccomment">//!     .with_alignment(16);</span></span></div>
+<div class="src-line" id="18"><a class="line-no" href="#18">18</a><span class="line-code"><span class="doccomment">//! let cipher = XorTransform::new(b&quot;my-game-pack-key&quot;);</span></span></div>
+<div class="src-line" id="19"><a class="line-no" href="#19">19</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="20"><a class="line-no" href="#20">20</a><span class="line-code"><span class="doccomment">//! let mut writer = PakWriter::in_memory_with_format(fmt).with_transform(cipher);</span></span></div>
+<div class="src-line" id="21"><a class="line-no" href="#21">21</a><span class="line-code"><span class="doccomment">//! writer</span></span></div>
+<div class="src-line" id="22"><a class="line-no" href="#22">22</a><span class="line-code"><span class="doccomment">//!     .add_bytes(&quot;data/config.json5&quot;, b&quot;{ speed: 2 }&quot;)</span></span></div>
+<div class="src-line" id="23"><a class="line-no" href="#23">23</a><span class="line-code"><span class="doccomment">//!     .unwrap();</span></span></div>
+<div class="src-line" id="24"><a class="line-no" href="#24">24</a><span class="line-code"><span class="doccomment">//! writer</span></span></div>
+<div class="src-line" id="25"><a class="line-no" href="#25">25</a><span class="line-code"><span class="doccomment">//!     .add_with_options(</span></span></div>
+<div class="src-line" id="26"><a class="line-no" href="#26">26</a><span class="line-code"><span class="doccomment">//!         &quot;audio/theme.qoa&quot;,</span></span></div>
+<div class="src-line" id="27"><a class="line-no" href="#27">27</a><span class="line-code"><span class="doccomment">//!         b&quot;qoaf_stream_bytes&quot;,</span></span></div>
+<div class="src-line" id="28"><a class="line-no" href="#28">28</a><span class="line-code"><span class="doccomment">//!         EntryOptions::stored(),</span></span></div>
+<div class="src-line" id="29"><a class="line-no" href="#29">29</a><span class="line-code"><span class="doccomment">//!     )</span></span></div>
+<div class="src-line" id="30"><a class="line-no" href="#30">30</a><span class="line-code"><span class="doccomment">//!     .unwrap();</span></span></div>
+<div class="src-line" id="31"><a class="line-no" href="#31">31</a><span class="line-code"><span class="doccomment">//! let pak_bytes = writer.finish_bytes().unwrap();</span></span></div>
+<div class="src-line" id="32"><a class="line-no" href="#32">32</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="33"><a class="line-no" href="#33">33</a><span class="line-code"><span class="doccomment">//! let archive = PakArchive::from_bytes_with_transform(pak_bytes, fmt, cipher).unwrap();</span></span></div>
+<div class="src-line" id="34"><a class="line-no" href="#34">34</a><span class="line-code"><span class="doccomment">//! assert_eq!(archive.read_string(&quot;data/config.json5&quot;).unwrap(), &quot;{ speed: 2 }&quot;);</span></span></div>
+<div class="src-line" id="35"><a class="line-no" href="#35">35</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="36"><a class="line-no" href="#36">36</a><span class="line-code"><span class="doccomment">//! let mut stream = archive.open_stream(&quot;audio/theme.qoa&quot;).unwrap();</span></span></div>
+<div class="src-line" id="37"><a class="line-no" href="#37">37</a><span class="line-code"><span class="doccomment">//! stream.seek(SeekFrom::Start(5)).unwrap();</span></span></div>
+<div class="src-line" id="38"><a class="line-no" href="#38">38</a><span class="line-code"><span class="doccomment">//! let mut tail = String::new();</span></span></div>
+<div class="src-line" id="39"><a class="line-no" href="#39">39</a><span class="line-code"><span class="doccomment">//! stream.read_to_string(&amp;mut tail).unwrap();</span></span></div>
+<div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code"><span class="doccomment">//! assert_eq!(tail, &quot;stream_bytes&quot;);</span></span></div>
+<div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code"><span class="doccomment">//! ```</span></span></div>
+<div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code"><span class="doccomment">//!</span></span></div>
+<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code"><span class="doccomment">//! # Feature Flags</span></span></div>
+<div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code"><span class="doccomment">//! - `deflate` (default): Enables [`Compression::Deflate`] compression and decompression via</span></span></div>
+<div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code"><span class="doccomment">//!   `compress`. Disable with `default-features = false` for `Store`-only builds.</span></span></div>
+<div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code"></span></div>
+<div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code"><span class="attr">#![deny(missing_docs)]</span></span></div>
+<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code"></span></div>
+<div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code"><span class="kw">mod</span> <span class="mod">error</span>;</span></div>
+<div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code"><span class="kw">mod</span> <span class="mod">format</span>;</span></div>
+<div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code"><span class="kw">mod</span> <span class="mod">reader</span>;</span></div>
+<div class="src-line" id="52"><a class="line-no" href="#52">52</a><span class="line-code"><span class="kw">mod</span> <span class="mod">writer</span>;</span></div>
+<div class="src-line" id="53"><a class="line-no" href="#53">53</a><span class="line-code"></span></div>
+<div class="src-line" id="54"><a class="line-no" href="#54">54</a><span class="line-code"><span class="kw">pub</span> <span class="kw">use</span> error::{<span class="type">Error</span>, <span class="type">Result</span>};</span></div>
+<div class="src-line" id="55"><a class="line-no" href="#55">55</a><span class="line-code"><span class="kw">pub</span> <span class="kw">use</span> format::{</span></div>
+<div class="src-line" id="56"><a class="line-no" href="#56">56</a><span class="line-code">    <span class="type">Compression</span>, <span class="constant">DEFAULT_MAGIC</span>, <span class="type">EntryOptions</span>, <span class="type">PakEntry</span>, <span class="type">PakFormat</span>, <span class="type">Transform</span>, <span class="type">XorTransform</span>,</span></div>
+<div class="src-line" id="57"><a class="line-no" href="#57">57</a><span class="line-code">};</span></div>
+<div class="src-line" id="58"><a class="line-no" href="#58">58</a><span class="line-code"><span class="kw">pub</span> <span class="kw">use</span> reader::{<span class="type">EntryReader</span>, <span class="type">PakArchive</span>, <span class="type">PakSet</span>};</span></div>
+<div class="src-line" id="59"><a class="line-no" href="#59">59</a><span class="line-code"><span class="kw">pub</span> <span class="kw">use</span> writer::<span class="type">PakWriter</span>;</span></div>
+<div class="src-line" id="60"><a class="line-no" href="#60">60</a><span class="line-code"></span></div>
+<div class="src-line" id="61"><a class="line-no" href="#61">61</a><span class="line-code"><span class="doccomment">/// Curated imports for working with customizable `.pak` asset archives.</span></span></div>
+<div class="src-line" id="62"><a class="line-no" href="#62">62</a><span class="line-code"><span class="kw">pub</span> <span class="kw">mod</span> <span class="mod">prelude</span> {</span></div>
+<div class="src-line" id="63"><a class="line-no" href="#63">63</a><span class="line-code">    <span class="kw">pub</span> <span class="kw">use</span> <span class="kw">crate</span>::{</span></div>
+<div class="src-line" id="64"><a class="line-no" href="#64">64</a><span class="line-code">        <span class="type">Compression</span>, <span class="constant">DEFAULT_MAGIC</span>, <span class="type">EntryOptions</span>, <span class="type">EntryReader</span>, <span class="type">Error</span>, <span class="type">PakArchive</span>, <span class="type">PakEntry</span>,</span></div>
+<div class="src-line" id="65"><a class="line-no" href="#65">65</a><span class="line-code">        <span class="type">PakFormat</span>, <span class="type">PakSet</span>, <span class="type">PakWriter</span>, <span class="type">Result</span>, <span class="type">Transform</span>, <span class="type">XorTransform</span>,</span></div>
+<div class="src-line" id="66"><a class="line-no" href="#66">66</a><span class="line-code">    };</span></div>
+<div class="src-line" id="67"><a class="line-no" href="#67">67</a><span class="line-code">}</span></div>
+<div class="src-line" id="68"><a class="line-no" href="#68">68</a><span class="line-code"></span></div>
+<div class="src-line" id="69"><a class="line-no" href="#69">69</a><span class="line-code"><span class="attr">#[cfg(test)]</span></span></div>
+<div class="src-line" id="70"><a class="line-no" href="#70">70</a><span class="line-code"><span class="kw">mod</span> <span class="mod">tests</span> {</span></div>
+<div class="src-line" id="71"><a class="line-no" href="#71">71</a><span class="line-code">    <span class="kw">use</span> <span class="kw">super</span>::*;</span></div>
+<div class="src-line" id="72"><a class="line-no" href="#72">72</a><span class="line-code"></span></div>
+<div class="src-line" id="73"><a class="line-no" href="#73">73</a><span class="line-code">    <span class="attr">#[test]</span></span></div>
+<div class="src-line" id="74"><a class="line-no" href="#74">74</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">path_validation_rejects_unsafe_paths</span>() {</span></div>
+<div class="src-line" id="75"><a class="line-no" href="#75">75</a><span class="line-code">        <span class="kw">let</span> bad = [</span></div>
+<div class="src-line" id="76"><a class="line-no" href="#76">76</a><span class="line-code">            <span class="string">&quot;&quot;</span>,</span></div>
+<div class="src-line" id="77"><a class="line-no" href="#77">77</a><span class="line-code">            <span class="string">&quot;/abs/path&quot;</span>,</span></div>
+<div class="src-line" id="78"><a class="line-no" href="#78">78</a><span class="line-code">            <span class="string">&quot;trailing/&quot;</span>,</span></div>
+<div class="src-line" id="79"><a class="line-no" href="#79">79</a><span class="line-code">            <span class="string">&quot;a//b&quot;</span>,</span></div>
+<div class="src-line" id="80"><a class="line-no" href="#80">80</a><span class="line-code">            <span class="string">&quot;.&quot;</span>,</span></div>
+<div class="src-line" id="81"><a class="line-no" href="#81">81</a><span class="line-code">            <span class="string">&quot;..&quot;</span>,</span></div>
+<div class="src-line" id="82"><a class="line-no" href="#82">82</a><span class="line-code">            <span class="string">&quot;a/../b&quot;</span>,</span></div>
+<div class="src-line" id="83"><a class="line-no" href="#83">83</a><span class="line-code">            <span class="string">&quot;a/./b&quot;</span>,</span></div>
+<div class="src-line" id="84"><a class="line-no" href="#84">84</a><span class="line-code">            <span class="string">&quot;a</span><span class="escape">\\</span><span class="string">b&quot;</span>,</span></div>
+<div class="src-line" id="85"><a class="line-no" href="#85">85</a><span class="line-code">            <span class="string">&quot;a</span><span class="escape">\0</span><span class="string">b&quot;</span>,</span></div>
+<div class="src-line" id="86"><a class="line-no" href="#86">86</a><span class="line-code">            <span class="string">&quot;C:foo&quot;</span>,</span></div>
+<div class="src-line" id="87"><a class="line-no" href="#87">87</a><span class="line-code">        ];</span></div>
+<div class="src-line" id="88"><a class="line-no" href="#88">88</a><span class="line-code">        <span class="kw-2">for</span> p <span class="kw-2">in</span> bad {</span></div>
+<div class="src-line" id="89"><a class="line-no" href="#89">89</a><span class="line-code">            <span class="macro">assert!</span>(</span></div>
+<div class="src-line" id="90"><a class="line-no" href="#90">90</a><span class="line-code">                <span class="macro">matches!</span>(format::<span class="fn">validate_path</span>(p), <span class="type">Err</span>(<span class="type">Error</span>::<span class="type">UnsafePath</span>(_))),</span></div>
+<div class="src-line" id="91"><a class="line-no" href="#91">91</a><span class="line-code">                <span class="string">&quot;expected UnsafePath for {:?}&quot;</span>,</span></div>
+<div class="src-line" id="92"><a class="line-no" href="#92">92</a><span class="line-code">                p</span></div>
+<div class="src-line" id="93"><a class="line-no" href="#93">93</a><span class="line-code">            );</span></div>
+<div class="src-line" id="94"><a class="line-no" href="#94">94</a><span class="line-code">        }</span></div>
+<div class="src-line" id="95"><a class="line-no" href="#95">95</a><span class="line-code">        <span class="macro">assert_eq!</span>(</span></div>
+<div class="src-line" id="96"><a class="line-no" href="#96">96</a><span class="line-code">            format::<span class="fn">validate_path</span>(<span class="string">&quot;data/buildings.json5&quot;</span>).<span class="fn">unwrap</span>(),</span></div>
+<div class="src-line" id="97"><a class="line-no" href="#97">97</a><span class="line-code">            <span class="string">&quot;data/buildings.json5&quot;</span></span></div>
+<div class="src-line" id="98"><a class="line-no" href="#98">98</a><span class="line-code">        );</span></div>
+<div class="src-line" id="99"><a class="line-no" href="#99">99</a><span class="line-code">    }</span></div>
+<div class="src-line" id="100"><a class="line-no" href="#100">100</a><span class="line-code"></span></div>
+<div class="src-line" id="101"><a class="line-no" href="#101">101</a><span class="line-code">    <span class="attr">#[test]</span></span></div>
+<div class="src-line" id="102"><a class="line-no" href="#102">102</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">xor_transform_matches_regardless_of_chunk_splitting</span>() {</span></div>
+<div class="src-line" id="103"><a class="line-no" href="#103">103</a><span class="line-code">        <span class="kw">let</span> xf = <span class="type">XorTransform</span>::<span class="fn">new</span>(<span class="string">b&quot;chunk-test-key&quot;</span>);</span></div>
+<div class="src-line" id="104"><a class="line-no" href="#104">104</a><span class="line-code">        <span class="kw">let</span> plain: <span class="type">Vec</span>&lt;<span class="type">u8</span>&gt; = (<span class="number">0u8</span>..=<span class="number">255u8</span>).<span class="fn">cycle</span>().<span class="fn">take</span>(<span class="number">113</span>).<span class="fn">collect</span>();</span></div>
+<div class="src-line" id="105"><a class="line-no" href="#105">105</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> full = plain.<span class="fn">clone</span>();</span></div>
+<div class="src-line" id="106"><a class="line-no" href="#106">106</a><span class="line-code">        xf.<span class="fn">encode</span>(<span class="number">103</span>, &amp;<span class="kw">mut</span> full);</span></div>
+<div class="src-line" id="107"><a class="line-no" href="#107">107</a><span class="line-code"></span></div>
+<div class="src-line" id="108"><a class="line-no" href="#108">108</a><span class="line-code">        <span class="comment">// Decode in irregular chunks at matching container offsets</span></span></div>
+<div class="src-line" id="109"><a class="line-no" href="#109">109</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> chunked = full.<span class="fn">clone</span>();</span></div>
+<div class="src-line" id="110"><a class="line-no" href="#110">110</a><span class="line-code">        <span class="kw">let</span> splits = [<span class="number">0usize</span>, <span class="number">3</span>, <span class="number">10</span>, <span class="number">17</span>, <span class="number">64</span>, <span class="number">113</span>];</span></div>
+<div class="src-line" id="111"><a class="line-no" href="#111">111</a><span class="line-code">        <span class="kw-2">for</span> win <span class="kw-2">in</span> splits.<span class="fn">windows</span>(<span class="number">2</span>) {</span></div>
+<div class="src-line" id="112"><a class="line-no" href="#112">112</a><span class="line-code">            <span class="kw">let</span> s = win[<span class="number">0</span>];</span></div>
+<div class="src-line" id="113"><a class="line-no" href="#113">113</a><span class="line-code">            <span class="kw">let</span> e = win[<span class="number">1</span>];</span></div>
+<div class="src-line" id="114"><a class="line-no" href="#114">114</a><span class="line-code">            xf.<span class="fn">decode</span>(<span class="number">103</span> + (s <span class="kw">as</span> <span class="type">u64</span>), &amp;<span class="kw">mut</span> chunked[s..e]);</span></div>
+<div class="src-line" id="115"><a class="line-no" href="#115">115</a><span class="line-code">        }</span></div>
+<div class="src-line" id="116"><a class="line-no" href="#116">116</a><span class="line-code">        <span class="macro">assert_eq!</span>(chunked, plain);</span></div>
+<div class="src-line" id="117"><a class="line-no" href="#117">117</a><span class="line-code">    }</span></div>
+<div class="src-line" id="118"><a class="line-no" href="#118">118</a><span class="line-code"></span></div>
+<div class="src-line" id="119"><a class="line-no" href="#119">119</a><span class="line-code">    <span class="attr">#[test]</span></span></div>
+<div class="src-line" id="120"><a class="line-no" href="#120">120</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">central_directory_detects_corruption</span>() {</span></div>
+<div class="src-line" id="121"><a class="line-no" href="#121">121</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> w = <span class="type">PakWriter</span>::<span class="fn">in_memory</span>();</span></div>
+<div class="src-line" id="122"><a class="line-no" href="#122">122</a><span class="line-code">        w.<span class="fn">add_stored</span>(<span class="string">&quot;a.txt&quot;</span>, <span class="string">b&quot;hello&quot;</span>).<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="123"><a class="line-no" href="#123">123</a><span class="line-code">        <span class="kw">let</span> <span class="kw">mut</span> bytes = w.<span class="fn">finish_bytes</span>().<span class="fn">unwrap</span>();</span></div>
+<div class="src-line" id="124"><a class="line-no" href="#124">124</a><span class="line-code">        <span class="kw">let</span> last = bytes.<span class="fn">len</span>() - <span class="number">5</span>;</span></div>
+<div class="src-line" id="125"><a class="line-no" href="#125">125</a><span class="line-code">        bytes[last] ^= <span class="number">0xFF</span>;</span></div>
+<div class="src-line" id="126"><a class="line-no" href="#126">126</a><span class="line-code">        <span class="macro">assert!</span>(<span class="macro">matches!</span>(</span></div>
+<div class="src-line" id="127"><a class="line-no" href="#127">127</a><span class="line-code">            <span class="type">PakArchive</span>::<span class="fn">from_bytes</span>(bytes),</span></div>
+<div class="src-line" id="128"><a class="line-no" href="#128">128</a><span class="line-code">            <span class="type">Err</span>(<span class="type">Error</span>::<span class="type">CrcMismatch</span> { .. })</span></div>
+<div class="src-line" id="129"><a class="line-no" href="#129">129</a><span class="line-code">        ));</span></div>
+<div class="src-line" id="130"><a class="line-no" href="#130">130</a><span class="line-code">    }</span></div>
+<div class="src-line" id="131"><a class="line-no" href="#131">131</a><span class="line-code">}</span></div>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="pak" data-fero-registry-vers="0.1.1" data-fero-registry-depth="2" src="../../../../versions.js"></script>
+</body>
+</html>
