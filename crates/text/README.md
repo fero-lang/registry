@@ -13,7 +13,7 @@ Cross-platform GPU text rendering for Fero built on [`atlas`](https://github.com
 
 ```toml
 [dependencies]
-text = "0.3.1"
+text = "0.4.0"
 ```
 
 ```fero
