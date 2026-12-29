@@ -1,0 +1,18 @@
+var SEARCH_INDEX = [
+["tar","mod","","Pure-Fero deterministic POSIX ustar TAR archive reader and writer.","tar/index.html"],
+["TarError","enum","tar","Error returned while reading or writing a TAR archive.","tar/enum.TarError.html"],
+["Result","type","tar","Result alias for TAR operations.","tar/type.Result.html"],
+["TarEntryKind","enum","tar","Entry kind inside a POSIX ustar archive.","tar/enum.TarEntryKind.html"],
+["TarEntry","struct","tar","A parsed entry from a TAR archive.","tar/struct.TarEntry.html"],
+["TarArchive","struct","tar","Parsed POSIX ustar TAR archive.","tar/struct.TarArchive.html"],
+["parse","method","tar::TarArchive","Parses all entries from a POSIX ustar TAR byte slice, validating every header checksum.","tar/struct.TarArchive.html#method.parse"],
+["entries","method","tar::TarArchive","Returns all entries in archive order.","tar/struct.TarArchive.html#method.entries"],
+["get","method","tar::TarArchive","Looks up the first entry matching path.","tar/struct.TarArchive.html#method.get"],
+["into_entries","method","tar::TarArchive","Consumes the archive and returns its owned entries.","tar/struct.TarArchive.html#method.into_entries"],
+["TarWriter","struct","tar","Deterministic POSIX ustar TAR archive builder.","tar/struct.TarWriter.html"],
+["new","method","tar::TarWriter","Creates an empty TAR archive writer.","tar/struct.TarWriter.html#method.new"],
+["add_dir","method","tar::TarWriter","Appends a directory entry (ensuring a trailing / on the path).","tar/struct.TarWriter.html#method.add_dir"],
+["add_file","method","tar::TarWriter","Appends a regular file entry with Unix mode bits and payload bytes.","tar/struct.TarWriter.html#method.add_file"],
+["add_symlink","method","tar::TarWriter","Appends a symbolic link entry pointing to target.","tar/struct.TarWriter.html#method.add_symlink"],
+["finish","method","tar::TarWriter","Appends the two terminating 512-byte zero blocks and returns the archive bytes.","tar/struct.TarWriter.html#method.finish"],
+];

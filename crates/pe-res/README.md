@@ -15,6 +15,8 @@ let final_exe = PeImage::embed_icon(&exe, &ico).unwrap();
 std::fs::write("target/app-icon.exe", final_exe).unwrap();
 ```
 
+Resources the executable already has (manifest, version information) are kept; its first icon is replaced.
+
 ## License
 
 MIT

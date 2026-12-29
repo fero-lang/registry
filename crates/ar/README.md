@@ -1,6 +1,6 @@
 # ar
 
-Pure-Fero deterministic Unix `ar` archive reader and writer (GNU/SysV & Debian `.deb` format).
+Pure-Fero deterministic Unix `ar` archive reader and writer (reads GNU/SysV, BSD and Debian `.deb` archives, long names included; writes names of up to 16 bytes).
 
 Part of the official [fero-crates](https://github.com/fero-crates) ecosystem for the [Fero](https://github.com/fero-lang/fero) programming language.
 
