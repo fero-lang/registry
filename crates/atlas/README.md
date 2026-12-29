@@ -17,7 +17,7 @@ Zero-dependency 2D texture atlas packing for Fero games, UI frameworks, and font
 
 ```toml
 [dependencies]
-atlas = "0.2.0"
+atlas = "0.3.0"
 # Or with optional features:
 # atlas = { version = "0.2.0", features = ["gpu", "serde"] }
 ```

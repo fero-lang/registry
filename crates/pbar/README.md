@@ -18,7 +18,7 @@ Add `pbar` to your `fero.toml`:
 
 ```toml
 [dependencies]
-pbar = "0.3"
+pbar = "0.4.0"
 ```
 
 ```fero
