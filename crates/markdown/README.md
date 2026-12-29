@@ -2,6 +2,8 @@
 
 CommonMark-inspired Markdown to HTML renderer with tables, intra-doc links, and optional multi-language syntax highlighting.
 
+Raw HTML is shown as text, and links that would run a script (`javascript:` and the like) keep only their text unless `Opts::unsafe_links(true)` is set.
+
 Part of the official [fero-crates](https://github.com/fero-crates) ecosystem for the [Fero](https://github.com/fero-lang/fero) programming language.
 
 ## Usage

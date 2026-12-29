@@ -18,9 +18,9 @@ Add `db` to your `fero.toml` and enable the features you need (no driver is enab
 
 ```toml
 [dependencies]
-db = { version = "0.1.0", features = ["postgres"] }
+db = { version = "0.2.0", features = ["postgres"] }
 # Or enable both backends + chrono/json type adapters:
-# db = { version = "0.1.0", features = ["postgres", "mysql", "chrono", "json"] }
+# db = { version = "0.2.0", features = ["postgres", "mysql", "chrono", "json"] }
 ```
 
 ### Feature Flags
