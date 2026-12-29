@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">canvas</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.2.7</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.3.0</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Cross-platform, GPU-accelerated 2D vector graphics, charts, and HUD drawing library inspired by HTML5 Canvas 2D for Fero</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/canvas/0.2.7/canvas/index.html">
+<sl-button variant="primary" size="small" href="../../docs/canvas/0.3.0/canvas/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">canvas</span> = <span class="string">&quot;0.2.7&quot;</span></code></pre>
+<span class="prop">canvas</span> = <span class="string">&quot;0.3.0&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-canvas = &quot;0.2.7&quot;"></sl-copy-button>
+canvas = &quot;0.3.0&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ canvas = &quot;0.2.7&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/canvas/0.2.7/canvas/index.html">docs/canvas/0.2.7</a></dd>
+<dd><a href="../../docs/canvas/0.3.0/canvas/index.html">docs/canvas/0.3.0</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/canvas" target="_blank" rel="noopener">https://github.com/fero-crates/canvas</a></dd>
 <dt>License</dt>
@@ -165,11 +165,19 @@ canvas = &quot;0.2.7&quot;"></sl-copy-button>
 <h3 id="highlights"><a class="anchor" href="#highlights">§</a>Highlights</h3>
 <ul>
 <li><strong>Analytic GPU SDF Primitives</strong>: Resolution-independent anti-aliased rounded rectangles, crisp borders, circles, and soft drop shadows in a single instanced GPU pass.</li>
-<li><strong>2D Vector Path Tessellation</strong>: <code>move_to</code>, <code>line_to</code>, <code>quad_to</code>, <code>cubic_to</code>, <code>arc</code>, <code>arc_to</code>, <code>circle</code>, <code>ellipse</code>, <code>ellipse_arc</code>, <code>round_rect</code>, <code>polygon</code>, hole-bridging concave polygon triangulation (<code>FillRule::NonZero</code> / <code>FillRule::EvenOdd</code>), <code>is_point_in_path</code> / <code>is_point_in_stroke</code> hit-testing, and anti-aliased stroke expansion with line caps (<code>Butt</code>, <code>Round</code>, <code>Square</code>), joins (<code>Miter</code>, <code>Bevel</code>, <code>Round</code>), and dash patterns.</li>
+<li><strong>2D Vector Path Tessellation</strong>: <code>move_to</code>, <code>line_to</code>, <code>quad_to</code>, <code>cubic_to</code>, <code>arc</code>, <code>arc_to</code>, <code>circle</code>, <code>ellipse</code>, <code>ellipse_arc</code>, <code>round_rect</code>, <code>polygon</code>, fills of any outline, also one that crosses itself (<code>FillRule::NonZero</code> / <code>FillRule::EvenOdd</code>), <code>is_point_in_path</code> / <code>is_point_in_stroke</code> hit-testing, and anti-aliased stroke expansion with line caps (<code>Butt</code>, <code>Round</code>, <code>Square</code>), joins (<code>Miter</code>, <code>Bevel</code>, <code>Round</code>), and dash patterns.</li>
 <li><strong>Canvas 2D State Machine</strong>: <code>save</code> / <code>restore</code>, 2D affine transforms (<code>translate</code>, <code>rotate</code>, <code>scale</code>), rectangular &amp; arbitrary nested path clipping (<code>clip_rect</code>, <code>clip</code>, <code>clip_path</code>), <code>global_alpha</code>, <code>BlendMode</code> (<code>SourceOver</code>, <code>Additive</code>, <code>Multiply</code>, <code>Screen</code>), automatic generalized drop shadows (<code>set_shadow</code> on shapes, paths, images, and text), linear / radial / conic gradients, tiled texture patterns (<code>Paint::Pattern</code> with <code>Repeat</code> / <code>RepeatX</code> / <code>RepeatY</code> / <code>NoRepeat</code>), and exact painter's-order batch merging.</li>
 <li><strong>Built-in Charts (<code>canvas::chart</code>)</strong>: Ready-to-use <code>line_chart</code> (multi-series with translucent area fill), <code>bar_chart</code>, <code>donut_chart</code>, and <code>radar_chart</code> for game HUDs and telemetry dashboards.</li>
 <li><strong>HiDPI Typography &amp; GPU Sprites</strong>: Integrated <code>font</code> + <code>text::GlyphAtlas</code> text rendering (<code>draw_text</code>, <code>measure_text</code>, and zero-relayout <code>draw_text_layout</code> for pre-wrapped <code>font::TextLayout</code> blocks), plus rounded GPU texture sprites via <code>image::Image</code>.</li>
 <li><strong>Cross-Platform</strong>: Runs on Metal (macOS), Direct3D 12 (Windows), Vulkan (Linux/Windows), and WebGPU (<code>js-wasm32</code>).</li>
+</ul>
+<h4 id="good-to-know"><a class="anchor" href="#good-to-know">§</a>Good to know</h4>
+<ul>
+<li>Rectangles, rounded rectangles, circles (all of them under a transform without rotation), strokes and text have smooth edges. Filled paths do not: each pixel is inside or outside. Draw a thin stroke of the same color around a path to smooth it.</li>
+<li><code>stroke_rect</code>, <code>stroke_round_rect</code> and <code>stroke_circle</code> draw the line inside of the shape. <code>stroke_path</code> draws it in the middle of the outline, as HTML5 does.</li>
+<li>A transform moves and scales text, but letters always stand upright.</li>
+<li>A half-transparent stroke that crosses itself is painted twice at the crossing.</li>
+<li>Calls with NaN or infinite coordinates draw nothing.</li>
 </ul>
 <h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
 <pre class="fero"><code><span class="kw">use</span> canvas::prelude::*;
@@ -223,10 +231,10 @@ ctx.<span class="fn">draw_text</span>(<span class="string">&quot;GAME TELEMETRY&
 </tbody></table>
 <p>Pure-CPU headless chart/image export (zero GPU dependency):</p>
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">canvas</span> = { <span class="prop">version</span> = <span class="string">&quot;0.2.4&quot;</span>, <span class="prop">default-features</span> = <span class="constant">false</span>, <span class="prop">features</span> = [<span class="string">&quot;software&quot;</span>, <span class="string">&quot;font&quot;</span>] }</code></pre>
+<span class="prop">canvas</span> = { <span class="prop">version</span> = <span class="string">&quot;0.3.0&quot;</span>, <span class="prop">default-features</span> = <span class="constant">false</span>, <span class="prop">features</span> = [<span class="string">&quot;software&quot;</span>, <span class="string">&quot;font&quot;</span>] }</code></pre>
 <p>Lightweight CPU-only <code>Canvas</code> command recorder and tessellator:</p>
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">canvas</span> = { <span class="prop">version</span> = <span class="string">&quot;0.2.4&quot;</span>, <span class="prop">default-features</span> = <span class="constant">false</span> }</code></pre>
+<span class="prop">canvas</span> = { <span class="prop">version</span> = <span class="string">&quot;0.3.0&quot;</span>, <span class="prop">default-features</span> = <span class="constant">false</span> }</code></pre>
 <h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
 <p>MIT</p>
 </div>
@@ -234,12 +242,18 @@ ctx.<span class="fn">draw_text</span>(<span class="string">&quot;GAME TELEMETRY&
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">15 releases</span>
+<span class="panel-sub">16 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.3.0</code></td>
+<td><a class="table-link" href="../../docs/canvas/0.3.0/canvas/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/canvas-0.3.0/canvas-0.3.0.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-29T16:48:37Z" title="2026-12-29T16:48:37Z">2026-12-29 16:48 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.2.7</code></td>
 <td><a class="table-link" href="../../docs/canvas/0.2.7/canvas/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

@@ -5,11 +5,19 @@ Cross-platform, GPU-accelerated 2D vector graphics, charts, and HUD drawing libr
 ## Highlights
 
 - **Analytic GPU SDF Primitives**: Resolution-independent anti-aliased rounded rectangles, crisp borders, circles, and soft drop shadows in a single instanced GPU pass.
-- **2D Vector Path Tessellation**: `move_to`, `line_to`, `quad_to`, `cubic_to`, `arc`, `arc_to`, `circle`, `ellipse`, `ellipse_arc`, `round_rect`, `polygon`, hole-bridging concave polygon triangulation (`FillRule::NonZero` / `FillRule::EvenOdd`), `is_point_in_path` / `is_point_in_stroke` hit-testing, and anti-aliased stroke expansion with line caps (`Butt`, `Round`, `Square`), joins (`Miter`, `Bevel`, `Round`), and dash patterns.
+- **2D Vector Path Tessellation**: `move_to`, `line_to`, `quad_to`, `cubic_to`, `arc`, `arc_to`, `circle`, `ellipse`, `ellipse_arc`, `round_rect`, `polygon`, fills of any outline, also one that crosses itself (`FillRule::NonZero` / `FillRule::EvenOdd`), `is_point_in_path` / `is_point_in_stroke` hit-testing, and anti-aliased stroke expansion with line caps (`Butt`, `Round`, `Square`), joins (`Miter`, `Bevel`, `Round`), and dash patterns.
 - **Canvas 2D State Machine**: `save` / `restore`, 2D affine transforms (`translate`, `rotate`, `scale`), rectangular & arbitrary nested path clipping (`clip_rect`, `clip`, `clip_path`), `global_alpha`, `BlendMode` (`SourceOver`, `Additive`, `Multiply`, `Screen`), automatic generalized drop shadows (`set_shadow` on shapes, paths, images, and text), linear / radial / conic gradients, tiled texture patterns (`Paint::Pattern` with `Repeat` / `RepeatX` / `RepeatY` / `NoRepeat`), and exact painter's-order batch merging.
 - **Built-in Charts (`canvas::chart`)**: Ready-to-use `line_chart` (multi-series with translucent area fill), `bar_chart`, `donut_chart`, and `radar_chart` for game HUDs and telemetry dashboards.
 - **HiDPI Typography & GPU Sprites**: Integrated `font` + `text::GlyphAtlas` text rendering (`draw_text`, `measure_text`, and zero-relayout `draw_text_layout` for pre-wrapped `font::TextLayout` blocks), plus rounded GPU texture sprites via `image::Image`.
 - **Cross-Platform**: Runs on Metal (macOS), Direct3D 12 (Windows), Vulkan (Linux/Windows), and WebGPU (`js-wasm32`).
+
+### Good to know
+
+- Rectangles, rounded rectangles, circles (all of them under a transform without rotation), strokes and text have smooth edges. Filled paths do not: each pixel is inside or outside. Draw a thin stroke of the same color around a path to smooth it.
+- `stroke_rect`, `stroke_round_rect` and `stroke_circle` draw the line inside of the shape. `stroke_path` draws it in the middle of the outline, as HTML5 does.
+- A transform moves and scales text, but letters always stand upright.
+- A half-transparent stroke that crosses itself is painted twice at the crossing.
+- Calls with NaN or infinite coordinates draw nothing.
 
 ## Quick Start
 
@@ -82,14 +90,14 @@ Pure-CPU headless chart/image export (zero GPU dependency):
 
 ```toml
 [dependencies]
-canvas = { version = "0.2.4", default-features = false, features = ["software", "font"] }
+canvas = { version = "0.3.0", default-features = false, features = ["software", "font"] }
 ```
 
 Lightweight CPU-only `Canvas` command recorder and tessellator:
 
 ```toml
 [dependencies]
-canvas = { version = "0.2.4", default-features = false }
+canvas = { version = "0.3.0", default-features = false }
 ```
 
 ## License
