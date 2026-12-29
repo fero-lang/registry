@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>std::os::windows::io - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../../../..";</script>
+<script defer src="../../../../search-index.js"></script>
+<script defer src="../../../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../../../std/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">std</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../../../std/index.html">std</a></h2>
+<h3 class="location">Module io</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#traits">Traits</a></li>
+<li><a href="#types">Type Aliases</a></li>
+</ul>
+<h3><a href="../../../../std/os/windows/index.html">In std::os::windows</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Module </span><a href="../../../../std/index.html">std</a>::<a href="../../../../std/os/index.html">os</a>::<a href="../../../../std/os/windows/index.html">windows</a>::<span class="mod">io</span> <span class="cfg-badge">Windows</span></h1><a class="src" href="../../../../src/std/os/windows/io.fr.html#1">source</a></div>
+<div class="docblock"><p>Windows-specific extensions to general I/O primitives: owned and borrowed
+handles and sockets.</p>
+<p><a href="../../../../std/os/windows/io/struct.OwnedHandle.html"><code>OwnedHandle</code></a> and <a href="../../../../std/os/windows/io/struct.OwnedSocket.html"><code>OwnedSocket</code></a> close what they have when dropped,
+<a href="../../../../std/os/windows/io/struct.BorrowedHandle.html"><code>BorrowedHandle</code></a> and <a href="../../../../std/os/windows/io/struct.BorrowedSocket.html"><code>BorrowedSocket</code></a> cannot outlive the owner;
+<a href="../../../../std/os/windows/io/type.RawHandle.html"><code>RawHandle</code></a> and <a href="../../../../std/os/windows/io/type.RawSocket.html"><code>RawSocket</code></a> are the bare values of the Windows API. The
+traits convert between them and the types of <code>std</code>: <a href="../../../../std/os/windows/io/trait.AsHandle.html"><code>AsHandle</code></a> and
+<a href="../../../../std/os/windows/io/trait.AsRawHandle.html"><code>AsRawHandle</code></a> look at a handle, <code>From</code>/<code>Into&lt;OwnedHandle&gt;</code> and
+<a href="../../../../std/os/windows/io/trait.IntoRawHandle.html"><code>IntoRawHandle</code></a> take it out, <code>From&lt;OwnedHandle&gt;</code> and <a href="../../../../std/os/windows/io/trait.FromRawHandle.html"><code>FromRawHandle</code></a> put
+it in; for sockets likewise.</p>
+<p>The asynchronous types keep their socket non-blocking and registered with
+the runtime, or read a pipe on another thread. Taken out of them a socket is
+blocking again. What may fail is a <code>TryFrom</code> instead of Rust's <code>From</code> and
+<code>FromRawSocket</code>: to make a <a href="../../../../std/net/tcp/struct.TcpStream.html"><code>TcpStream</code></a>, <a href="../../../../std/net/tcp/struct.TcpListener.html"><code>TcpListener</code></a> or <a href="../../../../std/net/struct.UdpSocket.html"><code>UdpSocket</code></a>
+from an <a href="../../../../std/os/windows/io/struct.OwnedSocket.html"><code>OwnedSocket</code></a>, to make a <a href="../../../../std/process/struct.ChildStdin.html"><code>ChildStdin</code></a>, <a href="../../../../std/process/struct.ChildStdout.html"><code>ChildStdout</code></a> or
+<a href="../../../../std/process/struct.ChildStderr.html"><code>ChildStderr</code></a> from an <a href="../../../../std/os/windows/io/struct.OwnedHandle.html"><code>OwnedHandle</code></a>, and to take the handle out of one of
+these three (an error while a read or write of it goes on).</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero ignore"><code><span class="kw">use</span> std::{fs::<span class="type">File</span>, os::windows::io::{<span class="type">AsRawHandle</span>, <span class="type">OwnedHandle</span>}};
+
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> file = <span class="type">File</span>::<span class="fn">open</span>(<span class="string">&quot;foo.txt&quot;</span>)?;
+    <span class="kw">let</span> raw = file.<span class="fn">as_raw_handle</span>();
+    <span class="kw">let</span> handle: <span class="type">OwnedHandle</span> = file.<span class="fn">into</span>();
+    <span class="macro">assert_eq!</span>(handle.<span class="fn">as_raw_handle</span>(), raw);
+    <span class="type">Ok</span>(())
+}</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.BorrowedHandle.html">BorrowedHandle</a></dt><dd>A borrowed handle.</dd>
+<dt><a class="struct" href="struct.BorrowedHandle.html">BorrowedHandle</a></dt><dd>A borrowed handle.</dd>
+<dt><a class="struct" href="struct.BorrowedSocket.html">BorrowedSocket</a></dt><dd>A borrowed socket.</dd>
+<dt><a class="struct" href="struct.BorrowedSocket.html">BorrowedSocket</a></dt><dd>A borrowed socket.</dd>
+<dt><a class="struct" href="struct.HandleOrInvalid.html">HandleOrInvalid</a></dt><dd>FFI type for handles in return values or out parameters, where <code>INVALID_HANDLE_VALUE</code>
+is used as a sentry value to indicate errors.</dd>
+<dt><a class="struct" href="struct.HandleOrInvalid.html">HandleOrInvalid</a></dt><dd>FFI type for handles in return values or out parameters, where <code>INVALID_HANDLE_VALUE</code>
+is used as a sentry value to indicate errors.</dd>
+<dt><a class="struct" href="struct.HandleOrNull.html">HandleOrNull</a></dt><dd>FFI type for handles in return values or out parameters, where null
+is used as a sentry value to indicate errors.</dd>
+<dt><a class="struct" href="struct.HandleOrNull.html">HandleOrNull</a></dt><dd>FFI type for handles in return values or out parameters, where null
+is used as a sentry value to indicate errors.</dd>
+<dt><a class="struct" href="struct.InvalidHandleError.html">InvalidHandleError</a></dt><dd>This is the error type used by <a href="../../../../std/os/windows/io/struct.HandleOrInvalid.html"><code>HandleOrInvalid</code></a> when attempting to convert
+into a handle, to indicate that the value is <code>INVALID_HANDLE_VALUE</code>.</dd>
+<dt><a class="struct" href="struct.InvalidHandleError.html">InvalidHandleError</a></dt><dd>This is the error type used by <a href="../../../../std/os/windows/io/struct.HandleOrInvalid.html"><code>HandleOrInvalid</code></a> when attempting to convert
+into a handle, to indicate that the value is <code>INVALID_HANDLE_VALUE</code>.</dd>
+<dt><a class="struct" href="struct.NullHandleError.html">NullHandleError</a></dt><dd>This is the error type used by <a href="../../../../std/os/windows/io/struct.HandleOrNull.html"><code>HandleOrNull</code></a> when attempting to convert
+into a handle, to indicate that the value is null.</dd>
+<dt><a class="struct" href="struct.NullHandleError.html">NullHandleError</a></dt><dd>This is the error type used by <a href="../../../../std/os/windows/io/struct.HandleOrNull.html"><code>HandleOrNull</code></a> when attempting to convert
+into a handle, to indicate that the value is null.</dd>
+<dt><a class="struct" href="struct.OwnedHandle.html">OwnedHandle</a></dt><dd>An owned handle, closed (<code>CloseHandle</code>) when dropped.</dd>
+<dt><a class="struct" href="struct.OwnedHandle.html">OwnedHandle</a></dt><dd>An owned handle, closed (<code>CloseHandle</code>) when dropped.</dd>
+<dt><a class="struct" href="struct.OwnedSocket.html">OwnedSocket</a></dt><dd>An owned socket, closed (<code>closesocket</code>) when dropped.</dd>
+<dt><a class="struct" href="struct.OwnedSocket.html">OwnedSocket</a></dt><dd>An owned socket, closed (<code>closesocket</code>) when dropped.</dd>
+</dl>
+</div>
+<h2 id="traits" class="section">Traits</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="trait" href="trait.AsHandle.html">AsHandle</a></dt><dd>A trait to borrow the handle from an underlying object.</dd>
+<dt><a class="trait" href="trait.AsHandle.html">AsHandle</a></dt><dd>A trait to borrow the handle from an underlying object.</dd>
+<dt><a class="trait" href="trait.AsRawHandle.html">AsRawHandle</a></dt><dd>Extracts raw handles. Prefer <a href="../../../../std/os/windows/io/trait.AsHandle.html"><code>AsHandle</code></a> where a <a href="../../../../std/os/windows/io/struct.BorrowedHandle.html"><code>BorrowedHandle</code></a> will
+do.</dd>
+<dt><a class="trait" href="trait.AsRawHandle.html">AsRawHandle</a></dt><dd>Extracts raw handles. Prefer <a href="../../../../std/os/windows/io/trait.AsHandle.html"><code>AsHandle</code></a> where a <a href="../../../../std/os/windows/io/struct.BorrowedHandle.html"><code>BorrowedHandle</code></a> will
+do.</dd>
+<dt><a class="trait" href="trait.AsRawSocket.html">AsRawSocket</a></dt><dd>Extracts raw sockets. Prefer <a href="../../../../std/os/windows/io/trait.AsSocket.html"><code>AsSocket</code></a> where a <a href="../../../../std/os/windows/io/struct.BorrowedSocket.html"><code>BorrowedSocket</code></a> will
+do.</dd>
+<dt><a class="trait" href="trait.AsRawSocket.html">AsRawSocket</a></dt><dd>Extracts raw sockets. Prefer <a href="../../../../std/os/windows/io/trait.AsSocket.html"><code>AsSocket</code></a> where a <a href="../../../../std/os/windows/io/struct.BorrowedSocket.html"><code>BorrowedSocket</code></a> will
+do.</dd>
+<dt><a class="trait" href="trait.AsSocket.html">AsSocket</a></dt><dd>A trait to borrow the socket from an underlying object.</dd>
+<dt><a class="trait" href="trait.AsSocket.html">AsSocket</a></dt><dd>A trait to borrow the socket from an underlying object.</dd>
+<dt><a class="trait" href="trait.FromRawHandle.html">FromRawHandle</a></dt><dd>Constructs I/O objects from raw handles.</dd>
+<dt><a class="trait" href="trait.FromRawHandle.html">FromRawHandle</a></dt><dd>Constructs I/O objects from raw handles.</dd>
+<dt><a class="trait" href="trait.FromRawSocket.html">FromRawSocket</a></dt><dd>Constructs I/O objects from raw sockets.</dd>
+<dt><a class="trait" href="trait.FromRawSocket.html">FromRawSocket</a></dt><dd>Constructs I/O objects from raw sockets.</dd>
+<dt><a class="trait" href="trait.IntoRawHandle.html">IntoRawHandle</a></dt><dd>A trait to express the ability to consume an object and acquire ownership
+of its raw handle.</dd>
+<dt><a class="trait" href="trait.IntoRawHandle.html">IntoRawHandle</a></dt><dd>A trait to express the ability to consume an object and acquire ownership
+of its raw handle.</dd>
+<dt><a class="trait" href="trait.IntoRawSocket.html">IntoRawSocket</a></dt><dd>A trait to express the ability to consume an object and acquire ownership
+of its raw socket.</dd>
+<dt><a class="trait" href="trait.IntoRawSocket.html">IntoRawSocket</a></dt><dd>A trait to express the ability to consume an object and acquire ownership
+of its raw socket.</dd>
+</dl>
+</div>
+<h2 id="types" class="section">Type Aliases</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="type" href="type.RawHandle.html">RawHandle</a></dt><dd>Raw HANDLEs.</dd>
+<dt><a class="type" href="type.RawHandle.html">RawHandle</a></dt><dd>Raw HANDLEs.</dd>
+<dt><a class="type" href="type.RawSocket.html">RawSocket</a></dt><dd>Raw SOCKETs.</dd>
+<dt><a class="type" href="type.RawSocket.html">RawSocket</a></dt><dd>Raw SOCKETs.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.18.0" data-fero-registry-depth="4" src="../../../../../versions.js"></script>
+</body>
+</html>

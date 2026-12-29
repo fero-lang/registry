@@ -49,7 +49,7 @@
 <nav class="sidebar" id="sidebar" aria-label="Crate navigation">
 <h2 class="crate"><a href="../../../../std/index.html">std</a></h2>
 <h3><a href="#required-methods">Required Methods</a></h3>
-<ul class="block"><li><a href="#tymethod.mode" title="mode">mode</a></li></ul>
+<ul class="block"><li><a href="#tymethod.mode" title="mode">mode</a></li><li><a href="#tymethod.custom_flags" title="custom_flags">custom_flags</a></li></ul>
 <h3><a href="#implementors">Implementors</a></h3>
 <h3><a href="../../../../std/os/unix/fs/index.html">In std::os::unix::fs</a></h3>
 
@@ -57,9 +57,10 @@
 <main>
 <section id="results" hidden></section>
 <section id="content">
-<div class="main-heading"><h1 class="title"><span class="title-kind">Trait </span><a href="../../../../std/index.html">std</a>::<a href="../../../../std/os/index.html">os</a>::<a href="../../../../std/os/unix/index.html">unix</a>::<a href="../../../../std/os/unix/fs/index.html">fs</a>::<span class="trait">OpenOptionsExt</span> <span class="cfg-badge">Unix</span></h1><a class="src" href="../../../../src/std/os/unix/fs.fr.html#180">source</a></div>
+<div class="main-heading"><h1 class="title"><span class="title-kind">Trait </span><a href="../../../../std/index.html">std</a>::<a href="../../../../std/os/index.html">os</a>::<a href="../../../../std/os/unix/index.html">unix</a>::<a href="../../../../std/os/unix/fs/index.html">fs</a>::<span class="trait">OpenOptionsExt</span> <span class="cfg-badge">Unix</span></h1><a class="src" href="../../../../src/std/os/unix/fs.fr.html#186">source</a></div>
 <pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">trait</span> <span class="trait">OpenOptionsExt</span> {
     <span class="kw">fn</span> <a class="fn" href="#tymethod.mode">mode</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, mode: <span class="primitive">u32</span>) -&gt; &amp;mut <span class="kw">Self</span>;
+    <span class="kw">fn</span> <a class="fn" href="#tymethod.custom_flags">custom_flags</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, flags: <span class="primitive">i32</span>) -&gt; &amp;mut <span class="kw">Self</span>;
 }</code></pre>
 <div class="docblock"><p>Unix-specific extensions to <a href="../../../../std/fs/struct.OpenOptions.html"><code>OpenOptions</code></a>.</p>
 <h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
@@ -85,14 +86,14 @@
 <h2 id="required-methods" class="section">Required Methods</h2>
 <div class="methods surface-card">
 <div class="method-block">
-<section id="tymethod.mode" class="method"><a href="#tymethod.mode" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.mode">mode</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, mode: <span class="primitive">u32</span>) -&gt; &amp;mut <span class="kw">Self</span></h4><a class="src" href="../../../../src/std/os/unix/fs.fr.html#209">source</a></section>
+<section id="tymethod.mode" class="method"><a href="#tymethod.mode" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.mode">mode</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, mode: <span class="primitive">u32</span>) -&gt; &amp;mut <span class="kw">Self</span></h4><a class="src" href="../../../../src/std/os/unix/fs.fr.html#215">source</a></section>
 <div class="docblock"><p>Sets the mode bits that a new file will be created with.</p>
 <p>If a new file is created as part of an <a href="../../../../std/fs/struct.OpenOptions.html#method.open"><code>OpenOptions::open</code></a> call then
 this specified <code>mode</code> will be used as the permission bits for the new
 file. If no <code>mode</code> is set, the default of <code>0o666</code> will be used. The
 operating system masks out bits with the system's <code>umask</code>, to produce
 the final permissions. The mode of an existing file is not changed.</p>
-<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<h2 id="examples-1"><a class="anchor" href="#examples-1">§</a>Examples</h2>
 <pre class="fero"><code><span class="kw">use</span> std::{
     fs::{<span class="kw">self</span>, <span class="type">OpenOptions</span>},
     os::unix::fs::{<span class="type">OpenOptionsExt</span>, <span class="type">PermissionsExt</span>},
@@ -111,10 +112,34 @@ the final permissions. The mode of an existing file is not changed.</p>
 }</code></pre>
 </div>
 </div>
+<div class="method-block">
+<section id="tymethod.custom_flags" class="method"><a href="#tymethod.custom_flags" class="anchor">§</a><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="#tymethod.custom_flags">custom_flags</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, flags: <span class="primitive">i32</span>) -&gt; &amp;mut <span class="kw">Self</span></h4><a class="src" href="../../../../src/std/os/unix/fs.fr.html#241">source</a></section>
+<div class="docblock"><p>Pass custom flags to the <code>flags</code> argument of <code>open</code>.</p>
+<p>The bits that define the access mode are masked out with <code>O_ACCMODE</code>,
+to ensure they do not interfere with the access mode set by the
+<code>OpenOptions</code> methods. Custom flags can only set flags, not remove
+flags set by them. This function overwrites any previously-set custom
+flags.</p>
+<h2 id="examples-2"><a class="anchor" href="#examples-2">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> std::{fs::<span class="type">OpenOptions</span>, os::unix::fs::<span class="type">OpenOptionsExt</span>};
+
+<span class="attr">#[cfg(target_os = &quot;macos&quot;)]</span>
+<span class="kw">const</span> <span class="constant">O_DIRECTORY</span>: <span class="type">i32</span> = <span class="number">0x100000</span>;
+<span class="attr">#[cfg(all(target_os = &quot;linux&quot;, target_arch = &quot;x86_64&quot;))]</span>
+<span class="kw">const</span> <span class="constant">O_DIRECTORY</span>: <span class="type">i32</span> = <span class="number">0o200000</span>;
+<span class="attr">#[cfg(all(target_os = &quot;linux&quot;, target_arch = &quot;aarch64&quot;))]</span>
+<span class="kw">const</span> <span class="constant">O_DIRECTORY</span>: <span class="type">i32</span> = <span class="number">0o40000</span>;
+
+<span class="kw">let</span> <span class="kw">mut</span> options = <span class="type">OpenOptions</span>::<span class="fn">new</span>();
+options.<span class="fn">read</span>(<span class="constant">true</span>).<span class="fn">custom_flags</span>(<span class="constant">O_DIRECTORY</span>);
+<span class="macro">assert!</span>(options.<span class="fn">open</span>(<span class="string">&quot;/&quot;</span>).<span class="fn">is_ok</span>());
+<span class="macro">assert!</span>(options.<span class="fn">open</span>(<span class="string">&quot;/dev/null&quot;</span>).<span class="fn">is_err</span>());</code></pre>
+</div>
+</div>
 </div>
 <h2 id="implementors" class="section">Implementors</h2>
 <div class="implementors surface-card">
-<h3 class="code-header impl"><span class="kw">impl</span> <a class="trait" href="../../../../std/os/unix/fs/trait.OpenOptionsExt.html" title="trait std::std::os::unix::fs::OpenOptionsExt">OpenOptionsExt</a> <span class="kw">for</span> <a class="struct" href="../../../../std/fs/struct.OpenOptions.html" title="struct std::std::fs::OpenOptions">OpenOptions</a></h3>
+<h3 class="code-header impl"><span class="kw">impl</span> <a class="trait" href="../../../../std/os/unix/fs/trait.OpenOptionsExt.html" title="trait std::os::unix::fs::OpenOptionsExt">OpenOptionsExt</a> <span class="kw">for</span> <a class="struct" href="../../../../std/fs/struct.OpenOptions.html" title="struct std::fs::OpenOptions">OpenOptions</a></h3>
 </div>
 
 </section>
@@ -124,6 +149,6 @@ the final permissions. The mode of an existing file is not changed.</p>
 </footer>
 </main>
 </div>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.17.1" data-fero-registry-depth="4" src="../../../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.18.0" data-fero-registry-depth="4" src="../../../../../versions.js"></script>
 </body>
 </html>

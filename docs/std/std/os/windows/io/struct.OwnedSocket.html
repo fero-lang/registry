@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OwnedSocket in std::os::windows::io - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../../../..";</script>
+<script defer src="../../../../search-index.js"></script>
+<script defer src="../../../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../../../std/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">std</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../../../std/index.html">std</a></h2>
+<h3><a href="#implementations">Methods</a></h3>
+<ul class="block"><li><a href="#method.try_clone" title="try_clone">try_clone</a></li></ul>
+<h3><a href="#trait-implementations">Trait Implementations</a></h3>
+<ul class="block"><li><a href="#impl-AsRawSocket-for-OwnedSocket" title="AsRawSocket">AsRawSocket</a></li><li><a href="#impl-AsSocket-for-OwnedSocket" title="AsSocket">AsSocket</a></li><li><a href="#impl-Debug-for-OwnedSocket" title="Debug">Debug</a></li><li><a href="#impl-Drop-for-OwnedSocket" title="Drop">Drop</a></li><li><a href="#impl-From-TcpListener-for-OwnedSocket" title="From&lt;TcpListener&gt;">From&lt;TcpListener&gt;</a></li><li><a href="#impl-From-TcpStream-for-OwnedSocket" title="From&lt;TcpStream&gt;">From&lt;TcpStream&gt;</a></li><li><a href="#impl-From-UdpSocket-for-OwnedSocket" title="From&lt;UdpSocket&gt;">From&lt;UdpSocket&gt;</a></li><li><a href="#impl-FromRawSocket-for-OwnedSocket" title="FromRawSocket">FromRawSocket</a></li><li><a href="#impl-IntoRawSocket-for-OwnedSocket" title="IntoRawSocket">IntoRawSocket</a></li></ul>
+<h3><a href="../../../../std/os/windows/io/index.html">In std::os::windows::io</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Struct </span><a href="../../../../std/index.html">std</a>::<a href="../../../../std/os/index.html">os</a>::<a href="../../../../std/os/windows/index.html">windows</a>::<a href="../../../../std/os/windows/io/index.html">io</a>::<span class="struct">OwnedSocket</span> <span class="cfg-badge">Windows</span></h1><a class="src" href="../../../../src/std/os/windows/io.fr.html#716">source</a></div>
+<pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">struct</span> <span class="struct">OwnedSocket</span> {
+    <span class="comment">/* private fields */</span>
+}</code></pre>
+<div class="docblock"><p>An owned socket, closed (<code>closesocket</code>) when dropped.</p>
+<p>It is laid out as a <a href="../../../../std/os/windows/io/type.RawSocket.html"><code>RawSocket</code></a> and never <code>INVALID_SOCKET</code>.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero ignore"><code><span class="kw">use</span> std::{net::<span class="type">TcpStream</span>, os::windows::io::<span class="type">OwnedSocket</span>};
+
+<span class="kw">fn</span> <span class="fn">detach</span>(s: <span class="type">TcpStream</span>) -&gt; <span class="type">OwnedSocket</span> {
+    s.<span class="fn">into</span>() <span class="comment">// blocking, no longer the runtime's</span>
+}</code></pre>
+</div>
+<h2 id="implementations" class="section">Implementations</h2>
+<details class="impl" open><summary><a class="src" href="../../../../src/std/os/windows/io.fr.html#749">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../../../../std/os/windows/io/struct.OwnedSocket.html" title="struct std::os::windows::io::OwnedSocket">OwnedSocket</a></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section id="method.try_clone" class="method"><a href="#method.try_clone" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">fn</span> <a class="fn" href="#method.try_clone">try_clone</a>(&amp;<span class="kw">self</span>) -&gt; <a class="type" href="../../../../std/io/type.Result.html" title="type std::io::error::Result">Result</a>&lt;<a class="struct" href="../../../../std/os/windows/io/struct.OwnedSocket.html" title="struct std::os::windows::io::OwnedSocket">OwnedSocket</a>&gt;</h4><a class="src" href="../../../../src/std/os/windows/io.fr.html#752">source</a></section>
+<div class="docblock"><p>Creates a new <code>OwnedSocket</code> instance that shares the same underlying
+object as the existing <code>OwnedSocket</code> instance.</p>
+</div>
+</div>
+</div></details>
+<h2 id="trait-implementations" class="section">Trait Implementations</h2>
+<details id="impl-AsRawSocket-for-OwnedSocket" class="impl"><summary><a class="src" href="../../../../src/std/os/windows/io.fr.html#892">source</a><a href="#impl-AsRawSocket-for-OwnedSocket" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../../../std/os/windows/io/trait.AsRawSocket.html" title="trait std::os::windows::io::AsRawSocket">AsRawSocket</a> <span class="kw">for</span> <a class="struct" href="../../../../std/os/windows/io/struct.OwnedSocket.html" title="struct std::os::windows::io::OwnedSocket">OwnedSocket</a></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../../std/os/windows/io/trait.AsRawSocket.html#tymethod.as_raw_socket">as_raw_socket</a>(&amp;<span class="kw">self</span>) -&gt; <a class="type" href="../../../../std/os/windows/io/type.RawSocket.html" title="type std::os::windows::io::RawSocket">RawSocket</a></h4><a class="src" href="../../../../src/std/os/windows/io.fr.html#893">source</a></section>
+<div class="docblock">Extracts the raw socket. Its ownership is not passed on: the object
+still closes it.</div>
+</div>
+</div></details>
+<details id="impl-AsSocket-for-OwnedSocket" class="impl"><summary><a class="src" href="../../../../src/std/os/windows/io.fr.html#883">source</a><a href="#impl-AsSocket-for-OwnedSocket" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../../../std/os/windows/io/trait.AsSocket.html" title="trait std::os::windows::io::AsSocket">AsSocket</a> <span class="kw">for</span> <a class="struct" href="../../../../std/os/windows/io/struct.OwnedSocket.html" title="struct std::os::windows::io::OwnedSocket">OwnedSocket</a></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../../std/os/windows/io/trait.AsSocket.html#tymethod.as_socket">as_socket</a>(&amp;<span class="kw">self</span>) -&gt; <a class="struct" href="../../../../std/os/windows/io/struct.BorrowedSocket.html" title="struct std::os::windows::io::BorrowedSocket">BorrowedSocket</a>&lt;'_&gt;</h4><a class="src" href="../../../../src/std/os/windows/io.fr.html#884">source</a></section>
+<div class="docblock">Borrows the socket.</div>
+</div>
+</div></details>
+<details id="impl-Debug-for-OwnedSocket" class="impl"><summary><a class="src" href="../../../../src/std/os/windows/io.fr.html#920">source</a><a href="#impl-Debug-for-OwnedSocket" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../../../std/fmt/trait.Debug.html" title="trait std::fmt::Debug">Debug</a> <span class="kw">for</span> <a class="struct" href="../../../../std/os/windows/io/struct.OwnedSocket.html" title="struct std::os::windows::io::OwnedSocket">OwnedSocket</a></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../../std/fmt/trait.Debug.html#tymethod.fmt">fmt</a>(&amp;<span class="kw">self</span>, f: &amp;mut <a class="struct" href="../../../../std/fmt/struct.Formatter.html" title="struct std::fmt::Formatter">Formatter</a>) -&gt; <a class="type" href="../../../../std/fmt/type.Result.html" title="type std::fmt::Result">Result</a></h4><a class="src" href="../../../../src/std/os/windows/io.fr.html#921">source</a></section>
+</div>
+</div></details>
+<details id="impl-Drop-for-OwnedSocket" class="impl"><summary><a class="src" href="../../../../src/std/os/windows/io.fr.html#757">source</a><a href="#impl-Drop-for-OwnedSocket" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../../../std/ops/trait.Drop.html" title="trait std::ops::Drop">Drop</a> <span class="kw">for</span> <a class="struct" href="../../../../std/os/windows/io/struct.OwnedSocket.html" title="struct std::os::windows::io::OwnedSocket">OwnedSocket</a></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../../std/ops/trait.Drop.html#tymethod.drop">drop</a>(&amp;<span class="kw">mut</span> <span class="kw">self</span>)</h4><a class="src" href="../../../../src/std/os/windows/io.fr.html#758">source</a></section>
+<div class="docblock">Runs the destructor (called by the compiler only; use
+<code>std::mem::drop</code> to drop early).</div>
+</div>
+</div></details>
+<details id="impl-From-TcpListener-for-OwnedSocket" class="impl"><summary><a class="src" href="../../../../src/std/os/windows/io.fr.html#971">source</a><a href="#impl-From-TcpListener-for-OwnedSocket" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../../../std/convert/trait.From.html" title="trait std::convert::From">From</a>&lt;<a class="struct" href="../../../../std/net/tcp/struct.TcpListener.html" title="struct std::net::tcp::TcpListener">TcpListener</a>&gt; <span class="kw">for</span> <a class="struct" href="../../../../std/os/windows/io/struct.OwnedSocket.html" title="struct std::os::windows::io::OwnedSocket">OwnedSocket</a></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../../std/convert/trait.From.html#tymethod.from">from</a>(s: <a class="struct" href="../../../../std/net/tcp/struct.TcpListener.html" title="struct std::net::tcp::TcpListener">TcpListener</a>) -&gt; <a class="struct" href="../../../../std/os/windows/io/struct.OwnedSocket.html" title="struct std::os::windows::io::OwnedSocket">OwnedSocket</a></h4><a class="src" href="../../../../src/std/os/windows/io.fr.html#971">source</a></section>
+</div>
+</div></details>
+<details id="impl-From-TcpStream-for-OwnedSocket" class="impl"><summary><a class="src" href="../../../../src/std/os/windows/io.fr.html#971">source</a><a href="#impl-From-TcpStream-for-OwnedSocket" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../../../std/convert/trait.From.html" title="trait std::convert::From">From</a>&lt;<a class="struct" href="../../../../std/net/tcp/struct.TcpStream.html" title="struct std::net::tcp::TcpStream">TcpStream</a>&gt; <span class="kw">for</span> <a class="struct" href="../../../../std/os/windows/io/struct.OwnedSocket.html" title="struct std::os::windows::io::OwnedSocket">OwnedSocket</a></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../../std/convert/trait.From.html#tymethod.from">from</a>(s: <a class="struct" href="../../../../std/net/tcp/struct.TcpStream.html" title="struct std::net::tcp::TcpStream">TcpStream</a>) -&gt; <a class="struct" href="../../../../std/os/windows/io/struct.OwnedSocket.html" title="struct std::os::windows::io::OwnedSocket">OwnedSocket</a></h4><a class="src" href="../../../../src/std/os/windows/io.fr.html#971">source</a></section>
+</div>
+</div></details>
+<details id="impl-From-UdpSocket-for-OwnedSocket" class="impl"><summary><a class="src" href="../../../../src/std/os/windows/io.fr.html#971">source</a><a href="#impl-From-UdpSocket-for-OwnedSocket" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../../../std/convert/trait.From.html" title="trait std::convert::From">From</a>&lt;<a class="struct" href="../../../../std/net/struct.UdpSocket.html" title="struct std::net::udp::UdpSocket">UdpSocket</a>&gt; <span class="kw">for</span> <a class="struct" href="../../../../std/os/windows/io/struct.OwnedSocket.html" title="struct std::os::windows::io::OwnedSocket">OwnedSocket</a></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../../std/convert/trait.From.html#tymethod.from">from</a>(s: <a class="struct" href="../../../../std/net/struct.UdpSocket.html" title="struct std::net::udp::UdpSocket">UdpSocket</a>) -&gt; <a class="struct" href="../../../../std/os/windows/io/struct.OwnedSocket.html" title="struct std::os::windows::io::OwnedSocket">OwnedSocket</a></h4><a class="src" href="../../../../src/std/os/windows/io.fr.html#971">source</a></section>
+</div>
+</div></details>
+<details id="impl-FromRawSocket-for-OwnedSocket" class="impl"><summary><a class="src" href="../../../../src/std/os/windows/io.fr.html#763">source</a><a href="#impl-FromRawSocket-for-OwnedSocket" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../../../std/os/windows/io/trait.FromRawSocket.html" title="trait std::os::windows::io::FromRawSocket">FromRawSocket</a> <span class="kw">for</span> <a class="struct" href="../../../../std/os/windows/io/struct.OwnedSocket.html" title="struct std::os::windows::io::OwnedSocket">OwnedSocket</a></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">unsafe</span> <span class="kw">fn</span> <a class="fn" href="../../../../std/os/windows/io/trait.FromRawSocket.html#tymethod.from_raw_socket">from_raw_socket</a>(socket: <a class="type" href="../../../../std/os/windows/io/type.RawSocket.html" title="type std::os::windows::io::RawSocket">RawSocket</a>) -&gt; <a class="struct" href="../../../../std/os/windows/io/struct.OwnedSocket.html" title="struct std::os::windows::io::OwnedSocket">OwnedSocket</a></h4><a class="src" href="../../../../src/std/os/windows/io.fr.html#765">source</a></section>
+<div class="docblock">Constructs a new I/O object from the specified raw socket, which it
+then owns.</div>
+</div>
+</div></details>
+<details id="impl-IntoRawSocket-for-OwnedSocket" class="impl"><summary><a class="src" href="../../../../src/std/os/windows/io.fr.html#898">source</a><a href="#impl-IntoRawSocket-for-OwnedSocket" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../../../std/os/windows/io/trait.IntoRawSocket.html" title="trait std::os::windows::io::IntoRawSocket">IntoRawSocket</a> <span class="kw">for</span> <a class="struct" href="../../../../std/os/windows/io/struct.OwnedSocket.html" title="struct std::os::windows::io::OwnedSocket">OwnedSocket</a></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../../../std/os/windows/io/trait.IntoRawSocket.html#tymethod.into_raw_socket">into_raw_socket</a>(<span class="kw">self</span>) -&gt; <a class="type" href="../../../../std/os/windows/io/type.RawSocket.html" title="type std::os::windows::io::RawSocket">RawSocket</a></h4><a class="src" href="../../../../src/std/os/windows/io.fr.html#899">source</a></section>
+<div class="docblock">Consumes this object, returning the raw underlying socket, which the
+caller must then close.</div>
+</div>
+</div></details>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.18.0" data-fero-registry-depth="4" src="../../../../../versions.js"></script>
+</body>
+</html>

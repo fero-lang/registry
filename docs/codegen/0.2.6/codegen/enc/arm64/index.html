@@ -76,9 +76,10 @@ assembler.</p>
 <div class="surface-card list-card">
 <dl class="items">
 <dt><a class="fn" href="fn.adc_sbc.html">adc_sbc</a></dt><dd>adc/sbc (setf: adcs/sbcs): rd = rn + rm + C, rd = rn - rm - !C.</dd>
-<dt><a class="fn" href="fn.add_sub_ext.html">add_sub_ext</a></dt><dd></dd>
+<dt><a class="fn" href="fn.add_sub_ext.html">add_sub_ext</a></dt><dd>add/sub (extended register): rd = rn +/- (rm extended, &lt;&lt; imm3); rd and
+rn may be SP.</dd>
 <dt><a class="fn" href="fn.add_sub_imm.html">add_sub_imm</a></dt><dd>add/sub (immediate): rd = rn +/- imm12 (&lt;&lt; 12 if sh12); setf: adds/subs.</dd>
-<dt><a class="fn" href="fn.add_sub_shifted.html">add_sub_shifted</a></dt><dd></dd>
+<dt><a class="fn" href="fn.add_sub_shifted.html">add_sub_shifted</a></dt><dd>add/sub (shifted register): rd = rn +/- (rm shifted by amount).</dd>
 <dt><a class="fn" href="fn.adr.html">adr</a></dt><dd>adr rd, pc + imm21 (bytes).</dd>
 <dt><a class="fn" href="fn.adr_field.html">adr_field</a></dt><dd>The imm21 field of adr and adrp (immlo at 29, immhi at 5).</dd>
 <dt><a class="fn" href="fn.adrp.html">adrp</a></dt><dd>adrp rd, the page imm21 pages from pc's.</dd>
@@ -120,15 +121,16 @@ and a floating point one (f64: d).</dd>
 SIMD&amp;FP register; its 16-byte q is size 0 with opc 2 or 3).</dd>
 <dt><a class="fn" href="fn.ldst_imm9.html">ldst_imm9</a></dt><dd><code>ldur/stur rt, [rn, #imm9]</code>, or post-indexed <code>[rn], #imm9</code>, or
 pre-indexed <code>[rn, #imm9]!</code>.</dd>
-<dt><a class="fn" href="fn.ldst_multi.html">ldst_multi</a></dt><dd></dd>
-<dt><a class="fn" href="fn.ldst_pair.html">ldst_pair</a></dt><dd></dd>
+<dt><a class="fn" href="fn.ldst_multi.html">ldst_multi</a></dt><dd><code>ld1/st1 {rt..rt+n-1}, [rn]</code> (opcode by n: 7, 10, 6, 2); post: then rn +=
+rm (31: the registers' size).</dd>
+<dt><a class="fn" href="fn.ldst_pair.html">ldst_pair</a></dt><dd>ldp/stp rt, rt2, [rn, #imm7 * size] (opc: 0 w/s, 1 d, 2 x/q).</dd>
 <dt><a class="fn" href="fn.ldst_q_u.html">ldst_q_u</a></dt><dd>128-bit SIMD unsigned-offset load/store (ldr/str qt, [rn, #imm12*16]).</dd>
 <dt><a class="fn" href="fn.ldst_q_unscaled.html">ldst_q_unscaled</a></dt><dd>128-bit SIMD unscaled load/store (ldur/stur qt, [rn, #simm9]).</dd>
-<dt><a class="fn" href="fn.ldst_reg.html">ldst_reg</a></dt><dd></dd>
-<dt><a class="fn" href="fn.ldst_single.html">ldst_single</a></dt><dd></dd>
+<dt><a class="fn" href="fn.ldst_reg.html">ldst_reg</a></dt><dd>ldr/str rt, [rn, rm{, lsl #sz if scaled}] (option UXTX: rm itself).</dd>
+<dt><a class="fn" href="fn.ldst_single.html">ldst_single</a></dt><dd><code>ld1/st1</code> single element <code>{rt.&lt;T&gt;}[index], [rn]</code> (opcode: 0 b, 2 h, 4 s/d).</dd>
 <dt><a class="fn" href="fn.ldst_uimm.html">ldst_uimm</a></dt><dd>ldr/str rt, [rn, #imm12 * (1 &lt;&lt; sz)] (unsigned offset).</dd>
 <dt><a class="fn" href="fn.logical_imm.html">logical_imm</a></dt><dd>and/orr/eor/ands (immediate); nrs is N:immr:imms (see bitmask).</dd>
-<dt><a class="fn" href="fn.logical_shifted.html">logical_shifted</a></dt><dd></dd>
+<dt><a class="fn" href="fn.logical_shifted.html">logical_shifted</a></dt><dd>and/orr/eor/ands (shifted register); invert: bic/orn/eon/bics.</dd>
 <dt><a class="fn" href="fn.move_wide.html">move_wide</a></dt><dd>movn/movz/movk rd, #imm16, lsl #(16 * hw).</dd>
 <dt><a class="fn" href="fn.neon_addp_2d.html">neon_addp_2d</a></dt><dd>addp dd, vn.2d: scalar pairwise 64-bit integer add.</dd>
 <dt><a class="fn" href="fn.neon_addv_4s.html">neon_addv_4s</a></dt><dd>addv sd, vn.4s: across-vector 32-bit integer sum.</dd>
@@ -145,7 +147,8 @@ fsub, fmul, fdiv, fmla, fmls, faddp, fmax, fmin, bsl, bit, bif...): u,
 size and opcode as the manual's table.</dd>
 <dt><a class="fn" href="fn.simd_copy.html">simd_copy</a></dt><dd>The copies between elements and registers (dup element imm4 0, dup
 general 1, ins general 3, umov 7; imm5: the element's size and index).</dd>
-<dt><a class="fn" href="fn.simd_elem.html">simd_elem</a></dt><dd></dd>
+<dt><a class="fn" href="fn.simd_elem.html">simd_elem</a></dt><dd>Vector x indexed element (fmla 1, fmls 5, fmul 9; sz: 0 single, 1 double;
+h: high index bit, l: low index bit).</dd>
 <dt><a class="fn" href="fn.simd_ext.html">simd_ext</a></dt><dd>ext rd, rn, rm, #imm4.</dd>
 <dt><a class="fn" href="fn.simd_mod_imm.html">simd_mod_imm</a></dt><dd>movi and the other modified immediates (cmode 14, op 0: 8-bit
 elements).</dd>

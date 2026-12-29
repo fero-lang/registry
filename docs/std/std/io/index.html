@@ -93,20 +93,28 @@ flushed when dropped (errors then ignored).</dd>
 <dt><a class="struct" href="struct.Empty.html">Empty</a></dt><dd>A reader at its end, a writer that takes everything.</dd>
 <dt><a class="struct" href="struct.Error.html">Error</a></dt><dd>An I/O operation's error.</dd>
 <dt><a class="struct" href="struct.IntoInnerError.html">IntoInnerError</a></dt><dd>into_inner's error: the flush failed; the writer back.</dd>
+<dt><a class="struct" href="struct.IoSlice.html">IoSlice</a></dt><dd>A buffer type used with <a href="../../std/io/trait.Write.html#method.write_vectored"><code>Write::write_vectored</code></a>.</dd>
+<dt><a class="struct" href="struct.IoSliceMut.html">IoSliceMut</a></dt><dd>A buffer type used with <a href="../../std/io/trait.Read.html#method.read_vectored"><code>Read::read_vectored</code></a>.</dd>
 <dt><a class="struct" href="struct.LineWriter.html">LineWriter</a></dt><dd>A BufWriter that flushes through the last newline of each write.</dd>
 <dt><a class="struct" href="struct.Lines.html">Lines</a></dt><dd>BufRead::lines's.</dd>
+<dt><a class="struct" href="struct.PipeReader.html">PipeReader</a></dt><dd>Read end of an anonymous pipe, made by <a href="../../std/io/fn.pipe.html"><code>pipe</code></a>.</dd>
+<dt><a class="struct" href="struct.PipeWriter.html">PipeWriter</a></dt><dd>Write end of an anonymous pipe, made by <a href="../../std/io/fn.pipe.html"><code>pipe</code></a>.</dd>
 <dt><a class="struct" href="struct.ReadBuf.html">ReadBuf</a></dt><dd>A buffer being read into: what is filled so far, and the rest.</dd>
 <dt><a class="struct" href="struct.Repeat.html">Repeat</a></dt><dd>A reader of one byte for ever.</dd>
 <dt><a class="struct" href="struct.Sink.html">Sink</a></dt><dd>A writer that takes everything (and keeps nothing).</dd>
 <dt><a class="struct" href="struct.Split.html">Split</a></dt><dd>BufRead::split's.</dd>
 <dt><a class="struct" href="struct.Stderr.html">Stderr</a></dt><dd>A handle to the standard error (unbuffered, shared).</dd>
 <dt><a class="struct" href="struct.StderrLock.html">StderrLock</a></dt><dd>The standard error locked.</dd>
-<dt><a class="struct" href="struct.Stdin.html">Stdin</a></dt><dd>Standard input handle, read asynchronously by dispatching each read to
-the blocking thread pool. Wrap it in <code>io::aio::BufReader</code> for line
-reading.</dd>
+<dt><a class="struct" href="struct.Stdin.html">Stdin</a></dt><dd>A handle to the standard input stream of a process, made by <a href="../../std/io/fn.stdin.html"><code>stdin</code></a>.</dd>
+<dt><a class="struct" href="struct.StdinLock.html">StdinLock</a></dt><dd>A locked reference to the <a href="../../std/io/struct.Stdin.html"><code>Stdin</code></a> handle: other handles wait until it
+is dropped.</dd>
 <dt><a class="struct" href="struct.Stdout.html">Stdout</a></dt><dd>A handle to the standard output (line buffered, shared).</dd>
 <dt><a class="struct" href="struct.StdoutLock.html">StdoutLock</a></dt><dd>The standard output locked.</dd>
 <dt><a class="struct" href="struct.Take.html">Take</a></dt><dd>Read::take's.</dd>
+<dt><a class="struct" href="struct.WriterPanicked.html">WriterPanicked</a></dt><dd>Error returned for the buffered data from
+<a href="../../std/io/struct.BufWriter.html#method.into_parts"><code>BufWriter::into_parts</code></a>, when the
+underlying writer has previously panicked. Contains the (possibly partly
+written) buffered data.</dd>
 </dl>
 </div>
 <h2 id="enums" class="section">Enums</h2>
@@ -137,11 +145,13 @@ reading.</dd>
 <dl class="items">
 <dt><a class="fn" href="fn.copy.html">copy</a></dt><dd>Copies everything from reader to writer: how many bytes.</dd>
 <dt><a class="fn" href="fn.empty.html">empty</a></dt><dd></dd>
+<dt><a class="fn" href="fn.pipe.html">pipe</a></dt><dd>Creates an anonymous pipe: bytes written to the <a href="../../std/io/struct.PipeWriter.html"><code>PipeWriter</code></a> are read
+from the <a href="../../std/io/struct.PipeReader.html"><code>PipeReader</code></a>.</dd>
 <dt><a class="fn" href="fn.read_to_string.html">read_to_string</a></dt><dd>Everything r gives, which must be UTF-8 (io::read_to_string).</dd>
 <dt><a class="fn" href="fn.repeat.html">repeat</a></dt><dd></dd>
 <dt><a class="fn" href="fn.sink.html">sink</a></dt><dd></dd>
 <dt><a class="fn" href="fn.stderr.html">stderr</a></dt><dd>The standard error.</dd>
-<dt><a class="fn" href="fn.stdin.html">stdin</a></dt><dd>The standard input.</dd>
+<dt><a class="fn" href="fn.stdin.html">stdin</a></dt><dd>Constructs a new handle to the standard input of the current process.</dd>
 <dt><a class="fn" href="fn.stdout.html">stdout</a></dt><dd>The standard output.</dd>
 </dl>
 </div>
@@ -154,6 +164,10 @@ reading.</dd>
 <h2 id="macros" class="section">Macros</h2>
 <div class="surface-card list-card">
 <dl class="items">
+<dt><a class="macro" href="macro.dbg.html">dbg</a></dt><dd>Prints the value of an expression to the standard error, with where it is
+and its source text, and returns the value (moved, if its type is not
+<code>Copy</code>). Without an argument it prints where it is only; of several it
+prints each and returns a tuple.</dd>
 <dt><a class="macro" href="macro.eprint.html">eprint</a></dt><dd>Prints to the standard error.</dd>
 <dt><a class="macro" href="macro.eprintln.html">eprintln</a></dt><dd>Prints to the standard error, with a newline.</dd>
 <dt><a class="macro" href="macro.print.html">print</a></dt><dd>Prints to the standard output.</dd>
@@ -168,6 +182,6 @@ reading.</dd>
 </footer>
 </main>
 </div>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.17.1" data-fero-registry-depth="2" src="../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.18.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
 </body>
 </html>

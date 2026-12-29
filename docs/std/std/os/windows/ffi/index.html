@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>std::os::windows::ffi - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../../../..";</script>
+<script defer src="../../../../search-index.js"></script>
+<script defer src="../../../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../../../std/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">std</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../../../std/index.html">std</a></h2>
+<h3 class="location">Module ffi</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#traits">Traits</a></li>
+</ul>
+<h3><a href="../../../../std/os/windows/index.html">In std::os::windows</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Module </span><a href="../../../../std/index.html">std</a>::<a href="../../../../std/os/index.html">os</a>::<a href="../../../../std/os/windows/index.html">windows</a>::<span class="mod">ffi</span> <span class="cfg-badge">Windows</span></h1><a class="src" href="../../../../src/std/os/windows/ffi.fr.html#1">source</a></div>
+<div class="docblock"><p>Windows-specific extensions to primitives in the <a href="../../../../std/ffi/index.html"><code>crate::ffi</code></a> module.</p>
+<p>The system's strings are any 16-bit units, usually but not always UTF-16.
+<a href="../../../../std/os/windows/ffi/trait.OsStrExt.html#tymethod.encode_wide"><code>OsStrExt::encode_wide</code></a> and <a href="../../../../std/os/windows/ffi/trait.OsStringExt.html#tymethod.from_wide"><code>OsStringExt::from_wide</code></a> convert an
+<a href="../../../../std/ffi/struct.OsStr.html"><code>OsStr</code></a> to them and back without loss, also when a surrogate has no
+partner.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero ignore"><code><span class="kw">use</span> std::{ffi::{<span class="type">OsStr</span>, <span class="type">OsString</span>}, os::windows::ffi::{<span class="type">OsStrExt</span>, <span class="type">OsStringExt</span>}};
+
+<span class="comment">// For a W function: with a NUL at the end.</span>
+<span class="kw">let</span> <span class="kw">mut</span> wide: <span class="type">Vec</span>&lt;<span class="type">u16</span>&gt; = <span class="type">OsStr</span>::<span class="fn">new</span>(<span class="string">&quot;C:</span><span class="escape">\\</span><span class="string">x.txt&quot;</span>).<span class="fn">encode_wide</span>().<span class="fn">collect</span>();
+wide.<span class="fn">push</span>(<span class="number">0</span>);
+<span class="macro">assert_eq!</span>(<span class="type">OsString</span>::<span class="fn">from_wide</span>(&amp;wide[..<span class="number">8</span>]), <span class="string">&quot;C:</span><span class="escape">\\</span><span class="string">x.txt&quot;</span>);</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.EncodeWide.html">EncodeWide</a></dt><dd>Iterates over the 16-bit units of an <a href="../../../../std/ffi/struct.OsStr.html"><code>OsStr</code></a>, made by
+<a href="../../../../std/os/windows/ffi/trait.OsStrExt.html#tymethod.encode_wide"><code>OsStrExt::encode_wide</code></a>.</dd>
+<dt><a class="struct" href="struct.EncodeWide.html">EncodeWide</a></dt><dd>Iterates over the 16-bit units of an <a href="../../../../std/ffi/struct.OsStr.html"><code>OsStr</code></a>, made by
+<a href="../../../../std/os/windows/ffi/trait.OsStrExt.html#tymethod.encode_wide"><code>OsStrExt::encode_wide</code></a>.</dd>
+</dl>
+</div>
+<h2 id="traits" class="section">Traits</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="trait" href="trait.OsStrExt.html">OsStrExt</a></dt><dd>Windows-specific extensions to <a href="../../../../std/ffi/struct.OsStr.html"><code>OsStr</code></a>.</dd>
+<dt><a class="trait" href="trait.OsStrExt.html">OsStrExt</a></dt><dd>Windows-specific extensions to <a href="../../../../std/ffi/struct.OsStr.html"><code>OsStr</code></a>.</dd>
+<dt><a class="trait" href="trait.OsStringExt.html">OsStringExt</a></dt><dd>Windows-specific extensions to <a href="../../../../std/ffi/struct.OsString.html"><code>OsString</code></a>.</dd>
+<dt><a class="trait" href="trait.OsStringExt.html">OsStringExt</a></dt><dd>Windows-specific extensions to <a href="../../../../std/ffi/struct.OsString.html"><code>OsString</code></a>.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.18.0" data-fero-registry-depth="4" src="../../../../../versions.js"></script>
+</body>
+</html>

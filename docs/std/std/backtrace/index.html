@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>std::backtrace - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../..";</script>
+<script defer src="../../search-index.js"></script>
+<script defer src="../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../std/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">std</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../std/index.html">std</a></h2>
+<h3 class="location">Module backtrace</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+</ul>
+<h3><a href="../../std/index.html">In std</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Module </span><a href="../../std/index.html">std</a>::<span class="mod">backtrace</span></h1><a class="src" href="../../src/std/backtrace.fr.html#1">source</a></div>
+<div class="docblock"><p>Support for capturing a stack backtrace of an OS thread.</p>
+<p>This module contains the support necessary to capture a stack backtrace of
+a running OS thread from the OS thread itself. The <a href="../../std/backtrace/struct.Backtrace.html"><code>Backtrace</code></a> type
+supports capturing a stack trace via the <a href="../../std/backtrace/struct.Backtrace.html#method.capture"><code>Backtrace::capture</code></a> and
+<a href="../../std/backtrace/struct.Backtrace.html#method.force_capture"><code>Backtrace::force_capture</code></a> functions.</p>
+<p>A backtrace is typically quite handy to attach to errors (e.g. types
+implementing <code>std::error::Error</code>) to get a causal chain of where an error
+was generated.</p>
+<h2 id="platform-support"><a class="anchor" href="#platform-support">§</a>Platform support</h2>
+<p>Backtraces are captured on macOS, Linux and Android. On Windows and in a
+browser they are not: <a href="../../std/backtrace/enum.BacktraceStatus.html#variant.Unsupported"><code>BacktraceStatus::Unsupported</code></a>.</p>
+<p>A frame is printed with the name of its function where the dynamic linker
+knows it, without file and line, and calls that were inlined have none:
+docs/traceback.md. A backtrace is best effort, so do not rely on what it
+says for more than reading it.</p>
+<h2 id="environment-variables"><a class="anchor" href="#environment-variables">§</a>Environment Variables</h2>
+<p>Whether <a href="../../std/backtrace/struct.Backtrace.html#method.capture"><code>Backtrace::capture</code></a> captures one depends on two environment
+variables:</p>
+<ul>
+<li><code>RUST_LIB_BACKTRACE</code> - if this is set to <code>0</code> then <code>Backtrace::capture</code> will never capture a
+backtrace. Any other value set will enable <code>Backtrace::capture</code>.</li>
+<li><code>RUST_BACKTRACE</code> - if <code>RUST_LIB_BACKTRACE</code> is not set, then this variable is consulted with
+the same rules.</li>
+<li>If neither of the above env vars are set, then <code>Backtrace::capture</code> will be disabled.</li>
+</ul>
+<p>They are read once: changing them after the first capture has no effect.</p>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.Backtrace.html">Backtrace</a></dt><dd>A captured OS thread stack backtrace.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.BacktraceStatus.html">BacktraceStatus</a></dt><dd>The current status of a backtrace, indicating whether it was captured or
+whether it is empty for some other reason.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.18.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
+</body>
+</html>

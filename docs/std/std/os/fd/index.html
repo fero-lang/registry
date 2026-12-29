@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>std::os::fd - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../../../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "../../..";</script>
+<script defer src="../../../search-index.js"></script>
+<script defer src="../../../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../../../std/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">std</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../../../std/index.html">std</a></h2>
+<h3 class="location">Module fd</h3>
+<ul class="block">
+<li><a href="#structs">Structs</a></li>
+<li><a href="#traits">Traits</a></li>
+<li><a href="#types">Type Aliases</a></li>
+</ul>
+<h3><a href="../../../std/os/index.html">In std::os</a></h3>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Module </span><a href="../../../std/index.html">std</a>::<a href="../../../std/os/index.html">os</a>::<span class="mod">fd</span> <span class="cfg-badge">Unix</span></h1><a class="src" href="../../../src/std/os/fd.fr.html#1">source</a></div>
+<div class="docblock"><p>Owned and borrowed Unix-like file descriptors.</p>
+<p><a href="../../../std/os/fd/struct.OwnedFd.html"><code>OwnedFd</code></a> closes its descriptor when dropped, <a href="../../../std/os/fd/struct.BorrowedFd.html"><code>BorrowedFd</code></a> cannot
+outlive the owner it was borrowed from; <a href="../../../std/os/fd/type.RawFd.html"><code>RawFd</code></a> is the bare number a C
+function takes. The traits convert between them and the types of <code>std</code>
+that hold a descriptor: <a href="../../../std/os/fd/trait.AsFd.html"><code>AsFd</code></a> and <a href="../../../std/os/fd/trait.AsRawFd.html"><code>AsRawFd</code></a> look at it,
+<code>From</code>/<code>Into&lt;OwnedFd&gt;</code> and <a href="../../../std/os/fd/trait.IntoRawFd.html"><code>IntoRawFd</code></a> take it out, <code>From&lt;OwnedFd&gt;</code> and
+<a href="../../../std/os/fd/trait.FromRawFd.html"><code>FromRawFd</code></a> put it in.</p>
+<p>The asynchronous types (those of <a href="../../../std/net/index.html"><code>crate::net</code></a> and a child process's
+streams) keep their descriptor non-blocking and registered with the
+runtime. Taken out of them it is blocking again. Making one of them from a
+descriptor may fail, hence they implement <code>TryFrom&lt;OwnedFd&gt;</code> instead of
+<code>From&lt;OwnedFd&gt;</code> and <a href="../../../std/os/fd/trait.FromRawFd.html"><code>FromRawFd</code></a>.</p>
+<p>It exists on Unix only (<a href="../../../std/os/unix/io/index.html"><code>crate::os::unix::io</code></a> is the same module); on
+Windows see <code>os::windows::io</code>.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> std::{
+    fs::<span class="type">File</span>,
+    io::{<span class="type">Read</span>, <span class="type">Write</span>, pipe},
+    os::fd::{<span class="type">AsRawFd</span>, <span class="type">OwnedFd</span>},
+};
+
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> (reader, <span class="kw">mut</span> writer) = <span class="fn">pipe</span>()?;
+    <span class="kw">let</span> fd: <span class="type">OwnedFd</span> = reader.<span class="fn">into</span>();
+    <span class="macro">assert!</span>(fd.<span class="fn">as_raw_fd</span>() &gt; <span class="number">2</span>);
+
+    <span class="comment">// The same descriptor as a File.</span>
+    <span class="kw">let</span> <span class="kw">mut</span> file = <span class="type">File</span>::<span class="fn">from</span>(fd);
+    writer.<span class="fn">write_all</span>(<span class="string">b&quot;hello&quot;</span>)?;
+    <span class="kw">let</span> <span class="kw">mut</span> b = [<span class="number">0u8</span>; <span class="number">5</span>];
+    file.<span class="fn">read_exact</span>(&amp;<span class="kw">mut</span> b)?;
+    <span class="macro">assert_eq!</span>(&amp;b, <span class="string">b&quot;hello&quot;</span>);
+    <span class="type">Ok</span>(())
+}</code></pre>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.BorrowedFd.html">BorrowedFd</a></dt><dd>A borrowed file descriptor.</dd>
+<dt><a class="struct" href="struct.OwnedFd.html">OwnedFd</a></dt><dd>An owned file descriptor, closed when dropped.</dd>
+</dl>
+</div>
+<h2 id="traits" class="section">Traits</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="trait" href="trait.AsFd.html">AsFd</a></dt><dd>A trait to borrow the file descriptor from an underlying object.</dd>
+<dt><a class="trait" href="trait.AsRawFd.html">AsRawFd</a></dt><dd>A trait to extract the raw file descriptor from an underlying object.</dd>
+<dt><a class="trait" href="trait.FromRawFd.html">FromRawFd</a></dt><dd>A trait to express the ability to construct an object from a raw file
+descriptor.</dd>
+<dt><a class="trait" href="trait.IntoRawFd.html">IntoRawFd</a></dt><dd>A trait to express the ability to consume an object and acquire ownership
+of its raw file descriptor.</dd>
+</dl>
+</div>
+<h2 id="types" class="section">Type Aliases</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="type" href="type.RawFd.html">RawFd</a></dt><dd>Raw file descriptors.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.18.0" data-fero-registry-depth="3" src="../../../../versions.js"></script>
+</body>
+</html>

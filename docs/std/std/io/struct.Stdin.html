@@ -48,35 +48,139 @@
 <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
 <nav class="sidebar" id="sidebar" aria-label="Crate navigation">
 <h2 class="crate"><a href="../../std/index.html">std</a></h2>
+<h3><a href="#implementations">Methods</a></h3>
+<ul class="block"><li><a href="#method.lines" title="lines">lines</a></li><li><a href="#method.lock" title="lock">lock</a></li><li><a href="#method.read_line" title="read_line">read_line</a></li></ul>
 <h3><a href="#trait-implementations">Trait Implementations</a></h3>
-<ul class="block"><li><a href="#impl-AsyncRead-for-Stdin" title="AsyncRead">AsyncRead</a></li><li><a href="#impl-Debug-for-Stdin" title="Debug">Debug</a></li></ul>
+<ul class="block"><li><a href="#impl-AsFd-for-Stdin" title="AsFd">AsFd</a></li><li><a href="#impl-AsHandle-for-Stdin" title="AsHandle">AsHandle</a></li><li><a href="#impl-AsRawFd-for-Stdin" title="AsRawFd">AsRawFd</a></li><li><a href="#impl-AsRawHandle-for-Stdin" title="AsRawHandle">AsRawHandle</a></li><li><a href="#impl-AsyncRead-for-Stdin" title="AsyncRead">AsyncRead</a></li><li><a href="#impl-Debug-for-Stdin" title="Debug">Debug</a></li><li><a href="#impl-IsTerminal-for-Stdin" title="IsTerminal">IsTerminal</a></li></ul>
 <h3><a href="../../std/io/index.html">In std::io</a></h3>
 
 </nav>
 <main>
 <section id="results" hidden></section>
 <section id="content">
-<div class="main-heading"><h1 class="title"><span class="title-kind">Struct </span><a href="../../std/index.html">std</a>::<a href="../../std/io/index.html">io</a>::<span class="struct">Stdin</span></h1><a class="src" href="../../src/std/io/stdio.fr.html#383">source</a></div>
+<div class="main-heading"><h1 class="title"><span class="title-kind">Struct </span><a href="../../std/index.html">std</a>::<a href="../../std/io/index.html">io</a>::<span class="struct">Stdin</span></h1><a class="src" href="../../src/std/io/stdio.fr.html#638">source</a></div>
 <pre class="fero item-decl"><code><span class="kw">pub</span> <span class="kw">struct</span> <span class="struct">Stdin</span> {
     <span class="comment">/* private fields */</span>
 }</code></pre>
-<div class="docblock"><p>Standard input handle, read asynchronously by dispatching each read to
-the blocking thread pool. Wrap it in <code>io::aio::BufReader</code> for line
-reading.</p>
+<div class="docblock"><p>A handle to the standard input stream of a process, made by <a href="../../std/io/fn.stdin.html"><code>stdin</code></a>.</p>
+<p>It is read asynchronously (<a href="../../std/io/trait.AsyncRead.html"><code>AsyncRead</code></a>): each read of
+the stream itself runs on the blocking thread pool. All handles share one
+buffer, so nothing read ahead is lost when one is dropped. Reading by
+lines needs a <a href="../../std/io/struct.StdinLock.html"><code>StdinLock</code></a>, made by <a href="../../std/io/struct.Stdin.html#method.lock"><code>Stdin::lock</code></a> (or
+<a href="../../std/io/struct.Stdin.html#method.lines"><code>Stdin::lines</code></a>), which keeps the others out while it exists, or an
+<a href="../../std/io/aio/struct.BufReader.html"><code>aio::BufReader</code></a>.</p>
+<p>A program that ends while a read waits for input ends all the same.</p>
+<h2 id="examples"><a class="anchor" href="#examples">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> std::io::<span class="type">AsyncReadExt</span>;
+
+<span class="kw">async</span> <span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> <span class="kw">mut</span> text = <span class="type">String</span>::<span class="fn">new</span>();
+    std::io::<span class="fn">stdin</span>().<span class="fn">read_to_string</span>(&amp;<span class="kw">mut</span> text).<span class="kw-2">await</span>?;
+    <span class="macro">println!</span>(<span class="string">&quot;{} bytes&quot;</span>, text.<span class="fn">len</span>());
+    <span class="type">Ok</span>(())
+}</code></pre>
 </div>
-<h2 id="trait-implementations" class="section">Trait Implementations</h2>
-<details id="impl-AsyncRead-for-Stdin" class="impl"><summary><a class="src" href="../../src/std/io/stdio.fr.html#394">source</a><a href="#impl-AsyncRead-for-Stdin" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../std/io/trait.AsyncRead.html" title="trait std::std::io::async_io::AsyncRead">AsyncRead</a> <span class="kw">for</span> <a class="struct" href="../../std/io/struct.Stdin.html" title="struct std::std::io::stdio::Stdin">Stdin</a></h3></summary>
+<h2 id="implementations" class="section">Implementations</h2>
+<details class="impl" open><summary><a class="src" href="../../src/std/io/stdio.fr.html#683">source</a><h3 class="code-header"><span class="kw">impl</span> <a class="struct" href="../../std/io/struct.Stdin.html" title="struct std::io::stdio::Stdin">Stdin</a></h3></summary>
 <div class="impl-items">
 <div class="method-block">
-<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../std/io/trait.AsyncRead.html#tymethod.poll_read">poll_read</a>(<span class="kw">self</span>: <a class="struct" href="../../std/pin/struct.Pin.html" title="struct std::std::pin::Pin">Pin</a>&lt;&amp;mut <span class="kw">Self</span>&gt;, cx: &amp;mut <a class="struct" href="../../std/task/struct.Context.html" title="struct std::std::task::Context">Context</a>, buf: &amp;mut <a class="struct" href="../../std/io/struct.ReadBuf.html" title="struct std::std::io::async_io::ReadBuf">ReadBuf</a>) -&gt; <a class="enum" href="../../std/task/enum.Poll.html" title="enum std::std::task::Poll">Poll</a>&lt;<a class="type" href="../../std/io/type.Result.html" title="type std::std::io::error::Result">Result</a>&lt;()&gt;&gt;</h4><a class="src" href="../../src/std/io/stdio.fr.html#395">source</a></section>
+<section id="method.lock" class="method"><a href="#method.lock" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.lock">lock</a>(&amp;<span class="kw">self</span>) -&gt; <a class="struct" href="../../std/io/struct.StdinLock.html" title="struct std::io::stdio::StdinLock">StdinLock</a>&lt;'static&gt;</h4><a class="src" href="../../src/std/io/stdio.fr.html#704">source</a></section>
+<div class="docblock"><p>Locks this handle to the standard input stream, returning a readable
+guard, once no other <a href="../../std/io/struct.StdinLock.html"><code>StdinLock</code></a> exists.</p>
+<p>The lock is released when the guard goes out of scope. The guard
+implements <a href="../../std/io/trait.AsyncBufRead.html"><code>AsyncBufRead</code></a>, so input can be read
+by lines.</p>
+<p>Waiting for a second lock in the task that has the first never ends.</p>
+<h2 id="examples-1"><a class="anchor" href="#examples-1">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">use</span> std::io::<span class="type">AsyncBufReadExt</span>;
+
+<span class="kw">async</span> <span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> <span class="kw">mut</span> line = <span class="type">String</span>::<span class="fn">new</span>();
+    std::io::<span class="fn">stdin</span>().<span class="fn">lock</span>().<span class="kw-2">await</span>.<span class="fn">read_line</span>(&amp;<span class="kw">mut</span> line).<span class="kw-2">await</span>?;
+    <span class="type">Ok</span>(())
+}</code></pre>
+</div>
+</div>
+<div class="method-block">
+<section id="method.read_line" class="method"><a href="#method.read_line" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.read_line">read_line</a>(&amp;<span class="kw">self</span>, buf: &amp;mut <a class="struct" href="../../std/string/struct.String.html" title="struct std::string::String">String</a>) -&gt; <a class="type" href="../../std/io/type.Result.html" title="type std::io::error::Result">Result</a>&lt;<span class="primitive">usize</span>&gt;</h4><a class="src" href="../../src/std/io/stdio.fr.html#736">source</a></section>
+<div class="docblock"><p>Locks this handle and reads a line of input, appending it to the
+specified buffer: how many bytes (0 at the end of the input). The
+newline is appended too.</p>
+<p>See <a href="../../std/io/trait.AsyncBufReadExt.html#method.read_line"><code>AsyncBufReadExt::read_line</code></a>.</p>
+<h2 id="examples-2"><a class="anchor" href="#examples-2">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">async</span> <span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> <span class="kw">mut</span> line = <span class="type">String</span>::<span class="fn">new</span>();
+    <span class="kw">let</span> n = std::io::<span class="fn">stdin</span>().<span class="fn">read_line</span>(&amp;<span class="kw">mut</span> line).<span class="kw-2">await</span>?;
+    <span class="macro">println!</span>(<span class="string">&quot;{} bytes read: {}&quot;</span>, n, line);
+    <span class="type">Ok</span>(())
+}</code></pre>
+</div>
+</div>
+<div class="method-block">
+<section id="method.lines" class="method"><a href="#method.lines" class="anchor">§</a><h4 class="code-header"><span class="kw">pub</span> <span class="kw">async</span> <span class="kw">fn</span> <a class="fn" href="#method.lines">lines</a>(<span class="kw">self</span>) -&gt; <a class="struct" href="../../std/io/aio/struct.Lines.html" title="struct std::io::aio::Lines">Lines</a>&lt;<a class="struct" href="../../std/io/struct.StdinLock.html" title="struct std::io::stdio::StdinLock">StdinLock</a>&lt;'static&gt;&gt;</h4><a class="src" href="../../src/std/io/stdio.fr.html#757">source</a></section>
+<div class="docblock"><p>Consumes this handle and returns the lines of the input, once it is
+locked: they hold the lock.</p>
+<p>See <a href="../../std/io/trait.AsyncBufReadExt.html#method.lines"><code>AsyncBufReadExt::lines</code></a>.</p>
+<h2 id="examples-3"><a class="anchor" href="#examples-3">§</a>Examples</h2>
+<pre class="fero"><code><span class="kw">async</span> <span class="kw">fn</span> <span class="fn">main</span>() -&gt; std::io::<span class="type">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> <span class="kw">mut</span> lines = std::io::<span class="fn">stdin</span>().<span class="fn">lines</span>().<span class="kw-2">await</span>;
+    <span class="kw-2">while</span> <span class="kw">let</span> <span class="type">Some</span>(line) = lines.<span class="fn">next_line</span>().<span class="kw-2">await</span>? {
+        <span class="macro">println!</span>(<span class="string">&quot;got a line: {}&quot;</span>, line);
+    }
+    <span class="type">Ok</span>(())
+}</code></pre>
+</div>
+</div>
+</div></details>
+<h2 id="trait-implementations" class="section">Trait Implementations</h2>
+<details id="impl-AsFd-for-Stdin" class="impl"><summary><a class="src" href="../../src/std/os/fd.fr.html#499">source</a><a href="#impl-AsFd-for-Stdin" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../std/os/fd/trait.AsFd.html" title="trait std::os::fd::AsFd">AsFd</a> <span class="kw">for</span> <a class="struct" href="../../std/io/struct.Stdin.html" title="struct std::io::stdio::Stdin">Stdin</a> <span class="cfg-badge">Unix</span></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../std/os/fd/trait.AsFd.html#tymethod.as_fd">as_fd</a>(&amp;<span class="kw">self</span>) -&gt; <a class="struct" href="../../std/os/fd/struct.BorrowedFd.html" title="struct std::os::fd::BorrowedFd">BorrowedFd</a>&lt;'_&gt;</h4><a class="src" href="../../src/std/os/fd.fr.html#499">source</a></section>
+<div class="docblock">Borrows the file descriptor.</div>
+</div>
+</div></details>
+<details id="impl-AsHandle-for-Stdin" class="impl"><summary><a class="src" href="../../src/std/os/windows/io.fr.html#564">source</a><a href="#impl-AsHandle-for-Stdin" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../std/os/windows/io/trait.AsHandle.html" title="trait std::os::windows::io::AsHandle">AsHandle</a> <span class="kw">for</span> <a class="struct" href="../../std/io/struct.Stdin.html" title="struct std::io::stdio::Stdin">Stdin</a> <span class="cfg-badge">Windows</span></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../std/os/windows/io/trait.AsHandle.html#tymethod.as_handle">as_handle</a>(&amp;<span class="kw">self</span>) -&gt; <a class="struct" href="../../std/os/windows/io/struct.BorrowedHandle.html" title="struct std::os::windows::io::BorrowedHandle">BorrowedHandle</a>&lt;'_&gt;</h4><a class="src" href="../../src/std/os/windows/io.fr.html#564">source</a></section>
+<div class="docblock">Borrows the handle.</div>
+</div>
+</div></details>
+<details id="impl-AsRawFd-for-Stdin" class="impl"><summary><a class="src" href="../../src/std/os/fd.fr.html#499">source</a><a href="#impl-AsRawFd-for-Stdin" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../std/os/fd/trait.AsRawFd.html" title="trait std::os::fd::AsRawFd">AsRawFd</a> <span class="kw">for</span> <a class="struct" href="../../std/io/struct.Stdin.html" title="struct std::io::stdio::Stdin">Stdin</a> <span class="cfg-badge">Unix</span></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../std/os/fd/trait.AsRawFd.html#tymethod.as_raw_fd">as_raw_fd</a>(&amp;<span class="kw">self</span>) -&gt; <a class="type" href="../../std/os/fd/type.RawFd.html" title="type std::os::fd::RawFd">RawFd</a></h4><a class="src" href="../../src/std/os/fd.fr.html#499">source</a></section>
+<div class="docblock">Extracts the raw file descriptor. Its ownership is not passed on: the
+object still closes it.</div>
+</div>
+</div></details>
+<details id="impl-AsRawHandle-for-Stdin" class="impl"><summary><a class="src" href="../../src/std/os/windows/io.fr.html#564">source</a><a href="#impl-AsRawHandle-for-Stdin" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../std/os/windows/io/trait.AsRawHandle.html" title="trait std::os::windows::io::AsRawHandle">AsRawHandle</a> <span class="kw">for</span> <a class="struct" href="../../std/io/struct.Stdin.html" title="struct std::io::stdio::Stdin">Stdin</a> <span class="cfg-badge">Windows</span></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../std/os/windows/io/trait.AsRawHandle.html#tymethod.as_raw_handle">as_raw_handle</a>(&amp;<span class="kw">self</span>) -&gt; <a class="type" href="../../std/os/windows/io/type.RawHandle.html" title="type std::os::windows::io::RawHandle">RawHandle</a></h4><a class="src" href="../../src/std/os/windows/io.fr.html#564">source</a></section>
+<div class="docblock">Extracts the raw handle. Its ownership is not passed on: the object
+still closes it.</div>
+</div>
+</div></details>
+<details id="impl-AsyncRead-for-Stdin" class="impl"><summary><a class="src" href="../../src/std/io/stdio.fr.html#762">source</a><a href="#impl-AsyncRead-for-Stdin" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../std/io/trait.AsyncRead.html" title="trait std::io::async_io::AsyncRead">AsyncRead</a> <span class="kw">for</span> <a class="struct" href="../../std/io/struct.Stdin.html" title="struct std::io::stdio::Stdin">Stdin</a></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../std/io/trait.AsyncRead.html#tymethod.poll_read">poll_read</a>(<span class="kw">self</span>: <a class="struct" href="../../std/pin/struct.Pin.html" title="struct std::pin::Pin">Pin</a>&lt;&amp;mut <span class="kw">Self</span>&gt;, cx: &amp;mut <a class="struct" href="../../std/task/struct.Context.html" title="struct std::task::Context">Context</a>, buf: &amp;mut <a class="struct" href="../../std/io/struct.ReadBuf.html" title="struct std::io::async_io::ReadBuf">ReadBuf</a>) -&gt; <a class="enum" href="../../std/task/enum.Poll.html" title="enum std::task::Poll">Poll</a>&lt;<a class="type" href="../../std/io/type.Result.html" title="type std::io::error::Result">Result</a>&lt;()&gt;&gt;</h4><a class="src" href="../../src/std/io/stdio.fr.html#763">source</a></section>
 <div class="docblock">Reads into buf's unfilled part: Ready(Ok) with what it filled
 (nothing at the end of the stream), or Pending.</div>
 </div>
 </div></details>
-<details id="impl-Debug-for-Stdin" class="impl"><summary><a class="src" href="../../src/std/io/stdio.fr.html#408">source</a><a href="#impl-Debug-for-Stdin" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../std/fmt/trait.Debug.html" title="trait std::std::fmt::Debug">Debug</a> <span class="kw">for</span> <a class="struct" href="../../std/io/struct.Stdin.html" title="struct std::std::io::stdio::Stdin">Stdin</a></h3></summary>
+<details id="impl-Debug-for-Stdin" class="impl"><summary><a class="src" href="../../src/std/io/stdio.fr.html#813">source</a><a href="#impl-Debug-for-Stdin" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../std/fmt/trait.Debug.html" title="trait std::fmt::Debug">Debug</a> <span class="kw">for</span> <a class="struct" href="../../std/io/struct.Stdin.html" title="struct std::io::stdio::Stdin">Stdin</a></h3></summary>
 <div class="impl-items">
 <div class="method-block">
-<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../std/fmt/trait.Debug.html#tymethod.fmt">fmt</a>(&amp;<span class="kw">self</span>, f: &amp;mut <a class="struct" href="../../std/fmt/struct.Formatter.html" title="struct std::std::fmt::Formatter">Formatter</a>) -&gt; <a class="type" href="../../std/fmt/type.Result.html" title="type std::std::fmt::Result">Result</a></h4><a class="src" href="../../src/std/io/stdio.fr.html#409">source</a></section>
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../std/fmt/trait.Debug.html#tymethod.fmt">fmt</a>(&amp;<span class="kw">self</span>, f: &amp;mut <a class="struct" href="../../std/fmt/struct.Formatter.html" title="struct std::fmt::Formatter">Formatter</a>) -&gt; <a class="type" href="../../std/fmt/type.Result.html" title="type std::fmt::Result">Result</a></h4><a class="src" href="../../src/std/io/stdio.fr.html#814">source</a></section>
+</div>
+</div></details>
+<details id="impl-IsTerminal-for-Stdin" class="impl"><summary><a class="src" href="../../src/std/io/stdio.fr.html#340">source</a><a href="#impl-IsTerminal-for-Stdin" class="anchor">§</a><h3 class="code-header"><span class="kw">impl</span> <a class="trait" href="../../std/io/trait.IsTerminal.html" title="trait std::io::stdio::IsTerminal">IsTerminal</a> <span class="kw">for</span> <a class="struct" href="../../std/io/struct.Stdin.html" title="struct std::io::stdio::Stdin">Stdin</a></h3></summary>
+<div class="impl-items">
+<div class="method-block">
+<section class="method"><h4 class="code-header"><span class="kw">fn</span> <a class="fn" href="../../std/io/trait.IsTerminal.html#tymethod.is_terminal">is_terminal</a>(&amp;<span class="kw">self</span>) -&gt; <span class="primitive">bool</span></h4><a class="src" href="../../src/std/io/stdio.fr.html#341">source</a></section>
 </div>
 </div></details>
 
@@ -87,6 +191,6 @@ reading.</p>
 </footer>
 </main>
 </div>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.17.1" data-fero-registry-depth="2" src="../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.18.0" data-fero-registry-depth="2" src="../../../versions.js"></script>
 </body>
 </html>
