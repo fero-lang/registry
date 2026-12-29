@@ -48,8 +48,11 @@ fn main() {
 
 - **Container (struct / enum)**:
   - `rename_all = "..."`: `lowercase`, `UPPERCASE`, `PascalCase`, `camelCase`, `snake_case`, `SCREAMING_SNAKE_CASE`, `kebab-case`, `SCREAMING-KEBAB-CASE`
+    (on an enum: for the names of the variants)
+  - `rename_all_fields = "..."` (enum: for the fields of its variants)
+  - `rename = "name"`
   - `deny_unknown_fields`
-  - `default` / `default = "path"`
+  - `default` / `default = "path"` (struct)
   - Enum representations: externally tagged (default), `tag = "t"` (internally tagged), `tag = "t", content = "c"` (adjacently tagged), and `untagged`
 - **Field**:
   - `rename = "name"`
@@ -59,6 +62,10 @@ fn main() {
   - `borrow`, `borrow = "'a"` (zero-copy `Cow<'a, str>` and `Cow<'a, [u8]>`)
 - **Variant**:
   - `rename = "name"`
+  - `rename_all = "..."` (for its fields)
+  - `skip`, `skip_serializing`, `skip_deserializing`
+
+An attribute at a place where it means nothing is a compile error.
 
 ## Running the Example
 
