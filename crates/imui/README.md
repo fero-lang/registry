@@ -12,7 +12,7 @@ Modern, deeply customizable immediate-mode UI library for Fero games and tools â
 
 - **Flexbox, CSS Grid & Containers**: `flex` (full `LayoutStyle`), `with_item_style` / `item_grow` (zero-wrapper per-item overrides), `row`, `row_spaced`, `row_align`, `column`, `column_align`, `flex_wrap`, `grid`, `grid_template`, `spacer`, `grow`, `panel`, click-to-front Z-ordered draggable/collapsible/resizable `window` & `window_closable`, animated `modal`, `group` (0-frame auto-size), `indent`, `scroll_area`, `virtual_list` (100k+ rows in `O(visible)`), virtualized `table` (`TableColumn`), `split_horizontal` / `split_vertical`, `collapsing`, `tabs`, `separator`
 - **Controls & Text**: `button`, `primary_button`, `ghost_button`, `danger_button`, `checkbox`, `toggle`, `radio`, `selectable`, `slider`, `slider_int`, `drag_value`, `color_edit`, `combo_box` (animated overlay popup), `context_menu` (right-click overlay), `text_input` & `text_area` (drag selection, `Shift+Arrow`, `Tab` focus cycling, clipboard, live IME preedit), `tooltip`
-- **Display & Animation**: `heading`, `label`, `label_wrapped` (word & CJK line wrap), `muted`, `badge`, `progress_bar`, `image`, `custom`, `animate` / `animate_bool` / `animate_eased` (`Easing`)
+- **Display & Animation**: `heading`, `label`, `label_wrapped` (word & CJK line wrap), `rich_label` & `rich_label_wrapped` (`RichText`, `RichSegment`, multi-color runs, inline icons, interactive hyperlinks), `muted`, `badge`, `progress_bar`, `image`, `custom`, `animate` / `animate_bool` / `animate_eased` (`Easing`)
 
 ## Quick Start
 
