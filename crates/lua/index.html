@@ -99,14 +99,14 @@ GitHub
 <section class="crate-hero surface-card">
 <div class="hero-heading-row">
 <h1 class="title">lua</h1>
-<sl-tag class="ver-tag" size="small" pill>v0.4.0</sl-tag>
+<sl-tag class="ver-tag" size="small" pill>v0.5.0</sl-tag>
 
 <sl-tag class="meta-tag" size="small" pill>MIT</sl-tag>
 </div>
 <p class="hero-desc">Pure-Fero sandboxed Lua 5.4 bytecode VM with optional native JIT compiler, generic host bindings, UserData traits, coroutines, GC, and optional serde support</p>
 <div class="hero-actions">
 
-<sl-button variant="primary" size="small" href="../../docs/lua/0.4.0/lua/index.html">
+<sl-button variant="primary" size="small" href="../../docs/lua/0.5.0/lua/index.html">
 <sl-icon slot="prefix" name="book"></sl-icon>
 API Documentation
 </sl-button>
@@ -131,9 +131,9 @@ Repository
 <div class="install-label">Add to <code>fero.toml</code></div>
 <div class="code-box">
 <pre class="lang-toml"><code>[<span class="heading">dependencies</span>]
-<span class="prop">lua</span> = <span class="string">&quot;0.4.0&quot;</span></code></pre>
+<span class="prop">lua</span> = <span class="string">&quot;0.5.0&quot;</span></code></pre>
 <sl-copy-button class="code-copy-btn" value="[dependencies]
-lua = &quot;0.4.0&quot;"></sl-copy-button>
+lua = &quot;0.5.0&quot;"></sl-copy-button>
 </div>
 </div>
 </div>
@@ -145,7 +145,7 @@ lua = &quot;0.4.0&quot;"></sl-copy-button>
 </div>
 <dl class="meta-list">
 <dt>Documentation</dt>
-<dd><a href="../../docs/lua/0.4.0/lua/index.html">docs/lua/0.4.0</a></dd>
+<dd><a href="../../docs/lua/0.5.0/lua/index.html">docs/lua/0.5.0</a></dd>
 <dt>Repository</dt>
 <dd><a href="https://github.com/fero-crates/lua" target="_blank" rel="noopener">https://github.com/fero-crates/lua</a></dd>
 <dt>License</dt>
@@ -200,10 +200,12 @@ lua = &quot;0.4.0&quot;"></sl-copy-button>
 }</code></pre>
 <h3 id="limits-and-differences-from-puc-rio-lua"><a class="anchor" href="#limits-and-differences-from-puc-rio-lua">§</a>Limits and Differences from PUC-Rio Lua</h3>
 <ul>
-<li>Lua functions may recurse about 200000 levels deep, as in PUC-Rio Lua. Calls that go through the host (metamethods called by a library function, <code>sort</code> and <code>gsub</code> callbacks, nested coroutines) are limited to 200, or less on a thread with a small stack, and then fail with <code>C stack overflow</code>.</li>
-<li>A function that yields may not be called through a metamethod, or directly by <code>pcall</code> as in <code>pcall(coroutine.yield, x)</code>: <code>attempt to yield across a C-call boundary</code>. Yielding inside <code>pcall(function() ... end)</code> works.</li>
+<li>Lua functions may recurse about 200000 levels deep, as in PUC-Rio Lua, also through metamethods and <code>pcall</code>. Calls that go through the host (metamethods called by a library function, <code>sort</code> and <code>gsub</code> callbacks, nested coroutines) are limited to 200, or less on a thread with a small stack, and then fail with <code>C stack overflow</code>.</li>
+<li><code>coroutine.yield</code> works where it does in PUC-Rio Lua: in metamethods (<code>__close</code> too), in the iterators of a generic <code>for</code>, and through <code>pcall</code>, <code>xpcall</code>, <code>pairs</code> and <code>dofile</code>. It fails with <code>attempt to yield across a C-call boundary</code> in what another library function calls (<code>table.sort</code>, <code>string.gsub</code>, <code>load</code>, <code>tostring</code>, <code>require</code>, ...), in the message handler of <code>xpcall</code>, and in a Lua function that the host has called with <code>Function::call</code>.</li>
+<li>An error that nothing in a coroutine catches runs its <code>__close</code> handlers at once, where they may not yield. After an error in <code>coroutine.resume</code>, PUC-Rio Lua leaves them to <code>coroutine.close</code>.</li>
 <li><code>os.date</code> and <code>os.time</code> use UTC, with or without <code>!</code>, and the names of the C locale.</li>
 <li>With a memory limit the heap may be over it by up to a quarter for a short time, see <code>Lua::set_memory_limit</code>.</li>
+<li>The message handler of <code>xpcall</code> runs after the stack is unwound and the <code>__close</code> handlers have run, so <code>debug.traceback</code> as the handler does not show where the error happened.</li>
 <li>There are no finalizers: <code>__gc</code> is never called. Use <code>&lt;close&gt;</code>.</li>
 </ul>
 <h3 id="performance-features-jit-vs-official-luajit-2-1"><a class="anchor" href="#performance-features-jit-vs-official-luajit-2-1">§</a>Performance (<code>--features jit</code> vs Official LuaJIT 2.1)</h3>
@@ -236,12 +238,18 @@ fero bench --features jit</code></pre>
 <section class="panel surface-card">
 <div class="panel-head">
 <h2 class="panel-title"><sl-icon name="tags"></sl-icon> Versions</h2>
-<span class="panel-sub">10 releases</span>
+<span class="panel-sub">11 releases</span>
 </div>
 <div class="table-wrap">
 <table class="versions">
 <thead><tr><th>Version</th><th>Documentation</th><th>Archive</th><th>Published</th></tr></thead>
 <tbody>
+<tr>
+<td class="mono"><code>0.5.0</code></td>
+<td><a class="table-link" href="../../docs/lua/0.5.0/lua/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>
+<td><a class="table-link" href="https://github.com/fero-lang/registry/releases/download/lua-0.5.0/lua-0.5.0.zip"><sl-icon name="file-earmark-zip"></sl-icon> .zip</a></td>
+<td class="mono muted"><time datetime="2026-12-30T03:31:02Z" title="2026-12-30T03:31:02Z">2026-12-30 03:31 UTC</time></td>
+</tr>
 <tr>
 <td class="mono"><code>0.4.0</code></td>
 <td><a class="table-link" href="../../docs/lua/0.4.0/lua/index.html"><sl-icon name="book"></sl-icon> API Docs</a></td>

@@ -42,10 +42,12 @@ fn main() -> LuaResult<()> {
 
 ## Limits and Differences from PUC-Rio Lua
 
-- Lua functions may recurse about 200000 levels deep, as in PUC-Rio Lua. Calls that go through the host (metamethods called by a library function, `sort` and `gsub` callbacks, nested coroutines) are limited to 200, or less on a thread with a small stack, and then fail with `C stack overflow`.
-- A function that yields may not be called through a metamethod, or directly by `pcall` as in `pcall(coroutine.yield, x)`: `attempt to yield across a C-call boundary`. Yielding inside `pcall(function() ... end)` works.
+- Lua functions may recurse about 200000 levels deep, as in PUC-Rio Lua, also through metamethods and `pcall`. Calls that go through the host (metamethods called by a library function, `sort` and `gsub` callbacks, nested coroutines) are limited to 200, or less on a thread with a small stack, and then fail with `C stack overflow`.
+- `coroutine.yield` works where it does in PUC-Rio Lua: in metamethods (`__close` too), in the iterators of a generic `for`, and through `pcall`, `xpcall`, `pairs` and `dofile`. It fails with `attempt to yield across a C-call boundary` in what another library function calls (`table.sort`, `string.gsub`, `load`, `tostring`, `require`, ...), in the message handler of `xpcall`, and in a Lua function that the host has called with `Function::call`.
+- An error that nothing in a coroutine catches runs its `__close` handlers at once, where they may not yield. After an error in `coroutine.resume`, PUC-Rio Lua leaves them to `coroutine.close`.
 - `os.date` and `os.time` use UTC, with or without `!`, and the names of the C locale.
 - With a memory limit the heap may be over it by up to a quarter for a short time, see `Lua::set_memory_limit`.
+- The message handler of `xpcall` runs after the stack is unwound and the `__close` handlers have run, so `debug.traceback` as the handler does not show where the error happened.
 - There are no finalizers: `__gc` is never called. Use `<close>`.
 
 ## Performance (`--features jit` vs Official LuaJIT 2.1)
