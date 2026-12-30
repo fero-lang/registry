@@ -317,6 +317,43 @@ pub(crate) fn sorted_versions_desc(c: &CrateIndex) -> Vec<VersionEntry> {
     vs
 }
 
+/// Returns the set of version strings whose generated API docs should be retained on `gh-pages`:
+/// for each `(major, minor)` line with library targets, keeps the latest non-yanked patch version
+/// (falling back to the latest yanked patch only if every version in that minor line is yanked).
+///
+/// Superseded older patch docs are pruned to stay well within GitHub Pages' 1 GB site limit, while
+/// all version index records and immutable `.zip` release archives remain permanently preserved.
+pub(crate) fn doc_retained_versions(c: &CrateIndex) -> HashSet<String> {
+    let sorted = sorted_versions_desc(c);
+    let mut seen_minor: HashSet<(u64, u64)> = HashSet::new();
+    let mut fallback_yanked: HashMap<(u64, u64), String> = HashMap::new();
+    let mut retained: HashSet<String> = HashSet::new();
+
+    for v in sorted.iter() {
+        if !version_has_lib(v) {
+            continue;
+        }
+        let Ok(sv) = SemVer::parse(v.vers.as_str()) else {
+            retained.insert(v.vers.clone());
+            continue;
+        };
+        let key = (sv.major, sv.minor);
+        if !v.yanked {
+            if seen_minor.insert(key) {
+                retained.insert(v.vers.clone());
+            }
+        } else {
+            fallback_yanked.entry(key).or_insert_with(|| v.vers.clone());
+        }
+    }
+    for (key, vers) in fallback_yanked.into_iter() {
+        if !seen_minor.contains(&key) {
+            retained.insert(vers);
+        }
+    }
+    retained
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -338,5 +375,51 @@ mod tests {
         assert!(a.cmp_key() < b.cmp_key());
         assert!(b.cmp_key() < c.cmp_key());
         assert!(SemVer::parse("1.2").is_err());
+    }
+
+    #[test]
+    fn doc_retained_versions_keeps_latest_patch_per_minor() {
+        let mk = |vers: &str, yanked: bool, has_lib: Option<bool>| VersionEntry {
+            vers: vers.to_string(),
+            git: String::new(),
+            tag: String::new(),
+            rev: String::new(),
+            subdir: String::new(),
+            archive: String::new(),
+            sha256: String::new(),
+            published_at: String::new(),
+            yanked,
+            deps: Vec::new(),
+            features: HashMap::new(),
+            has_lib,
+            bins: Vec::new(),
+        };
+        let c = CrateIndex {
+            name: "demo".to_string(),
+            description: String::new(),
+            repository: String::new(),
+            homepage: String::new(),
+            license: "MIT".to_string(),
+            authors: Vec::new(),
+            categories: Vec::new(),
+            keywords: Vec::new(),
+            versions: vec![
+                mk("0.1.0", false, None),
+                mk("0.1.1", false, None),
+                mk("0.1.2", false, Some(false)),
+                mk("0.2.0", false, None),
+                mk("0.2.1", false, None),
+                mk("0.2.2", true, None),
+                mk("0.3.0", true, None),
+                mk("0.3.1", true, None),
+                mk("0.4.0", false, None),
+            ],
+        };
+        let kept = doc_retained_versions(&c);
+        let expected: HashSet<String> = ["0.1.1", "0.2.1", "0.3.1", "0.4.0"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        assert_eq!(kept, expected);
     }
 }

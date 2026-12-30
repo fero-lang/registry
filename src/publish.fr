@@ -2,11 +2,11 @@
 //! Finds only pending versions (empty `archive`/`sha256`), packs deterministic
 //! `.zip`, uploads to GitHub Releases, updates `index/<shard>/<name>.json`,
 //! ensures shared `std` API docs are up to date, generates incremental `fero
-//! doc --no-deps --std-url ../../std` for new versions (or rebuilds existing
-//! docs once when the installed `fero` doc generator version upgrades), and
-//! updates the catalog.
+//! doc --no-deps --std-url ../../std` only for newly published or missing
+//! retained versions (keeping the latest patch per `(major, minor)` line and
+//! pruning superseded patch doc directories), and updates the catalog.
 
-use std::{fs, path::Path};
+use std::{collections::HashSet, fs, path::Path};
 
 use chrono::{SecondsFormat, Utc};
 use crypto::sha2::{Digest, Sha256};
@@ -15,7 +15,10 @@ use json;
 use zip::ZipWriter;
 
 use crate::{
-    model::{CrateIndex, join_path, latest_version, load_all_crates, shard_path, version_has_lib},
+    model::{
+        CrateIndex, doc_retained_versions, join_path, latest_version, load_all_crates, shard_path,
+        version_has_lib,
+    },
     site::{inject_std_nav, inject_version_switcher, render_site},
     toml_util::load_categories,
     validate::{clone_commit, run_cmd},
@@ -41,23 +44,25 @@ pub(crate) fn publish_pending(
     ensure_std_docs(site_dir, fero_bin, fero_ver.as_str())?;
 
     let doc_ver_marker = join_path(site_dir, "docs/.fero-doc-version");
-    let prev_doc_ver = fs::read_to_string(doc_ver_marker.as_str())
-        .unwrap_or_default()
-        .trim()
-        .to_string();
-    let refresh_all_docs = rebuild_docs || prev_doc_ver != fero_ver;
+    // Only rebuild already-published crate docs when explicitly requested via `--rebuild-docs`.
+    // Normal runs generate docs strictly for newly published versions (or retained versions whose
+    // docs are missing), while `ensure_std_docs` still refreshes shared `std` docs on new `fero`
+    // releases.
+    let refresh_all_docs = rebuild_docs;
 
     for ci in 0..crates.len() {
         let mut changed = false;
         let cname = crates[ci].name.clone();
         let latest_vers = latest_version(&crates[ci]).map(|v| v.vers.clone());
+        let retained_docs = doc_retained_versions(&crates[ci]);
         for vi in 0..crates[ci].versions.len() {
             let is_pending = crates[ci].versions[vi].archive.is_empty()
                 || crates[ci].versions[vi].sha256.is_empty();
             let vers = crates[ci].versions[vi].vers.clone();
             let has_lib_meta = version_has_lib(&crates[ci].versions[vi]);
+            let keep_docs = has_lib_meta && retained_docs.contains(vers.as_str());
             let doc_dest = join_path(site_dir, format!("docs/{}/{}", cname, vers).as_str());
-            let docs_missing = has_lib_meta
+            let docs_missing = keep_docs
                 && !Path::new(
                     join_path(
                         doc_dest.as_str(),
@@ -67,7 +72,7 @@ pub(crate) fn publish_pending(
                 )
                 .exists();
 
-            if !is_pending && (!has_lib_meta || (!refresh_all_docs && !docs_missing)) {
+            if !is_pending && (!keep_docs || (!refresh_all_docs && !docs_missing)) {
                 continue;
             }
 
@@ -194,12 +199,13 @@ pub(crate) fn publish_pending(
                 }
             }
 
-            // 4. Generate API docs when the crate has a library target (`src/lib.fr`)
+            // 4. Generate API docs when the crate has a library target (`src/lib.fr`) and this
+            //    version is retained in the per-minor doc set.
             let has_lib = Path::new(join_path(pkg_dir.as_str(), "src/lib.fr").as_str()).exists();
             if is_pending && !has_lib && crates[ci].versions[vi].has_lib.is_none() {
                 crates[ci].versions[vi].has_lib = Some(false);
             }
-            if has_lib {
+            if has_lib && keep_docs {
                 if is_pending {
                     let _ = fs::remove_dir_all(doc_dest.as_str());
                     fs::create_dir_all(doc_dest.as_str())
@@ -280,6 +286,16 @@ pub(crate) fn publish_pending(
         }
         if changed && !dry_run {
             write_crate_index(root, &crates[ci])?;
+        }
+        if !dry_run {
+            let final_retained = doc_retained_versions(&crates[ci]);
+            let pruned = prune_stale_doc_dirs(site_dir, cname.as_str(), &final_retained)?;
+            if pruned > 0 {
+                println!(
+                    "pruned {} superseded patch doc dir(s) for {}",
+                    pruned, cname
+                );
+            }
         }
     }
 
@@ -377,6 +393,34 @@ fn ensure_std_docs(site_dir: &str, fero_bin: &str, fero_ver: &str) -> Result<(),
     Ok(())
 }
 
+/// Removes doc directories under `site_dir/docs/<crate_name>/` for superseded patch versions
+/// not present in `retained` (leaving `latest/` and metadata files such as `versions.json`).
+fn prune_stale_doc_dirs(
+    site_dir: &str,
+    crate_name: &str,
+    retained: &HashSet<String>,
+) -> Result<usize, String> {
+    let crate_docs = join_path(site_dir, format!("docs/{}", crate_name).as_str());
+    if !Path::new(crate_docs.as_str()).exists() {
+        return Ok(0);
+    }
+    let rd = fs::read_dir(crate_docs.as_str()).map_err(|e| format!("{}: {}", crate_docs, e))?;
+    let mut removed = 0usize;
+    for entry in rd {
+        let e = entry.map_err(|e| format!("{}: {}", crate_docs, e))?;
+        let name = e.file_name().to_string_lossy().into_owned();
+        if name == "latest" || retained.contains(name.as_str()) {
+            continue;
+        }
+        let full = join_path(crate_docs.as_str(), name.as_str());
+        if Path::new(full.as_str()).is_dir() {
+            fs::remove_dir_all(full.as_str()).map_err(|e| format!("{}: {}", full, e))?;
+            removed += 1;
+        }
+    }
+    Ok(removed)
+}
+
 fn write_crate_index(root: &str, c: &CrateIndex) -> Result<(), String> {
     let rel = shard_path(c.name.as_str());
     let full = join_path(root, rel.as_str());
@@ -442,6 +486,40 @@ mod tests {
             b"pub fn ok() {}"
         );
         assert!(archive.read_file("target/artifact.o").is_err());
+
+        let _ = fs::remove_dir_all(base.as_str());
+    }
+
+    #[test]
+    fn prune_stale_doc_dirs_removes_only_superseded_versions() {
+        let base = format!(
+            "{}/fero-reg-prune-test-{}",
+            std::env::temp_dir().to_str().unwrap_or("/tmp"),
+            std::process::id()
+        );
+        let _ = fs::remove_dir_all(base.as_str());
+        for rel in [
+            "docs/demo/0.1.0",
+            "docs/demo/0.1.1",
+            "docs/demo/0.2.0",
+            "docs/demo/latest",
+        ] {
+            fs::create_dir_all(join_path(base.as_str(), rel).as_str()).unwrap();
+        }
+        fs::write(
+            join_path(base.as_str(), "docs/demo/versions.json").as_str(),
+            b"[]",
+        )
+        .unwrap();
+
+        let retained: HashSet<String> = ["0.1.1", "0.2.0"].iter().map(|s| s.to_string()).collect();
+        let removed = prune_stale_doc_dirs(base.as_str(), "demo", &retained).unwrap();
+        assert_eq!(removed, 1);
+        assert!(!Path::new(join_path(base.as_str(), "docs/demo/0.1.0").as_str()).exists());
+        assert!(Path::new(join_path(base.as_str(), "docs/demo/0.1.1").as_str()).exists());
+        assert!(Path::new(join_path(base.as_str(), "docs/demo/0.2.0").as_str()).exists());
+        assert!(Path::new(join_path(base.as_str(), "docs/demo/latest").as_str()).exists());
+        assert!(Path::new(join_path(base.as_str(), "docs/demo/versions.json").as_str()).exists());
 
         let _ = fs::remove_dir_all(base.as_str());
     }

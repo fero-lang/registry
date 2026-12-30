@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      rebuild_docs:
+        description: "Rebuild docs for all retained crate versions"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -39,11 +45,16 @@ jobs:
           fi
       - name: Publish pending versions and update catalog
         run: |
+          REBUILD_FLAG=""
+          if [ "${{ inputs.rebuild_docs }}" = "true" ]; then
+            REBUILD_FLAG="--rebuild-docs"
+          fi
           ./target/registry-tool publish \
             --root . \
             --site .work/site \
             --repo "${{ github.repository }}" \
-            --fero fero
+            --fero fero \
+            $REBUILD_FLAG
       - name: Commit updated index metadata to main
         run: |
           if [ -n "$(git status --porcelain index/)" ]; then
@@ -51,6 +62,7 @@ jobs:
             git config user.email "bot@fero-lang.org"
             git add index/
             git commit -m "chore(index): record archive URLs and SHA-256 checksums [skip ci]"
+            git pull --rebase origin main
             git push origin main
           fi
       - name: Deploy gh-pages

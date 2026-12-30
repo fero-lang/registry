@@ -10,8 +10,8 @@ use syntax::{HighlightKind, LineState, SyntaxSet};
 use tmpl::Template;
 
 use crate::model::{
-    Category, CrateIndex, VersionEntry, join_path, latest_version, shard_path,
-    sorted_versions_desc, version_has_lib,
+    Category, CrateIndex, VersionEntry, doc_retained_versions, join_path, latest_version,
+    shard_path, sorted_versions_desc, version_has_lib,
 };
 
 #[derive(Serialize)]
@@ -261,8 +261,12 @@ pub(crate) fn write_crate_versions_meta(site_dir: &str, c: &CrateIndex) -> Resul
         .map_err(|e| format!("{}: {}", docs_crate.as_str(), e))?;
 
     let sorted = sorted_versions_desc(c);
+    let retained_docs = doc_retained_versions(c);
     let mut items: Vec<VersionJsonItem> = Vec::new();
     for v in sorted.iter() {
+        if !retained_docs.contains(v.vers.as_str()) {
+            continue;
+        }
         items.push(VersionJsonItem {
             vers: v.vers.clone(),
             yanked: v.yanked,
@@ -468,12 +472,13 @@ fn render_crate_page(
 ) -> String {
     let cats = build_sidebar_cats(categories, by_cat, "");
     let sorted: Vec<VersionEntry> = sorted_versions_desc(c);
+    let retained_docs = doc_retained_versions(c);
     let mut rows: Vec<VersionRow> = Vec::with_capacity(sorted.len());
     for v in sorted.iter() {
         rows.push(VersionRow {
             vers: v.vers.clone(),
             yanked: v.yanked,
-            has_lib: version_has_lib(v),
+            has_lib: retained_docs.contains(v.vers.as_str()),
             archive: v.archive.clone(),
             published_display: format_published_utc(v.published_at.as_str()),
             published_iso: v.published_at.clone(),
