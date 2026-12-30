@@ -1762,7 +1762,6 @@ var SEARCH_INDEX = [
 ["Location","struct","std::panic","Where in the source a panic (or a #track_caller function's call) is. (The code generator writes these: the fields' order is its.)","std/panic/struct.Location.html"],
 ["caller","method","std::panic::Location","Where the #track_caller function this is in was called (or this call, outside one).","std/panic/struct.Location.html#method.caller"],
 ["file","method","std::panic::Location","The file's name.","std/panic/struct.Location.html#method.file"],
-["args","method","std::panic::Location","The call's arguments as written when calling a #caller_args function with #track_caller, or \"\" otherwise.","std/panic/struct.Location.html#method.args"],
 ["line","method","std::panic::Location","The line, from 1.","std/panic/struct.Location.html#method.line"],
 ["column","method","std::panic::Location","The column, from 1.","std/panic/struct.Location.html#method.column"],
 ["UnwindSafe","trait","std::panic","Marker trait for types whose values remain safe to use across an unwind boundary (implemented for all types).","std/panic/trait.UnwindSafe.html"],

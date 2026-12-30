@@ -25,6 +25,8 @@ let spec = PackageSpec::new("hello-app", "0.1.0", b"#!/bin/sh\necho hi\n".to_vec
     .with_display_name("Hello App")
     .with_identifier("com.example.hello-app")
     .with_gui(true)
+    // Supply one high-res PNG or multiple hand-tuned pixel sizes (e.g. 16, 32, 1024):
+    // .with_icon_pngs(vec![png_16, png_32, png_1024])
     .with_default_locale("en")
     .with_localization(
         "zh-CN",
