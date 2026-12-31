@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>packager - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../packager/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">packager</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../packager/index.html">packager</a></h2>
+<ul class="block">
+<li><a href="#features">Features</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#types">Type Aliases</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">packager</span></h1><a class="src" href="../src/packager/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="packager"><a class="anchor" href="#packager">§</a>packager</h2>
+<p>Pure-Fero cross-platform application packager supporting Windows (<code>.msi</code>, <code>.zip</code>), macOS (<code>.dmg</code>, <code>.zip</code>), and Linux (<code>.deb</code>, <code>.rpm</code>, <code>.AppImage</code>, <code>.zip</code>).</p>
+<p>Built strictly on top of reusable pure-Fero ecosystem crates (<code>ar</code>, <code>tar</code>, <code>cpio</code>, <code>cfb</code>, <code>cab</code>, <code>squashfs</code>, <code>hfsplus</code>, <code>udif</code>, <code>zip</code>, <code>ico</code>, <code>icns</code>, <code>macho-sign</code>, <code>pe-res</code>) with zero external packaging tool dependencies.</p>
+<p>Part of the official <a href="https://github.com/fero-crates">fero-crates</a> ecosystem for the <a href="https://github.com/fero-lang/fero">Fero</a> programming language.</p>
+<h3 id="features-1"><a class="anchor" href="#features-1">§</a>Features</h3>
+<p>All six package features are enabled by default and are strictly additive:</p>
+<ul>
+<li><code>deb</code>: Debian/Ubuntu <code>.deb</code> (<code>ar</code> + <code>tar</code> + gzip)</li>
+<li><code>rpm</code>: Red Hat/Fedora <code>.rpm</code> v4 (<code>cpio</code> + gzip)</li>
+<li><code>dmg</code>: macOS <code>.dmg</code> (<code>hfsplus</code> + <code>udif</code> + <code>icns</code> + <code>macho-sign</code>, including Universal2 <code>TargetArch::Universal</code>)</li>
+<li><code>appimage</code>: Linux <code>.AppImage</code> Type 2 (<code>squashfs</code> + ELF runtime)</li>
+<li><code>msi</code>: Windows <code>.msi</code> (<code>cfb</code> + <code>cab</code> + <code>ico</code> + <code>pe-res</code>)</li>
+<li><code>zip</code>: Cross-platform portable <code>.zip</code> (<code>zip</code> + macOS <code>.app</code> bundle &amp; signing + Windows PE icon embedding + Linux executable permissions)</li>
+</ul>
+<h3 id="usage"><a class="anchor" href="#usage">§</a>Usage</h3>
+<pre class="fero"><code><span class="kw">use</span> packager::prelude::*;
+
+<span class="kw">let</span> spec = <span class="type">PackageSpec</span>::<span class="fn">new</span>(<span class="string">&quot;hello-app&quot;</span>, <span class="string">&quot;0.1.0&quot;</span>, <span class="string">b&quot;#!/bin/sh</span><span class="escape">\n</span><span class="string">echo hi</span><span class="escape">\n</span><span class="string">&quot;</span>.<span class="fn">to_vec</span>())
+    .<span class="fn">with_display_name</span>(<span class="string">&quot;Hello App&quot;</span>)
+    .<span class="fn">with_identifier</span>(<span class="string">&quot;com.example.hello-app&quot;</span>)
+    .<span class="fn">with_gui</span>(<span class="constant">true</span>)
+    .<span class="fn">with_target_os</span>(<span class="type">TargetOs</span>::<span class="type">Linux</span>)
+    <span class="comment">// Supply one high-res PNG or multiple hand-tuned pixel sizes (e.g. 16, 32, 1024):</span>
+    <span class="comment">// .with_icon_pngs(vec![png_16, png_32, png_1024])</span>
+    .<span class="fn">with_default_locale</span>(<span class="string">&quot;en&quot;</span>)
+    .<span class="fn">with_localization</span>(
+        <span class="string">&quot;zh-CN&quot;</span>,
+        <span class="type">LocalizedMetadata</span>::<span class="fn">new</span>()
+            .<span class="fn">with_name</span>(<span class="string">&quot;你好应用&quot;</span>)
+            .<span class="fn">with_description</span>(<span class="string">&quot;纯 Fero 打包的示例应用&quot;</span>),
+    )
+    .<span class="fn">add_resource</span>(<span class="string">&quot;data/config.txt&quot;</span>, <span class="string">b&quot;mode=release</span><span class="escape">\n</span><span class="string">&quot;</span>.<span class="fn">to_vec</span>());
+
+<span class="kw">let</span> deb = <span class="type">Packager</span>::<span class="fn">build</span>(&amp;spec, <span class="type">PackageFormat</span>::<span class="type">Deb</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> dmg = <span class="type">Packager</span>::<span class="fn">build</span>(&amp;spec, <span class="type">PackageFormat</span>::<span class="type">Dmg</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> msi = <span class="type">Packager</span>::<span class="fn">build</span>(&amp;spec, <span class="type">PackageFormat</span>::<span class="type">Msi</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> zip = <span class="type">Packager</span>::<span class="fn">build</span>(&amp;spec, <span class="type">PackageFormat</span>::<span class="type">Zip</span>).<span class="fn">unwrap</span>();</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="features" class="section">Features</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><code>default</code></dt><dd>Enables <code>deb</code>, <code>rpm</code>, <code>dmg</code>, <code>appimage</code>, <code>msi</code>, <code>zip</code></dd>
+<dt><code>appimage</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>dep:squashfs</code>, <code>dep:image</code></dd>
+<dt><code>deb</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>dep:ar</code>, <code>dep:tar</code>, <code>dep:compress</code>, <code>dep:crypto</code>, <code>dep:image</code></dd>
+<dt><code>dmg</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>dep:hfsplus</code>, <code>dep:udif</code>, <code>dep:icns</code>, <code>dep:macho-sign</code>, <code>dep:crypto</code>, <code>dep:image</code></dd>
+<dt><code>msi</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>dep:cfb</code>, <code>dep:cab</code>, <code>dep:crypto</code>, <code>dep:ico</code>, <code>dep:pe-res</code>, <code>dep:image</code></dd>
+<dt><code>rpm</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>dep:cpio</code>, <code>dep:compress</code>, <code>dep:crypto</code>, <code>dep:image</code></dd>
+<dt><code>zip</code> <span class="cfg-badge">default</span></dt><dd>Enables <code>dep:zip</code>, <code>dep:icns</code>, <code>dep:ico</code>, <code>dep:macho-sign</code>, <code>dep:pe-res</code>, <code>dep:crypto</code>, <code>dep:image</code></dd>
+</dl>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="appimage/index.html">appimage</a> <span class="cfg-badge">appimage</span></dt><dd>Pure-Fero Linux AppImage Type-2 builder (<code>AppDir</code> + <code>SquashFS v4</code> + Type-2 ELF runtime).</dd>
+<dt><a class="mod" href="deb/index.html">deb</a> <span class="cfg-badge">deb</span></dt><dd>Pure-Fero Debian <code>.deb</code> installer builder (<code>ar</code> + <code>control.tar.gz</code> + <code>data.tar.gz</code>).</dd>
+<dt><a class="mod" href="dmg/index.html">dmg</a> <span class="cfg-badge">dmg</span></dt><dd>Pure-Fero macOS <code>.dmg</code> installer builder (<code>.app</code> bundle + <code>Info.plist</code> + <code>.icns</code> + ad-hoc
+Mach-O bundle code signing + HFS+ volume + UDIF UDZO disk image).</dd>
+<dt><a class="mod" href="msi/index.html">msi</a> <span class="cfg-badge">msi</span></dt><dd>Pure-Fero Windows Installer (<code>.msi</code>) builder (<code>cfb</code> + <code>cab</code> + <code>pe-res</code> + MSI relational tables).</dd>
+<dt><a class="mod" href="prelude/index.html">prelude</a></dt><dd>Commonly used types for building installer packages.</dd>
+<dt><a class="mod" href="rpm/index.html">rpm</a> <span class="cfg-badge">rpm</span></dt><dd>Pure-Fero RPM v4 binary package builder (Lead + Signature Header + Main Header + gzip CPIO).</dd>
+<dt><a class="mod" href="zip/index.html">zip</a> <span class="cfg-badge">zip</span></dt><dd>Pure-Fero cross-platform portable <code>.zip</code> archive builder.</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.AppImageOptions.html">AppImageOptions</a></dt><dd>Optional Linux <code>.AppImage</code> customization settings.</dd>
+<dt><a class="struct" href="struct.DebOptions.html">DebOptions</a></dt><dd>Optional Debian <code>.deb</code> customization settings.</dd>
+<dt><a class="struct" href="struct.DmgOptions.html">DmgOptions</a></dt><dd>Optional macOS <code>.dmg</code> customization settings.</dd>
+<dt><a class="struct" href="struct.LocalizedMetadata.html">LocalizedMetadata</a></dt><dd>Localized desktop and bundle metadata for a single locale.</dd>
+<dt><a class="struct" href="struct.MsiOptions.html">MsiOptions</a></dt><dd>Optional Windows <code>.msi</code> customization settings.</dd>
+<dt><a class="struct" href="struct.PackageArtifact.html">PackageArtifact</a></dt><dd>Output produced by building a single installer artifact.</dd>
+<dt><a class="struct" href="struct.PackageSpec.html">PackageSpec</a></dt><dd>Complete specification describing an application to package.</dd>
+<dt><a class="struct" href="struct.Packager.html">Packager</a></dt><dd>High-level entry point for building one or more package formats from a <a href="../packager/struct.PackageSpec.html"><code>PackageSpec</code></a>.</dd>
+<dt><a class="struct" href="struct.ResourceFile.html">ResourceFile</a></dt><dd>A single file entry to include inside a packaged application.</dd>
+<dt><a class="struct" href="struct.RpmOptions.html">RpmOptions</a></dt><dd>Optional RPM <code>.rpm</code> customization settings.</dd>
+<dt><a class="struct" href="struct.ZipOptions.html">ZipOptions</a></dt><dd>Optional cross-platform portable <code>.zip</code> archive settings.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.PackageError.html">PackageError</a></dt><dd>Error returned by packaging and archive operations.</dd>
+<dt><a class="enum" href="enum.PackageFormat.html">PackageFormat</a></dt><dd>Output package format supported by <a href="../packager/struct.Packager.html"><code>crate::Packager</code></a>.</dd>
+<dt><a class="enum" href="enum.TargetArch.html">TargetArch</a></dt><dd>Target CPU architecture for the packaged application.</dd>
+<dt><a class="enum" href="enum.TargetOs.html">TargetOs</a></dt><dd>Target operating system for the packaged application.</dd>
+</dl>
+</div>
+<h2 id="types" class="section">Type Aliases</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="type" href="type.Result.html">Result</a></dt><dd>Convenience result alias using <a href="../packager/enum.PackageError.html"><code>PackageError</code></a>.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="packager" data-fero-registry-vers="0.5.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>
