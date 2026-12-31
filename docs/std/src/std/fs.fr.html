@@ -1147,7 +1147,7 @@
 <div class="src-line" id="948"><a class="line-no" href="#948">948</a><span class="line-code"><span class="doccomment">/// truncated; if it is not a regular file, only the contents): the number of</span></span></div>
 <div class="src-line" id="949"><a class="line-no" href="#949">949</a><span class="line-code"><span class="doccomment">/// bytes.</span></span></div>
 <div class="src-line" id="950"><a class="line-no" href="#950">950</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">copy</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;, <span class="type">Q</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(from: <span class="type">P</span>, to: <span class="type">Q</span>) -&gt; io::<span class="type">Result</span>&lt;<span class="type">u64</span>&gt; {</span></div>
-<div class="src-line" id="951"><a class="line-no" href="#951">951</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> src = <span class="type">File</span>::<span class="fn">open</span>(from)?;</span></div>
+<div class="src-line" id="951"><a class="line-no" href="#951">951</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> src = <span class="type">File</span>::<span class="fn">open</span>(from.<span class="fn">as_ref</span>())?;</span></div>
 <div class="src-line" id="952"><a class="line-no" href="#952">952</a><span class="line-code">    <span class="kw">let</span> m = src.<span class="fn">metadata</span>()?;</span></div>
 <div class="src-line" id="953"><a class="line-no" href="#953">953</a><span class="line-code">    <span class="kw-2">if</span> !m.<span class="fn">is_file</span>() {</span></div>
 <div class="src-line" id="954"><a class="line-no" href="#954">954</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">Error</span>::<span class="fn">from_static</span>(</span></div>
@@ -1155,205 +1155,223 @@
 <div class="src-line" id="956"><a class="line-no" href="#956">956</a><span class="line-code">            <span class="string">&quot;the source path is neither a regular file nor a symlink to a regular file&quot;</span>,</span></div>
 <div class="src-line" id="957"><a class="line-no" href="#957">957</a><span class="line-code">        ));</span></div>
 <div class="src-line" id="958"><a class="line-no" href="#958">958</a><span class="line-code">    }</span></div>
-<div class="src-line" id="959"><a class="line-no" href="#959">959</a><span class="line-code">    <span class="kw">let</span> perm = m.<span class="fn">permissions</span>();</span></div>
-<div class="src-line" id="960"><a class="line-no" href="#960">960</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> opts = <span class="type">OpenOptions</span>::<span class="fn">new</span>();</span></div>
-<div class="src-line" id="961"><a class="line-no" href="#961">961</a><span class="line-code">    opts.<span class="fn">write</span>(<span class="constant">true</span>).<span class="fn">create</span>(<span class="constant">true</span>).<span class="fn">truncate</span>(<span class="constant">true</span>);</span></div>
-<div class="src-line" id="962"><a class="line-no" href="#962">962</a><span class="line-code">    opts.mode = perm.mode;</span></div>
-<div class="src-line" id="963"><a class="line-no" href="#963">963</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> dst = opts.<span class="fn">open</span>(to)?;</span></div>
-<div class="src-line" id="964"><a class="line-no" href="#964">964</a><span class="line-code">    <span class="comment">// (A device's or a pipe's are left as they are.)</span></span></div>
-<div class="src-line" id="965"><a class="line-no" href="#965">965</a><span class="line-code">    <span class="kw">let</span> to_file = dst.<span class="fn">metadata</span>()?.<span class="fn">is_file</span>();</span></div>
-<div class="src-line" id="966"><a class="line-no" href="#966">966</a><span class="line-code">    <span class="kw">let</span> n = io::<span class="fn">copy</span>(&amp;<span class="kw">mut</span> src, &amp;<span class="kw">mut</span> dst)?;</span></div>
-<div class="src-line" id="967"><a class="line-no" href="#967">967</a><span class="line-code">    <span class="kw-2">if</span> to_file {</span></div>
-<div class="src-line" id="968"><a class="line-no" href="#968">968</a><span class="line-code">        dst.<span class="fn">set_permissions</span>(perm)?;</span></div>
-<div class="src-line" id="969"><a class="line-no" href="#969">969</a><span class="line-code">    }</span></div>
-<div class="src-line" id="970"><a class="line-no" href="#970">970</a><span class="line-code">    <span class="type">Ok</span>(n)</span></div>
-<div class="src-line" id="971"><a class="line-no" href="#971">971</a><span class="line-code">}</span></div>
-<div class="src-line" id="972"><a class="line-no" href="#972">972</a><span class="line-code"></span></div>
-<div class="src-line" id="973"><a class="line-no" href="#973">973</a><span class="line-code"><span class="doccomment">/// Renames from to to (replacing a file there).</span></span></div>
-<div class="src-line" id="974"><a class="line-no" href="#974">974</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">rename</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;, <span class="type">Q</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(from: <span class="type">P</span>, to: <span class="type">Q</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
-<div class="src-line" id="975"><a class="line-no" href="#975">975</a><span class="line-code">    sys::<span class="fn">rename</span>(from.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>(), to.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>())</span></div>
-<div class="src-line" id="976"><a class="line-no" href="#976">976</a><span class="line-code">}</span></div>
-<div class="src-line" id="977"><a class="line-no" href="#977">977</a><span class="line-code"></span></div>
-<div class="src-line" id="978"><a class="line-no" href="#978">978</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">remove_file</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(path: <span class="type">P</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
-<div class="src-line" id="979"><a class="line-no" href="#979">979</a><span class="line-code">    sys::<span class="fn">unlink</span>(path.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>())</span></div>
-<div class="src-line" id="980"><a class="line-no" href="#980">980</a><span class="line-code">}</span></div>
-<div class="src-line" id="981"><a class="line-no" href="#981">981</a><span class="line-code"></span></div>
-<div class="src-line" id="982"><a class="line-no" href="#982">982</a><span class="line-code"><span class="doccomment">/// Removes an empty directory.</span></span></div>
-<div class="src-line" id="983"><a class="line-no" href="#983">983</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">remove_dir</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(path: <span class="type">P</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
-<div class="src-line" id="984"><a class="line-no" href="#984">984</a><span class="line-code">    sys::<span class="fn">rmdir</span>(path.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>())</span></div>
-<div class="src-line" id="985"><a class="line-no" href="#985">985</a><span class="line-code">}</span></div>
-<div class="src-line" id="986"><a class="line-no" href="#986">986</a><span class="line-code"></span></div>
-<div class="src-line" id="987"><a class="line-no" href="#987">987</a><span class="line-code"><span class="doccomment">/// Removes a directory and everything in it (a symbolic link is removed,</span></span></div>
-<div class="src-line" id="988"><a class="line-no" href="#988">988</a><span class="line-code"><span class="doccomment">/// not followed).</span></span></div>
-<div class="src-line" id="989"><a class="line-no" href="#989">989</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">remove_dir_all</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(path: <span class="type">P</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
-<div class="src-line" id="990"><a class="line-no" href="#990">990</a><span class="line-code">    <span class="kw">let</span> p = path.<span class="fn">as_ref</span>();</span></div>
-<div class="src-line" id="991"><a class="line-no" href="#991">991</a><span class="line-code">    <span class="kw">let</span> m = <span class="fn">symlink_metadata</span>(p)?;</span></div>
-<div class="src-line" id="992"><a class="line-no" href="#992">992</a><span class="line-code">    <span class="kw-2">if</span> m.<span class="fn">is_symlink</span>() {</span></div>
-<div class="src-line" id="993"><a class="line-no" href="#993">993</a><span class="line-code">        <span class="kw-2">return</span> sys::<span class="fn">unlink_link</span>(p.<span class="fn">as_os_str</span>(), &amp;m.attr);</span></div>
-<div class="src-line" id="994"><a class="line-no" href="#994">994</a><span class="line-code">    }</span></div>
-<div class="src-line" id="995"><a class="line-no" href="#995">995</a><span class="line-code">    <span class="fn">remove_tree</span>(p)</span></div>
-<div class="src-line" id="996"><a class="line-no" href="#996">996</a><span class="line-code">}</span></div>
-<div class="src-line" id="997"><a class="line-no" href="#997">997</a><span class="line-code"></span></div>
-<div class="src-line" id="998"><a class="line-no" href="#998">998</a><span class="line-code"><span class="kw">fn</span> <span class="fn">remove_tree</span>(p: &amp;<span class="type">Path</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
-<div class="src-line" id="999"><a class="line-no" href="#999">999</a><span class="line-code">    <span class="kw-2">for</span> e <span class="kw-2">in</span> <span class="fn">read_dir</span>(p)? {</span></div>
-<div class="src-line" id="1000"><a class="line-no" href="#1000">1000</a><span class="line-code">        <span class="kw">let</span> e = e?;</span></div>
-<div class="src-line" id="1001"><a class="line-no" href="#1001">1001</a><span class="line-code">        <span class="kw">let</span> t = e.<span class="fn">file_type</span>()?;</span></div>
-<div class="src-line" id="1002"><a class="line-no" href="#1002">1002</a><span class="line-code">        <span class="kw-2">if</span> t.<span class="fn">is_dir</span>() {</span></div>
-<div class="src-line" id="1003"><a class="line-no" href="#1003">1003</a><span class="line-code">            <span class="fn">remove_tree</span>(&amp;e.path)?;</span></div>
-<div class="src-line" id="1004"><a class="line-no" href="#1004">1004</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> t.<span class="fn">is_symlink</span>() {</span></div>
-<div class="src-line" id="1005"><a class="line-no" href="#1005">1005</a><span class="line-code">            <span class="kw">let</span> m = e.<span class="fn">metadata</span>()?;</span></div>
-<div class="src-line" id="1006"><a class="line-no" href="#1006">1006</a><span class="line-code">            sys::<span class="fn">unlink_link</span>(e.path.<span class="fn">as_os_str</span>(), &amp;m.attr)?;</span></div>
-<div class="src-line" id="1007"><a class="line-no" href="#1007">1007</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
-<div class="src-line" id="1008"><a class="line-no" href="#1008">1008</a><span class="line-code">            sys::<span class="fn">unlink</span>(e.path.<span class="fn">as_os_str</span>())?;</span></div>
-<div class="src-line" id="1009"><a class="line-no" href="#1009">1009</a><span class="line-code">        }</span></div>
-<div class="src-line" id="1010"><a class="line-no" href="#1010">1010</a><span class="line-code">    }</span></div>
-<div class="src-line" id="1011"><a class="line-no" href="#1011">1011</a><span class="line-code">    sys::<span class="fn">rmdir</span>(p.<span class="fn">as_os_str</span>())</span></div>
-<div class="src-line" id="1012"><a class="line-no" href="#1012">1012</a><span class="line-code">}</span></div>
-<div class="src-line" id="1013"><a class="line-no" href="#1013">1013</a><span class="line-code"></span></div>
-<div class="src-line" id="1014"><a class="line-no" href="#1014">1014</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">create_dir</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(path: <span class="type">P</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
-<div class="src-line" id="1015"><a class="line-no" href="#1015">1015</a><span class="line-code">    sys::<span class="fn">mkdir</span>(path.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>(), <span class="number">0o777</span>)</span></div>
-<div class="src-line" id="1016"><a class="line-no" href="#1016">1016</a><span class="line-code">}</span></div>
-<div class="src-line" id="1017"><a class="line-no" href="#1017">1017</a><span class="line-code"></span></div>
-<div class="src-line" id="1018"><a class="line-no" href="#1018">1018</a><span class="line-code"><span class="doccomment">/// Creates a directory and its missing parents (no error if it exists).</span></span></div>
-<div class="src-line" id="1019"><a class="line-no" href="#1019">1019</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">create_dir_all</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(path: <span class="type">P</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
-<div class="src-line" id="1020"><a class="line-no" href="#1020">1020</a><span class="line-code">    <span class="fn">create_dir_all_mode</span>(path.<span class="fn">as_ref</span>(), <span class="number">0o777</span>)</span></div>
-<div class="src-line" id="1021"><a class="line-no" href="#1021">1021</a><span class="line-code">}</span></div>
-<div class="src-line" id="1022"><a class="line-no" href="#1022">1022</a><span class="line-code"></span></div>
-<div class="src-line" id="1023"><a class="line-no" href="#1023">1023</a><span class="line-code"><span class="kw">fn</span> <span class="fn">create_dir_all_mode</span>(p: &amp;<span class="type">Path</span>, mode: <span class="type">u32</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
-<div class="src-line" id="1024"><a class="line-no" href="#1024">1024</a><span class="line-code">    <span class="kw-2">if</span> p.<span class="fn">as_os_str</span>().<span class="fn">is_empty</span>() {</span></div>
-<div class="src-line" id="1025"><a class="line-no" href="#1025">1025</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">Ok</span>(());</span></div>
-<div class="src-line" id="1026"><a class="line-no" href="#1026">1026</a><span class="line-code">    }</span></div>
-<div class="src-line" id="1027"><a class="line-no" href="#1027">1027</a><span class="line-code">    <span class="kw-2">match</span> sys::<span class="fn">mkdir</span>(p.<span class="fn">as_os_str</span>(), mode) {</span></div>
-<div class="src-line" id="1028"><a class="line-no" href="#1028">1028</a><span class="line-code">        <span class="type">Ok</span>(()) =&gt; <span class="kw-2">return</span> <span class="type">Ok</span>(()),</span></div>
-<div class="src-line" id="1029"><a class="line-no" href="#1029">1029</a><span class="line-code">        <span class="type">Err</span>(e) =&gt; {</span></div>
-<div class="src-line" id="1030"><a class="line-no" href="#1030">1030</a><span class="line-code">            <span class="kw-2">if</span> e.<span class="fn">kind</span>() != <span class="type">ErrorKind</span>::<span class="type">NotFound</span> {</span></div>
-<div class="src-line" id="1031"><a class="line-no" href="#1031">1031</a><span class="line-code">                <span class="kw-2">if</span> p.<span class="fn">is_dir</span>() {</span></div>
-<div class="src-line" id="1032"><a class="line-no" href="#1032">1032</a><span class="line-code">                    <span class="kw-2">return</span> <span class="type">Ok</span>(());</span></div>
-<div class="src-line" id="1033"><a class="line-no" href="#1033">1033</a><span class="line-code">                }</span></div>
-<div class="src-line" id="1034"><a class="line-no" href="#1034">1034</a><span class="line-code">                <span class="kw-2">return</span> <span class="type">Err</span>(e);</span></div>
-<div class="src-line" id="1035"><a class="line-no" href="#1035">1035</a><span class="line-code">            }</span></div>
-<div class="src-line" id="1036"><a class="line-no" href="#1036">1036</a><span class="line-code">        }</span></div>
-<div class="src-line" id="1037"><a class="line-no" href="#1037">1037</a><span class="line-code">    }</span></div>
-<div class="src-line" id="1038"><a class="line-no" href="#1038">1038</a><span class="line-code">    <span class="kw-2">match</span> p.<span class="fn">parent</span>() {</span></div>
-<div class="src-line" id="1039"><a class="line-no" href="#1039">1039</a><span class="line-code">        <span class="type">Some</span>(parent) =&gt; <span class="fn">create_dir_all_mode</span>(parent, mode)?,</span></div>
-<div class="src-line" id="1040"><a class="line-no" href="#1040">1040</a><span class="line-code">        <span class="type">None</span> =&gt; {</span></div>
-<div class="src-line" id="1041"><a class="line-no" href="#1041">1041</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">Error</span>::<span class="fn">from_static</span>(</span></div>
-<div class="src-line" id="1042"><a class="line-no" href="#1042">1042</a><span class="line-code">                <span class="type">ErrorKind</span>::<span class="type">Uncategorized</span>,</span></div>
-<div class="src-line" id="1043"><a class="line-no" href="#1043">1043</a><span class="line-code">                <span class="string">&quot;failed to create whole tree&quot;</span>,</span></div>
-<div class="src-line" id="1044"><a class="line-no" href="#1044">1044</a><span class="line-code">            ));</span></div>
-<div class="src-line" id="1045"><a class="line-no" href="#1045">1045</a><span class="line-code">        }</span></div>
-<div class="src-line" id="1046"><a class="line-no" href="#1046">1046</a><span class="line-code">    }</span></div>
-<div class="src-line" id="1047"><a class="line-no" href="#1047">1047</a><span class="line-code">    <span class="kw-2">match</span> sys::<span class="fn">mkdir</span>(p.<span class="fn">as_os_str</span>(), mode) {</span></div>
-<div class="src-line" id="1048"><a class="line-no" href="#1048">1048</a><span class="line-code">        <span class="type">Ok</span>(()) =&gt; <span class="type">Ok</span>(()),</span></div>
-<div class="src-line" id="1049"><a class="line-no" href="#1049">1049</a><span class="line-code">        <span class="type">Err</span>(e) =&gt; {</span></div>
-<div class="src-line" id="1050"><a class="line-no" href="#1050">1050</a><span class="line-code">            <span class="kw-2">if</span> p.<span class="fn">is_dir</span>() {</span></div>
-<div class="src-line" id="1051"><a class="line-no" href="#1051">1051</a><span class="line-code">                <span class="type">Ok</span>(())</span></div>
-<div class="src-line" id="1052"><a class="line-no" href="#1052">1052</a><span class="line-code">            } <span class="kw-2">else</span> {</span></div>
-<div class="src-line" id="1053"><a class="line-no" href="#1053">1053</a><span class="line-code">                <span class="type">Err</span>(e)</span></div>
-<div class="src-line" id="1054"><a class="line-no" href="#1054">1054</a><span class="line-code">            }</span></div>
-<div class="src-line" id="1055"><a class="line-no" href="#1055">1055</a><span class="line-code">        }</span></div>
-<div class="src-line" id="1056"><a class="line-no" href="#1056">1056</a><span class="line-code">    }</span></div>
-<div class="src-line" id="1057"><a class="line-no" href="#1057">1057</a><span class="line-code">}</span></div>
-<div class="src-line" id="1058"><a class="line-no" href="#1058">1058</a><span class="line-code"></span></div>
-<div class="src-line" id="1059"><a class="line-no" href="#1059">1059</a><span class="line-code"><span class="doccomment">/// The absolute path with every symbolic link, . and .. resolved.</span></span></div>
-<div class="src-line" id="1060"><a class="line-no" href="#1060">1060</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">canonicalize</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(path: <span class="type">P</span>) -&gt; io::<span class="type">Result</span>&lt;<span class="type">PathBuf</span>&gt; {</span></div>
-<div class="src-line" id="1061"><a class="line-no" href="#1061">1061</a><span class="line-code">    <span class="type">Ok</span>(<span class="type">PathBuf</span>::<span class="fn">from</span>(sys::<span class="fn">realpath</span>(path.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>())?))</span></div>
-<div class="src-line" id="1062"><a class="line-no" href="#1062">1062</a><span class="line-code">}</span></div>
-<div class="src-line" id="1063"><a class="line-no" href="#1063">1063</a><span class="line-code"></span></div>
-<div class="src-line" id="1064"><a class="line-no" href="#1064">1064</a><span class="line-code"><span class="doccomment">/// What the symbolic link at path points to.</span></span></div>
-<div class="src-line" id="1065"><a class="line-no" href="#1065">1065</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">read_link</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(path: <span class="type">P</span>) -&gt; io::<span class="type">Result</span>&lt;<span class="type">PathBuf</span>&gt; {</span></div>
-<div class="src-line" id="1066"><a class="line-no" href="#1066">1066</a><span class="line-code">    <span class="type">Ok</span>(<span class="type">PathBuf</span>::<span class="fn">from</span>(sys::<span class="fn">readlink</span>(path.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>())?))</span></div>
-<div class="src-line" id="1067"><a class="line-no" href="#1067">1067</a><span class="line-code">}</span></div>
-<div class="src-line" id="1068"><a class="line-no" href="#1068">1068</a><span class="line-code"></span></div>
-<div class="src-line" id="1069"><a class="line-no" href="#1069">1069</a><span class="line-code"><span class="doccomment">/// Makes link a hard link to original.</span></span></div>
-<div class="src-line" id="1070"><a class="line-no" href="#1070">1070</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">hard_link</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;, <span class="type">Q</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(original: <span class="type">P</span>, link: <span class="type">Q</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
-<div class="src-line" id="1071"><a class="line-no" href="#1071">1071</a><span class="line-code">    sys::<span class="fn">link</span>(original.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>(), link.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>())</span></div>
-<div class="src-line" id="1072"><a class="line-no" href="#1072">1072</a><span class="line-code">}</span></div>
-<div class="src-line" id="1073"><a class="line-no" href="#1073">1073</a><span class="line-code"></span></div>
-<div class="src-line" id="1074"><a class="line-no" href="#1074">1074</a><span class="line-code"><span class="doccomment">/// Creates a symbolic link at `link` pointing to `original`. Prefer the</span></span></div>
-<div class="src-line" id="1075"><a class="line-no" href="#1075">1075</a><span class="line-code"><span class="doccomment">/// platform-specific functions such as `std::os::unix::fs::symlink`.</span></span></div>
-<div class="src-line" id="1076"><a class="line-no" href="#1076">1076</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">soft_link</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;, <span class="type">Q</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(original: <span class="type">P</span>, link: <span class="type">Q</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
-<div class="src-line" id="1077"><a class="line-no" href="#1077">1077</a><span class="line-code">    <span class="kw">let</span> o = original.<span class="fn">as_ref</span>();</span></div>
-<div class="src-line" id="1078"><a class="line-no" href="#1078">1078</a><span class="line-code">    sys::<span class="fn">symlink</span>(o.<span class="fn">as_os_str</span>(), link.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>(), o.<span class="fn">is_dir</span>())</span></div>
-<div class="src-line" id="1079"><a class="line-no" href="#1079">1079</a><span class="line-code">}</span></div>
-<div class="src-line" id="1080"><a class="line-no" href="#1080">1080</a><span class="line-code"></span></div>
-<div class="src-line" id="1081"><a class="line-no" href="#1081">1081</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">set_permissions</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(path: <span class="type">P</span>, perm: <span class="type">Permissions</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
-<div class="src-line" id="1082"><a class="line-no" href="#1082">1082</a><span class="line-code">    sys::<span class="fn">chmod</span>(path.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>(), perm.mode, perm.<span class="fn">readonly</span>())</span></div>
-<div class="src-line" id="1083"><a class="line-no" href="#1083">1083</a><span class="line-code">}</span></div>
-<div class="src-line" id="1084"><a class="line-no" href="#1084">1084</a><span class="line-code"></span></div>
-<div class="src-line" id="1085"><a class="line-no" href="#1085">1085</a><span class="line-code"><span class="doccomment">/// Whether path exists (following symbolic links): an error when that</span></span></div>
-<div class="src-line" id="1086"><a class="line-no" href="#1086">1086</a><span class="line-code"><span class="doccomment">/// cannot be told.</span></span></div>
-<div class="src-line" id="1087"><a class="line-no" href="#1087">1087</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">exists</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(path: <span class="type">P</span>) -&gt; io::<span class="type">Result</span>&lt;<span class="type">bool</span>&gt; {</span></div>
-<div class="src-line" id="1088"><a class="line-no" href="#1088">1088</a><span class="line-code">    <span class="kw-2">match</span> <span class="fn">metadata</span>(path) {</span></div>
-<div class="src-line" id="1089"><a class="line-no" href="#1089">1089</a><span class="line-code">        <span class="type">Ok</span>(_) =&gt; <span class="type">Ok</span>(<span class="constant">true</span>),</span></div>
-<div class="src-line" id="1090"><a class="line-no" href="#1090">1090</a><span class="line-code">        <span class="type">Err</span>(e) =&gt; {</span></div>
-<div class="src-line" id="1091"><a class="line-no" href="#1091">1091</a><span class="line-code">            <span class="kw-2">if</span> e.<span class="fn">kind</span>() == <span class="type">ErrorKind</span>::<span class="type">NotFound</span> {</span></div>
-<div class="src-line" id="1092"><a class="line-no" href="#1092">1092</a><span class="line-code">                <span class="type">Ok</span>(<span class="constant">false</span>)</span></div>
-<div class="src-line" id="1093"><a class="line-no" href="#1093">1093</a><span class="line-code">            } <span class="kw-2">else</span> {</span></div>
-<div class="src-line" id="1094"><a class="line-no" href="#1094">1094</a><span class="line-code">                <span class="type">Err</span>(e)</span></div>
-<div class="src-line" id="1095"><a class="line-no" href="#1095">1095</a><span class="line-code">            }</span></div>
-<div class="src-line" id="1096"><a class="line-no" href="#1096">1096</a><span class="line-code">        }</span></div>
-<div class="src-line" id="1097"><a class="line-no" href="#1097">1097</a><span class="line-code">    }</span></div>
-<div class="src-line" id="1098"><a class="line-no" href="#1098">1098</a><span class="line-code">}</span></div>
-<div class="src-line" id="1099"><a class="line-no" href="#1099">1099</a><span class="line-code"></span></div>
-<div class="src-line" id="1100"><a class="line-no" href="#1100">1100</a><span class="line-code"><span class="doccomment">/// Changes the timestamps of the file or directory at the specified path.</span></span></div>
-<div class="src-line" id="1101"><a class="line-no" href="#1101">1101</a><span class="line-code"><span class="doccomment">///</span></span></div>
-<div class="src-line" id="1102"><a class="line-no" href="#1102">1102</a><span class="line-code"><span class="doccomment">/// A symbolic link is followed: see [`set_times_nofollow`] for its own</span></span></div>
-<div class="src-line" id="1103"><a class="line-no" href="#1103">1103</a><span class="line-code"><span class="doccomment">/// times. It uses `utimensat` on Unix (`setattrlist` on macOS to set the</span></span></div>
-<div class="src-line" id="1104"><a class="line-no" href="#1104">1104</a><span class="line-code"><span class="doccomment">/// creation time) and `SetFileInformationByHandle` on Windows.</span></span></div>
-<div class="src-line" id="1105"><a class="line-no" href="#1105">1105</a><span class="line-code"><span class="doccomment">///</span></span></div>
-<div class="src-line" id="1106"><a class="line-no" href="#1106">1106</a><span class="line-code"><span class="doccomment">/// # Errors</span></span></div>
-<div class="src-line" id="1107"><a class="line-no" href="#1107">1107</a><span class="line-code"><span class="doccomment">///</span></span></div>
-<div class="src-line" id="1108"><a class="line-no" href="#1108">1108</a><span class="line-code"><span class="doccomment">/// If `path` does not exist, or the user may not change it.</span></span></div>
-<div class="src-line" id="1109"><a class="line-no" href="#1109">1109</a><span class="line-code"><span class="doccomment">///</span></span></div>
-<div class="src-line" id="1110"><a class="line-no" href="#1110">1110</a><span class="line-code"><span class="doccomment">/// # Examples</span></span></div>
-<div class="src-line" id="1111"><a class="line-no" href="#1111">1111</a><span class="line-code"><span class="doccomment">///</span></span></div>
-<div class="src-line" id="1112"><a class="line-no" href="#1112">1112</a><span class="line-code"><span class="doccomment">/// ```</span></span></div>
-<div class="src-line" id="1113"><a class="line-no" href="#1113">1113</a><span class="line-code"><span class="doccomment">/// use std::{</span></span></div>
-<div class="src-line" id="1114"><a class="line-no" href="#1114">1114</a><span class="line-code"><span class="doccomment">///     fs::{self, FileTimes},</span></span></div>
-<div class="src-line" id="1115"><a class="line-no" href="#1115">1115</a><span class="line-code"><span class="doccomment">///     time::{Duration, SystemTime},</span></span></div>
-<div class="src-line" id="1116"><a class="line-no" href="#1116">1116</a><span class="line-code"><span class="doccomment">/// };</span></span></div>
-<div class="src-line" id="1117"><a class="line-no" href="#1117">1117</a><span class="line-code"><span class="doccomment">///</span></span></div>
-<div class="src-line" id="1118"><a class="line-no" href="#1118">1118</a><span class="line-code"><span class="doccomment">/// fn main() -&gt; std::io::Result&lt;()&gt; {</span></span></div>
-<div class="src-line" id="1119"><a class="line-no" href="#1119">1119</a><span class="line-code"><span class="doccomment">///     let path = std::env::temp_dir().join(&quot;fero-doc-fs-set-times.txt&quot;);</span></span></div>
-<div class="src-line" id="1120"><a class="line-no" href="#1120">1120</a><span class="line-code"><span class="doccomment">///     fs::write(&amp;path, &quot;x&quot;)?;</span></span></div>
-<div class="src-line" id="1121"><a class="line-no" href="#1121">1121</a><span class="line-code"><span class="doccomment">///     let t = SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000);</span></span></div>
-<div class="src-line" id="1122"><a class="line-no" href="#1122">1122</a><span class="line-code"><span class="doccomment">///     fs::set_times(&amp;path, FileTimes::new().set_modified(t))?;</span></span></div>
-<div class="src-line" id="1123"><a class="line-no" href="#1123">1123</a><span class="line-code"><span class="doccomment">///     assert_eq!(fs::metadata(&amp;path)?.modified()?, t);</span></span></div>
-<div class="src-line" id="1124"><a class="line-no" href="#1124">1124</a><span class="line-code"><span class="doccomment">///     fs::remove_file(&amp;path)</span></span></div>
-<div class="src-line" id="1125"><a class="line-no" href="#1125">1125</a><span class="line-code"><span class="doccomment">/// }</span></span></div>
-<div class="src-line" id="1126"><a class="line-no" href="#1126">1126</a><span class="line-code"><span class="doccomment">/// ```</span></span></div>
-<div class="src-line" id="1127"><a class="line-no" href="#1127">1127</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">set_times</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(path: <span class="type">P</span>, times: <span class="type">FileTimes</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
-<div class="src-line" id="1128"><a class="line-no" href="#1128">1128</a><span class="line-code">    sys::<span class="fn">set_times_path</span>(path.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>(), <span class="constant">true</span>, &amp;times.<span class="fn">to_sys</span>())</span></div>
-<div class="src-line" id="1129"><a class="line-no" href="#1129">1129</a><span class="line-code">}</span></div>
-<div class="src-line" id="1130"><a class="line-no" href="#1130">1130</a><span class="line-code"></span></div>
-<div class="src-line" id="1131"><a class="line-no" href="#1131">1131</a><span class="line-code"><span class="doccomment">/// Changes the timestamps of the file or directory at the specified path,</span></span></div>
-<div class="src-line" id="1132"><a class="line-no" href="#1132">1132</a><span class="line-code"><span class="doccomment">/// without following a symbolic link: the link's own times are changed.</span></span></div>
-<div class="src-line" id="1133"><a class="line-no" href="#1133">1133</a><span class="line-code"><span class="doccomment">///</span></span></div>
-<div class="src-line" id="1134"><a class="line-no" href="#1134">1134</a><span class="line-code"><span class="doccomment">/// # Errors</span></span></div>
+<div class="src-line" id="959"><a class="line-no" href="#959">959</a><span class="line-code">    <span class="kw">let</span> len = m.<span class="fn">len</span>();</span></div>
+<div class="src-line" id="960"><a class="line-no" href="#960">960</a><span class="line-code">    <span class="kw">let</span> perm = m.<span class="fn">permissions</span>();</span></div>
+<div class="src-line" id="961"><a class="line-no" href="#961">961</a><span class="line-code">    <span class="kw-2">if</span> len &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="962"><a class="line-no" href="#962">962</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(n) = sys::<span class="fn">try_clone_file</span>(</span></div>
+<div class="src-line" id="963"><a class="line-no" href="#963">963</a><span class="line-code">            from.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>(),</span></div>
+<div class="src-line" id="964"><a class="line-no" href="#964">964</a><span class="line-code">            src.inner.<span class="fn">raw</span>(),</span></div>
+<div class="src-line" id="965"><a class="line-no" href="#965">965</a><span class="line-code">            to.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>(),</span></div>
+<div class="src-line" id="966"><a class="line-no" href="#966">966</a><span class="line-code">            len,</span></div>
+<div class="src-line" id="967"><a class="line-no" href="#967">967</a><span class="line-code">        ) {</span></div>
+<div class="src-line" id="968"><a class="line-no" href="#968">968</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Ok</span>(n);</span></div>
+<div class="src-line" id="969"><a class="line-no" href="#969">969</a><span class="line-code">        }</span></div>
+<div class="src-line" id="970"><a class="line-no" href="#970">970</a><span class="line-code">    }</span></div>
+<div class="src-line" id="971"><a class="line-no" href="#971">971</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> opts = <span class="type">OpenOptions</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="972"><a class="line-no" href="#972">972</a><span class="line-code">    opts.<span class="fn">write</span>(<span class="constant">true</span>).<span class="fn">create</span>(<span class="constant">true</span>).<span class="fn">truncate</span>(<span class="constant">true</span>);</span></div>
+<div class="src-line" id="973"><a class="line-no" href="#973">973</a><span class="line-code">    opts.mode = perm.mode;</span></div>
+<div class="src-line" id="974"><a class="line-no" href="#974">974</a><span class="line-code">    <span class="kw">let</span> <span class="kw">mut</span> dst = opts.<span class="fn">open</span>(to.<span class="fn">as_ref</span>())?;</span></div>
+<div class="src-line" id="975"><a class="line-no" href="#975">975</a><span class="line-code">    <span class="comment">// (A device's or a pipe's are left as they are.)</span></span></div>
+<div class="src-line" id="976"><a class="line-no" href="#976">976</a><span class="line-code">    <span class="kw">let</span> to_file = dst.<span class="fn">metadata</span>()?.<span class="fn">is_file</span>();</span></div>
+<div class="src-line" id="977"><a class="line-no" href="#977">977</a><span class="line-code">    <span class="kw">let</span> n = <span class="kw-2">if</span> to_file &amp;&amp; len &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="978"><a class="line-no" href="#978">978</a><span class="line-code">        <span class="kw-2">match</span> sys::<span class="fn">try_copy_file</span>(src.inner.<span class="fn">raw</span>(), dst.inner.<span class="fn">raw</span>(), len)? {</span></div>
+<div class="src-line" id="979"><a class="line-no" href="#979">979</a><span class="line-code">            <span class="type">Some</span>(copied) =&gt; copied,</span></div>
+<div class="src-line" id="980"><a class="line-no" href="#980">980</a><span class="line-code">            <span class="type">None</span> =&gt; io::<span class="fn">copy</span>(&amp;<span class="kw">mut</span> src, &amp;<span class="kw">mut</span> dst)?,</span></div>
+<div class="src-line" id="981"><a class="line-no" href="#981">981</a><span class="line-code">        }</span></div>
+<div class="src-line" id="982"><a class="line-no" href="#982">982</a><span class="line-code">    } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="983"><a class="line-no" href="#983">983</a><span class="line-code">        io::<span class="fn">copy</span>(&amp;<span class="kw">mut</span> src, &amp;<span class="kw">mut</span> dst)?</span></div>
+<div class="src-line" id="984"><a class="line-no" href="#984">984</a><span class="line-code">    };</span></div>
+<div class="src-line" id="985"><a class="line-no" href="#985">985</a><span class="line-code">    <span class="kw-2">if</span> to_file {</span></div>
+<div class="src-line" id="986"><a class="line-no" href="#986">986</a><span class="line-code">        dst.<span class="fn">set_permissions</span>(perm)?;</span></div>
+<div class="src-line" id="987"><a class="line-no" href="#987">987</a><span class="line-code">    }</span></div>
+<div class="src-line" id="988"><a class="line-no" href="#988">988</a><span class="line-code">    <span class="type">Ok</span>(n)</span></div>
+<div class="src-line" id="989"><a class="line-no" href="#989">989</a><span class="line-code">}</span></div>
+<div class="src-line" id="990"><a class="line-no" href="#990">990</a><span class="line-code"></span></div>
+<div class="src-line" id="991"><a class="line-no" href="#991">991</a><span class="line-code"><span class="doccomment">/// Renames from to to (replacing a file there).</span></span></div>
+<div class="src-line" id="992"><a class="line-no" href="#992">992</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">rename</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;, <span class="type">Q</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(from: <span class="type">P</span>, to: <span class="type">Q</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
+<div class="src-line" id="993"><a class="line-no" href="#993">993</a><span class="line-code">    sys::<span class="fn">rename</span>(from.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>(), to.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>())</span></div>
+<div class="src-line" id="994"><a class="line-no" href="#994">994</a><span class="line-code">}</span></div>
+<div class="src-line" id="995"><a class="line-no" href="#995">995</a><span class="line-code"></span></div>
+<div class="src-line" id="996"><a class="line-no" href="#996">996</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">remove_file</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(path: <span class="type">P</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
+<div class="src-line" id="997"><a class="line-no" href="#997">997</a><span class="line-code">    sys::<span class="fn">unlink</span>(path.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>())</span></div>
+<div class="src-line" id="998"><a class="line-no" href="#998">998</a><span class="line-code">}</span></div>
+<div class="src-line" id="999"><a class="line-no" href="#999">999</a><span class="line-code"></span></div>
+<div class="src-line" id="1000"><a class="line-no" href="#1000">1000</a><span class="line-code"><span class="doccomment">/// Removes an empty directory.</span></span></div>
+<div class="src-line" id="1001"><a class="line-no" href="#1001">1001</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">remove_dir</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(path: <span class="type">P</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
+<div class="src-line" id="1002"><a class="line-no" href="#1002">1002</a><span class="line-code">    sys::<span class="fn">rmdir</span>(path.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>())</span></div>
+<div class="src-line" id="1003"><a class="line-no" href="#1003">1003</a><span class="line-code">}</span></div>
+<div class="src-line" id="1004"><a class="line-no" href="#1004">1004</a><span class="line-code"></span></div>
+<div class="src-line" id="1005"><a class="line-no" href="#1005">1005</a><span class="line-code"><span class="doccomment">/// Removes a directory and everything in it (a symbolic link is removed,</span></span></div>
+<div class="src-line" id="1006"><a class="line-no" href="#1006">1006</a><span class="line-code"><span class="doccomment">/// not followed).</span></span></div>
+<div class="src-line" id="1007"><a class="line-no" href="#1007">1007</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">remove_dir_all</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(path: <span class="type">P</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
+<div class="src-line" id="1008"><a class="line-no" href="#1008">1008</a><span class="line-code">    <span class="kw">let</span> p = path.<span class="fn">as_ref</span>();</span></div>
+<div class="src-line" id="1009"><a class="line-no" href="#1009">1009</a><span class="line-code">    <span class="kw">let</span> m = <span class="fn">symlink_metadata</span>(p)?;</span></div>
+<div class="src-line" id="1010"><a class="line-no" href="#1010">1010</a><span class="line-code">    <span class="kw-2">if</span> m.<span class="fn">is_symlink</span>() {</span></div>
+<div class="src-line" id="1011"><a class="line-no" href="#1011">1011</a><span class="line-code">        <span class="kw-2">return</span> sys::<span class="fn">unlink_link</span>(p.<span class="fn">as_os_str</span>(), &amp;m.attr);</span></div>
+<div class="src-line" id="1012"><a class="line-no" href="#1012">1012</a><span class="line-code">    }</span></div>
+<div class="src-line" id="1013"><a class="line-no" href="#1013">1013</a><span class="line-code">    <span class="fn">remove_tree</span>(p)</span></div>
+<div class="src-line" id="1014"><a class="line-no" href="#1014">1014</a><span class="line-code">}</span></div>
+<div class="src-line" id="1015"><a class="line-no" href="#1015">1015</a><span class="line-code"></span></div>
+<div class="src-line" id="1016"><a class="line-no" href="#1016">1016</a><span class="line-code"><span class="kw">fn</span> <span class="fn">remove_tree</span>(p: &amp;<span class="type">Path</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
+<div class="src-line" id="1017"><a class="line-no" href="#1017">1017</a><span class="line-code">    <span class="kw-2">for</span> e <span class="kw-2">in</span> <span class="fn">read_dir</span>(p)? {</span></div>
+<div class="src-line" id="1018"><a class="line-no" href="#1018">1018</a><span class="line-code">        <span class="kw">let</span> e = e?;</span></div>
+<div class="src-line" id="1019"><a class="line-no" href="#1019">1019</a><span class="line-code">        <span class="kw">let</span> t = e.<span class="fn">file_type</span>()?;</span></div>
+<div class="src-line" id="1020"><a class="line-no" href="#1020">1020</a><span class="line-code">        <span class="kw-2">if</span> t.<span class="fn">is_dir</span>() {</span></div>
+<div class="src-line" id="1021"><a class="line-no" href="#1021">1021</a><span class="line-code">            <span class="fn">remove_tree</span>(&amp;e.path)?;</span></div>
+<div class="src-line" id="1022"><a class="line-no" href="#1022">1022</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> t.<span class="fn">is_symlink</span>() {</span></div>
+<div class="src-line" id="1023"><a class="line-no" href="#1023">1023</a><span class="line-code">            <span class="kw">let</span> m = e.<span class="fn">metadata</span>()?;</span></div>
+<div class="src-line" id="1024"><a class="line-no" href="#1024">1024</a><span class="line-code">            sys::<span class="fn">unlink_link</span>(e.path.<span class="fn">as_os_str</span>(), &amp;m.attr)?;</span></div>
+<div class="src-line" id="1025"><a class="line-no" href="#1025">1025</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="1026"><a class="line-no" href="#1026">1026</a><span class="line-code">            sys::<span class="fn">unlink</span>(e.path.<span class="fn">as_os_str</span>())?;</span></div>
+<div class="src-line" id="1027"><a class="line-no" href="#1027">1027</a><span class="line-code">        }</span></div>
+<div class="src-line" id="1028"><a class="line-no" href="#1028">1028</a><span class="line-code">    }</span></div>
+<div class="src-line" id="1029"><a class="line-no" href="#1029">1029</a><span class="line-code">    sys::<span class="fn">rmdir</span>(p.<span class="fn">as_os_str</span>())</span></div>
+<div class="src-line" id="1030"><a class="line-no" href="#1030">1030</a><span class="line-code">}</span></div>
+<div class="src-line" id="1031"><a class="line-no" href="#1031">1031</a><span class="line-code"></span></div>
+<div class="src-line" id="1032"><a class="line-no" href="#1032">1032</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">create_dir</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(path: <span class="type">P</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
+<div class="src-line" id="1033"><a class="line-no" href="#1033">1033</a><span class="line-code">    sys::<span class="fn">mkdir</span>(path.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>(), <span class="number">0o777</span>)</span></div>
+<div class="src-line" id="1034"><a class="line-no" href="#1034">1034</a><span class="line-code">}</span></div>
+<div class="src-line" id="1035"><a class="line-no" href="#1035">1035</a><span class="line-code"></span></div>
+<div class="src-line" id="1036"><a class="line-no" href="#1036">1036</a><span class="line-code"><span class="doccomment">/// Creates a directory and its missing parents (no error if it exists).</span></span></div>
+<div class="src-line" id="1037"><a class="line-no" href="#1037">1037</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">create_dir_all</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(path: <span class="type">P</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
+<div class="src-line" id="1038"><a class="line-no" href="#1038">1038</a><span class="line-code">    <span class="fn">create_dir_all_mode</span>(path.<span class="fn">as_ref</span>(), <span class="number">0o777</span>)</span></div>
+<div class="src-line" id="1039"><a class="line-no" href="#1039">1039</a><span class="line-code">}</span></div>
+<div class="src-line" id="1040"><a class="line-no" href="#1040">1040</a><span class="line-code"></span></div>
+<div class="src-line" id="1041"><a class="line-no" href="#1041">1041</a><span class="line-code"><span class="kw">fn</span> <span class="fn">create_dir_all_mode</span>(p: &amp;<span class="type">Path</span>, mode: <span class="type">u32</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
+<div class="src-line" id="1042"><a class="line-no" href="#1042">1042</a><span class="line-code">    <span class="kw-2">if</span> p.<span class="fn">as_os_str</span>().<span class="fn">is_empty</span>() {</span></div>
+<div class="src-line" id="1043"><a class="line-no" href="#1043">1043</a><span class="line-code">        <span class="kw-2">return</span> <span class="type">Ok</span>(());</span></div>
+<div class="src-line" id="1044"><a class="line-no" href="#1044">1044</a><span class="line-code">    }</span></div>
+<div class="src-line" id="1045"><a class="line-no" href="#1045">1045</a><span class="line-code">    <span class="kw-2">match</span> sys::<span class="fn">mkdir</span>(p.<span class="fn">as_os_str</span>(), mode) {</span></div>
+<div class="src-line" id="1046"><a class="line-no" href="#1046">1046</a><span class="line-code">        <span class="type">Ok</span>(()) =&gt; <span class="kw-2">return</span> <span class="type">Ok</span>(()),</span></div>
+<div class="src-line" id="1047"><a class="line-no" href="#1047">1047</a><span class="line-code">        <span class="type">Err</span>(e) =&gt; {</span></div>
+<div class="src-line" id="1048"><a class="line-no" href="#1048">1048</a><span class="line-code">            <span class="kw-2">if</span> e.<span class="fn">kind</span>() != <span class="type">ErrorKind</span>::<span class="type">NotFound</span> {</span></div>
+<div class="src-line" id="1049"><a class="line-no" href="#1049">1049</a><span class="line-code">                <span class="kw-2">if</span> p.<span class="fn">is_dir</span>() {</span></div>
+<div class="src-line" id="1050"><a class="line-no" href="#1050">1050</a><span class="line-code">                    <span class="kw-2">return</span> <span class="type">Ok</span>(());</span></div>
+<div class="src-line" id="1051"><a class="line-no" href="#1051">1051</a><span class="line-code">                }</span></div>
+<div class="src-line" id="1052"><a class="line-no" href="#1052">1052</a><span class="line-code">                <span class="kw-2">return</span> <span class="type">Err</span>(e);</span></div>
+<div class="src-line" id="1053"><a class="line-no" href="#1053">1053</a><span class="line-code">            }</span></div>
+<div class="src-line" id="1054"><a class="line-no" href="#1054">1054</a><span class="line-code">        }</span></div>
+<div class="src-line" id="1055"><a class="line-no" href="#1055">1055</a><span class="line-code">    }</span></div>
+<div class="src-line" id="1056"><a class="line-no" href="#1056">1056</a><span class="line-code">    <span class="kw-2">match</span> p.<span class="fn">parent</span>() {</span></div>
+<div class="src-line" id="1057"><a class="line-no" href="#1057">1057</a><span class="line-code">        <span class="type">Some</span>(parent) =&gt; <span class="fn">create_dir_all_mode</span>(parent, mode)?,</span></div>
+<div class="src-line" id="1058"><a class="line-no" href="#1058">1058</a><span class="line-code">        <span class="type">None</span> =&gt; {</span></div>
+<div class="src-line" id="1059"><a class="line-no" href="#1059">1059</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">Err</span>(<span class="type">Error</span>::<span class="fn">from_static</span>(</span></div>
+<div class="src-line" id="1060"><a class="line-no" href="#1060">1060</a><span class="line-code">                <span class="type">ErrorKind</span>::<span class="type">Uncategorized</span>,</span></div>
+<div class="src-line" id="1061"><a class="line-no" href="#1061">1061</a><span class="line-code">                <span class="string">&quot;failed to create whole tree&quot;</span>,</span></div>
+<div class="src-line" id="1062"><a class="line-no" href="#1062">1062</a><span class="line-code">            ));</span></div>
+<div class="src-line" id="1063"><a class="line-no" href="#1063">1063</a><span class="line-code">        }</span></div>
+<div class="src-line" id="1064"><a class="line-no" href="#1064">1064</a><span class="line-code">    }</span></div>
+<div class="src-line" id="1065"><a class="line-no" href="#1065">1065</a><span class="line-code">    <span class="kw-2">match</span> sys::<span class="fn">mkdir</span>(p.<span class="fn">as_os_str</span>(), mode) {</span></div>
+<div class="src-line" id="1066"><a class="line-no" href="#1066">1066</a><span class="line-code">        <span class="type">Ok</span>(()) =&gt; <span class="type">Ok</span>(()),</span></div>
+<div class="src-line" id="1067"><a class="line-no" href="#1067">1067</a><span class="line-code">        <span class="type">Err</span>(e) =&gt; {</span></div>
+<div class="src-line" id="1068"><a class="line-no" href="#1068">1068</a><span class="line-code">            <span class="kw-2">if</span> p.<span class="fn">is_dir</span>() {</span></div>
+<div class="src-line" id="1069"><a class="line-no" href="#1069">1069</a><span class="line-code">                <span class="type">Ok</span>(())</span></div>
+<div class="src-line" id="1070"><a class="line-no" href="#1070">1070</a><span class="line-code">            } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="1071"><a class="line-no" href="#1071">1071</a><span class="line-code">                <span class="type">Err</span>(e)</span></div>
+<div class="src-line" id="1072"><a class="line-no" href="#1072">1072</a><span class="line-code">            }</span></div>
+<div class="src-line" id="1073"><a class="line-no" href="#1073">1073</a><span class="line-code">        }</span></div>
+<div class="src-line" id="1074"><a class="line-no" href="#1074">1074</a><span class="line-code">    }</span></div>
+<div class="src-line" id="1075"><a class="line-no" href="#1075">1075</a><span class="line-code">}</span></div>
+<div class="src-line" id="1076"><a class="line-no" href="#1076">1076</a><span class="line-code"></span></div>
+<div class="src-line" id="1077"><a class="line-no" href="#1077">1077</a><span class="line-code"><span class="doccomment">/// The absolute path with every symbolic link, . and .. resolved.</span></span></div>
+<div class="src-line" id="1078"><a class="line-no" href="#1078">1078</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">canonicalize</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(path: <span class="type">P</span>) -&gt; io::<span class="type">Result</span>&lt;<span class="type">PathBuf</span>&gt; {</span></div>
+<div class="src-line" id="1079"><a class="line-no" href="#1079">1079</a><span class="line-code">    <span class="type">Ok</span>(<span class="type">PathBuf</span>::<span class="fn">from</span>(sys::<span class="fn">realpath</span>(path.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>())?))</span></div>
+<div class="src-line" id="1080"><a class="line-no" href="#1080">1080</a><span class="line-code">}</span></div>
+<div class="src-line" id="1081"><a class="line-no" href="#1081">1081</a><span class="line-code"></span></div>
+<div class="src-line" id="1082"><a class="line-no" href="#1082">1082</a><span class="line-code"><span class="doccomment">/// What the symbolic link at path points to.</span></span></div>
+<div class="src-line" id="1083"><a class="line-no" href="#1083">1083</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">read_link</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(path: <span class="type">P</span>) -&gt; io::<span class="type">Result</span>&lt;<span class="type">PathBuf</span>&gt; {</span></div>
+<div class="src-line" id="1084"><a class="line-no" href="#1084">1084</a><span class="line-code">    <span class="type">Ok</span>(<span class="type">PathBuf</span>::<span class="fn">from</span>(sys::<span class="fn">readlink</span>(path.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>())?))</span></div>
+<div class="src-line" id="1085"><a class="line-no" href="#1085">1085</a><span class="line-code">}</span></div>
+<div class="src-line" id="1086"><a class="line-no" href="#1086">1086</a><span class="line-code"></span></div>
+<div class="src-line" id="1087"><a class="line-no" href="#1087">1087</a><span class="line-code"><span class="doccomment">/// Makes link a hard link to original.</span></span></div>
+<div class="src-line" id="1088"><a class="line-no" href="#1088">1088</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">hard_link</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;, <span class="type">Q</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(original: <span class="type">P</span>, link: <span class="type">Q</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
+<div class="src-line" id="1089"><a class="line-no" href="#1089">1089</a><span class="line-code">    sys::<span class="fn">link</span>(original.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>(), link.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>())</span></div>
+<div class="src-line" id="1090"><a class="line-no" href="#1090">1090</a><span class="line-code">}</span></div>
+<div class="src-line" id="1091"><a class="line-no" href="#1091">1091</a><span class="line-code"></span></div>
+<div class="src-line" id="1092"><a class="line-no" href="#1092">1092</a><span class="line-code"><span class="doccomment">/// Creates a symbolic link at `link` pointing to `original`. Prefer the</span></span></div>
+<div class="src-line" id="1093"><a class="line-no" href="#1093">1093</a><span class="line-code"><span class="doccomment">/// platform-specific functions such as `std::os::unix::fs::symlink`.</span></span></div>
+<div class="src-line" id="1094"><a class="line-no" href="#1094">1094</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">soft_link</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;, <span class="type">Q</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(original: <span class="type">P</span>, link: <span class="type">Q</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
+<div class="src-line" id="1095"><a class="line-no" href="#1095">1095</a><span class="line-code">    <span class="kw">let</span> o = original.<span class="fn">as_ref</span>();</span></div>
+<div class="src-line" id="1096"><a class="line-no" href="#1096">1096</a><span class="line-code">    sys::<span class="fn">symlink</span>(o.<span class="fn">as_os_str</span>(), link.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>(), o.<span class="fn">is_dir</span>())</span></div>
+<div class="src-line" id="1097"><a class="line-no" href="#1097">1097</a><span class="line-code">}</span></div>
+<div class="src-line" id="1098"><a class="line-no" href="#1098">1098</a><span class="line-code"></span></div>
+<div class="src-line" id="1099"><a class="line-no" href="#1099">1099</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">set_permissions</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(path: <span class="type">P</span>, perm: <span class="type">Permissions</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
+<div class="src-line" id="1100"><a class="line-no" href="#1100">1100</a><span class="line-code">    sys::<span class="fn">chmod</span>(path.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>(), perm.mode, perm.<span class="fn">readonly</span>())</span></div>
+<div class="src-line" id="1101"><a class="line-no" href="#1101">1101</a><span class="line-code">}</span></div>
+<div class="src-line" id="1102"><a class="line-no" href="#1102">1102</a><span class="line-code"></span></div>
+<div class="src-line" id="1103"><a class="line-no" href="#1103">1103</a><span class="line-code"><span class="doccomment">/// Whether path exists (following symbolic links): an error when that</span></span></div>
+<div class="src-line" id="1104"><a class="line-no" href="#1104">1104</a><span class="line-code"><span class="doccomment">/// cannot be told.</span></span></div>
+<div class="src-line" id="1105"><a class="line-no" href="#1105">1105</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">exists</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(path: <span class="type">P</span>) -&gt; io::<span class="type">Result</span>&lt;<span class="type">bool</span>&gt; {</span></div>
+<div class="src-line" id="1106"><a class="line-no" href="#1106">1106</a><span class="line-code">    <span class="kw-2">match</span> <span class="fn">metadata</span>(path) {</span></div>
+<div class="src-line" id="1107"><a class="line-no" href="#1107">1107</a><span class="line-code">        <span class="type">Ok</span>(_) =&gt; <span class="type">Ok</span>(<span class="constant">true</span>),</span></div>
+<div class="src-line" id="1108"><a class="line-no" href="#1108">1108</a><span class="line-code">        <span class="type">Err</span>(e) =&gt; {</span></div>
+<div class="src-line" id="1109"><a class="line-no" href="#1109">1109</a><span class="line-code">            <span class="kw-2">if</span> e.<span class="fn">kind</span>() == <span class="type">ErrorKind</span>::<span class="type">NotFound</span> {</span></div>
+<div class="src-line" id="1110"><a class="line-no" href="#1110">1110</a><span class="line-code">                <span class="type">Ok</span>(<span class="constant">false</span>)</span></div>
+<div class="src-line" id="1111"><a class="line-no" href="#1111">1111</a><span class="line-code">            } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="1112"><a class="line-no" href="#1112">1112</a><span class="line-code">                <span class="type">Err</span>(e)</span></div>
+<div class="src-line" id="1113"><a class="line-no" href="#1113">1113</a><span class="line-code">            }</span></div>
+<div class="src-line" id="1114"><a class="line-no" href="#1114">1114</a><span class="line-code">        }</span></div>
+<div class="src-line" id="1115"><a class="line-no" href="#1115">1115</a><span class="line-code">    }</span></div>
+<div class="src-line" id="1116"><a class="line-no" href="#1116">1116</a><span class="line-code">}</span></div>
+<div class="src-line" id="1117"><a class="line-no" href="#1117">1117</a><span class="line-code"></span></div>
+<div class="src-line" id="1118"><a class="line-no" href="#1118">1118</a><span class="line-code"><span class="doccomment">/// Changes the timestamps of the file or directory at the specified path.</span></span></div>
+<div class="src-line" id="1119"><a class="line-no" href="#1119">1119</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="1120"><a class="line-no" href="#1120">1120</a><span class="line-code"><span class="doccomment">/// A symbolic link is followed: see [`set_times_nofollow`] for its own</span></span></div>
+<div class="src-line" id="1121"><a class="line-no" href="#1121">1121</a><span class="line-code"><span class="doccomment">/// times. It uses `utimensat` on Unix (`setattrlist` on macOS to set the</span></span></div>
+<div class="src-line" id="1122"><a class="line-no" href="#1122">1122</a><span class="line-code"><span class="doccomment">/// creation time) and `SetFileInformationByHandle` on Windows.</span></span></div>
+<div class="src-line" id="1123"><a class="line-no" href="#1123">1123</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="1124"><a class="line-no" href="#1124">1124</a><span class="line-code"><span class="doccomment">/// # Errors</span></span></div>
+<div class="src-line" id="1125"><a class="line-no" href="#1125">1125</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="1126"><a class="line-no" href="#1126">1126</a><span class="line-code"><span class="doccomment">/// If `path` does not exist, or the user may not change it.</span></span></div>
+<div class="src-line" id="1127"><a class="line-no" href="#1127">1127</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="1128"><a class="line-no" href="#1128">1128</a><span class="line-code"><span class="doccomment">/// # Examples</span></span></div>
+<div class="src-line" id="1129"><a class="line-no" href="#1129">1129</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="1130"><a class="line-no" href="#1130">1130</a><span class="line-code"><span class="doccomment">/// ```</span></span></div>
+<div class="src-line" id="1131"><a class="line-no" href="#1131">1131</a><span class="line-code"><span class="doccomment">/// use std::{</span></span></div>
+<div class="src-line" id="1132"><a class="line-no" href="#1132">1132</a><span class="line-code"><span class="doccomment">///     fs::{self, FileTimes},</span></span></div>
+<div class="src-line" id="1133"><a class="line-no" href="#1133">1133</a><span class="line-code"><span class="doccomment">///     time::{Duration, SystemTime},</span></span></div>
+<div class="src-line" id="1134"><a class="line-no" href="#1134">1134</a><span class="line-code"><span class="doccomment">/// };</span></span></div>
 <div class="src-line" id="1135"><a class="line-no" href="#1135">1135</a><span class="line-code"><span class="doccomment">///</span></span></div>
-<div class="src-line" id="1136"><a class="line-no" href="#1136">1136</a><span class="line-code"><span class="doccomment">/// If `path` does not exist, or the user may not change it.</span></span></div>
-<div class="src-line" id="1137"><a class="line-no" href="#1137">1137</a><span class="line-code"><span class="doccomment">///</span></span></div>
-<div class="src-line" id="1138"><a class="line-no" href="#1138">1138</a><span class="line-code"><span class="doccomment">/// # Examples</span></span></div>
-<div class="src-line" id="1139"><a class="line-no" href="#1139">1139</a><span class="line-code"><span class="doccomment">///</span></span></div>
-<div class="src-line" id="1140"><a class="line-no" href="#1140">1140</a><span class="line-code"><span class="doccomment">/// ```</span></span></div>
-<div class="src-line" id="1141"><a class="line-no" href="#1141">1141</a><span class="line-code"><span class="doccomment">/// use std::{</span></span></div>
-<div class="src-line" id="1142"><a class="line-no" href="#1142">1142</a><span class="line-code"><span class="doccomment">///     fs::{self, FileTimes},</span></span></div>
-<div class="src-line" id="1143"><a class="line-no" href="#1143">1143</a><span class="line-code"><span class="doccomment">///     time::{Duration, SystemTime},</span></span></div>
-<div class="src-line" id="1144"><a class="line-no" href="#1144">1144</a><span class="line-code"><span class="doccomment">/// };</span></span></div>
-<div class="src-line" id="1145"><a class="line-no" href="#1145">1145</a><span class="line-code"><span class="doccomment">///</span></span></div>
-<div class="src-line" id="1146"><a class="line-no" href="#1146">1146</a><span class="line-code"><span class="doccomment">/// fn main() -&gt; std::io::Result&lt;()&gt; {</span></span></div>
-<div class="src-line" id="1147"><a class="line-no" href="#1147">1147</a><span class="line-code"><span class="doccomment">///     let path = std::env::temp_dir().join(&quot;fero-doc-fs-set-times-nofollow.txt&quot;);</span></span></div>
-<div class="src-line" id="1148"><a class="line-no" href="#1148">1148</a><span class="line-code"><span class="doccomment">///     fs::write(&amp;path, &quot;x&quot;)?;</span></span></div>
-<div class="src-line" id="1149"><a class="line-no" href="#1149">1149</a><span class="line-code"><span class="doccomment">///     let t = SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000);</span></span></div>
-<div class="src-line" id="1150"><a class="line-no" href="#1150">1150</a><span class="line-code"><span class="doccomment">///     fs::set_times_nofollow(&amp;path, FileTimes::new().set_accessed(t).set_modified(t))?;</span></span></div>
-<div class="src-line" id="1151"><a class="line-no" href="#1151">1151</a><span class="line-code"><span class="doccomment">///     assert_eq!(fs::symlink_metadata(&amp;path)?.modified()?, t);</span></span></div>
-<div class="src-line" id="1152"><a class="line-no" href="#1152">1152</a><span class="line-code"><span class="doccomment">///     fs::remove_file(&amp;path)</span></span></div>
-<div class="src-line" id="1153"><a class="line-no" href="#1153">1153</a><span class="line-code"><span class="doccomment">/// }</span></span></div>
-<div class="src-line" id="1154"><a class="line-no" href="#1154">1154</a><span class="line-code"><span class="doccomment">/// ```</span></span></div>
-<div class="src-line" id="1155"><a class="line-no" href="#1155">1155</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">set_times_nofollow</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(path: <span class="type">P</span>, times: <span class="type">FileTimes</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
-<div class="src-line" id="1156"><a class="line-no" href="#1156">1156</a><span class="line-code">    sys::<span class="fn">set_times_path</span>(path.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>(), <span class="constant">false</span>, &amp;times.<span class="fn">to_sys</span>())</span></div>
-<div class="src-line" id="1157"><a class="line-no" href="#1157">1157</a><span class="line-code">}</span></div>
+<div class="src-line" id="1136"><a class="line-no" href="#1136">1136</a><span class="line-code"><span class="doccomment">/// fn main() -&gt; std::io::Result&lt;()&gt; {</span></span></div>
+<div class="src-line" id="1137"><a class="line-no" href="#1137">1137</a><span class="line-code"><span class="doccomment">///     let path = std::env::temp_dir().join(&quot;fero-doc-fs-set-times.txt&quot;);</span></span></div>
+<div class="src-line" id="1138"><a class="line-no" href="#1138">1138</a><span class="line-code"><span class="doccomment">///     fs::write(&amp;path, &quot;x&quot;)?;</span></span></div>
+<div class="src-line" id="1139"><a class="line-no" href="#1139">1139</a><span class="line-code"><span class="doccomment">///     let t = SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000);</span></span></div>
+<div class="src-line" id="1140"><a class="line-no" href="#1140">1140</a><span class="line-code"><span class="doccomment">///     fs::set_times(&amp;path, FileTimes::new().set_modified(t))?;</span></span></div>
+<div class="src-line" id="1141"><a class="line-no" href="#1141">1141</a><span class="line-code"><span class="doccomment">///     assert_eq!(fs::metadata(&amp;path)?.modified()?, t);</span></span></div>
+<div class="src-line" id="1142"><a class="line-no" href="#1142">1142</a><span class="line-code"><span class="doccomment">///     fs::remove_file(&amp;path)</span></span></div>
+<div class="src-line" id="1143"><a class="line-no" href="#1143">1143</a><span class="line-code"><span class="doccomment">/// }</span></span></div>
+<div class="src-line" id="1144"><a class="line-no" href="#1144">1144</a><span class="line-code"><span class="doccomment">/// ```</span></span></div>
+<div class="src-line" id="1145"><a class="line-no" href="#1145">1145</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">set_times</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(path: <span class="type">P</span>, times: <span class="type">FileTimes</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
+<div class="src-line" id="1146"><a class="line-no" href="#1146">1146</a><span class="line-code">    sys::<span class="fn">set_times_path</span>(path.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>(), <span class="constant">true</span>, &amp;times.<span class="fn">to_sys</span>())</span></div>
+<div class="src-line" id="1147"><a class="line-no" href="#1147">1147</a><span class="line-code">}</span></div>
+<div class="src-line" id="1148"><a class="line-no" href="#1148">1148</a><span class="line-code"></span></div>
+<div class="src-line" id="1149"><a class="line-no" href="#1149">1149</a><span class="line-code"><span class="doccomment">/// Changes the timestamps of the file or directory at the specified path,</span></span></div>
+<div class="src-line" id="1150"><a class="line-no" href="#1150">1150</a><span class="line-code"><span class="doccomment">/// without following a symbolic link: the link's own times are changed.</span></span></div>
+<div class="src-line" id="1151"><a class="line-no" href="#1151">1151</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="1152"><a class="line-no" href="#1152">1152</a><span class="line-code"><span class="doccomment">/// # Errors</span></span></div>
+<div class="src-line" id="1153"><a class="line-no" href="#1153">1153</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="1154"><a class="line-no" href="#1154">1154</a><span class="line-code"><span class="doccomment">/// If `path` does not exist, or the user may not change it.</span></span></div>
+<div class="src-line" id="1155"><a class="line-no" href="#1155">1155</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="1156"><a class="line-no" href="#1156">1156</a><span class="line-code"><span class="doccomment">/// # Examples</span></span></div>
+<div class="src-line" id="1157"><a class="line-no" href="#1157">1157</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="1158"><a class="line-no" href="#1158">1158</a><span class="line-code"><span class="doccomment">/// ```</span></span></div>
+<div class="src-line" id="1159"><a class="line-no" href="#1159">1159</a><span class="line-code"><span class="doccomment">/// use std::{</span></span></div>
+<div class="src-line" id="1160"><a class="line-no" href="#1160">1160</a><span class="line-code"><span class="doccomment">///     fs::{self, FileTimes},</span></span></div>
+<div class="src-line" id="1161"><a class="line-no" href="#1161">1161</a><span class="line-code"><span class="doccomment">///     time::{Duration, SystemTime},</span></span></div>
+<div class="src-line" id="1162"><a class="line-no" href="#1162">1162</a><span class="line-code"><span class="doccomment">/// };</span></span></div>
+<div class="src-line" id="1163"><a class="line-no" href="#1163">1163</a><span class="line-code"><span class="doccomment">///</span></span></div>
+<div class="src-line" id="1164"><a class="line-no" href="#1164">1164</a><span class="line-code"><span class="doccomment">/// fn main() -&gt; std::io::Result&lt;()&gt; {</span></span></div>
+<div class="src-line" id="1165"><a class="line-no" href="#1165">1165</a><span class="line-code"><span class="doccomment">///     let path = std::env::temp_dir().join(&quot;fero-doc-fs-set-times-nofollow.txt&quot;);</span></span></div>
+<div class="src-line" id="1166"><a class="line-no" href="#1166">1166</a><span class="line-code"><span class="doccomment">///     fs::write(&amp;path, &quot;x&quot;)?;</span></span></div>
+<div class="src-line" id="1167"><a class="line-no" href="#1167">1167</a><span class="line-code"><span class="doccomment">///     let t = SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000);</span></span></div>
+<div class="src-line" id="1168"><a class="line-no" href="#1168">1168</a><span class="line-code"><span class="doccomment">///     fs::set_times_nofollow(&amp;path, FileTimes::new().set_accessed(t).set_modified(t))?;</span></span></div>
+<div class="src-line" id="1169"><a class="line-no" href="#1169">1169</a><span class="line-code"><span class="doccomment">///     assert_eq!(fs::symlink_metadata(&amp;path)?.modified()?, t);</span></span></div>
+<div class="src-line" id="1170"><a class="line-no" href="#1170">1170</a><span class="line-code"><span class="doccomment">///     fs::remove_file(&amp;path)</span></span></div>
+<div class="src-line" id="1171"><a class="line-no" href="#1171">1171</a><span class="line-code"><span class="doccomment">/// }</span></span></div>
+<div class="src-line" id="1172"><a class="line-no" href="#1172">1172</a><span class="line-code"><span class="doccomment">/// ```</span></span></div>
+<div class="src-line" id="1173"><a class="line-no" href="#1173">1173</a><span class="line-code"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">set_times_nofollow</span>&lt;<span class="type">P</span>: <span class="type">AsRef</span>&lt;<span class="type">Path</span>&gt;&gt;(path: <span class="type">P</span>, times: <span class="type">FileTimes</span>) -&gt; io::<span class="type">Result</span>&lt;()&gt; {</span></div>
+<div class="src-line" id="1174"><a class="line-no" href="#1174">1174</a><span class="line-code">    sys::<span class="fn">set_times_path</span>(path.<span class="fn">as_ref</span>().<span class="fn">as_os_str</span>(), <span class="constant">false</span>, &amp;times.<span class="fn">to_sys</span>())</span></div>
+<div class="src-line" id="1175"><a class="line-no" href="#1175">1175</a><span class="line-code">}</span></div>
 </div>
 
 </section>
@@ -1363,6 +1381,6 @@
 </footer>
 </main>
 </div>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.20.1" data-fero-registry-depth="2" src="../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.20.2" data-fero-registry-depth="2" src="../../../versions.js"></script>
 </body>
 </html>
