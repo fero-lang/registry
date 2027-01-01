@@ -239,12 +239,12 @@
 <div class="src-line" id="40"><a class="line-no" href="#40">40</a><span class="line-code">    <span class="kw">unsafe</span> { <span class="kw">crate</span>::ptr::<span class="fn">read_unaligned</span>(p <span class="kw">as</span> *<span class="kw">const</span> <span class="type">u64</span>) }</span></div>
 <div class="src-line" id="41"><a class="line-no" href="#41">41</a><span class="line-code">}</span></div>
 <div class="src-line" id="42"><a class="line-no" href="#42">42</a><span class="line-code"></span></div>
-<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code"><span class="comment">// The bytes of g equal to b (as high bits; may say a byte after a real</span></span></div>
-<div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code"><span class="comment">// match matches too: each is checked).</span></span></div>
-<div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code"><span class="attr">#[inline]</span></span></div>
+<div class="src-line" id="43"><a class="line-no" href="#43">43</a><span class="line-code"><span class="comment">// The bytes of g equal to b (exact bitmask on high bits, zero false positives</span></span></div>
+<div class="src-line" id="44"><a class="line-no" href="#44">44</a><span class="line-code"><span class="comment">// since `b = h2(hash)` has bit 7 == 0).</span></span></div>
+<div class="src-line" id="45"><a class="line-no" href="#45">45</a><span class="line-code"><span class="attr">#[inline(always)]</span></span></div>
 <div class="src-line" id="46"><a class="line-no" href="#46">46</a><span class="line-code"><span class="kw">fn</span> <span class="fn">match_byte</span>(g: <span class="type">u64</span>, b: <span class="type">u8</span>) -&gt; <span class="type">u64</span> {</span></div>
 <div class="src-line" id="47"><a class="line-no" href="#47">47</a><span class="line-code">    <span class="kw">let</span> x = g ^ <span class="type">LO</span>.<span class="fn">wrapping_mul</span>(b <span class="kw">as</span> <span class="type">u64</span>);</span></div>
-<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code">    x.<span class="fn">wrapping_sub</span>(<span class="type">LO</span>) &amp; !x &amp; <span class="type">HI</span></span></div>
+<div class="src-line" id="48"><a class="line-no" href="#48">48</a><span class="line-code">    !(((x &amp; <span class="number">0x7f7f_7f7f_7f7f_7f7f</span>).<span class="fn">wrapping_add</span>(<span class="number">0x7f7f_7f7f_7f7f_7f7f</span>)) | x | <span class="number">0x7f7f_7f7f_7f7f_7f7f</span>)</span></div>
 <div class="src-line" id="49"><a class="line-no" href="#49">49</a><span class="line-code">}</span></div>
 <div class="src-line" id="50"><a class="line-no" href="#50">50</a><span class="line-code"></span></div>
 <div class="src-line" id="51"><a class="line-no" href="#51">51</a><span class="line-code"><span class="attr">#[inline]</span></span></div>
@@ -848,115 +848,133 @@
 <div class="src-line" id="649"><a class="line-no" href="#649">649</a><span class="line-code">        <span class="kw">self</span>.left</span></div>
 <div class="src-line" id="650"><a class="line-no" href="#650">650</a><span class="line-code">    }</span></div>
 <div class="src-line" id="651"><a class="line-no" href="#651">651</a><span class="line-code"></span></div>
-<div class="src-line" id="652"><a class="line-no" href="#652">652</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">next</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="653"><a class="line-no" href="#653">653</a><span class="line-code">        <span class="kw-2">while</span> <span class="kw">self</span>.next &lt; <span class="kw">self</span>.buckets &amp;&amp; <span class="kw">self</span>.left &gt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="654"><a class="line-no" href="#654">654</a><span class="line-code">            <span class="kw">let</span> i = <span class="kw">self</span>.next;</span></div>
-<div class="src-line" id="655"><a class="line-no" href="#655">655</a><span class="line-code">            <span class="kw">self</span>.next += <span class="number">1</span>;</span></div>
-<div class="src-line" id="656"><a class="line-no" href="#656">656</a><span class="line-code">            <span class="kw-2">if</span> <span class="kw">unsafe</span> { *<span class="kw">self</span>.ctrl.<span class="fn">add</span>(i) } &amp; <span class="number">0x80</span> == <span class="number">0</span> {</span></div>
-<div class="src-line" id="657"><a class="line-no" href="#657">657</a><span class="line-code">                <span class="kw">self</span>.left -= <span class="number">1</span>;</span></div>
-<div class="src-line" id="658"><a class="line-no" href="#658">658</a><span class="line-code">                <span class="kw-2">return</span> <span class="type">Some</span>(<span class="kw">unsafe</span> { ptr::<span class="fn">read</span>(<span class="kw">self</span>.data.<span class="fn">add</span>(i) <span class="kw">as</span> *<span class="kw">const</span> <span class="constant">T</span>) });</span></div>
-<div class="src-line" id="659"><a class="line-no" href="#659">659</a><span class="line-code">            }</span></div>
-<div class="src-line" id="660"><a class="line-no" href="#660">660</a><span class="line-code">        }</span></div>
-<div class="src-line" id="661"><a class="line-no" href="#661">661</a><span class="line-code">        <span class="type">None</span></span></div>
-<div class="src-line" id="662"><a class="line-no" href="#662">662</a><span class="line-code">    }</span></div>
-<div class="src-line" id="663"><a class="line-no" href="#663">663</a><span class="line-code"></span></div>
-<div class="src-line" id="664"><a class="line-no" href="#664">664</a><span class="line-code">    <span class="doccomment">/// The values not taken yet, by reference (for Debug).</span></span></div>
-<div class="src-line" id="665"><a class="line-no" href="#665">665</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">left</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">RawLeft</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="666"><a class="line-no" href="#666">666</a><span class="line-code">        <span class="type">RawLeft</span> {</span></div>
-<div class="src-line" id="667"><a class="line-no" href="#667">667</a><span class="line-code">            it: <span class="kw">self</span>,</span></div>
-<div class="src-line" id="668"><a class="line-no" href="#668">668</a><span class="line-code">            next: <span class="kw">self</span>.next,</span></div>
-<div class="src-line" id="669"><a class="line-no" href="#669">669</a><span class="line-code">            left: <span class="kw">self</span>.left,</span></div>
-<div class="src-line" id="670"><a class="line-no" href="#670">670</a><span class="line-code">        }</span></div>
-<div class="src-line" id="671"><a class="line-no" href="#671">671</a><span class="line-code">    }</span></div>
-<div class="src-line" id="672"><a class="line-no" href="#672">672</a><span class="line-code">}</span></div>
-<div class="src-line" id="673"><a class="line-no" href="#673">673</a><span class="line-code"></span></div>
-<div class="src-line" id="674"><a class="line-no" href="#674">674</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>&gt; <span class="type">RawIntoIter</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="675"><a class="line-no" href="#675">675</a><span class="line-code">    <span class="comment">// Drops the values not taken yet, the rest also if one's drop panics.</span></span></div>
-<div class="src-line" id="676"><a class="line-no" href="#676">676</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">drop_left</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) {</span></div>
-<div class="src-line" id="677"><a class="line-no" href="#677">677</a><span class="line-code">        <span class="kw-2">if</span> mem::needs_drop::&lt;<span class="type">T</span>&gt;() {</span></div>
-<div class="src-line" id="678"><a class="line-no" href="#678">678</a><span class="line-code">            <span class="kw">let</span> rest = <span class="type">DropRest</span>(<span class="kw">self</span>);</span></div>
-<div class="src-line" id="679"><a class="line-no" href="#679">679</a><span class="line-code">            <span class="kw-2">while</span> <span class="kw">let</span> <span class="type">Some</span>(v) = rest.<span class="number">0</span>.<span class="fn">next</span>() {</span></div>
-<div class="src-line" id="680"><a class="line-no" href="#680">680</a><span class="line-code">                <span class="fn">drop</span>(v);</span></div>
-<div class="src-line" id="681"><a class="line-no" href="#681">681</a><span class="line-code">            }</span></div>
-<div class="src-line" id="682"><a class="line-no" href="#682">682</a><span class="line-code">        }</span></div>
-<div class="src-line" id="683"><a class="line-no" href="#683">683</a><span class="line-code">    }</span></div>
-<div class="src-line" id="684"><a class="line-no" href="#684">684</a><span class="line-code"></span></div>
-<div class="src-line" id="685"><a class="line-no" href="#685">685</a><span class="line-code">    <span class="doccomment">/// The table, empty, in the same buckets (the values left dropped).</span></span></div>
-<div class="src-line" id="686"><a class="line-no" href="#686">686</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">take_table</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">RawTable</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="687"><a class="line-no" href="#687">687</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">drop_left</span>();</span></div>
-<div class="src-line" id="688"><a class="line-no" href="#688">688</a><span class="line-code">        <span class="kw">self</span>.left = <span class="number">0</span>;</span></div>
-<div class="src-line" id="689"><a class="line-no" href="#689">689</a><span class="line-code">        <span class="kw">let</span> buckets = mem::<span class="fn">replace</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.buckets, <span class="number">0</span>);</span></div>
-<div class="src-line" id="690"><a class="line-no" href="#690">690</a><span class="line-code">        <span class="kw-2">if</span> buckets == <span class="number">0</span> {</span></div>
-<div class="src-line" id="691"><a class="line-no" href="#691">691</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">RawTable</span>::<span class="fn">new</span>();</span></div>
-<div class="src-line" id="692"><a class="line-no" href="#692">692</a><span class="line-code">        }</span></div>
-<div class="src-line" id="693"><a class="line-no" href="#693">693</a><span class="line-code">        <span class="kw">unsafe</span> { ptr::<span class="fn">write_bytes</span>(<span class="kw">self</span>.ctrl, <span class="constant">EMPTY</span>, buckets + <span class="constant">GROUP</span>) };</span></div>
-<div class="src-line" id="694"><a class="line-no" href="#694">694</a><span class="line-code">        <span class="type">RawTable</span> {</span></div>
-<div class="src-line" id="695"><a class="line-no" href="#695">695</a><span class="line-code">            ctrl: <span class="kw">self</span>.ctrl,</span></div>
-<div class="src-line" id="696"><a class="line-no" href="#696">696</a><span class="line-code">            data: <span class="kw">self</span>.data,</span></div>
-<div class="src-line" id="697"><a class="line-no" href="#697">697</a><span class="line-code">            mask: buckets - <span class="number">1</span>,</span></div>
-<div class="src-line" id="698"><a class="line-no" href="#698">698</a><span class="line-code">            buckets,</span></div>
-<div class="src-line" id="699"><a class="line-no" href="#699">699</a><span class="line-code">            items: <span class="number">0</span>,</span></div>
-<div class="src-line" id="700"><a class="line-no" href="#700">700</a><span class="line-code">            growth_left: <span class="fn">capacity_of</span>(buckets - <span class="number">1</span>),</span></div>
-<div class="src-line" id="701"><a class="line-no" href="#701">701</a><span class="line-code">            _owns: <span class="type">PhantomData</span>,</span></div>
-<div class="src-line" id="702"><a class="line-no" href="#702">702</a><span class="line-code">        }</span></div>
-<div class="src-line" id="703"><a class="line-no" href="#703">703</a><span class="line-code">    }</span></div>
-<div class="src-line" id="704"><a class="line-no" href="#704">704</a><span class="line-code">}</span></div>
-<div class="src-line" id="705"><a class="line-no" href="#705">705</a><span class="line-code"></span></div>
-<div class="src-line" id="706"><a class="line-no" href="#706">706</a><span class="line-code"><span class="kw">unsafe</span> <span class="kw">impl</span>&lt;<span class="type">T</span>: <span class="kw">crate</span>::marker::<span class="type">Send</span>&gt; <span class="kw">crate</span>::marker::<span class="type">Send</span> <span class="kw-2">for</span> <span class="type">RawIntoIter</span>&lt;<span class="type">T</span>&gt; {}</span></div>
-<div class="src-line" id="707"><a class="line-no" href="#707">707</a><span class="line-code"></span></div>
-<div class="src-line" id="708"><a class="line-no" href="#708">708</a><span class="line-code"><span class="kw">unsafe</span> <span class="kw">impl</span>&lt;<span class="type">T</span>: <span class="kw">crate</span>::marker::<span class="type">Sync</span>&gt; <span class="kw">crate</span>::marker::<span class="type">Sync</span> <span class="kw-2">for</span> <span class="type">RawIntoIter</span>&lt;<span class="type">T</span>&gt; {}</span></div>
-<div class="src-line" id="709"><a class="line-no" href="#709">709</a><span class="line-code"></span></div>
-<div class="src-line" id="710"><a class="line-no" href="#710">710</a><span class="line-code"><span class="doccomment">/// A RawIntoIter's values not taken yet, by reference (RawIntoIter::left).</span></span></div>
-<div class="src-line" id="711"><a class="line-no" href="#711">711</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">struct</span> <span class="type">RawLeft</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="712"><a class="line-no" href="#712">712</a><span class="line-code">    it: &amp;<span class="lifetime">'a</span> <span class="type">RawIntoIter</span>&lt;<span class="type">T</span>&gt;,</span></div>
-<div class="src-line" id="713"><a class="line-no" href="#713">713</a><span class="line-code">    next: <span class="type">usize</span>,</span></div>
-<div class="src-line" id="714"><a class="line-no" href="#714">714</a><span class="line-code">    left: <span class="type">usize</span>,</span></div>
-<div class="src-line" id="715"><a class="line-no" href="#715">715</a><span class="line-code">}</span></div>
-<div class="src-line" id="716"><a class="line-no" href="#716">716</a><span class="line-code"></span></div>
-<div class="src-line" id="717"><a class="line-no" href="#717">717</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="kw">crate</span>::iter::<span class="type">Iterator</span> <span class="kw-2">for</span> <span class="type">RawLeft</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="718"><a class="line-no" href="#718">718</a><span class="line-code">    <span class="kw">type</span> <span class="type">Item</span> = &amp;<span class="lifetime">'a</span> <span class="type">T</span>;</span></div>
-<div class="src-line" id="719"><a class="line-no" href="#719">719</a><span class="line-code"></span></div>
-<div class="src-line" id="720"><a class="line-no" href="#720">720</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">next</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Option</span>&lt;&amp;<span class="lifetime">'a</span> <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="721"><a class="line-no" href="#721">721</a><span class="line-code">        <span class="kw-2">while</span> <span class="kw">self</span>.next &lt; <span class="kw">self</span>.it.buckets &amp;&amp; <span class="kw">self</span>.left &gt; <span class="number">0</span> {</span></div>
-<div class="src-line" id="722"><a class="line-no" href="#722">722</a><span class="line-code">            <span class="kw">let</span> i = <span class="kw">self</span>.next;</span></div>
-<div class="src-line" id="723"><a class="line-no" href="#723">723</a><span class="line-code">            <span class="kw">self</span>.next += <span class="number">1</span>;</span></div>
-<div class="src-line" id="724"><a class="line-no" href="#724">724</a><span class="line-code">            <span class="kw-2">if</span> <span class="kw">unsafe</span> { *<span class="kw">self</span>.it.ctrl.<span class="fn">add</span>(i) } &amp; <span class="number">0x80</span> == <span class="number">0</span> {</span></div>
-<div class="src-line" id="725"><a class="line-no" href="#725">725</a><span class="line-code">                <span class="kw">self</span>.left -= <span class="number">1</span>;</span></div>
-<div class="src-line" id="726"><a class="line-no" href="#726">726</a><span class="line-code">                <span class="kw-2">return</span> <span class="type">Some</span>(<span class="kw">unsafe</span> { &amp;*<span class="kw">self</span>.it.data.<span class="fn">add</span>(i) });</span></div>
-<div class="src-line" id="727"><a class="line-no" href="#727">727</a><span class="line-code">            }</span></div>
-<div class="src-line" id="728"><a class="line-no" href="#728">728</a><span class="line-code">        }</span></div>
-<div class="src-line" id="729"><a class="line-no" href="#729">729</a><span class="line-code">        <span class="type">None</span></span></div>
-<div class="src-line" id="730"><a class="line-no" href="#730">730</a><span class="line-code">    }</span></div>
-<div class="src-line" id="731"><a class="line-no" href="#731">731</a><span class="line-code">}</span></div>
-<div class="src-line" id="732"><a class="line-no" href="#732">732</a><span class="line-code"></span></div>
-<div class="src-line" id="733"><a class="line-no" href="#733">733</a><span class="line-code"><span class="comment">// (Its drop only drops the T it holds: Rust's #[may_dangle].)</span></span></div>
-<div class="src-line" id="734"><a class="line-no" href="#734">734</a><span class="line-code"><span class="attr">#[may_dangle(T)]</span></span></div>
-<div class="src-line" id="735"><a class="line-no" href="#735">735</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>&gt; <span class="type">Drop</span> <span class="kw-2">for</span> <span class="type">RawIntoIter</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="736"><a class="line-no" href="#736">736</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">drop</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) {</span></div>
-<div class="src-line" id="737"><a class="line-no" href="#737">737</a><span class="line-code">        <span class="kw">let</span> _buckets = <span class="type">Buckets</span>(<span class="kw">self</span>.ctrl, <span class="kw">self</span>.data, <span class="kw">self</span>.buckets);</span></div>
-<div class="src-line" id="738"><a class="line-no" href="#738">738</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">drop_left</span>();</span></div>
-<div class="src-line" id="739"><a class="line-no" href="#739">739</a><span class="line-code">    }</span></div>
-<div class="src-line" id="740"><a class="line-no" href="#740">740</a><span class="line-code">}</span></div>
-<div class="src-line" id="741"><a class="line-no" href="#741">741</a><span class="line-code"></span></div>
-<div class="src-line" id="742"><a class="line-no" href="#742">742</a><span class="line-code"><span class="comment">// Drops what a RawIntoIter has left (nothing, unless a drop panicked).</span></span></div>
-<div class="src-line" id="743"><a class="line-no" href="#743">743</a><span class="line-code"><span class="kw">struct</span> <span class="type">DropRest</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt;(&amp;<span class="lifetime">'a</span> <span class="kw">mut</span> <span class="type">RawIntoIter</span>&lt;<span class="type">T</span>&gt;);</span></div>
-<div class="src-line" id="744"><a class="line-no" href="#744">744</a><span class="line-code"></span></div>
-<div class="src-line" id="745"><a class="line-no" href="#745">745</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">Drop</span> <span class="kw-2">for</span> <span class="type">DropRest</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="746"><a class="line-no" href="#746">746</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">drop</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) {</span></div>
-<div class="src-line" id="747"><a class="line-no" href="#747">747</a><span class="line-code">        <span class="kw-2">while</span> <span class="kw">let</span> <span class="type">Some</span>(v) = <span class="kw">self</span>.<span class="number">0</span>.<span class="fn">next</span>() {</span></div>
-<div class="src-line" id="748"><a class="line-no" href="#748">748</a><span class="line-code">            <span class="fn">drop</span>(v);</span></div>
-<div class="src-line" id="749"><a class="line-no" href="#749">749</a><span class="line-code">        }</span></div>
-<div class="src-line" id="750"><a class="line-no" href="#750">750</a><span class="line-code">    }</span></div>
-<div class="src-line" id="751"><a class="line-no" href="#751">751</a><span class="line-code">}</span></div>
-<div class="src-line" id="752"><a class="line-no" href="#752">752</a><span class="line-code"></span></div>
-<div class="src-line" id="753"><a class="line-no" href="#753">753</a><span class="line-code"><span class="comment">// A table's memory, given back when dropped (the values are gone).</span></span></div>
-<div class="src-line" id="754"><a class="line-no" href="#754">754</a><span class="line-code"><span class="kw">struct</span> <span class="type">Buckets</span>&lt;<span class="type">T</span>&gt;(*<span class="kw">mut</span> <span class="type">u8</span>, *<span class="kw">mut</span> <span class="type">T</span>, <span class="type">usize</span>);</span></div>
-<div class="src-line" id="755"><a class="line-no" href="#755">755</a><span class="line-code"></span></div>
-<div class="src-line" id="756"><a class="line-no" href="#756">756</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>&gt; <span class="type">Drop</span> <span class="kw-2">for</span> <span class="type">Buckets</span>&lt;<span class="type">T</span>&gt; {</span></div>
-<div class="src-line" id="757"><a class="line-no" href="#757">757</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">drop</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) {</span></div>
-<div class="src-line" id="758"><a class="line-no" href="#758">758</a><span class="line-code">        <span class="fn">free</span>(<span class="kw">self</span>.<span class="number">0</span>, <span class="kw">self</span>.<span class="number">1</span>, <span class="kw">self</span>.<span class="number">2</span>);</span></div>
-<div class="src-line" id="759"><a class="line-no" href="#759">759</a><span class="line-code">    }</span></div>
-<div class="src-line" id="760"><a class="line-no" href="#760">760</a><span class="line-code">}</span></div>
+<div class="src-line" id="652"><a class="line-no" href="#652">652</a><span class="line-code">    <span class="attr">#[inline]</span></span></div>
+<div class="src-line" id="653"><a class="line-no" href="#653">653</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">next</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Option</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="654"><a class="line-no" href="#654">654</a><span class="line-code">        <span class="kw-2">if</span> <span class="kw">self</span>.left == <span class="number">0</span> {</span></div>
+<div class="src-line" id="655"><a class="line-no" href="#655">655</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">None</span>;</span></div>
+<div class="src-line" id="656"><a class="line-no" href="#656">656</a><span class="line-code">        }</span></div>
+<div class="src-line" id="657"><a class="line-no" href="#657">657</a><span class="line-code">        <span class="kw">unsafe</span> {</span></div>
+<div class="src-line" id="658"><a class="line-no" href="#658">658</a><span class="line-code">            <span class="kw-2">while</span> <span class="kw">self</span>.next + <span class="constant">GROUP</span> &lt;= <span class="kw">self</span>.buckets {</span></div>
+<div class="src-line" id="659"><a class="line-no" href="#659">659</a><span class="line-code">                <span class="kw">let</span> g = <span class="fn">load</span>(<span class="kw">self</span>.ctrl.<span class="fn">add</span>(<span class="kw">self</span>.next) <span class="kw">as</span> *<span class="kw">const</span> <span class="type">u8</span>);</span></div>
+<div class="src-line" id="660"><a class="line-no" href="#660">660</a><span class="line-code">                <span class="kw">let</span> full = (!g) &amp; <span class="type">HI</span>;</span></div>
+<div class="src-line" id="661"><a class="line-no" href="#661">661</a><span class="line-code">                <span class="kw-2">if</span> full == <span class="number">0</span> {</span></div>
+<div class="src-line" id="662"><a class="line-no" href="#662">662</a><span class="line-code">                    <span class="kw">self</span>.next += <span class="constant">GROUP</span>;</span></div>
+<div class="src-line" id="663"><a class="line-no" href="#663">663</a><span class="line-code">                    <span class="kw-2">continue</span>;</span></div>
+<div class="src-line" id="664"><a class="line-no" href="#664">664</a><span class="line-code">                }</span></div>
+<div class="src-line" id="665"><a class="line-no" href="#665">665</a><span class="line-code">                <span class="kw">let</span> i = <span class="kw">self</span>.next + <span class="fn">lowest</span>(full);</span></div>
+<div class="src-line" id="666"><a class="line-no" href="#666">666</a><span class="line-code">                <span class="kw">self</span>.next = i + <span class="number">1</span>;</span></div>
+<div class="src-line" id="667"><a class="line-no" href="#667">667</a><span class="line-code">                <span class="kw">self</span>.left -= <span class="number">1</span>;</span></div>
+<div class="src-line" id="668"><a class="line-no" href="#668">668</a><span class="line-code">                <span class="kw-2">return</span> <span class="type">Some</span>(ptr::<span class="fn">read</span>(<span class="kw">self</span>.data.<span class="fn">add</span>(i) <span class="kw">as</span> *<span class="kw">const</span> <span class="constant">T</span>));</span></div>
+<div class="src-line" id="669"><a class="line-no" href="#669">669</a><span class="line-code">            }</span></div>
+<div class="src-line" id="670"><a class="line-no" href="#670">670</a><span class="line-code">            <span class="kw-2">while</span> <span class="kw">self</span>.next &lt; <span class="kw">self</span>.buckets {</span></div>
+<div class="src-line" id="671"><a class="line-no" href="#671">671</a><span class="line-code">                <span class="kw">let</span> i = <span class="kw">self</span>.next;</span></div>
+<div class="src-line" id="672"><a class="line-no" href="#672">672</a><span class="line-code">                <span class="kw">self</span>.next += <span class="number">1</span>;</span></div>
+<div class="src-line" id="673"><a class="line-no" href="#673">673</a><span class="line-code">                <span class="kw-2">if</span> *<span class="kw">self</span>.ctrl.<span class="fn">add</span>(i) &amp; <span class="number">0x80</span> == <span class="number">0</span> {</span></div>
+<div class="src-line" id="674"><a class="line-no" href="#674">674</a><span class="line-code">                    <span class="kw">self</span>.left -= <span class="number">1</span>;</span></div>
+<div class="src-line" id="675"><a class="line-no" href="#675">675</a><span class="line-code">                    <span class="kw-2">return</span> <span class="type">Some</span>(ptr::<span class="fn">read</span>(<span class="kw">self</span>.data.<span class="fn">add</span>(i) <span class="kw">as</span> *<span class="kw">const</span> <span class="constant">T</span>));</span></div>
+<div class="src-line" id="676"><a class="line-no" href="#676">676</a><span class="line-code">                }</span></div>
+<div class="src-line" id="677"><a class="line-no" href="#677">677</a><span class="line-code">            }</span></div>
+<div class="src-line" id="678"><a class="line-no" href="#678">678</a><span class="line-code">        }</span></div>
+<div class="src-line" id="679"><a class="line-no" href="#679">679</a><span class="line-code">        <span class="type">None</span></span></div>
+<div class="src-line" id="680"><a class="line-no" href="#680">680</a><span class="line-code">    }</span></div>
+<div class="src-line" id="681"><a class="line-no" href="#681">681</a><span class="line-code"></span></div>
+<div class="src-line" id="682"><a class="line-no" href="#682">682</a><span class="line-code">    <span class="doccomment">/// The values not taken yet, by reference (for Debug).</span></span></div>
+<div class="src-line" id="683"><a class="line-no" href="#683">683</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">left</span>(&amp;<span class="kw">self</span>) -&gt; <span class="type">RawLeft</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="684"><a class="line-no" href="#684">684</a><span class="line-code">        <span class="type">RawLeft</span> {</span></div>
+<div class="src-line" id="685"><a class="line-no" href="#685">685</a><span class="line-code">            it: <span class="kw">self</span>,</span></div>
+<div class="src-line" id="686"><a class="line-no" href="#686">686</a><span class="line-code">            next: <span class="kw">self</span>.next,</span></div>
+<div class="src-line" id="687"><a class="line-no" href="#687">687</a><span class="line-code">            left: <span class="kw">self</span>.left,</span></div>
+<div class="src-line" id="688"><a class="line-no" href="#688">688</a><span class="line-code">        }</span></div>
+<div class="src-line" id="689"><a class="line-no" href="#689">689</a><span class="line-code">    }</span></div>
+<div class="src-line" id="690"><a class="line-no" href="#690">690</a><span class="line-code">}</span></div>
+<div class="src-line" id="691"><a class="line-no" href="#691">691</a><span class="line-code"></span></div>
+<div class="src-line" id="692"><a class="line-no" href="#692">692</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>&gt; <span class="type">RawIntoIter</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="693"><a class="line-no" href="#693">693</a><span class="line-code">    <span class="comment">// Drops the values not taken yet, the rest also if one's drop panics.</span></span></div>
+<div class="src-line" id="694"><a class="line-no" href="#694">694</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">drop_left</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) {</span></div>
+<div class="src-line" id="695"><a class="line-no" href="#695">695</a><span class="line-code">        <span class="kw-2">if</span> mem::needs_drop::&lt;<span class="type">T</span>&gt;() {</span></div>
+<div class="src-line" id="696"><a class="line-no" href="#696">696</a><span class="line-code">            <span class="kw">let</span> rest = <span class="type">DropRest</span>(<span class="kw">self</span>);</span></div>
+<div class="src-line" id="697"><a class="line-no" href="#697">697</a><span class="line-code">            <span class="kw-2">while</span> <span class="kw">let</span> <span class="type">Some</span>(v) = rest.<span class="number">0</span>.<span class="fn">next</span>() {</span></div>
+<div class="src-line" id="698"><a class="line-no" href="#698">698</a><span class="line-code">                <span class="fn">drop</span>(v);</span></div>
+<div class="src-line" id="699"><a class="line-no" href="#699">699</a><span class="line-code">            }</span></div>
+<div class="src-line" id="700"><a class="line-no" href="#700">700</a><span class="line-code">        }</span></div>
+<div class="src-line" id="701"><a class="line-no" href="#701">701</a><span class="line-code">    }</span></div>
+<div class="src-line" id="702"><a class="line-no" href="#702">702</a><span class="line-code"></span></div>
+<div class="src-line" id="703"><a class="line-no" href="#703">703</a><span class="line-code">    <span class="doccomment">/// The table, empty, in the same buckets (the values left dropped).</span></span></div>
+<div class="src-line" id="704"><a class="line-no" href="#704">704</a><span class="line-code">    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">take_table</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">RawTable</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="705"><a class="line-no" href="#705">705</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">drop_left</span>();</span></div>
+<div class="src-line" id="706"><a class="line-no" href="#706">706</a><span class="line-code">        <span class="kw">self</span>.left = <span class="number">0</span>;</span></div>
+<div class="src-line" id="707"><a class="line-no" href="#707">707</a><span class="line-code">        <span class="kw">let</span> buckets = mem::<span class="fn">replace</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>.buckets, <span class="number">0</span>);</span></div>
+<div class="src-line" id="708"><a class="line-no" href="#708">708</a><span class="line-code">        <span class="kw-2">if</span> buckets == <span class="number">0</span> {</span></div>
+<div class="src-line" id="709"><a class="line-no" href="#709">709</a><span class="line-code">            <span class="kw-2">return</span> <span class="type">RawTable</span>::<span class="fn">new</span>();</span></div>
+<div class="src-line" id="710"><a class="line-no" href="#710">710</a><span class="line-code">        }</span></div>
+<div class="src-line" id="711"><a class="line-no" href="#711">711</a><span class="line-code">        <span class="kw">unsafe</span> { ptr::<span class="fn">write_bytes</span>(<span class="kw">self</span>.ctrl, <span class="constant">EMPTY</span>, buckets + <span class="constant">GROUP</span>) };</span></div>
+<div class="src-line" id="712"><a class="line-no" href="#712">712</a><span class="line-code">        <span class="type">RawTable</span> {</span></div>
+<div class="src-line" id="713"><a class="line-no" href="#713">713</a><span class="line-code">            ctrl: <span class="kw">self</span>.ctrl,</span></div>
+<div class="src-line" id="714"><a class="line-no" href="#714">714</a><span class="line-code">            data: <span class="kw">self</span>.data,</span></div>
+<div class="src-line" id="715"><a class="line-no" href="#715">715</a><span class="line-code">            mask: buckets - <span class="number">1</span>,</span></div>
+<div class="src-line" id="716"><a class="line-no" href="#716">716</a><span class="line-code">            buckets,</span></div>
+<div class="src-line" id="717"><a class="line-no" href="#717">717</a><span class="line-code">            items: <span class="number">0</span>,</span></div>
+<div class="src-line" id="718"><a class="line-no" href="#718">718</a><span class="line-code">            growth_left: <span class="fn">capacity_of</span>(buckets - <span class="number">1</span>),</span></div>
+<div class="src-line" id="719"><a class="line-no" href="#719">719</a><span class="line-code">            _owns: <span class="type">PhantomData</span>,</span></div>
+<div class="src-line" id="720"><a class="line-no" href="#720">720</a><span class="line-code">        }</span></div>
+<div class="src-line" id="721"><a class="line-no" href="#721">721</a><span class="line-code">    }</span></div>
+<div class="src-line" id="722"><a class="line-no" href="#722">722</a><span class="line-code">}</span></div>
+<div class="src-line" id="723"><a class="line-no" href="#723">723</a><span class="line-code"></span></div>
+<div class="src-line" id="724"><a class="line-no" href="#724">724</a><span class="line-code"><span class="kw">unsafe</span> <span class="kw">impl</span>&lt;<span class="type">T</span>: <span class="kw">crate</span>::marker::<span class="type">Send</span>&gt; <span class="kw">crate</span>::marker::<span class="type">Send</span> <span class="kw-2">for</span> <span class="type">RawIntoIter</span>&lt;<span class="type">T</span>&gt; {}</span></div>
+<div class="src-line" id="725"><a class="line-no" href="#725">725</a><span class="line-code"></span></div>
+<div class="src-line" id="726"><a class="line-no" href="#726">726</a><span class="line-code"><span class="kw">unsafe</span> <span class="kw">impl</span>&lt;<span class="type">T</span>: <span class="kw">crate</span>::marker::<span class="type">Sync</span>&gt; <span class="kw">crate</span>::marker::<span class="type">Sync</span> <span class="kw-2">for</span> <span class="type">RawIntoIter</span>&lt;<span class="type">T</span>&gt; {}</span></div>
+<div class="src-line" id="727"><a class="line-no" href="#727">727</a><span class="line-code"></span></div>
+<div class="src-line" id="728"><a class="line-no" href="#728">728</a><span class="line-code"><span class="doccomment">/// A RawIntoIter's values not taken yet, by reference (RawIntoIter::left).</span></span></div>
+<div class="src-line" id="729"><a class="line-no" href="#729">729</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">struct</span> <span class="type">RawLeft</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="730"><a class="line-no" href="#730">730</a><span class="line-code">    it: &amp;<span class="lifetime">'a</span> <span class="type">RawIntoIter</span>&lt;<span class="type">T</span>&gt;,</span></div>
+<div class="src-line" id="731"><a class="line-no" href="#731">731</a><span class="line-code">    next: <span class="type">usize</span>,</span></div>
+<div class="src-line" id="732"><a class="line-no" href="#732">732</a><span class="line-code">    left: <span class="type">usize</span>,</span></div>
+<div class="src-line" id="733"><a class="line-no" href="#733">733</a><span class="line-code">}</span></div>
+<div class="src-line" id="734"><a class="line-no" href="#734">734</a><span class="line-code"></span></div>
+<div class="src-line" id="735"><a class="line-no" href="#735">735</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="kw">crate</span>::iter::<span class="type">Iterator</span> <span class="kw-2">for</span> <span class="type">RawLeft</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="736"><a class="line-no" href="#736">736</a><span class="line-code">    <span class="kw">type</span> <span class="type">Item</span> = &amp;<span class="lifetime">'a</span> <span class="type">T</span>;</span></div>
+<div class="src-line" id="737"><a class="line-no" href="#737">737</a><span class="line-code"></span></div>
+<div class="src-line" id="738"><a class="line-no" href="#738">738</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">next</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="type">Option</span>&lt;&amp;<span class="lifetime">'a</span> <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="739"><a class="line-no" href="#739">739</a><span class="line-code">        <span class="kw-2">while</span> <span class="kw">self</span>.next &lt; <span class="kw">self</span>.it.buckets &amp;&amp; <span class="kw">self</span>.left &gt; <span class="number">0</span> {</span></div>
+<div class="src-line" id="740"><a class="line-no" href="#740">740</a><span class="line-code">            <span class="kw">let</span> i = <span class="kw">self</span>.next;</span></div>
+<div class="src-line" id="741"><a class="line-no" href="#741">741</a><span class="line-code">            <span class="kw">self</span>.next += <span class="number">1</span>;</span></div>
+<div class="src-line" id="742"><a class="line-no" href="#742">742</a><span class="line-code">            <span class="kw-2">if</span> <span class="kw">unsafe</span> { *<span class="kw">self</span>.it.ctrl.<span class="fn">add</span>(i) } &amp; <span class="number">0x80</span> == <span class="number">0</span> {</span></div>
+<div class="src-line" id="743"><a class="line-no" href="#743">743</a><span class="line-code">                <span class="kw">self</span>.left -= <span class="number">1</span>;</span></div>
+<div class="src-line" id="744"><a class="line-no" href="#744">744</a><span class="line-code">                <span class="kw-2">return</span> <span class="type">Some</span>(<span class="kw">unsafe</span> { &amp;*<span class="kw">self</span>.it.data.<span class="fn">add</span>(i) });</span></div>
+<div class="src-line" id="745"><a class="line-no" href="#745">745</a><span class="line-code">            }</span></div>
+<div class="src-line" id="746"><a class="line-no" href="#746">746</a><span class="line-code">        }</span></div>
+<div class="src-line" id="747"><a class="line-no" href="#747">747</a><span class="line-code">        <span class="type">None</span></span></div>
+<div class="src-line" id="748"><a class="line-no" href="#748">748</a><span class="line-code">    }</span></div>
+<div class="src-line" id="749"><a class="line-no" href="#749">749</a><span class="line-code">}</span></div>
+<div class="src-line" id="750"><a class="line-no" href="#750">750</a><span class="line-code"></span></div>
+<div class="src-line" id="751"><a class="line-no" href="#751">751</a><span class="line-code"><span class="comment">// (Its drop only drops the T it holds: Rust's #[may_dangle].)</span></span></div>
+<div class="src-line" id="752"><a class="line-no" href="#752">752</a><span class="line-code"><span class="attr">#[may_dangle(T)]</span></span></div>
+<div class="src-line" id="753"><a class="line-no" href="#753">753</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>&gt; <span class="type">Drop</span> <span class="kw-2">for</span> <span class="type">RawIntoIter</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="754"><a class="line-no" href="#754">754</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">drop</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) {</span></div>
+<div class="src-line" id="755"><a class="line-no" href="#755">755</a><span class="line-code">        <span class="kw">let</span> _buckets = <span class="type">Buckets</span>(<span class="kw">self</span>.ctrl, <span class="kw">self</span>.data, <span class="kw">self</span>.buckets);</span></div>
+<div class="src-line" id="756"><a class="line-no" href="#756">756</a><span class="line-code">        <span class="kw">self</span>.<span class="fn">drop_left</span>();</span></div>
+<div class="src-line" id="757"><a class="line-no" href="#757">757</a><span class="line-code">    }</span></div>
+<div class="src-line" id="758"><a class="line-no" href="#758">758</a><span class="line-code">}</span></div>
+<div class="src-line" id="759"><a class="line-no" href="#759">759</a><span class="line-code"></span></div>
+<div class="src-line" id="760"><a class="line-no" href="#760">760</a><span class="line-code"><span class="comment">// Drops what a RawIntoIter has left (nothing, unless a drop panicked).</span></span></div>
+<div class="src-line" id="761"><a class="line-no" href="#761">761</a><span class="line-code"><span class="kw">struct</span> <span class="type">DropRest</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt;(&amp;<span class="lifetime">'a</span> <span class="kw">mut</span> <span class="type">RawIntoIter</span>&lt;<span class="type">T</span>&gt;);</span></div>
+<div class="src-line" id="762"><a class="line-no" href="#762">762</a><span class="line-code"></span></div>
+<div class="src-line" id="763"><a class="line-no" href="#763">763</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; <span class="type">Drop</span> <span class="kw-2">for</span> <span class="type">DropRest</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="764"><a class="line-no" href="#764">764</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">drop</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) {</span></div>
+<div class="src-line" id="765"><a class="line-no" href="#765">765</a><span class="line-code">        <span class="kw-2">while</span> <span class="kw">let</span> <span class="type">Some</span>(v) = <span class="kw">self</span>.<span class="number">0</span>.<span class="fn">next</span>() {</span></div>
+<div class="src-line" id="766"><a class="line-no" href="#766">766</a><span class="line-code">            <span class="fn">drop</span>(v);</span></div>
+<div class="src-line" id="767"><a class="line-no" href="#767">767</a><span class="line-code">        }</span></div>
+<div class="src-line" id="768"><a class="line-no" href="#768">768</a><span class="line-code">    }</span></div>
+<div class="src-line" id="769"><a class="line-no" href="#769">769</a><span class="line-code">}</span></div>
+<div class="src-line" id="770"><a class="line-no" href="#770">770</a><span class="line-code"></span></div>
+<div class="src-line" id="771"><a class="line-no" href="#771">771</a><span class="line-code"><span class="comment">// A table's memory, given back when dropped (the values are gone).</span></span></div>
+<div class="src-line" id="772"><a class="line-no" href="#772">772</a><span class="line-code"><span class="kw">struct</span> <span class="type">Buckets</span>&lt;<span class="type">T</span>&gt;(*<span class="kw">mut</span> <span class="type">u8</span>, *<span class="kw">mut</span> <span class="type">T</span>, <span class="type">usize</span>);</span></div>
+<div class="src-line" id="773"><a class="line-no" href="#773">773</a><span class="line-code"></span></div>
+<div class="src-line" id="774"><a class="line-no" href="#774">774</a><span class="line-code"><span class="kw">impl</span>&lt;<span class="type">T</span>&gt; <span class="type">Drop</span> <span class="kw-2">for</span> <span class="type">Buckets</span>&lt;<span class="type">T</span>&gt; {</span></div>
+<div class="src-line" id="775"><a class="line-no" href="#775">775</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">drop</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) {</span></div>
+<div class="src-line" id="776"><a class="line-no" href="#776">776</a><span class="line-code">        <span class="fn">free</span>(<span class="kw">self</span>.<span class="number">0</span>, <span class="kw">self</span>.<span class="number">1</span>, <span class="kw">self</span>.<span class="number">2</span>);</span></div>
+<div class="src-line" id="777"><a class="line-no" href="#777">777</a><span class="line-code">    }</span></div>
+<div class="src-line" id="778"><a class="line-no" href="#778">778</a><span class="line-code">}</span></div>
 </div>
 
 </section>
@@ -966,6 +984,6 @@
 </footer>
 </main>
 </div>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.20.7" data-fero-registry-depth="3" src="../../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.20.8" data-fero-registry-depth="3" src="../../../../versions.js"></script>
 </body>
 </html>

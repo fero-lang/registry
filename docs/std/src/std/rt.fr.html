@@ -722,160 +722,162 @@
 <div class="src-line" id="523"><a class="line-no" href="#523">523</a><span class="line-code"></span></div>
 <div class="src-line" id="524"><a class="line-no" href="#524">524</a><span class="line-code"><span class="doccomment">/// Program entry wrapper called by the compiler with `main`, converting</span></span></div>
 <div class="src-line" id="525"><a class="line-no" href="#525">525</a><span class="line-code"><span class="doccomment">/// `main`'s return value into a process exit status.</span></span></div>
-<div class="src-line" id="526"><a class="line-no" href="#526">526</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">lang_start</span>&lt;<span class="type">T</span>: <span class="kw">crate</span>::process::<span class="type">Termination</span>&gt;(main: <span class="kw">fn</span>() -&gt; <span class="type">T</span>) -&gt; <span class="type">i32</span> {</span></div>
-<div class="src-line" id="527"><a class="line-no" href="#527">527</a><span class="line-code">    <span class="kw">crate</span>::sys::<span class="fn">init</span>();</span></div>
-<div class="src-line" id="528"><a class="line-no" href="#528">528</a><span class="line-code">    overflow::<span class="fn">init</span>();</span></div>
-<div class="src-line" id="529"><a class="line-no" href="#529">529</a><span class="line-code">    <span class="kw">let</span> c = <span class="kw">crate</span>::process::<span class="fn">code</span>(<span class="fn">main</span>().<span class="fn">report</span>());</span></div>
-<div class="src-line" id="530"><a class="line-no" href="#530">530</a><span class="line-code">    <span class="comment">// (What the program printed and stdout buffers goes out: Rust's</span></span></div>
-<div class="src-line" id="531"><a class="line-no" href="#531">531</a><span class="line-code">    <span class="comment">// cleanup.)</span></span></div>
-<div class="src-line" id="532"><a class="line-no" href="#532">532</a><span class="line-code">    <span class="kw">crate</span>::io::<span class="fn">flush_stdout</span>();</span></div>
-<div class="src-line" id="533"><a class="line-no" href="#533">533</a><span class="line-code">    c</span></div>
-<div class="src-line" id="534"><a class="line-no" href="#534">534</a><span class="line-code">}</span></div>
-<div class="src-line" id="535"><a class="line-no" href="#535">535</a><span class="line-code"></span></div>
-<div class="src-line" id="536"><a class="line-no" href="#536">536</a><span class="line-code"><span class="doccomment">/// Program entry wrapper called by the compiler with an `async fn main`,</span></span></div>
-<div class="src-line" id="537"><a class="line-no" href="#537">537</a><span class="line-code"><span class="doccomment">/// driving its returned future on the async runtime and converting its output</span></span></div>
-<div class="src-line" id="538"><a class="line-no" href="#538">538</a><span class="line-code"><span class="doccomment">/// into a process exit status.</span></span></div>
-<div class="src-line" id="539"><a class="line-no" href="#539">539</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">lang_start_async</span>&lt;<span class="type">F</span>&gt;(main: <span class="kw">fn</span>() -&gt; <span class="type">F</span>) -&gt; <span class="type">i32</span></span></div>
-<div class="src-line" id="540"><a class="line-no" href="#540">540</a><span class="line-code"><span class="kw">where</span></span></div>
-<div class="src-line" id="541"><a class="line-no" href="#541">541</a><span class="line-code">    <span class="type">F</span>: <span class="kw">crate</span>::future::<span class="type">Future</span>,</span></div>
-<div class="src-line" id="542"><a class="line-no" href="#542">542</a><span class="line-code">    <span class="type">F</span>::<span class="type">Output</span>: <span class="kw">crate</span>::process::<span class="type">Termination</span>,</span></div>
-<div class="src-line" id="543"><a class="line-no" href="#543">543</a><span class="line-code">{</span></div>
-<div class="src-line" id="544"><a class="line-no" href="#544">544</a><span class="line-code">    <span class="kw">crate</span>::sys::<span class="fn">init</span>();</span></div>
-<div class="src-line" id="545"><a class="line-no" href="#545">545</a><span class="line-code">    overflow::<span class="fn">init</span>();</span></div>
-<div class="src-line" id="546"><a class="line-no" href="#546">546</a><span class="line-code">    <span class="kw">let</span> c = <span class="kw">crate</span>::process::<span class="fn">code</span>(<span class="kw">crate</span>::task::<span class="fn">block_on</span>(<span class="fn">main</span>()).<span class="fn">report</span>());</span></div>
-<div class="src-line" id="547"><a class="line-no" href="#547">547</a><span class="line-code">    <span class="kw">crate</span>::io::<span class="fn">flush_stdout</span>();</span></div>
-<div class="src-line" id="548"><a class="line-no" href="#548">548</a><span class="line-code">    c</span></div>
-<div class="src-line" id="549"><a class="line-no" href="#549">549</a><span class="line-code">}</span></div>
-<div class="src-line" id="550"><a class="line-no" href="#550">550</a><span class="line-code"></span></div>
-<div class="src-line" id="551"><a class="line-no" href="#551">551</a><span class="line-code"><span class="doccomment">/// What the compiler's builtin Hash impls call.</span></span></div>
-<div class="src-line" id="552"><a class="line-no" href="#552">552</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">slice_from_raw</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt;(p: *<span class="kw">const</span> <span class="constant">T</span>, n: <span class="type">usize</span>) -&gt; &amp;<span class="lifetime">'a</span> [<span class="type">T</span>] {</span></div>
-<div class="src-line" id="553"><a class="line-no" href="#553">553</a><span class="line-code">    <span class="kw">unsafe</span> { <span class="kw">crate</span>::intrinsics::<span class="fn">slice_from_raw</span>(p, n) }</span></div>
-<div class="src-line" id="554"><a class="line-no" href="#554">554</a><span class="line-code">}</span></div>
-<div class="src-line" id="555"><a class="line-no" href="#555">555</a><span class="line-code"></span></div>
-<div class="src-line" id="556"><a class="line-no" href="#556">556</a><span class="line-code"><span class="doccomment">/// What slice patterns' mutable rests call.</span></span></div>
-<div class="src-line" id="557"><a class="line-no" href="#557">557</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">slice_from_raw_mut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt;(p: *<span class="kw">mut</span> <span class="type">T</span>, n: <span class="type">usize</span>) -&gt; &amp;<span class="lifetime">'a</span> <span class="kw">mut</span> [<span class="type">T</span>] {</span></div>
-<div class="src-line" id="558"><a class="line-no" href="#558">558</a><span class="line-code">    <span class="kw">unsafe</span> { <span class="kw">crate</span>::intrinsics::<span class="fn">slice_from_raw_mut</span>(p, n) }</span></div>
-<div class="src-line" id="559"><a class="line-no" href="#559">559</a><span class="line-code">}</span></div>
-<div class="src-line" id="560"><a class="line-no" href="#560">560</a><span class="line-code"></span></div>
-<div class="src-line" id="561"><a class="line-no" href="#561">561</a><span class="line-code"><span class="doccomment">/// Lifetime-preserving subslice helper for slice rest patterns (`rest @ ..`).</span></span></div>
-<div class="src-line" id="562"><a class="line-no" href="#562">562</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">subslice</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt;(s: &amp;<span class="lifetime">'a</span> [<span class="type">T</span>], start: <span class="type">usize</span>, len: <span class="type">usize</span>) -&gt; &amp;<span class="lifetime">'a</span> [<span class="type">T</span>] {</span></div>
-<div class="src-line" id="563"><a class="line-no" href="#563">563</a><span class="line-code">    <span class="kw-2">if</span> start &gt; s.<span class="fn">len</span>() || len &gt; s.<span class="fn">len</span>() - start {</span></div>
-<div class="src-line" id="564"><a class="line-no" href="#564">564</a><span class="line-code">        <span class="kw">crate</span>::panicking::<span class="fn">panic_str</span>(</span></div>
-<div class="src-line" id="565"><a class="line-no" href="#565">565</a><span class="line-code">            <span class="string">&quot;slice pattern out of bounds&quot;</span>,</span></div>
-<div class="src-line" id="566"><a class="line-no" href="#566">566</a><span class="line-code">            <span class="kw">crate</span>::panic::<span class="type">Location</span>::<span class="fn">caller</span>(),</span></div>
-<div class="src-line" id="567"><a class="line-no" href="#567">567</a><span class="line-code">        );</span></div>
-<div class="src-line" id="568"><a class="line-no" href="#568">568</a><span class="line-code">    }</span></div>
-<div class="src-line" id="569"><a class="line-no" href="#569">569</a><span class="line-code">    <span class="kw">unsafe</span> { <span class="kw">crate</span>::intrinsics::<span class="fn">slice_from_raw</span>(s.<span class="fn">as_ptr</span>().<span class="fn">add</span>(start), len) }</span></div>
-<div class="src-line" id="570"><a class="line-no" href="#570">570</a><span class="line-code">}</span></div>
-<div class="src-line" id="571"><a class="line-no" href="#571">571</a><span class="line-code"></span></div>
-<div class="src-line" id="572"><a class="line-no" href="#572">572</a><span class="line-code"><span class="doccomment">/// Lifetime-preserving mutable subslice helper for slice rest patterns (`rest @ ..`).</span></span></div>
-<div class="src-line" id="573"><a class="line-no" href="#573">573</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">subslice_mut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt;(s: &amp;<span class="lifetime">'a</span> <span class="kw">mut</span> [<span class="type">T</span>], start: <span class="type">usize</span>, len: <span class="type">usize</span>) -&gt; &amp;<span class="lifetime">'a</span> <span class="kw">mut</span> [<span class="type">T</span>] {</span></div>
-<div class="src-line" id="574"><a class="line-no" href="#574">574</a><span class="line-code">    <span class="kw-2">if</span> start &gt; s.<span class="fn">len</span>() || len &gt; s.<span class="fn">len</span>() - start {</span></div>
-<div class="src-line" id="575"><a class="line-no" href="#575">575</a><span class="line-code">        <span class="kw">crate</span>::panicking::<span class="fn">panic_str</span>(</span></div>
-<div class="src-line" id="576"><a class="line-no" href="#576">576</a><span class="line-code">            <span class="string">&quot;slice pattern out of bounds&quot;</span>,</span></div>
-<div class="src-line" id="577"><a class="line-no" href="#577">577</a><span class="line-code">            <span class="kw">crate</span>::panic::<span class="type">Location</span>::<span class="fn">caller</span>(),</span></div>
-<div class="src-line" id="578"><a class="line-no" href="#578">578</a><span class="line-code">        );</span></div>
-<div class="src-line" id="579"><a class="line-no" href="#579">579</a><span class="line-code">    }</span></div>
-<div class="src-line" id="580"><a class="line-no" href="#580">580</a><span class="line-code">    <span class="kw">unsafe</span> { <span class="kw">crate</span>::intrinsics::<span class="fn">slice_from_raw_mut</span>(s.<span class="fn">as_mut_ptr</span>().<span class="fn">add</span>(start), len) }</span></div>
-<div class="src-line" id="581"><a class="line-no" href="#581">581</a><span class="line-code">}</span></div>
-<div class="src-line" id="582"><a class="line-no" href="#582">582</a><span class="line-code"></span></div>
-<div class="src-line" id="583"><a class="line-no" href="#583">583</a><span class="line-code"><span class="doccomment">/// The rest of an array of a slice pattern, all of s, as an array.</span></span></div>
-<div class="src-line" id="584"><a class="line-no" href="#584">584</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">subarray</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>, <span class="kw">const</span> <span class="constant">N</span>: <span class="type">usize</span>&gt;(s: &amp;<span class="lifetime">'a</span> [<span class="type">T</span>]) -&gt; &amp;<span class="lifetime">'a</span> [<span class="type">T</span>; <span class="type">N</span>] {</span></div>
-<div class="src-line" id="585"><a class="line-no" href="#585">585</a><span class="line-code">    <span class="kw">unsafe</span> { &amp;*(s.<span class="fn">as_ptr</span>() <span class="kw">as</span> *<span class="kw">const</span> [<span class="type">T</span>; <span class="type">N</span>]) }</span></div>
-<div class="src-line" id="586"><a class="line-no" href="#586">586</a><span class="line-code">}</span></div>
-<div class="src-line" id="587"><a class="line-no" href="#587">587</a><span class="line-code"></span></div>
-<div class="src-line" id="588"><a class="line-no" href="#588">588</a><span class="line-code"><span class="doccomment">/// The rest of an array of a slice pattern, all of s, as a mutable array.</span></span></div>
-<div class="src-line" id="589"><a class="line-no" href="#589">589</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">subarray_mut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>, <span class="kw">const</span> <span class="constant">N</span>: <span class="type">usize</span>&gt;(s: &amp;<span class="lifetime">'a</span> <span class="kw">mut</span> [<span class="type">T</span>]) -&gt; &amp;<span class="lifetime">'a</span> <span class="kw">mut</span> [<span class="type">T</span>; <span class="type">N</span>] {</span></div>
-<div class="src-line" id="590"><a class="line-no" href="#590">590</a><span class="line-code">    <span class="kw">unsafe</span> { &amp;<span class="kw">mut</span> *(s.<span class="fn">as_mut_ptr</span>() <span class="kw">as</span> *<span class="kw">mut</span> [<span class="type">T</span>; <span class="type">N</span>]) }</span></div>
-<div class="src-line" id="591"><a class="line-no" href="#591">591</a><span class="line-code">}</span></div>
-<div class="src-line" id="592"><a class="line-no" href="#592">592</a><span class="line-code"></span></div>
-<div class="src-line" id="593"><a class="line-no" href="#593">593</a><span class="line-code"><span class="doccomment">/// The array of what r's references, to values next to each other, refer</span></span></div>
-<div class="src-line" id="594"><a class="line-no" href="#594">594</a><span class="line-code"><span class="doccomment">/// to: the rest of an array of a slice pattern that moves others out of it.</span></span></div>
-<div class="src-line" id="595"><a class="line-no" href="#595">595</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">join</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>, <span class="kw">const</span> <span class="constant">N</span>: <span class="type">usize</span>&gt;(r: [&amp;<span class="lifetime">'a</span> <span class="type">T</span>; <span class="type">N</span>]) -&gt; &amp;<span class="lifetime">'a</span> [<span class="type">T</span>; <span class="type">N</span>] {</span></div>
-<div class="src-line" id="596"><a class="line-no" href="#596">596</a><span class="line-code">    <span class="kw">let</span> p = <span class="kw-2">if</span> <span class="type">N</span> == <span class="number">0</span> {</span></div>
-<div class="src-line" id="597"><a class="line-no" href="#597">597</a><span class="line-code">        <span class="kw">crate</span>::ptr::<span class="type">NonNull</span>::&lt;<span class="type">T</span>&gt;::<span class="fn">dangling</span>().<span class="fn">as_ptr</span>() <span class="kw">as</span> *<span class="kw">const</span> <span class="constant">T</span></span></div>
-<div class="src-line" id="598"><a class="line-no" href="#598">598</a><span class="line-code">    } <span class="kw-2">else</span> {</span></div>
-<div class="src-line" id="599"><a class="line-no" href="#599">599</a><span class="line-code">        r[<span class="number">0</span>] <span class="kw">as</span> *<span class="kw">const</span> <span class="constant">T</span></span></div>
-<div class="src-line" id="600"><a class="line-no" href="#600">600</a><span class="line-code">    };</span></div>
-<div class="src-line" id="601"><a class="line-no" href="#601">601</a><span class="line-code">    <span class="kw">unsafe</span> { &amp;*(p <span class="kw">as</span> *<span class="kw">const</span> [<span class="type">T</span>; <span class="type">N</span>]) }</span></div>
-<div class="src-line" id="602"><a class="line-no" href="#602">602</a><span class="line-code">}</span></div>
-<div class="src-line" id="603"><a class="line-no" href="#603">603</a><span class="line-code"></span></div>
-<div class="src-line" id="604"><a class="line-no" href="#604">604</a><span class="line-code"><span class="doccomment">/// join, mutable.</span></span></div>
-<div class="src-line" id="605"><a class="line-no" href="#605">605</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">join_mut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>, <span class="kw">const</span> <span class="constant">N</span>: <span class="type">usize</span>&gt;(r: [&amp;<span class="lifetime">'a</span> <span class="kw">mut</span> <span class="type">T</span>; <span class="type">N</span>]) -&gt; &amp;<span class="lifetime">'a</span> <span class="kw">mut</span> [<span class="type">T</span>; <span class="type">N</span>] {</span></div>
-<div class="src-line" id="606"><a class="line-no" href="#606">606</a><span class="line-code">    <span class="kw">let</span> p = <span class="kw-2">if</span> <span class="type">N</span> == <span class="number">0</span> {</span></div>
-<div class="src-line" id="607"><a class="line-no" href="#607">607</a><span class="line-code">        <span class="kw">crate</span>::ptr::<span class="type">NonNull</span>::&lt;<span class="type">T</span>&gt;::<span class="fn">dangling</span>().<span class="fn">as_ptr</span>()</span></div>
-<div class="src-line" id="608"><a class="line-no" href="#608">608</a><span class="line-code">    } <span class="kw-2">else</span> {</span></div>
-<div class="src-line" id="609"><a class="line-no" href="#609">609</a><span class="line-code">        &amp;<span class="kw">mut</span> *r[<span class="number">0</span>] <span class="kw">as</span> *<span class="kw">mut</span> <span class="type">T</span></span></div>
-<div class="src-line" id="610"><a class="line-no" href="#610">610</a><span class="line-code">    };</span></div>
-<div class="src-line" id="611"><a class="line-no" href="#611">611</a><span class="line-code">    <span class="kw">unsafe</span> { &amp;<span class="kw">mut</span> *(p <span class="kw">as</span> *<span class="kw">mut</span> [<span class="type">T</span>; <span class="type">N</span>]) }</span></div>
-<div class="src-line" id="612"><a class="line-no" href="#612">612</a><span class="line-code">}</span></div>
-<div class="src-line" id="613"><a class="line-no" href="#613">613</a><span class="line-code"></span></div>
-<div class="src-line" id="614"><a class="line-no" href="#614">614</a><span class="line-code"><span class="doccomment">/// floor (op 0), ceil (1), trunc (2), round (3) or sqrt (4) of x: the C</span></span></div>
-<div class="src-line" id="615"><a class="line-no" href="#615">615</a><span class="line-code"><span class="doccomment">/// library's.</span></span></div>
-<div class="src-line" id="616"><a class="line-no" href="#616">616</a><span class="line-code"><span class="attr">#[cfg(not(target_os = &quot;js&quot;))]</span></span></div>
-<div class="src-line" id="617"><a class="line-no" href="#617">617</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">float_op</span>(op: <span class="type">u8</span>, x: <span class="type">f64</span>) -&gt; <span class="type">f64</span> {</span></div>
-<div class="src-line" id="618"><a class="line-no" href="#618">618</a><span class="line-code">    <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="619"><a class="line-no" href="#619">619</a><span class="line-code">        <span class="kw-2">if</span> op == <span class="number">0</span> {</span></div>
-<div class="src-line" id="620"><a class="line-no" href="#620">620</a><span class="line-code">            <span class="fn">floor</span>(x)</span></div>
-<div class="src-line" id="621"><a class="line-no" href="#621">621</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> op == <span class="number">1</span> {</span></div>
-<div class="src-line" id="622"><a class="line-no" href="#622">622</a><span class="line-code">            <span class="fn">ceil</span>(x)</span></div>
-<div class="src-line" id="623"><a class="line-no" href="#623">623</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> op == <span class="number">2</span> {</span></div>
-<div class="src-line" id="624"><a class="line-no" href="#624">624</a><span class="line-code">            <span class="fn">trunc</span>(x)</span></div>
-<div class="src-line" id="625"><a class="line-no" href="#625">625</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> op == <span class="number">3</span> {</span></div>
-<div class="src-line" id="626"><a class="line-no" href="#626">626</a><span class="line-code">            <span class="fn">round</span>(x)</span></div>
-<div class="src-line" id="627"><a class="line-no" href="#627">627</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
-<div class="src-line" id="628"><a class="line-no" href="#628">628</a><span class="line-code">            <span class="fn">sqrt</span>(x)</span></div>
-<div class="src-line" id="629"><a class="line-no" href="#629">629</a><span class="line-code">        }</span></div>
-<div class="src-line" id="630"><a class="line-no" href="#630">630</a><span class="line-code">    }</span></div>
-<div class="src-line" id="631"><a class="line-no" href="#631">631</a><span class="line-code">}</span></div>
-<div class="src-line" id="632"><a class="line-no" href="#632">632</a><span class="line-code"></span></div>
-<div class="src-line" id="633"><a class="line-no" href="#633">633</a><span class="line-code"><span class="attr">#[cfg(target_os = &quot;js&quot;)]</span></span></div>
-<div class="src-line" id="634"><a class="line-no" href="#634">634</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">float_op</span>(op: <span class="type">u8</span>, x: <span class="type">f64</span>) -&gt; <span class="type">f64</span> {</span></div>
-<div class="src-line" id="635"><a class="line-no" href="#635">635</a><span class="line-code">    <span class="kw">unsafe</span> {</span></div>
-<div class="src-line" id="636"><a class="line-no" href="#636">636</a><span class="line-code">        <span class="kw-2">if</span> op == <span class="number">0</span> {</span></div>
-<div class="src-line" id="637"><a class="line-no" href="#637">637</a><span class="line-code">            <span class="fn">floor</span>(x)</span></div>
-<div class="src-line" id="638"><a class="line-no" href="#638">638</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> op == <span class="number">1</span> {</span></div>
-<div class="src-line" id="639"><a class="line-no" href="#639">639</a><span class="line-code">            <span class="fn">ceil</span>(x)</span></div>
-<div class="src-line" id="640"><a class="line-no" href="#640">640</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> op == <span class="number">2</span> {</span></div>
-<div class="src-line" id="641"><a class="line-no" href="#641">641</a><span class="line-code">            <span class="fn">trunc</span>(x)</span></div>
-<div class="src-line" id="642"><a class="line-no" href="#642">642</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> op == <span class="number">3</span> {</span></div>
-<div class="src-line" id="643"><a class="line-no" href="#643">643</a><span class="line-code">            <span class="kw">let</span> t = <span class="fn">trunc</span>(x);</span></div>
-<div class="src-line" id="644"><a class="line-no" href="#644">644</a><span class="line-code">            <span class="kw">let</span> d = x - t;</span></div>
-<div class="src-line" id="645"><a class="line-no" href="#645">645</a><span class="line-code">            <span class="kw-2">if</span> d &gt;= <span class="number">0.5</span> {</span></div>
-<div class="src-line" id="646"><a class="line-no" href="#646">646</a><span class="line-code">                t + <span class="number">1.0</span></span></div>
-<div class="src-line" id="647"><a class="line-no" href="#647">647</a><span class="line-code">            } <span class="kw-2">else</span> <span class="kw-2">if</span> d &lt;= -<span class="number">0.5</span> {</span></div>
-<div class="src-line" id="648"><a class="line-no" href="#648">648</a><span class="line-code">                t - <span class="number">1.0</span></span></div>
-<div class="src-line" id="649"><a class="line-no" href="#649">649</a><span class="line-code">            } <span class="kw-2">else</span> {</span></div>
-<div class="src-line" id="650"><a class="line-no" href="#650">650</a><span class="line-code">                t</span></div>
-<div class="src-line" id="651"><a class="line-no" href="#651">651</a><span class="line-code">            }</span></div>
-<div class="src-line" id="652"><a class="line-no" href="#652">652</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
-<div class="src-line" id="653"><a class="line-no" href="#653">653</a><span class="line-code">            <span class="fn">sqrt</span>(x)</span></div>
-<div class="src-line" id="654"><a class="line-no" href="#654">654</a><span class="line-code">        }</span></div>
-<div class="src-line" id="655"><a class="line-no" href="#655">655</a><span class="line-code">    }</span></div>
-<div class="src-line" id="656"><a class="line-no" href="#656">656</a><span class="line-code">}</span></div>
-<div class="src-line" id="657"><a class="line-no" href="#657">657</a><span class="line-code"></span></div>
-<div class="src-line" id="658"><a class="line-no" href="#658">658</a><span class="line-code"><span class="attr">#[cfg(not(target_os = &quot;js&quot;))]</span></span></div>
-<div class="src-line" id="659"><a class="line-no" href="#659">659</a><span class="line-code"><span class="kw">extern</span> <span class="string">&quot;C&quot;</span> {</span></div>
-<div class="src-line" id="660"><a class="line-no" href="#660">660</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">floor</span>(x: <span class="type">f64</span>) -&gt; <span class="type">f64</span>;</span></div>
-<div class="src-line" id="661"><a class="line-no" href="#661">661</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">ceil</span>(x: <span class="type">f64</span>) -&gt; <span class="type">f64</span>;</span></div>
-<div class="src-line" id="662"><a class="line-no" href="#662">662</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">trunc</span>(x: <span class="type">f64</span>) -&gt; <span class="type">f64</span>;</span></div>
-<div class="src-line" id="663"><a class="line-no" href="#663">663</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">round</span>(x: <span class="type">f64</span>) -&gt; <span class="type">f64</span>;</span></div>
-<div class="src-line" id="664"><a class="line-no" href="#664">664</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">sqrt</span>(x: <span class="type">f64</span>) -&gt; <span class="type">f64</span>;</span></div>
-<div class="src-line" id="665"><a class="line-no" href="#665">665</a><span class="line-code">}</span></div>
-<div class="src-line" id="666"><a class="line-no" href="#666">666</a><span class="line-code"></span></div>
-<div class="src-line" id="667"><a class="line-no" href="#667">667</a><span class="line-code"><span class="attr">#[cfg(target_os = &quot;js&quot;)]</span></span></div>
-<div class="src-line" id="668"><a class="line-no" href="#668">668</a><span class="line-code"><span class="attr">#[link(wasm_import_module = &quot;fero&quot;)]</span></span></div>
-<div class="src-line" id="669"><a class="line-no" href="#669">669</a><span class="line-code"><span class="kw">extern</span> <span class="string">&quot;C&quot;</span> {</span></div>
-<div class="src-line" id="670"><a class="line-no" href="#670">670</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">floor</span>(x: <span class="type">f64</span>) -&gt; <span class="type">f64</span>;</span></div>
-<div class="src-line" id="671"><a class="line-no" href="#671">671</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">ceil</span>(x: <span class="type">f64</span>) -&gt; <span class="type">f64</span>;</span></div>
-<div class="src-line" id="672"><a class="line-no" href="#672">672</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">trunc</span>(x: <span class="type">f64</span>) -&gt; <span class="type">f64</span>;</span></div>
-<div class="src-line" id="673"><a class="line-no" href="#673">673</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">sqrt</span>(x: <span class="type">f64</span>) -&gt; <span class="type">f64</span>;</span></div>
-<div class="src-line" id="674"><a class="line-no" href="#674">674</a><span class="line-code">}</span></div>
-<div class="src-line" id="675"><a class="line-no" href="#675">675</a><span class="line-code"></span></div>
-<div class="src-line" id="676"><a class="line-no" href="#676">676</a><span class="line-code"><span class="doccomment">/// x's decimal digits in buf (rt::float::format): their length.</span></span></div>
-<div class="src-line" id="677"><a class="line-no" href="#677">677</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">fmt_float</span>(x: <span class="type">f64</span>, prec: <span class="type">usize</span>, has_prec: <span class="type">bool</span>, style: <span class="type">u8</span>, buf: *<span class="kw">mut</span> <span class="type">u8</span>) -&gt; <span class="type">usize</span> {</span></div>
-<div class="src-line" id="678"><a class="line-no" href="#678">678</a><span class="line-code">    float::<span class="fn">format</span>(x, prec, has_prec, style, buf)</span></div>
-<div class="src-line" id="679"><a class="line-no" href="#679">679</a><span class="line-code">}</span></div>
+<div class="src-line" id="526"><a class="line-no" href="#526">526</a><span class="line-code"><span class="attr">#[inline(never)]</span></span></div>
+<div class="src-line" id="527"><a class="line-no" href="#527">527</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">lang_start</span>&lt;<span class="type">T</span>: <span class="kw">crate</span>::process::<span class="type">Termination</span>&gt;(main: <span class="kw">fn</span>() -&gt; <span class="type">T</span>) -&gt; <span class="type">i32</span> {</span></div>
+<div class="src-line" id="528"><a class="line-no" href="#528">528</a><span class="line-code">    <span class="kw">crate</span>::sys::<span class="fn">init</span>();</span></div>
+<div class="src-line" id="529"><a class="line-no" href="#529">529</a><span class="line-code">    overflow::<span class="fn">init</span>();</span></div>
+<div class="src-line" id="530"><a class="line-no" href="#530">530</a><span class="line-code">    <span class="kw">let</span> c = <span class="kw">crate</span>::process::<span class="fn">code</span>(<span class="fn">main</span>().<span class="fn">report</span>());</span></div>
+<div class="src-line" id="531"><a class="line-no" href="#531">531</a><span class="line-code">    <span class="comment">// (What the program printed and stdout buffers goes out: Rust's</span></span></div>
+<div class="src-line" id="532"><a class="line-no" href="#532">532</a><span class="line-code">    <span class="comment">// cleanup.)</span></span></div>
+<div class="src-line" id="533"><a class="line-no" href="#533">533</a><span class="line-code">    <span class="kw">crate</span>::io::<span class="fn">flush_stdout</span>();</span></div>
+<div class="src-line" id="534"><a class="line-no" href="#534">534</a><span class="line-code">    c</span></div>
+<div class="src-line" id="535"><a class="line-no" href="#535">535</a><span class="line-code">}</span></div>
+<div class="src-line" id="536"><a class="line-no" href="#536">536</a><span class="line-code"></span></div>
+<div class="src-line" id="537"><a class="line-no" href="#537">537</a><span class="line-code"><span class="doccomment">/// Program entry wrapper called by the compiler with an `async fn main`,</span></span></div>
+<div class="src-line" id="538"><a class="line-no" href="#538">538</a><span class="line-code"><span class="doccomment">/// driving its returned future on the async runtime and converting its output</span></span></div>
+<div class="src-line" id="539"><a class="line-no" href="#539">539</a><span class="line-code"><span class="doccomment">/// into a process exit status.</span></span></div>
+<div class="src-line" id="540"><a class="line-no" href="#540">540</a><span class="line-code"><span class="attr">#[inline(never)]</span></span></div>
+<div class="src-line" id="541"><a class="line-no" href="#541">541</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">lang_start_async</span>&lt;<span class="type">F</span>&gt;(main: <span class="kw">fn</span>() -&gt; <span class="type">F</span>) -&gt; <span class="type">i32</span></span></div>
+<div class="src-line" id="542"><a class="line-no" href="#542">542</a><span class="line-code"><span class="kw">where</span></span></div>
+<div class="src-line" id="543"><a class="line-no" href="#543">543</a><span class="line-code">    <span class="type">F</span>: <span class="kw">crate</span>::future::<span class="type">Future</span>,</span></div>
+<div class="src-line" id="544"><a class="line-no" href="#544">544</a><span class="line-code">    <span class="type">F</span>::<span class="type">Output</span>: <span class="kw">crate</span>::process::<span class="type">Termination</span>,</span></div>
+<div class="src-line" id="545"><a class="line-no" href="#545">545</a><span class="line-code">{</span></div>
+<div class="src-line" id="546"><a class="line-no" href="#546">546</a><span class="line-code">    <span class="kw">crate</span>::sys::<span class="fn">init</span>();</span></div>
+<div class="src-line" id="547"><a class="line-no" href="#547">547</a><span class="line-code">    overflow::<span class="fn">init</span>();</span></div>
+<div class="src-line" id="548"><a class="line-no" href="#548">548</a><span class="line-code">    <span class="kw">let</span> c = <span class="kw">crate</span>::process::<span class="fn">code</span>(<span class="kw">crate</span>::task::<span class="fn">block_on</span>(<span class="fn">main</span>()).<span class="fn">report</span>());</span></div>
+<div class="src-line" id="549"><a class="line-no" href="#549">549</a><span class="line-code">    <span class="kw">crate</span>::io::<span class="fn">flush_stdout</span>();</span></div>
+<div class="src-line" id="550"><a class="line-no" href="#550">550</a><span class="line-code">    c</span></div>
+<div class="src-line" id="551"><a class="line-no" href="#551">551</a><span class="line-code">}</span></div>
+<div class="src-line" id="552"><a class="line-no" href="#552">552</a><span class="line-code"></span></div>
+<div class="src-line" id="553"><a class="line-no" href="#553">553</a><span class="line-code"><span class="doccomment">/// What the compiler's builtin Hash impls call.</span></span></div>
+<div class="src-line" id="554"><a class="line-no" href="#554">554</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">slice_from_raw</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt;(p: *<span class="kw">const</span> <span class="constant">T</span>, n: <span class="type">usize</span>) -&gt; &amp;<span class="lifetime">'a</span> [<span class="type">T</span>] {</span></div>
+<div class="src-line" id="555"><a class="line-no" href="#555">555</a><span class="line-code">    <span class="kw">unsafe</span> { <span class="kw">crate</span>::intrinsics::<span class="fn">slice_from_raw</span>(p, n) }</span></div>
+<div class="src-line" id="556"><a class="line-no" href="#556">556</a><span class="line-code">}</span></div>
+<div class="src-line" id="557"><a class="line-no" href="#557">557</a><span class="line-code"></span></div>
+<div class="src-line" id="558"><a class="line-no" href="#558">558</a><span class="line-code"><span class="doccomment">/// What slice patterns' mutable rests call.</span></span></div>
+<div class="src-line" id="559"><a class="line-no" href="#559">559</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">slice_from_raw_mut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt;(p: *<span class="kw">mut</span> <span class="type">T</span>, n: <span class="type">usize</span>) -&gt; &amp;<span class="lifetime">'a</span> <span class="kw">mut</span> [<span class="type">T</span>] {</span></div>
+<div class="src-line" id="560"><a class="line-no" href="#560">560</a><span class="line-code">    <span class="kw">unsafe</span> { <span class="kw">crate</span>::intrinsics::<span class="fn">slice_from_raw_mut</span>(p, n) }</span></div>
+<div class="src-line" id="561"><a class="line-no" href="#561">561</a><span class="line-code">}</span></div>
+<div class="src-line" id="562"><a class="line-no" href="#562">562</a><span class="line-code"></span></div>
+<div class="src-line" id="563"><a class="line-no" href="#563">563</a><span class="line-code"><span class="doccomment">/// Lifetime-preserving subslice helper for slice rest patterns (`rest @ ..`).</span></span></div>
+<div class="src-line" id="564"><a class="line-no" href="#564">564</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">subslice</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt;(s: &amp;<span class="lifetime">'a</span> [<span class="type">T</span>], start: <span class="type">usize</span>, len: <span class="type">usize</span>) -&gt; &amp;<span class="lifetime">'a</span> [<span class="type">T</span>] {</span></div>
+<div class="src-line" id="565"><a class="line-no" href="#565">565</a><span class="line-code">    <span class="kw-2">if</span> start &gt; s.<span class="fn">len</span>() || len &gt; s.<span class="fn">len</span>() - start {</span></div>
+<div class="src-line" id="566"><a class="line-no" href="#566">566</a><span class="line-code">        <span class="kw">crate</span>::panicking::<span class="fn">panic_str</span>(</span></div>
+<div class="src-line" id="567"><a class="line-no" href="#567">567</a><span class="line-code">            <span class="string">&quot;slice pattern out of bounds&quot;</span>,</span></div>
+<div class="src-line" id="568"><a class="line-no" href="#568">568</a><span class="line-code">            <span class="kw">crate</span>::panic::<span class="type">Location</span>::<span class="fn">caller</span>(),</span></div>
+<div class="src-line" id="569"><a class="line-no" href="#569">569</a><span class="line-code">        );</span></div>
+<div class="src-line" id="570"><a class="line-no" href="#570">570</a><span class="line-code">    }</span></div>
+<div class="src-line" id="571"><a class="line-no" href="#571">571</a><span class="line-code">    <span class="kw">unsafe</span> { <span class="kw">crate</span>::intrinsics::<span class="fn">slice_from_raw</span>(s.<span class="fn">as_ptr</span>().<span class="fn">add</span>(start), len) }</span></div>
+<div class="src-line" id="572"><a class="line-no" href="#572">572</a><span class="line-code">}</span></div>
+<div class="src-line" id="573"><a class="line-no" href="#573">573</a><span class="line-code"></span></div>
+<div class="src-line" id="574"><a class="line-no" href="#574">574</a><span class="line-code"><span class="doccomment">/// Lifetime-preserving mutable subslice helper for slice rest patterns (`rest @ ..`).</span></span></div>
+<div class="src-line" id="575"><a class="line-no" href="#575">575</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">subslice_mut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>&gt;(s: &amp;<span class="lifetime">'a</span> <span class="kw">mut</span> [<span class="type">T</span>], start: <span class="type">usize</span>, len: <span class="type">usize</span>) -&gt; &amp;<span class="lifetime">'a</span> <span class="kw">mut</span> [<span class="type">T</span>] {</span></div>
+<div class="src-line" id="576"><a class="line-no" href="#576">576</a><span class="line-code">    <span class="kw-2">if</span> start &gt; s.<span class="fn">len</span>() || len &gt; s.<span class="fn">len</span>() - start {</span></div>
+<div class="src-line" id="577"><a class="line-no" href="#577">577</a><span class="line-code">        <span class="kw">crate</span>::panicking::<span class="fn">panic_str</span>(</span></div>
+<div class="src-line" id="578"><a class="line-no" href="#578">578</a><span class="line-code">            <span class="string">&quot;slice pattern out of bounds&quot;</span>,</span></div>
+<div class="src-line" id="579"><a class="line-no" href="#579">579</a><span class="line-code">            <span class="kw">crate</span>::panic::<span class="type">Location</span>::<span class="fn">caller</span>(),</span></div>
+<div class="src-line" id="580"><a class="line-no" href="#580">580</a><span class="line-code">        );</span></div>
+<div class="src-line" id="581"><a class="line-no" href="#581">581</a><span class="line-code">    }</span></div>
+<div class="src-line" id="582"><a class="line-no" href="#582">582</a><span class="line-code">    <span class="kw">unsafe</span> { <span class="kw">crate</span>::intrinsics::<span class="fn">slice_from_raw_mut</span>(s.<span class="fn">as_mut_ptr</span>().<span class="fn">add</span>(start), len) }</span></div>
+<div class="src-line" id="583"><a class="line-no" href="#583">583</a><span class="line-code">}</span></div>
+<div class="src-line" id="584"><a class="line-no" href="#584">584</a><span class="line-code"></span></div>
+<div class="src-line" id="585"><a class="line-no" href="#585">585</a><span class="line-code"><span class="doccomment">/// The rest of an array of a slice pattern, all of s, as an array.</span></span></div>
+<div class="src-line" id="586"><a class="line-no" href="#586">586</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">subarray</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>, <span class="kw">const</span> <span class="constant">N</span>: <span class="type">usize</span>&gt;(s: &amp;<span class="lifetime">'a</span> [<span class="type">T</span>]) -&gt; &amp;<span class="lifetime">'a</span> [<span class="type">T</span>; <span class="type">N</span>] {</span></div>
+<div class="src-line" id="587"><a class="line-no" href="#587">587</a><span class="line-code">    <span class="kw">unsafe</span> { &amp;*(s.<span class="fn">as_ptr</span>() <span class="kw">as</span> *<span class="kw">const</span> [<span class="type">T</span>; <span class="type">N</span>]) }</span></div>
+<div class="src-line" id="588"><a class="line-no" href="#588">588</a><span class="line-code">}</span></div>
+<div class="src-line" id="589"><a class="line-no" href="#589">589</a><span class="line-code"></span></div>
+<div class="src-line" id="590"><a class="line-no" href="#590">590</a><span class="line-code"><span class="doccomment">/// The rest of an array of a slice pattern, all of s, as a mutable array.</span></span></div>
+<div class="src-line" id="591"><a class="line-no" href="#591">591</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">subarray_mut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>, <span class="kw">const</span> <span class="constant">N</span>: <span class="type">usize</span>&gt;(s: &amp;<span class="lifetime">'a</span> <span class="kw">mut</span> [<span class="type">T</span>]) -&gt; &amp;<span class="lifetime">'a</span> <span class="kw">mut</span> [<span class="type">T</span>; <span class="type">N</span>] {</span></div>
+<div class="src-line" id="592"><a class="line-no" href="#592">592</a><span class="line-code">    <span class="kw">unsafe</span> { &amp;<span class="kw">mut</span> *(s.<span class="fn">as_mut_ptr</span>() <span class="kw">as</span> *<span class="kw">mut</span> [<span class="type">T</span>; <span class="type">N</span>]) }</span></div>
+<div class="src-line" id="593"><a class="line-no" href="#593">593</a><span class="line-code">}</span></div>
+<div class="src-line" id="594"><a class="line-no" href="#594">594</a><span class="line-code"></span></div>
+<div class="src-line" id="595"><a class="line-no" href="#595">595</a><span class="line-code"><span class="doccomment">/// The array of what r's references, to values next to each other, refer</span></span></div>
+<div class="src-line" id="596"><a class="line-no" href="#596">596</a><span class="line-code"><span class="doccomment">/// to: the rest of an array of a slice pattern that moves others out of it.</span></span></div>
+<div class="src-line" id="597"><a class="line-no" href="#597">597</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">join</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>, <span class="kw">const</span> <span class="constant">N</span>: <span class="type">usize</span>&gt;(r: [&amp;<span class="lifetime">'a</span> <span class="type">T</span>; <span class="type">N</span>]) -&gt; &amp;<span class="lifetime">'a</span> [<span class="type">T</span>; <span class="type">N</span>] {</span></div>
+<div class="src-line" id="598"><a class="line-no" href="#598">598</a><span class="line-code">    <span class="kw">let</span> p = <span class="kw-2">if</span> <span class="type">N</span> == <span class="number">0</span> {</span></div>
+<div class="src-line" id="599"><a class="line-no" href="#599">599</a><span class="line-code">        <span class="kw">crate</span>::ptr::<span class="type">NonNull</span>::&lt;<span class="type">T</span>&gt;::<span class="fn">dangling</span>().<span class="fn">as_ptr</span>() <span class="kw">as</span> *<span class="kw">const</span> <span class="constant">T</span></span></div>
+<div class="src-line" id="600"><a class="line-no" href="#600">600</a><span class="line-code">    } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="601"><a class="line-no" href="#601">601</a><span class="line-code">        r[<span class="number">0</span>] <span class="kw">as</span> *<span class="kw">const</span> <span class="constant">T</span></span></div>
+<div class="src-line" id="602"><a class="line-no" href="#602">602</a><span class="line-code">    };</span></div>
+<div class="src-line" id="603"><a class="line-no" href="#603">603</a><span class="line-code">    <span class="kw">unsafe</span> { &amp;*(p <span class="kw">as</span> *<span class="kw">const</span> [<span class="type">T</span>; <span class="type">N</span>]) }</span></div>
+<div class="src-line" id="604"><a class="line-no" href="#604">604</a><span class="line-code">}</span></div>
+<div class="src-line" id="605"><a class="line-no" href="#605">605</a><span class="line-code"></span></div>
+<div class="src-line" id="606"><a class="line-no" href="#606">606</a><span class="line-code"><span class="doccomment">/// join, mutable.</span></span></div>
+<div class="src-line" id="607"><a class="line-no" href="#607">607</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">join_mut</span>&lt;<span class="lifetime">'a</span>, <span class="type">T</span>, <span class="kw">const</span> <span class="constant">N</span>: <span class="type">usize</span>&gt;(r: [&amp;<span class="lifetime">'a</span> <span class="kw">mut</span> <span class="type">T</span>; <span class="type">N</span>]) -&gt; &amp;<span class="lifetime">'a</span> <span class="kw">mut</span> [<span class="type">T</span>; <span class="type">N</span>] {</span></div>
+<div class="src-line" id="608"><a class="line-no" href="#608">608</a><span class="line-code">    <span class="kw">let</span> p = <span class="kw-2">if</span> <span class="type">N</span> == <span class="number">0</span> {</span></div>
+<div class="src-line" id="609"><a class="line-no" href="#609">609</a><span class="line-code">        <span class="kw">crate</span>::ptr::<span class="type">NonNull</span>::&lt;<span class="type">T</span>&gt;::<span class="fn">dangling</span>().<span class="fn">as_ptr</span>()</span></div>
+<div class="src-line" id="610"><a class="line-no" href="#610">610</a><span class="line-code">    } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="611"><a class="line-no" href="#611">611</a><span class="line-code">        &amp;<span class="kw">mut</span> *r[<span class="number">0</span>] <span class="kw">as</span> *<span class="kw">mut</span> <span class="type">T</span></span></div>
+<div class="src-line" id="612"><a class="line-no" href="#612">612</a><span class="line-code">    };</span></div>
+<div class="src-line" id="613"><a class="line-no" href="#613">613</a><span class="line-code">    <span class="kw">unsafe</span> { &amp;<span class="kw">mut</span> *(p <span class="kw">as</span> *<span class="kw">mut</span> [<span class="type">T</span>; <span class="type">N</span>]) }</span></div>
+<div class="src-line" id="614"><a class="line-no" href="#614">614</a><span class="line-code">}</span></div>
+<div class="src-line" id="615"><a class="line-no" href="#615">615</a><span class="line-code"></span></div>
+<div class="src-line" id="616"><a class="line-no" href="#616">616</a><span class="line-code"><span class="doccomment">/// floor (op 0), ceil (1), trunc (2), round (3) or sqrt (4) of x: the C</span></span></div>
+<div class="src-line" id="617"><a class="line-no" href="#617">617</a><span class="line-code"><span class="doccomment">/// library's.</span></span></div>
+<div class="src-line" id="618"><a class="line-no" href="#618">618</a><span class="line-code"><span class="attr">#[cfg(not(target_os = &quot;js&quot;))]</span></span></div>
+<div class="src-line" id="619"><a class="line-no" href="#619">619</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">float_op</span>(op: <span class="type">u8</span>, x: <span class="type">f64</span>) -&gt; <span class="type">f64</span> {</span></div>
+<div class="src-line" id="620"><a class="line-no" href="#620">620</a><span class="line-code">    <span class="kw">unsafe</span> {</span></div>
+<div class="src-line" id="621"><a class="line-no" href="#621">621</a><span class="line-code">        <span class="kw-2">if</span> op == <span class="number">0</span> {</span></div>
+<div class="src-line" id="622"><a class="line-no" href="#622">622</a><span class="line-code">            <span class="fn">floor</span>(x)</span></div>
+<div class="src-line" id="623"><a class="line-no" href="#623">623</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> op == <span class="number">1</span> {</span></div>
+<div class="src-line" id="624"><a class="line-no" href="#624">624</a><span class="line-code">            <span class="fn">ceil</span>(x)</span></div>
+<div class="src-line" id="625"><a class="line-no" href="#625">625</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> op == <span class="number">2</span> {</span></div>
+<div class="src-line" id="626"><a class="line-no" href="#626">626</a><span class="line-code">            <span class="fn">trunc</span>(x)</span></div>
+<div class="src-line" id="627"><a class="line-no" href="#627">627</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> op == <span class="number">3</span> {</span></div>
+<div class="src-line" id="628"><a class="line-no" href="#628">628</a><span class="line-code">            <span class="fn">round</span>(x)</span></div>
+<div class="src-line" id="629"><a class="line-no" href="#629">629</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="630"><a class="line-no" href="#630">630</a><span class="line-code">            <span class="fn">sqrt</span>(x)</span></div>
+<div class="src-line" id="631"><a class="line-no" href="#631">631</a><span class="line-code">        }</span></div>
+<div class="src-line" id="632"><a class="line-no" href="#632">632</a><span class="line-code">    }</span></div>
+<div class="src-line" id="633"><a class="line-no" href="#633">633</a><span class="line-code">}</span></div>
+<div class="src-line" id="634"><a class="line-no" href="#634">634</a><span class="line-code"></span></div>
+<div class="src-line" id="635"><a class="line-no" href="#635">635</a><span class="line-code"><span class="attr">#[cfg(target_os = &quot;js&quot;)]</span></span></div>
+<div class="src-line" id="636"><a class="line-no" href="#636">636</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">float_op</span>(op: <span class="type">u8</span>, x: <span class="type">f64</span>) -&gt; <span class="type">f64</span> {</span></div>
+<div class="src-line" id="637"><a class="line-no" href="#637">637</a><span class="line-code">    <span class="kw">unsafe</span> {</span></div>
+<div class="src-line" id="638"><a class="line-no" href="#638">638</a><span class="line-code">        <span class="kw-2">if</span> op == <span class="number">0</span> {</span></div>
+<div class="src-line" id="639"><a class="line-no" href="#639">639</a><span class="line-code">            <span class="fn">floor</span>(x)</span></div>
+<div class="src-line" id="640"><a class="line-no" href="#640">640</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> op == <span class="number">1</span> {</span></div>
+<div class="src-line" id="641"><a class="line-no" href="#641">641</a><span class="line-code">            <span class="fn">ceil</span>(x)</span></div>
+<div class="src-line" id="642"><a class="line-no" href="#642">642</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> op == <span class="number">2</span> {</span></div>
+<div class="src-line" id="643"><a class="line-no" href="#643">643</a><span class="line-code">            <span class="fn">trunc</span>(x)</span></div>
+<div class="src-line" id="644"><a class="line-no" href="#644">644</a><span class="line-code">        } <span class="kw-2">else</span> <span class="kw-2">if</span> op == <span class="number">3</span> {</span></div>
+<div class="src-line" id="645"><a class="line-no" href="#645">645</a><span class="line-code">            <span class="kw">let</span> t = <span class="fn">trunc</span>(x);</span></div>
+<div class="src-line" id="646"><a class="line-no" href="#646">646</a><span class="line-code">            <span class="kw">let</span> d = x - t;</span></div>
+<div class="src-line" id="647"><a class="line-no" href="#647">647</a><span class="line-code">            <span class="kw-2">if</span> d &gt;= <span class="number">0.5</span> {</span></div>
+<div class="src-line" id="648"><a class="line-no" href="#648">648</a><span class="line-code">                t + <span class="number">1.0</span></span></div>
+<div class="src-line" id="649"><a class="line-no" href="#649">649</a><span class="line-code">            } <span class="kw-2">else</span> <span class="kw-2">if</span> d &lt;= -<span class="number">0.5</span> {</span></div>
+<div class="src-line" id="650"><a class="line-no" href="#650">650</a><span class="line-code">                t - <span class="number">1.0</span></span></div>
+<div class="src-line" id="651"><a class="line-no" href="#651">651</a><span class="line-code">            } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="652"><a class="line-no" href="#652">652</a><span class="line-code">                t</span></div>
+<div class="src-line" id="653"><a class="line-no" href="#653">653</a><span class="line-code">            }</span></div>
+<div class="src-line" id="654"><a class="line-no" href="#654">654</a><span class="line-code">        } <span class="kw-2">else</span> {</span></div>
+<div class="src-line" id="655"><a class="line-no" href="#655">655</a><span class="line-code">            <span class="fn">sqrt</span>(x)</span></div>
+<div class="src-line" id="656"><a class="line-no" href="#656">656</a><span class="line-code">        }</span></div>
+<div class="src-line" id="657"><a class="line-no" href="#657">657</a><span class="line-code">    }</span></div>
+<div class="src-line" id="658"><a class="line-no" href="#658">658</a><span class="line-code">}</span></div>
+<div class="src-line" id="659"><a class="line-no" href="#659">659</a><span class="line-code"></span></div>
+<div class="src-line" id="660"><a class="line-no" href="#660">660</a><span class="line-code"><span class="attr">#[cfg(not(target_os = &quot;js&quot;))]</span></span></div>
+<div class="src-line" id="661"><a class="line-no" href="#661">661</a><span class="line-code"><span class="kw">extern</span> <span class="string">&quot;C&quot;</span> {</span></div>
+<div class="src-line" id="662"><a class="line-no" href="#662">662</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">floor</span>(x: <span class="type">f64</span>) -&gt; <span class="type">f64</span>;</span></div>
+<div class="src-line" id="663"><a class="line-no" href="#663">663</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">ceil</span>(x: <span class="type">f64</span>) -&gt; <span class="type">f64</span>;</span></div>
+<div class="src-line" id="664"><a class="line-no" href="#664">664</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">trunc</span>(x: <span class="type">f64</span>) -&gt; <span class="type">f64</span>;</span></div>
+<div class="src-line" id="665"><a class="line-no" href="#665">665</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">round</span>(x: <span class="type">f64</span>) -&gt; <span class="type">f64</span>;</span></div>
+<div class="src-line" id="666"><a class="line-no" href="#666">666</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">sqrt</span>(x: <span class="type">f64</span>) -&gt; <span class="type">f64</span>;</span></div>
+<div class="src-line" id="667"><a class="line-no" href="#667">667</a><span class="line-code">}</span></div>
+<div class="src-line" id="668"><a class="line-no" href="#668">668</a><span class="line-code"></span></div>
+<div class="src-line" id="669"><a class="line-no" href="#669">669</a><span class="line-code"><span class="attr">#[cfg(target_os = &quot;js&quot;)]</span></span></div>
+<div class="src-line" id="670"><a class="line-no" href="#670">670</a><span class="line-code"><span class="attr">#[link(wasm_import_module = &quot;fero&quot;)]</span></span></div>
+<div class="src-line" id="671"><a class="line-no" href="#671">671</a><span class="line-code"><span class="kw">extern</span> <span class="string">&quot;C&quot;</span> {</span></div>
+<div class="src-line" id="672"><a class="line-no" href="#672">672</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">floor</span>(x: <span class="type">f64</span>) -&gt; <span class="type">f64</span>;</span></div>
+<div class="src-line" id="673"><a class="line-no" href="#673">673</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">ceil</span>(x: <span class="type">f64</span>) -&gt; <span class="type">f64</span>;</span></div>
+<div class="src-line" id="674"><a class="line-no" href="#674">674</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">trunc</span>(x: <span class="type">f64</span>) -&gt; <span class="type">f64</span>;</span></div>
+<div class="src-line" id="675"><a class="line-no" href="#675">675</a><span class="line-code">    <span class="kw">fn</span> <span class="fn">sqrt</span>(x: <span class="type">f64</span>) -&gt; <span class="type">f64</span>;</span></div>
+<div class="src-line" id="676"><a class="line-no" href="#676">676</a><span class="line-code">}</span></div>
+<div class="src-line" id="677"><a class="line-no" href="#677">677</a><span class="line-code"></span></div>
+<div class="src-line" id="678"><a class="line-no" href="#678">678</a><span class="line-code"><span class="doccomment">/// x's decimal digits in buf (rt::float::format): their length.</span></span></div>
+<div class="src-line" id="679"><a class="line-no" href="#679">679</a><span class="line-code"><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn</span> <span class="fn">fmt_float</span>(x: <span class="type">f64</span>, prec: <span class="type">usize</span>, has_prec: <span class="type">bool</span>, style: <span class="type">u8</span>, buf: *<span class="kw">mut</span> <span class="type">u8</span>) -&gt; <span class="type">usize</span> {</span></div>
+<div class="src-line" id="680"><a class="line-no" href="#680">680</a><span class="line-code">    float::<span class="fn">format</span>(x, prec, has_prec, style, buf)</span></div>
+<div class="src-line" id="681"><a class="line-no" href="#681">681</a><span class="line-code">}</span></div>
 </div>
 
 </section>
@@ -885,6 +887,6 @@
 </footer>
 </main>
 </div>
-<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.20.7" data-fero-registry-depth="2" src="../../../versions.js"></script>
+<script data-fero-registry-crate="__std__" data-fero-registry-vers="fero 0.20.8" data-fero-registry-depth="2" src="../../../versions.js"></script>
 </body>
 </html>
