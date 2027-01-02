@@ -1,12 +1,12 @@
 # audio
 
-Cross-platform, pure-Fero real-time audio playback, multi-bus mixing, spatial sound, procedural synthesis, and audio codecs (**WAV**, **QOA**, **FLAC**) designed for games and interactive apps — with zero third-party C dependencies.
+Cross-platform, pure-Fero real-time audio playback, multi-bus mixing, spatial sound, procedural synthesis, and audio codecs (**WAV**, **QOA**, **FLAC**, **MP3**) designed for games and interactive apps — with zero third-party C dependencies.
 
 ## Features
 
 - **Buffered SFX (`SoundData`) + Streaming BGM (`SoundStream`)**:
   - `SoundData` keeps short SFX decoded in `Arc<Vec<f32>>` for zero-latency polyphonic triggering.
-  - `SoundStream` decodes long WAV / QOA / FLAC tracks incrementally frame-by-frame from disk (`from_file`), container byte ranges (`from_file_range`), arbitrary `Read + Seek + Send` streams (`from_reader`), or compressed bytes (~a few KB of RAM), with seamless looping, resampling, panning, and fading.
+  - `SoundStream` decodes long WAV / QOA / FLAC / MP3 tracks incrementally frame-by-frame from disk (`from_file`), container byte ranges (`from_file_range`), arbitrary `Read + Seek + Send` streams (`from_reader`), live gapless ring-buffer PCM channels (`pcm_channel`), or compressed bytes (~a few KB of RAM), with seamless looping, resampling, panning, and fading.
   - Fire-and-forget SFX (`engine.play(&sfx)`) and handle-controlled music (`PlayOptions`: volume, pitch/speed, equal-power stereo pan, seamless looping & `loop_region`, click-free fade-in/fade-out, pause/resume).
   - **Multi-bus mixing** (`BusId::Master`, `BusId::Music`, `BusId::Sfx`, `BusId::Voice`, `BusId::Custom(u8)`) with per-bus volume, mute, pause, and stop.
   - **Automatic cubic Hermite resampling** (play 22.05 / 44.1 / 48 kHz assets seamlessly at any pitch) and a transparent master soft-clipping limiter.
@@ -21,6 +21,8 @@ Cross-platform, pure-Fero real-time audio playback, multi-bus mixing, spatial so
   - **WAV** (`wav`): PCM 8/16/24/32-bit & IEEE Float32 decoder + encoder.
   - **QOA** (`qoa`): Quite OK Audio (~5× compression) decoder + encoder.
   - **FLAC** (`flac`): Lossless RFC 9639 decoder (`CONSTANT`, `VERBATIM`, `FIXED`, `LPC`, Rice/Rice2, stereo decorrelation) + encoder.
+  - **MP3** (`mp3`): Pure-Fero MPEG-1/2/2.5 Layer III decoder & streaming reader (ID3v2 skipping, bit reservoir, Huffman, MS/IS stereo, IMDCT, 32-band polyphase synthesis filterbank).
+- **Audio DSP & Analysis (`audio::dsp`)**: 2nd-order `BiquadFilter` (`LowPass`, `HighPass`, `BandPass`, `PeakEq`, `LowShelf`, `HighShelf`), chainable `DspChain` (gain, fade-in/out, Peak/RMS normalization, reverse), `measure_loudness` (Peak/RMS/dBFS), and 256-point FFT `compute_spectrum_bars`.
 - **Procedural synthesizer (`audio::synth`)**: Sine, square, sawtooth, triangle, white noise, ADSR envelopes, chords, and ready-to-use retro game SFX presets (`sfx_coin`, `sfx_jump`, `sfx_laser`, `sfx_explosion`, `sfx_click`).
 
 ## Quick Start
@@ -57,7 +59,7 @@ fero run --example arcade_sfx
 All codecs, the synthesizer, and native OS playback are enabled by default:
 
 ```toml
-default = ["wav", "qoa", "flac", "synth", "playback"]
+default = ["wav", "qoa", "flac", "mp3", "synth", "playback"]
 ```
 
 Disable unused features with `default-features = false` (for example `features = ["wav", "playback"]`), or disable all features for pure offline `Mixer` usage.
