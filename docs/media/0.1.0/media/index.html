@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>media - Fero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css">
+<link rel="stylesheet" href="../static/style.css">
+<script>(function(){var t=localStorage.getItem("fero-theme");var d=t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(d)document.documentElement.classList.add("sl-theme-dark");})();</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+<script>var ROOT = "..";</script>
+<script defer src="../search-index.js"></script>
+<script defer src="../static/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<sl-icon-button id="sidebar-toggle" class="sidebar-toggle" name="list" label="Toggle navigation"></sl-icon-button>
+<a class="brand" href="../media/index.html">
+<span class="brand-badge">F</span>
+<span class="brand-title">media</span>
+<sl-tag class="brand-sub" size="small" pill>API Docs</sl-tag>
+</a>
+</div>
+<form class="search" onsubmit="return false">
+<sl-input id="search" type="search" size="small" placeholder="Search items, modules, methods…" clearable autocomplete="off" spellcheck="false" aria-label="Search documentation">
+<sl-icon name="search" slot="prefix"></sl-icon>
+<span slot="suffix" class="kbd-hint">/</span>
+</sl-input>
+</form>
+<div class="nav-right">
+<div id="fero-topbar-extra" class="topbar-extra"></div>
+<sl-select id="theme-select" class="theme-select" size="small" value="auto" hoist aria-label="Color theme">
+<sl-icon slot="prefix" id="theme-icon" name="circle-half"></sl-icon>
+<sl-option value="auto"><sl-icon slot="prefix" name="circle-half"></sl-icon>Auto</sl-option>
+<sl-option value="light"><sl-icon slot="prefix" name="sun"></sl-icon>Light</sl-option>
+<sl-option value="dark"><sl-icon slot="prefix" name="moon"></sl-icon>Dark</sl-option>
+</sl-select>
+</div>
+</div>
+</header>
+<div class="doc-shell">
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+<nav class="sidebar" id="sidebar" aria-label="Crate navigation">
+<h2 class="crate"><a href="../media/index.html">media</a></h2>
+<ul class="block">
+<li><a href="#features">Features</a></li>
+<li><a href="#reexports">Re-exports</a></li>
+<li><a href="#modules">Modules</a></li>
+<li><a href="#structs">Structs</a></li>
+<li><a href="#enums">Enums</a></li>
+<li><a href="#types">Type Aliases</a></li>
+</ul>
+
+</nav>
+<main>
+<section id="results" hidden></section>
+<section id="content">
+<div class="main-heading"><h1 class="title"><span class="title-kind">Crate </span><span class="mod">media</span></h1><a class="src" href="../src/media/lib.fr.html#1">source</a></div>
+<div class="docblock"><h2 id="media"><a class="anchor" href="#media">§</a>media</h2>
+<p>Pure-Fero multimedia framework for container probing, demuxing, muxing, transcoding, pixel/audio/GPU conversion, hardware-accelerated H.264/HEVC/AAC codecs, subtitles, HLS packaging, and constant-memory streaming video playback — with zero third-party C dependencies.</p>
+<p>Modeled after FFmpeg's modular architecture:</p>
+<h3 id="features-1"><a class="anchor" href="#features-1">§</a>Features</h3>
+<ul>
+<li><strong>Core Root Types (<code>media</code>)</strong>:
+<ul>
+<li><code>MediaInfo::probe_file</code> / <code>probe_bytes</code> (<code>ffprobe</code>), <code>MediaReader</code>, <code>MediaWriter</code>, <code>MediaPlayer</code> (constant-memory streaming lookahead &amp; GOP-aware seek), <code>RemuxOptions</code> (lossless <code>-c copy</code>), <code>VideoFrame</code>, <code>AudioFrame</code>, <code>Packet</code>, <code>Rational</code>.</li>
+</ul></li>
+<li><strong>Containers (<code>media::format</code> — <code>libavformat</code> equivalent)</strong>:
+<ul>
+<li><strong>MP4 / MOV (<code>mp4</code>)</strong>: ISO-BMFF probing, streaming demuxing, muxing, random-access keyframe seeking, metadata/cover art (<code>udta/meta/ilst</code>, <code>covr</code>), and lossless remux/trim preserving <code>avcC</code>/<code>hvcC</code>/<code>esds</code> extradata.</li>
+<li><strong>Matroska / WebM (<code>mkv</code>)</strong>: EBML <code>.mkv</code> / <code>.webm</code> demuxer &amp; muxer (lacing, Tags, Chapters, embedded subtitles, MP4 ↔ MKV <code>CodecPrivate</code> normalization).</li>
+<li><strong>MPEG-TS (<code>mpegts</code>)</strong>: ISO/IEC 13818-1 <code>.ts</code> demuxer &amp; muxer (PAT/PMT + MPEG-2 CRC-32, 90 kHz PES PTS/DTS, H.264/HEVC Annex-B SPS parsing, AAC ADTS, MP3).</li>
+<li><strong>FLV (<code>flv</code>)</strong>: Flash Video <code>.flv</code> demuxer &amp; muxer (H.264 AVC, AAC, MP3, AMF0 <code>onMetaData</code>).</li>
+<li><strong>Ogg (<code>ogg</code>)</strong>: RFC 3533 <code>OggS</code> page-framed demuxer &amp; muxer with Ogg CRC-32, Opus, Ogg FLAC, and VorbisComment tags.</li>
+<li><strong>AVI (<code>avi</code>)</strong>, <strong>YUV4MPEG2 (<code>y4m</code>)</strong>, <strong>Animated GIF (<code>gif</code>)</strong>, <strong>WAV (<code>wav</code>)</strong>, and <strong>MP3 (<code>mp3</code>)</strong> (with ID3v2/ID3v1 tags &amp; <code>APIC</code> cover art).</li>
+</ul></li>
+<li><strong>Codecs (<code>media::codec</code> — <code>libavcodec</code> equivalent)</strong>:
+<ul>
+<li>Send/receive <code>VideoDecoder</code> / <code>VideoEncoder</code> and <code>AudioDecoder</code> / <code>AudioEncoder</code> traits with <code>CodecBackend</code> (<code>Auto</code>, <code>Software</code>, <code>Hardware</code>).</li>
+<li><strong>Native OS Hardware Codecs (<code>hwcodec</code>, zero third-party C deps)</strong>:
+<ul>
+<li><strong>Windows</strong>: Media Foundation (<code>mfplat.dll</code> / <code>ole32.dll</code>) — <strong>H.264 &amp; HEVC</strong> decode (<code>NV12</code>), <strong>H.264</strong> encode, <strong>AAC</strong> decode/encode.</li>
+<li><strong>macOS</strong>: <code>VideoToolbox.framework</code> (<strong>H.264 &amp; HEVC</strong> decode + encode) and <code>AudioToolbox.framework</code> (<strong>AAC</strong> decode + encode).</li>
+<li><strong>Linux</strong>: Dynamic VA-API (<code>libva.so.2</code> / <code>libva-drm.so.2</code>) capability probing (<code>HardwareCapabilities::probe</code>).</li>
+</ul></li>
+<li><strong>Pure-Fero Software Codecs</strong>: <strong>MJPEG</strong> (<code>mjpeg</code>), lossless <strong>PNG</strong> &amp; <strong>QOI</strong> (<code>lossless</code>), <strong>GIF</strong>, <strong>Raw Video</strong>, <strong>MP3</strong> (<code>mp3</code>, bridged from <code>audio::codec::mp3</code>), <strong>FLAC</strong> &amp; <strong>QOA</strong> (<code>audio-codecs</code>), and linear <strong>PCM</strong>.</li>
+</ul></li>
+<li><strong>Video &amp; Audio Processing (<code>media::swscale</code>, <code>media::swresample</code>, <code>media::filter</code>, <code>media::audio_filter</code>)</strong>:
+<ul>
+<li><code>VideoFrame::convert_format</code>, <code>.scale</code>, <code>.crop</code>, <code>.pad</code>, <code>.flip</code>, <code>.rotate</code>, <code>.burn_subtitles</code> (accurate BT.601/BT.709 <code>YUV420P/422P/444P/NV12 ↔ RGB24/RGBA8/BGRA8/Gray8</code>).</li>
+<li><code>AudioFrame::resample</code>, <code>.measure_loudness</code>, <code>.spectrum_bars</code>.</li>
+<li>Chainable <code>filter::FilterGraph</code>, <code>.cube</code> 3D LUT color grading (<code>filter::Lut3D</code>), and multi-clip <code>filter::concat_videos</code>.</li>
+<li>Chainable <code>audio_filter::AudioFilterGraph</code> (feature <code>audio-dsp</code>, backed by <code>audio::dsp</code>).</li>
+</ul></li>
+<li><strong>GPU Compute (<code>media::gpu_accel</code>, feature <code>gpu-accel</code>)</strong>:
+<ul>
+<li>Standalone <code>.wgsl</code> compute shaders: <code>nv12_to_rgba</code>, <code>yuv420p_to_rgba</code>, <code>color_adjust</code>, <code>scale_bilinear</code>, <code>gaussian_blur</code>, <code>unsharp_mask</code>, trilinear <code>lut3d</code>, single-submission <code>process_chained</code>, and <strong>zero-readback</strong> VRAM <code>render_to_texture</code>.</li>
+</ul></li>
+<li><strong>Subtitles (<code>media::subtitle</code>), Transcoding (<code>media::transcode</code>), &amp; HLS (<code>media::hls</code>)</strong>:
+<ul>
+<li><strong>SRT / WebVTT / ASS</strong> parse, export, time-shift, MKV embedded extraction, and bitmap hardsub burn-in (<code>SubtitleTrack::burn_onto</code>).</li>
+<li><code>TranscodeOptions::run</code> / <code>.run_with_progress</code>, <code>SpriteSheet::generate</code>, <code>SceneCut::detect</code>, <code>transcode::extract_thumbnail</code>, <code>transcode::transcode_to_gif</code>, <code>image::Image</code> interop.</li>
+<li>RFC 8216 Master/Media <code>.m3u8</code> parser/serializer and <code>HlsPackage::segment</code>.</li>
+</ul></li>
+</ul>
+<h3 id="quick-start"><a class="anchor" href="#quick-start">§</a>Quick Start</h3>
+<pre class="fero"><code><span class="kw">use</span> media::{<span class="type">ContainerFormat</span>, <span class="type">MediaInfo</span>, <span class="type">MediaReader</span>, <span class="type">RemuxOptions</span>};
+<span class="kw">use</span> media::transcode::<span class="type">TranscodeOptions</span>;
+
+<span class="comment">// 1. Probe container metadata (similar to `ffprobe`)</span>
+<span class="kw">let</span> info = <span class="type">MediaInfo</span>::<span class="fn">probe_file</span>(<span class="string">&quot;movie.mp4&quot;</span>).<span class="fn">unwrap</span>();
+<span class="macro">println!</span>(<span class="string">&quot;{} ({:.1}s, {} streams)&quot;</span>, info.format, info.duration_secs, info.streams.<span class="fn">len</span>());
+
+<span class="comment">// 2. Decode video frames and resize with owning-type methods</span>
+<span class="kw">let</span> <span class="kw">mut</span> reader = <span class="type">MediaReader</span>::<span class="fn">open_file</span>(<span class="string">&quot;movie.mp4&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw-2">if</span> <span class="kw">let</span> <span class="type">Some</span>(frame) = reader.<span class="fn">next_video_frame</span>().<span class="fn">unwrap</span>() {
+    <span class="kw">let</span> thumb = frame.<span class="fn">scale</span>(<span class="number">320</span>, <span class="number">180</span>, media::swscale::<span class="type">ScaleFilter</span>::<span class="type">Bilinear</span>).<span class="fn">unwrap</span>();
+    <span class="macro">println!</span>(<span class="string">&quot;Decoded first frame: {}x{}&quot;</span>, thumb.width, thumb.height);
+}
+
+<span class="comment">// 3. Lossless remux MP4 -&gt; MKV (`-c copy`) or transcode a 3-second GIF preview</span>
+<span class="kw">let</span> mp4_bytes = std::fs::<span class="fn">read</span>(<span class="string">&quot;movie.mp4&quot;</span>).<span class="fn">unwrap</span>();
+<span class="kw">let</span> mkv_bytes = <span class="type">RemuxOptions</span>::<span class="fn">new</span>(<span class="type">ContainerFormat</span>::<span class="type">Mkv</span>).<span class="fn">remux_bytes</span>(mp4_bytes.<span class="fn">clone</span>()).<span class="fn">unwrap</span>();
+std::fs::<span class="fn">write</span>(<span class="string">&quot;movie.mkv&quot;</span>, mkv_bytes).<span class="fn">unwrap</span>();
+
+<span class="kw">let</span> <span class="kw">mut</span> opts = <span class="type">TranscodeOptions</span>::<span class="fn">new</span>(<span class="type">ContainerFormat</span>::<span class="type">Gif</span>);
+opts.duration_secs = <span class="type">Some</span>(<span class="number">3.0</span>);
+<span class="kw">let</span> gif_bytes = opts.<span class="fn">run</span>(mp4_bytes).<span class="fn">unwrap</span>();
+std::fs::<span class="fn">write</span>(<span class="string">&quot;preview.gif&quot;</span>, gif_bytes).<span class="fn">unwrap</span>();</code></pre>
+<h3 id="interactive-video-player-example-imui"><a class="anchor" href="#interactive-video-player-example-imui">§</a>Interactive Video Player Example (<code>imui</code>)</h3>
+<p>Run the local media player built with <code>imui</code>, <code>canvas</code>, <code>gpu</code>, <code>window</code>, and <code>audio</code> — supports CLI path arguments, native <code>window::FileDialog</code> (<strong>Browse File...</strong>), <strong>Drag &amp; Drop</strong> (media + <code>.srt</code>/<code>.vtt</code>/<code>.ass</code> subtitles), gapless ring-buffer audio (<code>audio::SoundStream::pcm_channel</code>), live FFT spectrum, and zero-readback GPU compute color grading &amp; 3D LUTs:</p>
+<pre class="lang-sh"><code>fero run --example player --all-features -- path/to/movie.mp4</code></pre>
+<p>Or launch without arguments and drop or browse any local <code>.mp4</code>, <code>.mkv</code>, <code>.webm</code>, <code>.ts</code>, <code>.flv</code>, <code>.mov</code>, <code>.avi</code>, <code>.gif</code>, <code>.y4m</code>, <code>.mp3</code>, <code>.wav</code>, or <code>.ogg</code> file:</p>
+<pre class="lang-sh"><code>fero run --example player --all-features</code></pre>
+<h3 id="feature-flags"><a class="anchor" href="#feature-flags">§</a>Feature Flags</h3>
+<p>The default feature set has <strong>zero external crate dependencies</strong>:</p>
+<pre class="lang-toml"><code><span class="prop">default</span> = [<span class="string">&quot;mp4&quot;</span>, <span class="string">&quot;mkv&quot;</span>, <span class="string">&quot;wav&quot;</span>, <span class="string">&quot;gif&quot;</span>, <span class="string">&quot;hwcodec&quot;</span>]</code></pre>
+<p>Enable additional bundles or individual features as needed:</p>
+<pre class="lang-toml"><code><span class="comment"># Everything (all containers, software codecs, audio DSP, GPU compute shaders, interop)</span>
+<span class="prop">media</span> = { <span class="prop">version</span> = <span class="string">&quot;0.1&quot;</span>, <span class="prop">features</span> = [<span class="string">&quot;full&quot;</span>] }
+
+<span class="comment"># Or pick only what you need</span>
+<span class="prop">media</span> = { <span class="prop">version</span> = <span class="string">&quot;0.1&quot;</span>, <span class="prop">features</span> = [<span class="string">&quot;gpu-accel&quot;</span>, <span class="string">&quot;mp3&quot;</span>, <span class="string">&quot;mpegts&quot;</span>] }</code></pre>
+<h3 id="license"><a class="anchor" href="#license">§</a>License</h3>
+<p>MIT</p>
+</div>
+<h2 id="features" class="section">Features</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><code>default</code></dt><dd>Enables <code>mp4</code>, <code>mkv</code>, <code>wav</code>, <code>gif</code>, <code>hwcodec</code></dd>
+<dt><code>all-formats</code></dt><dd>Enables <code>mp4</code>, <code>mkv</code>, <code>mpegts</code>, <code>flv</code>, <code>ogg</code>, <code>avi</code>, <code>y4m</code>, <code>gif</code>, <code>wav</code>, <code>mp3</code></dd>
+<dt><code>audio-codecs</code></dt><dd>Enables <code>dep:audio</code></dd>
+<dt><code>audio-dsp</code></dt><dd>Enables <code>dep:audio</code></dd>
+<dt><code>audio-ext</code></dt><dd>Enables <code>mp3</code>, <code>audio-codecs</code>, <code>audio-dsp</code>, <code>audio-interop</code></dd>
+<dt><code>audio-interop</code></dt><dd>Enables <code>dep:audio</code></dd>
+<dt><code>avi</code></dt><dd></dd>
+<dt><code>flv</code></dt><dd></dd>
+<dt><code>full</code></dt><dd>Enables <code>all-formats</code>, <code>hwcodec</code>, <code>gpu-accel</code>, <code>audio-ext</code>, <code>image-ext</code></dd>
+<dt><code>gif</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>gpu-accel</code></dt><dd>Enables <code>dep:gpu</code></dd>
+<dt><code>hwcodec</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>image-ext</code></dt><dd>Enables <code>mjpeg</code>, <code>lossless</code>, <code>image-interop</code></dd>
+<dt><code>image-interop</code></dt><dd>Enables <code>dep:image</code></dd>
+<dt><code>lossless</code></dt><dd>Enables <code>dep:image</code></dd>
+<dt><code>mjpeg</code></dt><dd>Enables <code>dep:image</code></dd>
+<dt><code>mkv</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>mp3</code></dt><dd>Enables <code>dep:audio</code></dd>
+<dt><code>mp4</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>mpegts</code></dt><dd></dd>
+<dt><code>ogg</code></dt><dd></dd>
+<dt><code>wav</code> <span class="cfg-badge">default</span></dt><dd></dd>
+<dt><code>y4m</code></dt><dd></dd>
+</dl>
+</div>
+<h2 id="reexports" class="section">Re-exports</h2>
+<div class="surface-card list-card">
+<ul class="reexports">
+<li><code><span class="kw">pub use</span> format::<a class="fn" href="../media/format/fn.probe_bytes.html" title="fn media::format::probe_bytes">probe_bytes</a>;</code></li>
+<li><code><span class="kw">pub use</span> format::<a class="fn" href="../media/format/fn.probe_file.html" title="fn media::format::probe_file">probe_file</a>;</code></li>
+</ul>
+</div>
+<h2 id="modules" class="section">Modules</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="mod" href="audio_filter/index.html">audio_filter</a> <span class="cfg-badge">audio-dsp</span></dt><dd>Chainable audio filter graph (analogous to FFmpeg's <code>-af</code> / <code>libavfilter</code> audio filters),
+loudness measurement, and FFT spectrum bar analyzer — powered by <code>audio::dsp</code>.</dd>
+<dt><a class="mod" href="codec/index.html">codec</a></dt><dd>Video and audio decoders and encoders (analogous to FFmpeg's <code>libavcodec</code>).</dd>
+<dt><a class="mod" href="filter/index.html">filter</a></dt><dd>Chainable video filter graph (analogous to FFmpeg's <code>libavfilter</code>) and multi-clip
+video concatenation (<code>concat_videos</code>).</dd>
+<dt><a class="mod" href="format/index.html">format</a></dt><dd>Container demuxers and muxers (analogous to FFmpeg's <code>libavformat</code>).</dd>
+<dt><a class="mod" href="gpu_accel/index.html">gpu_accel</a> <span class="cfg-badge">gpu-accel</span></dt><dd>GPU compute-shader video acceleration powered by the pure-Fero <code>gpu</code> crate (Direct3D 12,
+Metal, Vulkan, WebGPU).</dd>
+<dt><a class="mod" href="hls/index.html">hls</a></dt><dd>HTTP Live Streaming (HLS / <code>.m3u8</code>) Master &amp; Media playlist parser/generator (RFC 8216)
+and MPEG-TS VOD segmenter (<a href="../media/hls/fn.segment_to_hls.html"><code>segment_to_hls</code></a>).</dd>
+<dt><a class="mod" href="prelude/index.html">prelude</a></dt><dd>Curated imports for the most common media probing, reading, writing, and playback workflows.</dd>
+<dt><a class="mod" href="subtitle/index.html">subtitle</a></dt><dd>Subtitle parsing, exporting, time-shifting, and hardsub burn-in rendering for
+<strong>SubRip (<code>.srt</code>)</strong>, <strong>WebVTT (<code>.vtt</code>)</strong>, and <strong>SubStation Alpha (<code>.ass</code> / <code>.ssa</code>)</strong>.</dd>
+<dt><a class="mod" href="swresample/index.html">swresample</a></dt><dd>Audio sample-rate resampling, channel layout conversion, and PCM sample packing
+(analogous to FFmpeg's <code>libswresample</code>).</dd>
+<dt><a class="mod" href="swscale/index.html">swscale</a></dt><dd>Video pixel format conversion (YUV↔RGB, NV12, grayscale), scaling, cropping,
+padding, flipping, and 90° rotations (analogous to FFmpeg's <code>libswscale</code> and basic video
+filters).</dd>
+<dt><a class="mod" href="transcode/index.html">transcode</a></dt><dd>One-stop transcoding pipeline (<a href="../media/transcode/fn.transcode_bytes.html"><code>transcode_bytes</code></a>, <a href="../media/transcode/fn.transcode_bytes_with_progress.html"><code>transcode_bytes_with_progress</code></a>),
+thumbnail &amp; preview sprite-sheet generation, and automatic scene-cut detection.</dd>
+</dl>
+</div>
+<h2 id="structs" class="section">Structs</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="struct" href="struct.AudioFrame.html">AudioFrame</a></dt><dd>An owned, decoded PCM audio frame storing interleaved <code>f32</code> samples in <code>[-1.0, 1.0]</code>.</dd>
+<dt><a class="struct" href="struct.AudioStreamInfo.html">AudioStreamInfo</a></dt><dd>Audio-specific stream parameters.</dd>
+<dt><a class="struct" href="struct.Chapter.html">Chapter</a></dt><dd>A named timeline chapter marker inside a media container.</dd>
+<dt><a class="struct" href="struct.MediaInfo.html">MediaInfo</a></dt><dd>Container-level metadata returned by probing or opening a demuxer (similar to <code>ffprobe</code>).</dd>
+<dt><a class="struct" href="struct.MediaPlayer.html">MediaPlayer</a></dt><dd>High-level streaming video/audio player built on <a href="../media/struct.MediaReader.html"><code>MediaReader</code></a>.</dd>
+<dt><a class="struct" href="struct.MediaReader.html">MediaReader</a></dt><dd>High-level media reader combining a <a href="../media/format/trait.Demuxer.html"><code>Demuxer</code></a> with active video and audio decoders.</dd>
+<dt><a class="struct" href="struct.MediaWriter.html">MediaWriter</a></dt><dd>High-level media writer encoding video and/or audio frames into an in-memory container
+(MP4, AVI, Y4M, GIF, or WAV).</dd>
+<dt><a class="struct" href="struct.Packet.html">Packet</a></dt><dd>A single compressed media access unit (video frame, audio frame/chunk, or subtitle cue).</dd>
+<dt><a class="struct" href="struct.PlayerConfig.html">PlayerConfig</a></dt><dd>Configuration parameters for <a href="../media/struct.MediaPlayer.html"><code>MediaPlayer</code></a>.</dd>
+<dt><a class="struct" href="struct.Rational.html">Rational</a></dt><dd>Exact signed rational number <code>num / den</code> used for time bases and frame rates.</dd>
+<dt><a class="struct" href="struct.RemuxOptions.html">RemuxOptions</a></dt><dd>Options controlling lossless stream-copy remuxing and trimming (analogous to <code>ffmpeg -c copy</code>).</dd>
+<dt><a class="struct" href="struct.StreamInfo.html">StreamInfo</a></dt><dd>Metadata describing a single elementary stream inside a media container.</dd>
+<dt><a class="struct" href="struct.VideoFrame.html">VideoFrame</a></dt><dd>An owned, decoded video frame with one or more pixel planes and exact timing metadata.</dd>
+<dt><a class="struct" href="struct.VideoStreamInfo.html">VideoStreamInfo</a></dt><dd>Video-specific stream parameters.</dd>
+</dl>
+</div>
+<h2 id="enums" class="section">Enums</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="enum" href="enum.CodecBackend.html">CodecBackend</a></dt><dd>Preferred execution backend when instantiating a video/audio codec.</dd>
+<dt><a class="enum" href="enum.CodecId.html">CodecId</a></dt><dd>Video and audio codec identifiers.</dd>
+<dt><a class="enum" href="enum.ColorRange.html">ColorRange</a></dt><dd>Quantization range for YCbCr samples.</dd>
+<dt><a class="enum" href="enum.ColorSpace.html">ColorSpace</a></dt><dd>YCbCr color matrix standard used when converting between YUV and RGB.</dd>
+<dt><a class="enum" href="enum.ContainerFormat.html">ContainerFormat</a></dt><dd>Container file formats recognized by <a href="../media/index.html"><code>crate</code></a>.</dd>
+<dt><a class="enum" href="enum.DecodedFrame.html">DecodedFrame</a></dt><dd>A decoded video or audio frame yielded by <a href="../media/struct.MediaReader.html#method.next_frame"><code>MediaReader::next_frame</code></a>.</dd>
+<dt><a class="enum" href="enum.MediaError.html">MediaError</a></dt><dd>Errors returned by <a href="../media/index.html"><code>crate</code></a> demuxers, muxers, codecs, converters, and pipelines.</dd>
+<dt><a class="enum" href="enum.MediaType.html">MediaType</a></dt><dd>High-level media category of an elementary stream.</dd>
+<dt><a class="enum" href="enum.PixelFormat.html">PixelFormat</a></dt><dd>Pixel storage layout of a <a href="../media/struct.VideoFrame.html"><code>VideoFrame</code></a>.</dd>
+<dt><a class="enum" href="enum.SampleFormat.html">SampleFormat</a></dt><dd>PCM audio sample representation.</dd>
+<dt><a class="enum" href="enum.SeekMode.html">SeekMode</a></dt><dd>Accuracy vs. latency trade-off for <a href="../media/struct.MediaPlayer.html#method.seek_with_mode"><code>MediaPlayer::seek_with_mode</code></a> and
+<a href="../media/struct.MediaPlayer.html#method.seek_async"><code>MediaPlayer::seek_async</code></a>.</dd>
+<dt><a class="enum" href="enum.StreamParams.html">StreamParams</a></dt><dd>Typed elementary stream parameters.</dd>
+</dl>
+</div>
+<h2 id="types" class="section">Type Aliases</h2>
+<div class="surface-card list-card">
+<dl class="items">
+<dt><a class="type" href="type.MediaResult.html">MediaResult</a></dt><dd>Convenient result alias for multimedia operations.</dd>
+</dl>
+</div>
+
+</section>
+<footer class="doc-footer">
+<span>Generated by <strong>fero doc</strong></span>
+<span>Press <kbd>/</kbd> or <kbd>S</kbd> to search</span>
+</footer>
+</main>
+</div>
+<script data-fero-registry-crate="media" data-fero-registry-vers="0.1.0" data-fero-registry-depth="1" src="../../../versions.js"></script>
+</body>
+</html>
